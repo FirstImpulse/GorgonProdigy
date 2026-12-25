@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.9.0.0")]
-[assembly:AssemblyFileVersion("1.9.0.0")]
+[assembly:AssemblyVersion("1.10.0.0")]
+[assembly:AssemblyFileVersion("1.10.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -425,13 +425,21 @@ namespace GorgonProdigy {
         }
     }
     public static class Program {
-        [STAThread] public static void Main() {
+        [STAThread] public static void Main(string[] args) {
+            Application app=null;
+            Overlay ui=null;
+            Action prepare=()=>{
+                app=new Application();
+                ui=new Overlay(Settings.Read(Settings.FileName),false);
+            };
+            // Validate the new UI before asking the previous process to exit.
+            // Wait for its mutex and keyboard shortcut to be released before showing it.
+            if(UpdateInstaller.IsRestart(args) && !UpdateInstaller.AcceptRestart(args,prepare))return;
             bool first;
             using(var mutex=new System.Threading.Mutex(true,@"Local\GorgonProdigy_1",out first)){
                 if(!first){MessageBox.Show("Gorgon Prodigy is already running. Use the taskbar to restore it or Ctrl + Alt + P to unlock it.","Gorgon Prodigy");return;}
                 try {
-                    var app=new Application();
-                    var ui=new Overlay(Settings.Read(Settings.FileName),false);
+                    if(ui==null)prepare();
                     app.Run(ui.Start());
                 } catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"Gorgon Prodigy",MessageBoxButton.OK,MessageBoxImage.Error);}
             }

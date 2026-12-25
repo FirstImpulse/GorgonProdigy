@@ -13,13 +13,15 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several s
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.9.exe** using the link above. Close any previous version and double-click the new file. Your settings and synced XP carry over.
+1. Download the public release above or [build v1.10 from this source](BUILD.md). Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. If a skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
-If you’re using v1.8 or earlier, download v1.9 once using the link above. From v1.9 onward the tracker checks GitHub for a newer stable release at startup. **Download** opens the new EXE in your browser. Close the old tracker and run the downloaded file when you’re ready. **Later** dismisses the notice until your next launch.
+The tracker checks GitHub for a newer stable release at startup. In v1.9, **Download** opens the EXE in your browser. Close the old tracker and run the new file once to switch to v1.10.
+
+Starting with v1.10, choose **Download & restart** to verify the new EXE, replace the current file and reopen the tracker. The filename stays the same so your shortcuts keep working. Keep the EXE in a folder you can write to. **Later** dismisses the notice until your next launch.
 
 Open **Settings** to see the installed version, check manually, or turn off startup checks. Tracking works offline.
 

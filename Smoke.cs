@@ -137,10 +137,12 @@ namespace GorgonProdigy {
             var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(110)};
             var time=Stopwatch.StartNew();
             int phase=0;
-            int checks=0;
+            int checks=0,fetched=0,attempted=0;
             string opened=null;
             var testRelease=ReleaseInfo.Parse(@"{'tag_name':'v2.5','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v2.5.exe',
-                'size':1024,'state':'uploaded','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace('\'','"'),ReleaseInfo.Installed);
+                'size':1024,'state':'uploaded','digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            fetchUpdate=(release,token)=>{fetched++;return Task.FromResult(new byte[]{1});};
+            installUpdate=(release,data)=>{attempted++;throw new IOException("simulated lock");};
             launchBrowser=url=>opened=url;
             queryRelease=()=>{checks++;return Task.FromResult(testRelease);};
             timer.Tick+=delegate{
@@ -283,22 +285,41 @@ namespace GorgonProdigy {
                         Pass(El("GetRelease").IsVisible && Tx("InstalledVersion").Text=="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed),
                             "settings retain the installed version and dismissed download");
                         Press("ReleasePage");Pass(opened==testRelease.Page,"release notes target the matching GitHub tag");
-                        Press("GetRelease");Pass(opened==testRelease.Download,"settings open the matching EXE URL on user request");
-                        opened=null;Press("CheckNow");phase++;return;
+                        opened=null;Press("GetRelease");Press("GetRelease");
+                        Pass(downloading!=null && !Btn("GetRelease").IsEnabled && opened==null,"settings start a single in-app download");
+                        phase++;return;
                     }
                     if(phase==8){
+                        if(downloading!=null)return;
+                        win.Opacity=0;
+                        Pass(fetched==1 && attempted==1 && opened==null && win.IsEnabled && Btn("GetRelease").IsEnabled &&
+                            Tx("UpdateStatus").Text.Contains("Couldn’t replace"),"failed replacement restores controls and offers a retry");
+                        Press("CheckNow");phase++;return;
+                    }
+                    if(phase==9){
                         if(checking)return;
                         Press("Cancel");win.Opacity=0;
                         Pass(checks==2 && El("UpdateBanner").IsVisible,"manual check can bring back a dismissed notice");
+                        fetchUpdate=(release,token)=>{fetched++;throw new InvalidDataException();};
                         Press("UpdateNow");
-                        Pass(opened==testRelease.Download && !El("UpdateBanner").IsVisible,"download button hands the address to the browser and clears the notice");
+                        phase++;return;
+                    }
+                    if(phase==10){
+                        if(downloading!=null)return;
+                        win.Opacity=0;
+                        Pass(fetched==2 && attempted==1 && opened==null && page==2 && Tx("UpdateStatus").Text.Contains("verification"),
+                            "banner reports an invalid download and skips installation");
+                        Press("Cancel");win.Opacity=0;
+                        DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v2.1\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
+                        Press("UpdateNow");
+                        Pass(opened==latest.Page && fetched==2 && attempted==1,"unverifiable releases open only the GitHub page");
                         opened=null;
                         DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.0\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
                         Pass(!El("UpdateBanner").IsVisible && El("GetRelease").Visibility==Visibility.Collapsed,"older releases never show a download");
                         queryRelease=()=>{throw new IOException("offline");};
                         Press("Gear");win.Opacity=0;Press("CheckNow");phase++;return;
                     }
-                    if(phase==9){
+                    if(phase==11){
                         if(checking)return;
                         Pass(Tx("UpdateStatus").Text.Contains("Couldn’t") && Btn("CheckNow").IsEnabled && opened==null,"offline checks offer retry and never open a browser");
                         Press("Cancel");win.Opacity=0;

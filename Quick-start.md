@@ -1,20 +1,22 @@
-# Gorgon Prodigy 1.9
+# Gorgon Prodigy 1.10
 
-Run **GorgonProdigy-v1.9.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.10.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.9. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.10. Your saved XP, stars, rate window and overlay preferences carry over. Choose a folder where you can save files. You can rename the EXE to **GorgonProdigy.exe** before creating a shortcut.
 
 ## Getting updates
 
 Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
 
-1. Choose **Download** to open the EXE download in your default browser. If the release has no matching EXE, choose **View release** to see the available files.
-2. When the download finishes, close the old tracker and run the new EXE. Use the new file for future launches and update any shortcuts that point to the old one.
-3. Choose **Later** to dismiss the notice for this session. You can still download the update or read the release notes from **Settings**.
+1. Choose **Download & restart** to install the update. The tracker verifies the downloaded file against GitHub’s checksum and checks the app name and version.
+2. The tracker saves your preferences, replaces the current EXE and opens the new version. The path and filename stay the same, even if the filename contains an older version number. Check **Settings** for the installed version.
+3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
+
+If the new copy fails to initialize, the tracker tries to restore the previous EXE and stays open. Use **Retry update** after fixing a connection or file access problem. If automatic installation is unavailable, use **View release** or **Release notes** to download the new file manually, close the old tracker and run the new EXE.
 
 **Settings → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
 
-The check requests public release information from GitHub and identifies the app by name and version. Game logs, screenshots, character details and settings stay on your PC. The tracker never runs a downloaded file or replaces itself.
+The check requests public release information from GitHub and identifies the app by name and version. Game logs, screenshots, character details and settings stay on your PC. The tracker only installs an update when you choose to do so.
 
 ## Combat XP window
 

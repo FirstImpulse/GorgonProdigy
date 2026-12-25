@@ -18,6 +18,15 @@ namespace GorgonProdigy {
             var current=new Version(1,9,0,0);
             Func<string,ReleaseInfo> read=body=>ReleaseInfo.Parse(body,current);
             var newer=read(json);
+            string hashed=json.Replace("\"size\":500000","\"size\":500000,\"digest\":\"sha256:"+new string('a',64)+"\"");
+            Verify(!newer.CanInstall && read(hashed).CanInstall && !read(hashed.Replace("sha256:","sha1:")).CanInstall &&
+                !read(hashed.Replace("sha256:","sha256:0")).CanInstall && !read(hashed.Replace("500000","33554433")).CanInstall,
+                "automatic installation requires a SHA-256 digest and a bounded file size");
+            Verify(ReleaseInfo.AssetHost(new Uri("https://release-assets.githubusercontent.com/download")) &&
+                !ReleaseInfo.AssetHost(null),"recognize the GitHub release asset host");
+            foreach(string uri in new[]{"http://objects.githubusercontent.com/","https://release-assets.githubusercontent.com.example/",
+                "https://example@objects.githubusercontent.com/","https://objects.githubusercontent.com:444/","file:///other"})
+                Verify(!ReleaseInfo.AssetHost(new Uri(uri)),"reject an untrusted redirect "+uri);
             Verify(newer.Newer && newer.Download=="https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe" &&
                 newer.Page=="https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.10","v1.10 compares numerically after v1.9 and selects its uploaded Windows asset");
             Verify(!read(json.Replace("1.10","1.9")).Newer && !read(json.Replace("1.10","1.9.0")).Newer &&

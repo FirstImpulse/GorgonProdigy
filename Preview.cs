@@ -70,11 +70,12 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.10','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.10.exe','state':'uploaded','size':530000,
-                'browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe'}]}".Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.11','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.11.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.11/GorgonProdigy-v1.11.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
+            var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
             OpenOptions();Shot(dir,"UpdateSettings");Back();
-            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.9\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
+            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.10\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
             EnsureCombat();
             var clock=new CombatClock();
             long t=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;

@@ -141,7 +141,7 @@
           <Border Name="UpdateBanner" Visibility="Collapsed" Background="#2B2B2B" BorderBrush="#574A34" BorderThickness="0,0,0,1" Height="44" Padding="13,6,8,6">
             <DockPanel>
               <Button Name="UpdateLater" Content="Later" DockPanel.Dock="Right" Margin="5,0,0,0" Padding="6,3" ToolTip="Dismiss until next launch. Updates are still available in Settings."/>
-              <Button Name="UpdateNow" Content="Download" DockPanel.Dock="Right" Style="{StaticResource Action}" Padding="12,4"/>
+              <Button Name="UpdateNow" Content="Download &amp; restart" DockPanel.Dock="Right" Style="{StaticResource Action}" Padding="9,4"/>
               <Path Data="M8,1 V11 M3.5,6.5 L8,11 12.5,6.5 M1,11 V15 H15 V11" Stroke="{StaticResource Accent}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
               <TextBlock Name="UpdateTitle" Foreground="{StaticResource Accent}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,5,0"/>
             </DockPanel>

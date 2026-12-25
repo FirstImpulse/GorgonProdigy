@@ -1,4 +1,4 @@
-param([string]$OutDir='build',[switch]$Test,[switch]$LocalLogs,[switch]$Smoke)
+param([string]$OutDir='build',[switch]$Test,[switch]$LocalLogs,[switch]$Smoke,[switch]$RestartTest)
 $ErrorActionPreference='Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
@@ -13,8 +13,31 @@ try {
     $core+='Effects.cs'
     $core+='TargetSignals.cs'
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName
-    $core+=@("/r:$http","Updates.cs")
+    $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs")
     $ui+='UpdateDisplay.cs'
+    if($RestartTest){
+        $fixture=New-Item -ItemType Directory -Path (Join-Path $dest ("Restart test "+[guid]::NewGuid().ToString("N")))
+        $old=Join-Path $fixture.FullName "Tracker with spaces.exe"
+        $new=Join-Path $fixture.FullName "GorgonProdigy.exe"
+        $sources=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll',"/r:$http",'Updates.cs','UpdateInstaller.cs','RestartTest.cs')
+        & $csc "/out:$new" @sources
+        if($LASTEXITCODE){throw 'Old fixture compilation failed'}
+        Move-Item -LiteralPath $new -Destination $old
+        & $csc /define:NEXT_BUILD "/out:$new" @sources
+        if($LASTEXITCODE){throw 'New fixture compilation failed'}
+        $hash=(Get-FileHash -LiteralPath $new).Hash
+        Move-Item -LiteralPath $new -Destination (Join-Path $fixture.FullName 'candidate.bin')
+        New-Item -ItemType File -Path (Join-Path $fixture.FullName 'fixture-only') | Out-Null
+        & $old
+        if($LASTEXITCODE){throw 'Restart fixture failed'}
+        $marker=Join-Path $fixture.FullName 'restarted.txt'
+        for($i=0;$i -lt 100 -and !(Test-Path -LiteralPath $marker);$i++){Start-Sleep -Milliseconds 100}
+        if((Get-Content -Raw -LiteralPath $marker) -ne "$old|1.11.0.0" -or (Get-FileHash -LiteralPath $old).Hash -ne $hash){
+            throw 'Restart changed the location or did not launch the correct version'
+        }
+        if(Get-ChildItem -LiteralPath $fixture.FullName -Filter 'GorgonProdigy-*.bak*'){throw 'Temporary update files remain'}
+        Write-Output 'PASS verified upgrade and restart with the same path, filename and no leftover backup'
+    }
     $core+=@('/resource:CombatSkills.tsv,CombatSkills.tsv','CombatClock.cs')
     $ui+='CombatDisplay.cs'
     $ui+=@('/resource:Effects.tsv,Effects.tsv','EffectReader.cs','BuffDisplay.cs')

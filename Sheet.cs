@@ -17,7 +17,7 @@ namespace GorgonProdigy {
         public string Area,Player,Server;
         public DateTime At;
         public Dictionary<string,SheetSkill> Skills=new Dictionary<string,SheetSkill>(StringComparer.OrdinalIgnoreCase);
-        static string ShowName(string n) {
+        internal static string ShowName(string n) {
             if(n=="Werewolf")return "Lycanthropy";
             return Regex.Replace(n,@"(?<=[a-z])(?=[A-Z])"," ").Replace('_',' ');
         }

@@ -26,7 +26,7 @@ namespace GorgonProdigy {
         static readonly System.Diagnostics.Stopwatch elapsed=System.Diagnostics.Stopwatch.StartNew();
         string statusText;
         int scanGeneration;
-        const int CardWidth=364;
+        const int CardWidth=378;
         bool alternate;
         bool scanning,choosing,editingOptions;
         DateTime previewUntil=DateTime.MinValue,readRetry=DateTime.MinValue;
@@ -261,6 +261,7 @@ namespace GorgonProdigy {
                 floatKey=key;
             }
             foreach(var update in killLabels)update();
+            foreach(var update in levelLabels)update();
             var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
             double scale=prefs.Scale/100.0;
             var previous=floatFrame.LayoutTransform as ScaleTransform;
@@ -322,8 +323,10 @@ namespace GorgonProdigy {
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center};
         }
         readonly List<Action> killLabels=new List<Action>();
+        readonly List<Action> levelLabels=new List<Action>();
         void DrawCard(Prediction estimate,string source,Kill kill){
             killLabels.Clear();
+            levelLabels.Clear();
             floatBody=new StackPanel();
             if(estimate==null && kill==null) {
                 var idle=new DockPanel();
@@ -363,15 +366,15 @@ namespace GorgonProdigy {
             }
             var typical=actual && active!=null?active.Hunt.Estimate(enemy).Gains:rewards;
             var columns=new DockPanel{Height=18};
-            RightCell(columns,CardLabel("Kills left",11,dim,true),84);
-            RightCell(columns,CardLabel(actual?"XP earned":"XP / kill",11,dim,true),98);
+            RightCell(columns,CardLabel("Kills left",11,dim,true),67);
+            RightCell(columns,CardLabel(actual?"XP earned":"XP / kill",11,dim,true),94);
             columns.Children.Add(CardLabel("Skill",11,dim,true));floatBody.Children.Add(columns);
             foreach(var reward in rewards.OrderByDescending(g=>g.XP)){
                 var row=new DockPanel{Height=22};
                 string rgb;Symbol(reward.Skill,out rgb);
                 var value=CardLabel((actual?"+":"≈ ")+Num(reward.XP),13.5,actual?green:Ink("F0F2F7"),true);
                 var count=CardLabel("—",13.5,gold,true);
-                RightCell(row,count,84);RightCell(row,value,98);
+                RightCell(row,count,67);RightCell(row,value,94);
                 var basis=typical.FirstOrDefault(r=>r.Skill==reward.Skill && r.Prodigy && reward.Prodigy);
                 if(basis!=null){
                     Action update=()=>{
@@ -382,7 +385,19 @@ namespace GorgonProdigy {
                     killLabels.Add(update);update();
                 }
                 row.Children.Add(new Border {Background=Ink(rgb),Width=4,Height=12,CornerRadius=new CornerRadius(2),Margin=new Thickness(0,0,8,0)});
-                var name=CardLabel(reward.Skill+(reward.Prodigy?"":" · regular"),12.5,Ink("D2DCE9"),false);row.Children.Add(name);
+                var labelRow=new Grid{HorizontalAlignment=HorizontalAlignment.Left};
+                labelRow.ColumnDefinitions.Add(new ColumnDefinition());
+                labelRow.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+                var name=CardLabel(reward.Skill,12.5,Ink("D2DCE9"),false);
+                var rank=CardLabel("",11.5,dim,true);
+                rank.Margin=new Thickness(6,0,0,0);
+                Grid.SetColumn(rank,1);labelRow.Children.Add(name);labelRow.Children.Add(rank);row.Children.Add(labelRow);
+                Action updateRank=()=>{
+                    var shown=active==null?"— [—]":active.Levels(reward.Skill).Text;
+                    if(!reward.Prodigy && rewards.Any(r=>r.Prodigy))shown+=" · reg";
+                    if(rank.Text!=shown)rank.Text=shown;
+                };
+                levelLabels.Add(updateRank);updateRank();
                 floatBody.Children.Add(row);
             }
             string units=rewards.All(g=>g.Prodigy)?"Prodigy XP":rewards.Any(g=>g.Prodigy)?"Prodigy + regular XP":"Regular XP";

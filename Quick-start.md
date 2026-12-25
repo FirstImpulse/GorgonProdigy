@@ -1,8 +1,16 @@
-# Gorgon Prodigy 1.4
+# Gorgon Prodigy 1.5
 
-Run **GorgonProdigy-v1.4.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.5.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.4. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.5. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Skill levels
+
+**Priest 110 [47]** means skill level 110 including bonus levels and Prodigy level 47. Only the Prodigy level is in brackets. The label appears beside the skill in all tracker tabs, compact view and both sections of the floating target display.
+
+The regular level comes from the latest matching character sheet or a newer regular XP record. The tracker reads Prodigy levels from detailed XP log records for that character and server. It uses the reported level even when the log starts partway through your progress. A reported zero displays as **[0]**. A dash means the corresponding level is unknown.
+
+For **[—]**, select the skill, enter your in-game Prodigy level and choose **Save level**. This leaves the XP balance and target unchanged. The tracker applies later token awards to that starting level and switches to the game’s reported level when available. Clear the manual field and save to remove it. If the regular level is missing, generate a fresh character sheet in the game.
 
 ## Track active buffs and other effects
 
@@ -57,7 +65,7 @@ The estimate divides remaining XP by the current rate. It changes as your pace c
 1. **Recent** starts with the four skills that earned Prodigy XP most recently. Auto-show matches appear first, followed by the other recent skills in alphabetical order.
 2. Open **All** and click the star beside each skill you want. Switch to **Pinned** for starred skills and any auto-show matches. Pins and synced XP are saved separately for each character and server.
 3. If a skill has no recorded gains yet, open **All → + From sheet**. Choose a capped skill with Prodigy unlocked, enter its current XP and select **Sync and pin**. The sheet can list capped skills that do not support Prodigy. The button appears when a matching sheet has additional capped skills.
-4. Each row shows current progress toward the next token. Select a row to see XP and tokens earned during this login, the regular skill level if available, and the source of the balance. Hover for a quick breakdown.
+4. Each row shows current progress toward the next token. Select a row to see XP and tokens earned during this login, both levels when available, and the source of the balance. Hover for a quick breakdown.
 
 ## Get an accurate starting balance
 

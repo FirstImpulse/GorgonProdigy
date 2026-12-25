@@ -73,10 +73,12 @@
               <TextBlock Name="Percent" DockPanel.Dock="Right" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
               <Path Name="AutoMark" DockPanel.Dock="Right" Stroke="#F5D499" StrokeThickness="1.2" Fill="#C48B40" StrokeLineJoin="Round"
                     Data="M6,1 L11,7 6,13 1,7 Z M6,4 L8,7 6,10 4,7 Z" Margin="2,0,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
-              <StackPanel Orientation="Horizontal">
+              <Grid HorizontalAlignment="Left" Margin="0,0,4,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Name="SkillName" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <Button Name="Pin" Margin="3,0,0,0" Style="{StaticResource Icon}" Height="22" Width="23" FontSize="12" Foreground="#8591A5" Content="&#xE734;"/>
-              </StackPanel>
+                <TextBlock Name="Levels" Grid.Column="1" Margin="7,1,0,0" Foreground="#C1CCDC" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Name="Pin" Grid.Column="2" Margin="3,0,0,0" Style="{StaticResource Icon}" Height="22" Width="23" FontSize="12" Foreground="#8591A5" Content="&#xE734;"/>
+              </Grid>
             </DockPanel>
             <Grid Name="Track" Height="7" Margin="0,6,0,0">
               <Border CornerRadius="4" Background="#303A4B"/>
@@ -224,6 +226,14 @@
             </StackPanel>
             <StackPanel Name="Edit">
               <TextBlock Name="Stats" LineHeight="20" FontSize="13" TextWrapping="Wrap" Foreground="#CED8E8"/>
+              <StackPanel Name="MissingRank" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock Text="Prodigy level" FontWeight="SemiBold"/>
+                <DockPanel Margin="0,5,0,0">
+                  <Button Name="SaveRank" DockPanel.Dock="Right" Background="#2D394D" Margin="8,0,0,0" Padding="10,4" Content="Save level"/>
+                  <TextBox Name="ManualRank" MaxLength="7" Padding="6,4"/>
+                </DockPanel>
+                <TextBlock Name="RankHint" TextWrapping="Wrap" FontSize="12" Foreground="#A7B4C8" Margin="0,4,0,0"/>
+              </StackPanel>
               <Border Height="1" Background="{StaticResource Edge}" Margin="0,12"/>
               <TextBlock Text="Current Prodigy XP" FontWeight="SemiBold"/>
               <TextBox Name="Balance" Margin="0,6,0,0" MaxLength="20"/>

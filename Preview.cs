@@ -58,7 +58,10 @@ namespace GorgonProdigy {
                 Func<int,string> stamp=offset=>now.AddMinutes(offset).ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
                 data.Parse("*** Logged In As Scout. Server Sample.",1,stamp(-40));
                 var names=new[]{"Endurance","First Aid","Priest","Survival Instincts"};
+                data.Player.Report=new Sheet{At=now};
                 for(int j=0;j<names.Length;j++) {
+                    data.Player.Report.Skills[names[j]]=new SheetSkill{Name=names[j],Level=new[]{113,110,110,108}[j]};
+                    data.Player.RecordLevel(names[j],true,new[]{13,18,47,10}[j],stamp(-3));
                     long start=new long[]{141000,175001010,40000312,97000650}[j];
                     long gain=new long[]{1400,63100625,18000625,41020735}[j];
                     data.Parse("[Status] You earned "+start+" Prodigy XP in "+names[j]+".",data.Awards+2,stamp(-26));

@@ -9,6 +9,39 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        static void LevelTests(string root){
+            string folder=Path.Combine(root,"LevelLogs");Directory.CreateDirectory(folder);
+            string file=Path.Combine(folder,"Chat-26-12-05.log");
+            var opt=new Settings {Folder=folder};
+            string json="[JSON:ParagonXP] {\"Skill\":\"FirstAid\", \"XP\": 500, \"OldLevel\": 46, \"NewLevel\": 47}";
+            File.WriteAllText(file,L(Header)+L(json)+X("First Aid",500,true)+L(json.Replace("FirstAid","Werewolf").Replace("47}","0}"))+
+                L("[JSON:EarnedXP] {\"Skill\": \"FirstAid\", \"NewLevel\": 109}")+X("Necromancy",20));
+            var reader=new Reader(opt);reader.Load();var hero=reader.Data.Player;
+            Verify(hero.Levels("First Aid").Text=="109 [47]" && hero.Levels("Lycanthropy").Text=="— [0]" &&
+                !hero.Skills.ContainsKey("Lycanthropy") && reader.Data.Awards==2 && hero.Skills["First Aid"].Total==500,
+                "only Prodigy is bracketed, including zero, and level metadata never creates XP");
+            hero.Report=new Sheet{At=new DateTime(2026,12,5,17,1,2)};
+            hero.Report.Skills["First Aid"]=new SheetSkill{Level=110,BonusLevels=10};
+            Verify(hero.Levels("First Aid").Text=="110 [47]","newer sheet supplies total skill level including bonuses");
+            File.AppendAllText(file,L("[JSON:EarnedXP] {\"Skill\":\"FirstAid\", \"NewLevel\":111}",3)+L(json.Replace("47}","48}"),4));
+            reader.Poll(false);
+            Verify(hero.Levels("First Aid").Text=="111 [48]" && reader.Data.Awards==2,"live level changes without double-counting XP");
+            var necro=hero.Skills["Necromancy"];
+            Verify(hero.Levels("Necromancy").Text=="— [—]","unknown levels are distinct from level zero");
+            necro.SetManualLevel(opt,8);
+            string saved=Path.Combine(root,"ranks.xml");
+            Verify(opt.Save(saved) && !necro.Synced && necro.Current==20,"manual Prodigy level leaves XP untouched");
+            File.AppendAllText(file,X("Necromancy",50,true,5));
+            reader=new Reader(Settings.Read(saved));reader.Load();hero=reader.Data.Player;
+            Verify(hero.Levels("Necromancy").Text=="— [9]" && hero.Levels("Necromancy").Manual,"replay a later token from a saved manual level");
+            File.AppendAllText(file,L(json.Replace("FirstAid","Necromancy"),6)+L("[JSON:ParagonXP] {\"Skill\":\"FirstAid\"}",6));
+            reader.Poll(false);
+            Verify(hero.Levels("Necromancy").Prodigy==47 && !hero.Levels("Necromancy").Manual && hero.Levels("First Aid").Prodigy==48,
+                "reported level replaces manual fallback and malformed records are skipped");
+            File.AppendAllText(file,L(Header.Replace("Tester","Other"),7)+L("[Status] You earned 25 Prodigy XP and reached Prodigy level 2 in First Aid.",8));reader.Poll(false);
+            Verify(reader.Data.Player.Levels("First Aid").Text=="— [2]" && hero.Levels("First Aid").Prodigy==48,
+                "explicit level message and character isolation");
+        }
         static void EffectTests(string root){
             string folder=Path.Combine(root,"Effects");Directory.CreateDirectory(folder);
             string file=Path.Combine(folder,"Chat-26-12-05.log");
@@ -60,7 +93,7 @@ namespace GorgonProdigy {
             string rat="Ratkin Mugger";
             string area=L("******* Entering Area: Statehelm");
             File.WriteAllText(path,L(Header)+area+hit(rat)+X("Priest",70000)+X("Endurance",60)+
-                L("[JSON:ParagonXP] {\"Skill\":\"FirstAid\",\"XP\":70000}")+X("First Aid",70000)+finish(rat)+
+                L("[JSON:ParagonXP] {\"Skill\":\"FirstAid\",\"XP\":70000,\"NewLevel\":17}")+X("First Aid",70000)+finish(rat)+
                 X("Priest",90000)+finish(rat)+X("Priest",85000,true)+finish(rat)+hit("City Slime"));
             var r=new Reader(new Settings {Folder=folder});r.Load();var h=r.Data.Player.Hunt;
             var p=h.Estimate(rat);
@@ -236,6 +269,7 @@ namespace GorgonProdigy {
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
         public static void Main(string[] args) {
+            LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             Test(Path.Combine(args[0],Guid.NewGuid().ToString()));
             if(args.Length<2)return;

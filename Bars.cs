@@ -118,7 +118,6 @@ namespace GorgonProdigy {
                 fill.Width=Math.Min(w,Skill.Current==0?0:Math.Max(1,w*Skill.Current/Skill.Target));
                 left.Visibility=w<266?Visibility.Collapsed:Visibility.Visible;
                 label.Text=w<268?"ETA":"Next token";
-                name.MaxWidth=Math.Max(72,w-(Part<Path>("AutoMark").Visibility==Visibility.Visible?111:95));
             }
             public void ShowPace(){
                 var s=Skill;
@@ -133,7 +132,9 @@ namespace GorgonProdigy {
                 hourly.Foreground=hasRate?accent:dim;
                 Part<Path>("Trend").Stroke=hasRate?accent:faint;
                 eta.Foreground=hasRate?host.win.Foreground:dim;
-                string tooltip=s.Name+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
+                var rank=host.active.Levels(s.Name);
+                string tooltip=s.Name+"  "+rank.Text+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
+                tooltip+="Skill level [Prodigy level]"+(rank.Manual?"   ·   Manually set":rank.Prodigy<0?"   ·   Select to set missing level":"")+"\n";
                 if(s.AtThreshold(host.prefs.ActiveThreshold))tooltip+="At or above the "+host.prefs.ShowAtText+"% auto-show threshold.\n";
                 if(!s.Exact)tooltip+="Log range    "+Num(s.Low)+" – "+Num(s.High)+"\n";
                 tooltip+="This login    +"+Num(s.Session==data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==data.Session?s.LoginTokens:0)+" tokens\n";
@@ -155,6 +156,9 @@ namespace GorgonProdigy {
                 Part<Grid>("Inside").Margin=new Thickness(compact?12:15,0,compact?12:15,0);
                 track.Height=compact?5:7;track.Margin=new Thickness(0,compact?3:6,0,0);
                 name.FontSize=compact?13:14.5;percent.FontSize=compact?13:15;
+                var levels=Part<TextBlock>("Levels");
+                levels.Text=host.active.Levels(s.Name).Text;
+                levels.FontSize=compact?12:13;
                 pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:faint;
                 pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
                 percent.Text=s.PercentText;

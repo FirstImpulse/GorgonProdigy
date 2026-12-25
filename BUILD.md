@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.4
+# Build Gorgon Prodigy 1.5
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 
@@ -7,6 +7,7 @@ From PowerShell in this extracted directory, run ` .\build.ps1 -Test `. The comp
 Use `-LocalLogs` to test the default Project Gorgon directory and render a preview with local data. Those extra checks assume an existing login, Prodigy gains, a matching sheet and Priest history. They read game files without changing them. The source archive contains no user reports or log lines. Do not distribute local preview images if you want to keep your character private.
 
 - Model.cs handles daily files, complete lines, character identities, inferred ranges, manual checkpoints and per-skill rates.
+- Character.Levels combines the most recent regular level from the character report or EarnedXP with the reported ParagonXP NewLevel. The latter is the bracketed Prodigy level. JSON records contribute metadata only. Status messages supply XP once. Manual levels use a separate log position and do not alter XP checkpoints.
 - Sheet.cs reads the active character’s report and checks for a usable Prodigy balance.
 - Overlay.xaml, Bars.cs and App.cs implement the overlay.
 - Hunt.cs matches XP batches and learns per-skill estimates. It keeps up to eight matched kills per enemy, with distinct histories for each character, server and area.
@@ -22,4 +23,4 @@ Manual values attach to the last processed award using daily file and byte posit
 
 The rolling rate sums the current login’s awards in the interval (now − window, now]. For a shorter login, or for the Login setting, it uses all gains since login and divides by elapsed login time with a floor of one second. Token ETA uses the unrounded rate. The app refreshes estimates when the log changes and once per second while idle. Both the XP rate and the ETA are suppressed after logout. The existing preferences file accepts the new RateMinutes field, with zero representing Login.
 
-Auto-show defaults to 90 percent for new and upgraded installations. Settings store the percentage in tenths. The comparison uses integer multiplication on the XP balance and target so a displayed percentage cannot trigger the threshold early. ThresholdList keeps new matches first and merges them with the selected view without changing stars or the count of recent skills. The threshold tab uses only the matched list. The build produces GorgonProdigy.exe, distributed as GorgonProdigy-v1.4.exe so it can coexist with the older file.
+Auto-show defaults to 90 percent for new and upgraded installations. Settings store the percentage in tenths. The comparison uses integer multiplication on the XP balance and target so a displayed percentage cannot trigger the threshold early. ThresholdList keeps new matches first and merges them with the selected view without changing stars or the count of recent skills. The threshold tab uses only the matched list. The build produces GorgonProdigy.exe, distributed as GorgonProdigy-v1.5.exe so it can coexist with the older file.

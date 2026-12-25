@@ -78,10 +78,12 @@ namespace GorgonProdigy {
         }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
-            File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+line("[Status] You earned 200001 Prodigy XP in Priest.")+line("[Status] You earned 301 Prodigy XP in Endurance."));
+            File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
+                line("[JSON:ParagonXP] {\"Skill\":\"Priest\", \"XP\":200001, \"OldLevel\":46, \"NewLevel\":46}")+
+                line("[Status] You earned 200001 Prodigy XP in Priest.")+line("[Status] You earned 301 Prodigy XP in Endurance."));
             string reports=Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(file)),"Reports");
             Directory.CreateDirectory(reports);
-            File.WriteAllText(Path.Combine(reports,"Character_Test_Local.json"),"{'Report':'CharacterSheet','Character':'Test','ServerName':'Local','Timestamp':'2026-12-24 19:00:00Z','Skills':{'FireMagic':{'Level':107,'BonusLevels':7,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1}}}".Replace('\'','"'));
+            File.WriteAllText(Path.Combine(reports,"Character_Test_Local.json"),"{'Report':'CharacterSheet','Character':'Test','ServerName':'Local','Timestamp':'2026-12-24 19:00:00Z','Skills':{'Priest':{'Level':110,'BonusLevels':10},'Endurance':{'Level':113,'BonusLevels':13},'FireMagic':{'Level':107,'BonusLevels':7,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1}}}".Replace('\'','"'));
             win.Left=-12000;win.Top=-12000;win.ShowActivated=false;win.ShowInTaskbar=false;win.Opacity=0;win.Topmost=false;
             var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(110)};
             var time=Stopwatch.StartNew();
@@ -93,6 +95,13 @@ namespace GorgonProdigy {
                     win.UpdateLayout();
                     if(phase==0) {
                         Pass(feed.Data.Awards==2 && bars.Count==2 && win.ActualWidth>320 && win.ActualHeight>185,"native window and initial multi-skill load");
+                        Pass(((TextBlock)bars[1].Row.FindName("Levels")).Text=="110 [46]","standard row shows current level and bracketed Prodigy level");
+                        OpenSkill(active.Skills["Endurance"]);win.Opacity=0;win.UpdateLayout();
+                        Console.WriteLine("Endurance "+active.Levels("Endurance").Text+" / "+El("MissingRank").Visibility+" in "+El("Edit").Visibility);
+                        Pass(El("MissingRank").IsVisible,"missing level opens independent manual entry");
+                        Box("ManualRank").Text="13";Press("SaveRank");win.Opacity=0;
+                        Pass(page==0 && ((TextBlock)bars[0].Row.FindName("Levels")).Text=="113 [13]" &&
+                            active.Skills["Endurance"].Current==301 && !active.Skills["Endurance"].Synced,"manual level appears without recalibrating XP");
                         var first=bars[0].Row;
                         var rate=(TextBlock)first.FindName("Hourly");
                         var eta=(TextBlock)first.FindName("Eta");
@@ -108,7 +117,8 @@ namespace GorgonProdigy {
                         bool handled=false;
                         Hook(handle,0x312,new IntPtr(keyId),IntPtr.Zero,ref handled);
                         Pass(!locked && (GetStyle(handle,-20)&0x20)==0 && handled,"unlock by hotkey message");hotkey=real;
-                        double h=win.ActualHeight;Press("Compact");Pass(prefs.Compact && El("Footer").Visibility==Visibility.Collapsed,"compact mode");Press("Compact");
+                        double h=win.ActualHeight;Press("Compact");Pass(prefs.Compact && El("Footer").Visibility==Visibility.Collapsed &&
+                            ((TextBlock)bars[1].Row.FindName("Levels")).Text=="110 [46]","compact mode preserves level pair");Press("Compact");
                         Press("All");
                         var button=(Button)bars[1].Row.FindName("Pin");
                         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -118,12 +128,14 @@ namespace GorgonProdigy {
                         Pass(page==1 && El("Validation").Visibility==Visibility.Visible,"reject out-of-range sync");
                         Box("Balance").Text="249,999,986";Press("Sync");win.Opacity=0;
                         Pass(s.Synced && s.Current==249999986 && page==0,"accept current XP");
-                        File.AppendAllText(file,line("[Status] You earned 24 Prodigy XP in Priest and gained a Prodigy Token."));
+                        File.AppendAllText(file,line("[JSON:ParagonXP] {\"Skill\":\"Priest\", \"XP\":24, \"OldLevel\":46, \"NewLevel\":47}")+
+                            line("[Status] You earned 24 Prodigy XP in Priest and gained a Prodigy Token."));
                         phase++;return;
                     }
                     if(phase==1){
                         if(feed.Data.Awards<3)return;
                         Pass(bars.Count==1 && bars[0].Skill.Current==10 && bars[0].Skill.Synced,"live tail and token rollover");
+                        Pass(((TextBlock)bars[0].Row.FindName("Levels")).Text=="110 [47]","live token changes the bracketed number once");
                         Press("Gear");win.Opacity=0;
                         Press("Rate60");Press("Cancel");win.Opacity=0;
                         Pass(prefs.RateMinutes==15,"cancel leaves rate window unchanged");

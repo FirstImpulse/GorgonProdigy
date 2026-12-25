@@ -1,6 +1,6 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.9 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.9/GorgonProdigy-v1.9.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.9)
+[**Download Gorgon Prodigy v1.10 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.10)
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several skills at once, see how close each one is to a Prodigy token, and check when to use another combat ability.
 
@@ -13,15 +13,15 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several s
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download the public release above or [build v1.10 from this source](BUILD.md). Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.10.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. If a skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
-The tracker checks GitHub for a newer stable release at startup. In v1.9, **Download** opens the EXE in your browser. Close the old tracker and run the new file once to switch to v1.10.
+The tracker checks GitHub for a newer stable release at startup. If you’re using v1.9, **Download** opens the EXE in your browser. Close the old tracker and run v1.10 once to enable one-click updates.
 
-Starting with v1.10, choose **Download & restart** to verify the new EXE, replace the current file and reopen the tracker. The filename stays the same so your shortcuts keep working. Keep the EXE in a folder you can write to. **Later** dismisses the notice until your next launch.
+Starting with v1.10, choose **Download & restart** to verify the new EXE, replace the current file and reopen the tracker. The filename stays the same so your shortcuts keep working. **Later** dismisses the notice until your next launch.
 
 Open **Settings** to see the installed version, check manually, or turn off startup checks. Tracking works offline.
 

@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.8.0.0")]
-[assembly:AssemblyFileVersion("1.8.0.0")]
+[assembly:AssemblyVersion("1.9.0.0")]
+[assembly:AssemblyFileVersion("1.9.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -51,6 +51,7 @@ namespace GorgonProdigy {
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
             SetupTargets();
             SetupBuffs();
+            SetupUpdates();
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
@@ -154,7 +155,7 @@ namespace GorgonProdigy {
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             double row=BarHeight;
-            double space=available-130-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            double space=available-130-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
             El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;
             El("ColumnHeading").Height=prefs.Compact?30:36;
@@ -227,6 +228,7 @@ namespace GorgonProdigy {
             ShowThresholdHelp();
             F<CheckBox>("Always").IsChecked=prefs.OnTop;
             F<CheckBox>("ShowCombat").IsChecked=prefs.ShowCombatClock;
+            F<CheckBox>("AutoUpdateCheck").IsChecked=prefs.CheckUpdatesAtStartup;
             F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
             F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
             foreach(string k in new[]{"Scale","Alpha","Limit","Rows"})Tx(k+"Val").Text=(int)F<Slider>(k).Value+((k=="Alpha"||k=="Scale")?"%":"");
@@ -267,6 +269,7 @@ namespace GorgonProdigy {
             }
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
             prefs.ShowCombatClock=F<CheckBox>("ShowCombat").IsChecked==true;
+            prefs.CheckUpdatesAtStartup=F<CheckBox>("AutoUpdateCheck").IsChecked==true;
             prefs.AutoShow=auto;prefs.ShowAtTenths=threshold;
             if(!auto)prefs.ThresholdViews.Clear();
             prefs.RateMinutes=chosenPeriod;
@@ -417,7 +420,7 @@ namespace GorgonProdigy {
         }
         public Window Start(){
             ticker.Start();
-            win.Loaded+=delegate{Load();KeepOnScreen();};
+            win.Loaded+=delegate{Load();KeepOnScreen();if(!testing)CheckOnStartup();};
             return win;
         }
     }

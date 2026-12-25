@@ -70,6 +70,11 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.10','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.10.exe','state':'uploaded','size':530000,
+                'browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe'}]}".Replace('\'','"'),ReleaseInfo.Installed);
+            DisplayRelease(example);Shot(dir,"UpdateAvailable");
+            OpenOptions();Shot(dir,"UpdateSettings");Back();
+            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.9\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
             EnsureCombat();
             var clock=new CombatClock();
             long t=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;

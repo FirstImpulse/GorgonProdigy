@@ -1,8 +1,20 @@
-# Gorgon Prodigy 1.8
+# Gorgon Prodigy 1.9
 
-Run **GorgonProdigy-v1.8.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.9.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.8. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.9. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Getting updates
+
+Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
+
+1. Choose **Download** to open the EXE download in your default browser. If the release has no matching EXE, choose **View release** to see the available files.
+2. When the download finishes, close the old tracker and run the new EXE. Use the new file for future launches and update any shortcuts that point to the old one.
+3. Choose **Later** to dismiss the notice for this session. You can still download the update or read the release notes from **Settings**.
+
+**Settings → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
+
+The check requests public release information from GitHub and identifies the app by name and version. Game logs, screenshots, character details and settings stay on your PC. The tracker never runs a downloaded file or replaces itself.
 
 ## Combat XP window
 
@@ -110,7 +122,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Double-click the title or use the chevron | Switch between compact and detailed bars |
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
 | Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
-| Gear | Show the Combat XP window or configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
+| Gear | Check for updates, show the Combat XP window or configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Escape or back arrow | Leave settings or skill details without applying edits |
 

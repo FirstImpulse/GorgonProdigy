@@ -26,6 +26,7 @@ namespace GorgonProdigy {
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
         public bool ShowCombatClock=true;
+        public bool CheckUpdatesAtStartup=true;
         public double CombatLeft=double.NaN,CombatTop=double.NaN;
         public bool AutoShow=true;
         public bool TargetEnabled;

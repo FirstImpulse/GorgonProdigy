@@ -9,6 +9,41 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        internal static void UpdateTests(string dir){
+            Directory.CreateDirectory(dir);
+            string json=@"{'tag_name':'v1.10','draft':false,'prerelease':false,'assets':[
+                {'name':'Notes.txt','size':23,'state':'uploaded'},
+                {'name':'GorgonProdigy-v1.10.exe','size':500000,'state':'uploaded',
+                'browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe'}]}".Replace('\'','"');
+            var current=new Version(1,9,0,0);
+            Func<string,ReleaseInfo> read=body=>ReleaseInfo.Parse(body,current);
+            var newer=read(json);
+            Verify(newer.Newer && newer.Download=="https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe" &&
+                newer.Page=="https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.10","v1.10 compares numerically after v1.9 and selects its uploaded Windows asset");
+            Verify(!read(json.Replace("1.10","1.9")).Newer && !read(json.Replace("1.10","1.9.0")).Newer &&
+                !read(json.Replace("1.10","1.8")).Newer,"equal, padded and older releases trigger no notice");
+            Verify(read(json.Replace("1.10","1.9.1")).Newer && read(json.Replace("1.10","1.9.0.1")).Newer &&
+                ReleaseInfo.Label(new Version(1,9,1,0))=="v1.9.1","patch and revision releases are recognized");
+            Verify(read(json.Replace("\"draft\":false","\"draft\":true"))==null &&
+                read(json.Replace("\"prerelease\":false","\"prerelease\":true"))==null &&
+                read(json.Replace("1.10","1.10-beta.1"))==null,"skip drafts, prereleases and beta tags");
+            Verify(read("not json")==null && read("{}")==null && read(null)==null && read(new string('a',ReleaseInfo.Limit+1))==null &&
+                read(json.Replace("v1.10","v1.10/../../other"))==null,"partial, oversized or invalid release data cannot create a download");
+            Verify(read(json.Replace("uploaded","new")).Download==null && read(json.Replace("500000","0")).Download==null &&
+                read(json.Replace("GorgonProdigy-v1.10.exe","GorgonProdigy-v1.8.exe")).Download==null &&
+                read(json.Replace("GorgonProdigy-v1.10.exe","GorgonProdigy.exe")).Download!=null,
+                "require a complete, nonempty executable with the correct name");
+            foreach(string bad in new[]{"http://github.com/","https://github.com.example/","https://github.com/OtherProject/","file:///"})
+                Verify(read(json.Replace("https://github.com/",bad)).Download==null,"reject an untrusted asset location "+bad);
+            var page=read("{\"tag_name\":\"v2.0\",\"draft\":false,\"prerelease\":false,\"assets\":[]}");
+            Verify(page.Newer && page.Download==null && page.Page.EndsWith("/tag/v2.0"),"release without a Windows asset offers only the official page");
+            string file=Path.Combine(dir,"prefs.xml");
+            File.WriteAllText(file,"<Settings><Scale>95</Scale></Settings>");
+            var prefs=Settings.Read(file);
+            Verify(prefs.Scale==95 && prefs.CheckUpdatesAtStartup,"existing settings enable startup checks by default");
+            prefs.CheckUpdatesAtStartup=false;
+            Verify(prefs.Save(file) && !Settings.Read(file).CheckUpdatesAtStartup,"disabling startup checks persists");
+        }
         static void CombatTests(string root){
             var opt=new Settings();
             var ledger=new Ledger(opt);
@@ -415,6 +450,7 @@ namespace GorgonProdigy {
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
         public static void Main(string[] args) {
+            UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Diagnostics;
+using System.Threading.Tasks;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
@@ -136,6 +137,12 @@ namespace GorgonProdigy {
             var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(110)};
             var time=Stopwatch.StartNew();
             int phase=0;
+            int checks=0;
+            string opened=null;
+            var testRelease=ReleaseInfo.Parse(@"{'tag_name':'v2.5','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v2.5.exe',
+                'size':1024,'state':'uploaded','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace('\'','"'),ReleaseInfo.Installed);
+            launchBrowser=url=>opened=url;
+            queryRelease=()=>{checks++;return Task.FromResult(testRelease);};
             timer.Tick+=delegate{
                 try {
                     if(time.Elapsed.TotalSeconds>14)throw new Exception("Dispatcher timeout phase "+phase);
@@ -258,6 +265,44 @@ namespace GorgonProdigy {
                         Pass(mode==1 && bars.Count==3 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
                         VerifyCombat();
                         VerifyFloatingTarget();
+                        Press("Gear");win.Opacity=0;F<CheckBox>("AutoUpdateCheck").IsChecked=false;Press("Save");win.Opacity=0;
+                        CheckOnStartup();
+                        Pass(!checking && checks==0 && !prefs.CheckUpdatesAtStartup,"opt-out prevents startup checks");
+                        Press("Gear");win.Opacity=0;F<CheckBox>("AutoUpdateCheck").IsChecked=true;Press("Save");win.Opacity=0;
+                        CheckOnStartup();CheckOnStartup();
+                        Pass(checking && !Btn("CheckNow").IsEnabled && opened==null,"startup returns while the request runs without opening a browser");
+                        phase++;return;
+                    }
+                    if(phase==7){
+                        if(checking)return;
+                        Pass(checks==1 && El("UpdateBanner").IsVisible && Tx("UpdateTitle").Text=="v2.5 available" && opened==null,
+                            "one startup request displays a nonmodal update banner");
+                        Press("UpdateLater");Refresh();CheckOnStartup();
+                        Pass(!El("UpdateBanner").IsVisible && !checking && opened==null,"Later dismisses the notice for this launch");
+                        Press("Gear");win.Opacity=0;
+                        Pass(El("GetRelease").IsVisible && Tx("InstalledVersion").Text=="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed),
+                            "settings retain the installed version and dismissed download");
+                        Press("ReleasePage");Pass(opened==testRelease.Page,"release notes target the matching GitHub tag");
+                        Press("GetRelease");Pass(opened==testRelease.Download,"settings open the matching EXE URL on user request");
+                        opened=null;Press("CheckNow");phase++;return;
+                    }
+                    if(phase==8){
+                        if(checking)return;
+                        Press("Cancel");win.Opacity=0;
+                        Pass(checks==2 && El("UpdateBanner").IsVisible,"manual check can bring back a dismissed notice");
+                        Press("UpdateNow");
+                        Pass(opened==testRelease.Download && !El("UpdateBanner").IsVisible,"download button hands the address to the browser and clears the notice");
+                        opened=null;
+                        DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.0\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
+                        Pass(!El("UpdateBanner").IsVisible && El("GetRelease").Visibility==Visibility.Collapsed,"older releases never show a download");
+                        queryRelease=()=>{throw new IOException("offline");};
+                        Press("Gear");win.Opacity=0;Press("CheckNow");phase++;return;
+                    }
+                    if(phase==9){
+                        if(checking)return;
+                        Pass(Tx("UpdateStatus").Text.Contains("Couldn’t") && Btn("CheckNow").IsEnabled && opened==null,"offline checks offer retry and never open a browser");
+                        Press("Cancel");win.Opacity=0;
+                        Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);
                     }

@@ -1,8 +1,21 @@
-# Gorgon Prodigy 1.2
+# Gorgon Prodigy 1.3
 
-Run **GorgonProdigy-v1.2.exe** on 64-bit Windows with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode if the game covers the overlay.
+Run **GorgonProdigy-v1.3.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.2. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.3. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Follow a selected enemy
+
+1. Select an enemy in the game. Keep the game visible and open the **crosshair** in the tracker's title bar. If the tracker is locked, unlock it first with **Ctrl + Alt + P**.
+2. Select **Mark enemy name** and drag a box around the name on the fixed target health panel. Use the name in the HUD, away from the moving name over the creature. Include room for longer names and keep health numbers, buff icons and other labels outside the box. **Esc** cancels.
+3. Marking the box enables the display and saves its location. Choose **Done** and return focus to the game. Select a familiar enemy to see the estimate. Choose **Move display** and click where its upper-left corner should go if the default position covers your HUD. The panel lets clicks pass through to the game.
+4. To stop, open the crosshair and uncheck **Show floating target XP**. **Clear name area** forgets the box. With the display enabled and no area marked, the panel follows your last direct hit for up to five seconds. **Show preview** uses a recent enemy to test placement.
+
+**Before the kill**, the tracker shows per-skill medians from up to eight previous matched kills of the same enemy by this character. It prefers kills in the current area and falls back to all areas if needed. Each skill uses the kills where it earned XP. These are historical examples. Different active skills, groups and buffs can change your actual rewards. An unfamiliar enemy needs a matching direct kill before an estimate is available.
+
+**After the kill**, green values show the XP amounts logged per skill for seven seconds. The previous kill can appear under a newly selected enemy. Regular combat XP is labeled separately and never goes into your Prodigy bars. The award lines omit the enemy ID, so attribution uses nearby XP messages from the same second as your direct fatal hit. A missing or ambiguous match can show **Unmatched**. Party kills, pets and indirect damage may lack a named finishing hit and produce no award card. Their logged Prodigy gains still count toward the tracker.
+
+**If the name is missing or incorrect**, make sure the game is in front, the tracker is not minimized and the name area is unobstructed. Mark it again after moving the HUD or changing scale. The name reader uses Windows OCR locally on the selected rectangle. It can misread stylized text. Check that English OCR is installed in Windows language settings. The tracker saves your rectangle coordinates and does not save or upload screenshots. The floating display is off until you enable it.
 
 ## Automatically show skills near a token
 
@@ -51,6 +64,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Drag its left or right edge | Change the width |
 | Double-click the title or use the chevron | Switch between compact and detailed bars |
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
+| Crosshair | Set up the selected enemy reader and position the floating XP panel |
 | Gear | Set opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Escape or back arrow | Leave settings or skill details without applying edits |
@@ -64,3 +78,5 @@ The app reads the game’s English daily Chat-YY-MM-DD.log files under `%USERPRO
 If the tracker is empty, enable chat logging and XP status messages, check the log folder in Settings and log in again. For sheet updates, enable automatic character reports on area changes in the game's VIP settings. The app reads complete lines after the game writes them to disk. The green dot indicates that a login was found without a later logout. It can remain green after a game crash.
 
 Keep your daily logs for automatic catch-up after restarting. If you delete or replace logs, play on another computer, or miss awards while logging is disabled, check each bar in the game and sync again. If a token conflicts with a synced balance, the tracker returns to an estimate for that skill.
+
+Some portions copyright 2026 Elder Game, LLC. This unofficial tracker is independent of the game client.

@@ -21,6 +21,10 @@ namespace GorgonProdigy {
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
         public bool AutoShow=true;
+        public bool TargetEnabled;
+        public int NameX,NameY,NameW,NameH,GameW,GameH;
+        public int CardX=-1,CardY=-1;
+        public bool HasNameArea {get{return GameW>0 && GameH>0 && NameX>=0 && NameY>=0 && NameW>=24 && NameH>=8 && NameW<=1200 && NameH<=220 && NameX+NameW<=GameW && NameY+NameH<=GameH;}}
         public int ShowAtTenths=900;
         public List<string> ThresholdViews=new List<string>();
         public string ShowAtText {get{return (ShowAtTenths/10m).ToString("0.#",CultureInfo.InvariantCulture);}}
@@ -196,6 +200,7 @@ namespace GorgonProdigy {
 
     public sealed class Character {
         public string Name,Server,Key;
+        public readonly Hunt Hunt=new Hunt();
         public Sheet Report;
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
         public Character(string player,string server) {Name=player;Server=server;Key=player+" @ "+server;}
@@ -235,13 +240,20 @@ namespace GorgonProdigy {
         public bool Online;
         public int Version, Session, Awards;
         public long LoginSecond;
+        public byte[] CombatPrefix;
         public readonly Settings Options;
         static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
         static readonly Regex Award=new Regex(@"^\[Status\] You earned ([0-9,]+) Prodigy XP (?:and reached (?:Prodigy )?level [\d,]+ )?in (.+?)( and gained a Prodigy Token)?[.!]$",RegexOptions.Compiled);
         public Ledger(Settings options) {Options=options;}
         public void Parse(string body, long id,string stamp) {
             if(body[0]=='*') {
-                if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {Online=false;Version++;return;}
+                if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
+                    if(Player!=null)Player.Hunt.Reset("");
+                    Online=false;Version++;return;
+                }
+                const string area="Entering Area: ";
+                int idx=body.IndexOf(area,StringComparison.Ordinal);
+                if(idx>=0 && Player!=null && Online) {Player.Hunt.Reset(body.Substring(idx+area.Length).Trim());return;}
                 var l=Login.Match(body);
                 if(!l.Success)return;
                 var ch=new Character(l.Groups[1].Value,l.Groups[2].Value);
@@ -250,14 +262,27 @@ namespace GorgonProdigy {
                     foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && s.Anchor==0 && s.SyncTicks>0))
                         ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
                 }
+                Player.Hunt.Reset("");
+                CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
                 Session++;Online=true;Version++;return;
             }
             if(!Online || Player==null)return;
+            if(body.StartsWith("[Combat] ",StringComparison.Ordinal)) {
+                string prefix="[Combat] "+Player.Name+": ";
+                if(body.StartsWith(prefix,StringComparison.Ordinal))Player.Hunt.Combat(body.Substring(prefix.Length),stamp);
+                else Player.Hunt.Break();
+                return;
+            }
+            if(body.IndexOf(" Prodigy XP ",StringComparison.Ordinal)<0) {
+                Player.Hunt.OrdinaryAward(body,stamp);
+                return;
+            }
             var m=Award.Match(body);
             long xp;
             if(!m.Success || !long.TryParse(m.Groups[1].Value.Replace(",",""),out xp) || xp<=0 || xp>10000000000L)return;
             string name=m.Groups[2].Value;
+            Player.Hunt.Collect(name,xp,true,stamp);
             Skill skill;
             if(!Player.Skills.TryGetValue(name,out skill)) {
                 Player.Skills[name]=skill=new Skill(name,Player.Key,Options);
@@ -341,6 +366,17 @@ namespace GorgonProdigy {
             int p=offset+18;
             while(p<last && (src[p]==9||src[p]==32))p++;
             if(p==last)return;
+            if(src[p]=='[' && last-p>9 && src[p+1]=='C' && src[p+2]=='o' && src[p+3]=='m' && src[p+4]=='b' &&
+                src[p+5]=='a' && src[p+6]=='t' && src[p+7]==']') {
+                if(!Data.Online || Data.Player==null)return;
+                var hunt=Data.Player.Hunt;
+                var prefix=Data.CombatPrefix;
+                int body=p+prefix.Length;
+                if(body>=last || Array.IndexOf(src,(byte)'#',body,last-body)<0) {hunt.Break();return;}
+                for(int j=0;j<prefix.Length;j++)if(src[p+j]!=prefix[j]){hunt.Break();return;}
+                hunt.Combat(Encoding.UTF8.GetString(src,body,last-body),Encoding.ASCII.GetString(src,offset,17));
+                return;
+            }
             if(src[p]!='*') {
                 if(last-p<Start.Length+16)return;
                 for(int j=0;j<Start.Length;j++) if(src[p+j]!=Start[j])return;

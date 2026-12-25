@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.2.0.0")]
-[assembly:AssemblyFileVersion("1.2.0.0")]
+[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyFileVersion("1.3.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -49,6 +49,7 @@ namespace GorgonProdigy {
             prefs=settings;testing=test;
             using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Overlay.xaml"))win=(Window)XamlReader.Load(stream);
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
+            SetupTargets();
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
@@ -96,7 +97,7 @@ namespace GorgonProdigy {
                 hotkey=RegisterHotKey(handle,keyId,0x4003,0x50);
                 Refresh();
             };
-            win.Closed+=delegate{closed=true;ticker.Stop();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
+            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
             Layout();
@@ -104,7 +105,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();};
+            ticker.Tick+=delegate{Tick();TickTarget();};
         }
         void Compact() {
             if(page!=0||locked)return;
@@ -142,6 +143,8 @@ namespace GorgonProdigy {
         void Layout() {
             double scale=prefs.Scale/100.0;
             var frame=El("Frame");frame.Width=prefs.Width;
+            El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
+            Tx("TitleText").FontSize=prefs.Width<352?15:17;
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
@@ -177,6 +180,7 @@ namespace GorgonProdigy {
         void Panel(int index){
             page=index;
             Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
+            Vis("TargetOptions",index==4);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
             win.Opacity=index==0?prefs.Alpha/100.0:1;

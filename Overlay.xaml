@@ -110,6 +110,9 @@
         <Border Name="Drag" CornerRadius="11,11,0,0" Background="#1B2230" Padding="14,0,9,0" Height="46">
           <DockPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+              <Button Name="TargetButton" Style="{StaticResource Icon}" ToolTip="Target XP — select the enemy name area" AutomationProperties.Name="Target XP">
+                <Path Data="M8,2 A6,6 0 1 1 7.99,2 M8,0 V4 M8,12 V16 M0,8 H4 M12,8 H16 M9.25,8 A1.25,1.25 0 1 1 9.24,7.99" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              </Button>
               <Button Name="Compact" Style="{StaticResource Icon}" Content="&#xE73F;" ToolTip="Compact view"/>
               <Button Name="Lock" Style="{StaticResource Icon}" Content="&#xE785;" ToolTip="Click through to the game  ·  Ctrl + Alt + P"/>
               <Button Name="Gear" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings"/>
@@ -161,6 +164,28 @@
               <Button Name="Back" Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="Back to tracker" Margin="-5,0,6,0"/>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
             </DockPanel>
+            <StackPanel Name="TargetOptions">
+              <CheckBox Name="TargetOn" Foreground="#EEF1F7" Content="Show floating target XP" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <TextBlock Text="Select an enemy in Project Gorgon. Mark the fixed name above its target health bar, leaving room for longer names." TextWrapping="Wrap" LineHeight="19" Foreground="#CBD7E6"/>
+              <Border Background="#10151F" CornerRadius="7" Margin="0,12,0,12" Padding="12">
+                <StackPanel>
+                  <TextBlock Name="RegionInfo" Text="No name area selected" FontWeight="SemiBold"/>
+                  <TextBlock Name="VisionStatus" FontSize="12" Margin="0,4,0,10" Foreground="#ADBCD1" TextWrapping="Wrap"/>
+                  <Button Name="MarkRegion" Style="{StaticResource Action}" Content="Mark enemy name"/>
+                </StackPanel>
+              </Border>
+              <UniformGrid Columns="2">
+                <Button Name="PlaceCard" Content="Move display" Background="#283346" Margin="0,0,4,0" Padding="7"/>
+                <Button Name="PreviewCard" Content="Show preview" Background="#283346" Margin="4,0,0,0" Padding="7"/>
+              </UniformGrid>
+              <TextBlock Name="TargetMessage" Foreground="#F2CB85" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,3"/>
+              <TextBlock Text="Estimates use up to eight previous kills per enemy, preferring the current area. Logged XP appears for seven seconds after a direct kill." TextWrapping="Wrap" LineHeight="18" FontSize="12.5" Foreground="#BECCDD"/>
+              <TextBlock Text="Windows reads only the marked area while the game is in front. Images stay in memory. Without a marked area, the display follows your last hit." Margin="0,9,0,0" TextWrapping="Wrap" LineHeight="18" FontSize="12" Foreground="#A7B4C8"/>
+              <DockPanel Margin="0,13,0,0">
+                <Button Name="TargetDone" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Done"/>
+                <Button Name="ForgetRegion" Content="Clear name area" HorizontalAlignment="Left"/>
+              </DockPanel>
+            </StackPanel>
             <StackPanel Name="Picker">
               <TextBlock Name="ReportInfo" TextWrapping="Wrap" Foreground="#A9B8CD" LineHeight="18" Margin="0,0,0,9"/>
               <StackPanel Name="Candidates"/>

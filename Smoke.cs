@@ -3,12 +3,51 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Diagnostics;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
         void Press(string name){Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();}
+        void VerifyFloatingTarget(){
+            Press("TargetButton");win.Opacity=0;
+            Pass(page==4 && !prefs.TargetEnabled && !prefs.HasNameArea && El("TargetOptions").IsVisible,"opt-in target setup from crosshair");
+            Press("TargetDone");win.Opacity=0;
+            var rect=new System.Drawing.Rectangle(55,40,1920,1080);
+            var cfg=new Settings{GameW=1280,GameH=720,NameX=400,NameY=100,NameW=200,NameH=20};
+            var region=GameHud.Region(cfg,rect);
+            Pass(region.X==655 && region.Y==190 && region.Width==300 && region.Height==30,"target crop follows game movement and resolution changes");
+            cfg.NameH=1000;Pass(GameHud.Region(cfg,rect).IsEmpty && GameHud.Capture(IntPtr.Zero,region)==null,"reject oversized and non-game captures");
+            var book=new Hunt();book.Reset("Statehelm");
+            string stamp=DateTime.Now.ToString("yy-MM-dd HH:mm:ss");
+            foreach(string name in new[]{"Ratkin Mugger","Feverish Bloodscum","City Slime","Grimalkin"}){
+                book.Collect("Priest",812344,true,stamp);
+                book.Combat("Spell on "+name+" #305! Dmg: 999 health. (FATALITY!)",stamp);
+                using(var bitmap=new System.Drawing.Bitmap(340,38))
+                using(var graphics=System.Drawing.Graphics.FromImage(bitmap))
+                using(var font=new System.Drawing.Font("Georgia",14,System.Drawing.FontStyle.Bold)){
+                    graphics.Clear(System.Drawing.Color.FromArgb(28,24,17));
+                    graphics.DrawString(name,font,name=="City Slime"?System.Drawing.Brushes.Red:System.Drawing.Brushes.Wheat,11,6);
+                    var lines=System.Threading.Tasks.Task.Run(()=>vision.Read(bitmap,false)).GetAwaiter().GetResult();
+                    Recognized(book,lines);
+                    Pass(selection==name && book.Estimate(selection).Gains.Single().XP==812344,"local OCR, name match and XP prediction for "+name);
+                }
+            }
+            Recognized(book,new string[0]);Recognized(book,new string[0]);
+            Pass(selection==null,"clear a lost target");
+            EnsureCard();DrawCard(book.Estimate("City Slime"),"SELECTED TARGET",book.LastKill);
+            floatWin.Left=-12000;floatWin.Top=-12000;floatWin.Opacity=0;
+            floatWin.Show();floatWin.UpdateLayout();
+            var windowHandle=new WindowInteropHelper(floatWin).Handle;
+            int flags=GetStyle(windowHandle,-20);
+            Pass(floatWin.ActualWidth>=290 && floatWin.ActualHeight>180 && !floatWin.IsActive && (flags&0x08000020)==0x08000020,
+                "floating target window has a size, stays unfocused and passes mouse clicks");
+            var point=CardPosition(rect,region,292,320);
+            var frame=new System.Drawing.Rectangle(point.X,point.Y,292,320);
+            Pass(!region.IntersectsWith(frame) && rect.Contains(frame),"display is outside the name reader and inside the game");
+            floatWin.Hide();ResetSight();
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+line("[Status] You earned 200001 Prodigy XP in Priest.")+line("[Status] You earned 301 Prodigy XP in Endurance."));
@@ -115,6 +154,7 @@ namespace GorgonProdigy {
                         Pass(bars.Count==0 && active.Skills["Endurance"].Current==1 && mode==3,"automatic removal after rollover in compact mode");
                         Press("Gear");win.Opacity=0;F<CheckBox>("AutoShow").IsChecked=false;Press("Save");win.Opacity=0;
                         Pass(mode==1 && bars.Count==2 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
+                        VerifyFloatingTarget();
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);
                     }

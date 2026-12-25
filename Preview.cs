@@ -38,6 +38,9 @@ namespace GorgonProdigy {
         }
         void Shot(string dir,string name) {
             var root=El("Frame");
+            SaveUI(root,dir,name);
+        }
+        void SaveUI(FrameworkElement root,string dir,string name) {
             for(int j=0;j<3;j++) {
                 root.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
                 root.Arrange(new Rect(root.DesiredSize));root.UpdateLayout();
@@ -64,6 +67,17 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            OpenTargets();Shot(dir,"TargetSetup");Back();
+            EnsureCard();
+            var book=active.Hunt;
+            var estimate=book.Estimate("Ratkin Mugger");
+            var latest=book.LastKill;
+            if(estimate.Samples==0)estimate=new Prediction{Name="Forest Sentinel",Area="Meadow",Samples=6,
+                Gains=new System.Collections.Generic.List<Reward>{new Reward("Priest",347117,true),new Reward("Endurance",125,true)}};
+            if(latest==null)latest=new Kill{Enemy="Forest Sentinel",Gains=new System.Collections.Generic.List<Reward>{new Reward("Priest",371000,true),new Reward("Endurance",78,true)}};
+            DrawCard(estimate,"SELECTED TARGET",null);SaveUI(floatFrame,dir,"TargetEstimate");
+            DrawCard(null,"",latest);SaveUI(floatFrame,dir,"TargetAward");
+            DrawCard(estimate,"SELECTED TARGET",latest);SaveUI(floatFrame,dir,"TargetXP");
             Choose(3);Shot(dir,"threshold");Choose(0);
             OpenSkill(active.Skills.Values.First(s=>s.Name=="Priest"));Shot(dir,"edit");Back();
             OpenOptions();Shot(dir,"settings");Back();

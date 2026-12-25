@@ -1,0 +1,341 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Globalization;
+using PixelRect=System.Drawing.Rectangle;
+using PixelPoint=System.Drawing.Point;
+using Forms=System.Windows.Forms;
+using Cross=System.Windows.Shapes.Path;
+namespace GorgonProdigy {
+    public sealed partial class Overlay {
+        Window floatWin;
+        Border floatFrame;
+        StackPanel floatBody;
+        string floatKey;
+        NameReader vision=new NameReader();
+        Hunt visionBook;
+        string selection,candidate,statusText;
+        int misses,visionPass,scanGeneration;
+        bool scanning,choosing,editingOptions;
+        DateTime previewUntil=DateTime.MinValue,readRetry=DateTime.MinValue;
+        string lastArea;
+        const int AwardSeconds=7;
+        void SetupTargets(){
+            On("TargetButton",()=>{if(page==4)Back();else OpenTargets();});
+            On("TargetDone",Back);
+            On("MarkRegion",()=>SelectOnGame(false));
+            On("PlaceCard",()=>SelectOnGame(true));
+            On("PreviewCard",()=>{
+                if(GameHud.Bounds(GameHud.Window).IsEmpty){Tx("TargetMessage").Text="Open Project Gorgon in a window or borderless mode.";return;}
+                previewUntil=DateTime.UtcNow.AddSeconds(7);
+                Tx("TargetMessage").Text="Showing a seven-second preview in the game window.";
+                TickTarget();
+            });
+            On("ForgetRegion",()=>{
+                prefs.NameW=prefs.NameH=0;ResetSight();Remember();OpenTargets();
+                Tx("TargetMessage").Text="Name area cleared. Only combat hits and kills can appear.";
+            });
+            F<CheckBox>("TargetOn").Click+=delegate{
+                if(editingOptions)return;
+                prefs.TargetEnabled=F<CheckBox>("TargetOn").IsChecked==true;
+                ResetSight();Remember();UpdateTargetOptions();
+            };
+            Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:dim;
+        }
+        void ResetSight(){
+            selection=candidate=statusText=floatKey=null;visionPass=misses=0;
+            previewUntil=DateTime.MinValue;readRetry=DateTime.MinValue;scanGeneration++;
+            if(floatWin!=null)floatWin.Hide();
+        }
+        void OpenTargets(){
+            editing=null;Panel(4);Tx("Subtitle").Text="Target XP";
+            Tx("TargetMessage").Text="";
+            UpdateTargetOptions();
+        }
+        void UpdateTargetOptions(){
+            editingOptions=true;F<CheckBox>("TargetOn").IsChecked=prefs.TargetEnabled;editingOptions=false;
+            Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:dim;
+            Tx("RegionInfo").Text=prefs.HasNameArea?"Name area   ·   "+prefs.NameW+" × "+prefs.NameH+" px":"No name area selected";
+            Tx("VisionStatus").Text=!prefs.TargetEnabled?"Mark a name to enable the display.":!prefs.HasNameArea?
+                "Combat log only. Mark a name for estimates before attacking.":statusText??"Ready. Return to the game and select an enemy.";
+            Btn("MarkRegion").Content=prefs.HasNameArea?"Mark name again":"Mark enemy name";
+            Vis("ForgetRegion",prefs.HasNameArea);
+        }
+        void SelectOnGame(bool place){
+            var game=GameHud.Window;
+            var bounds=GameHud.Bounds(game);
+            if(bounds.IsEmpty){
+                Tx("TargetMessage").Text="Open Project Gorgon in windowed or borderless mode first.";
+                return;
+            }
+            choosing=true;
+            ResetSight();
+            try {
+                win.Opacity=0;
+                PixelRect box=Pick(game,bounds,place);
+                if(box.IsEmpty){Tx("TargetMessage").Text="Selection cancelled.";return;}
+                if(GameHud.Bounds(game)!=bounds){Tx("TargetMessage").Text="The game window moved. Please select again.";return;}
+                if(!place && (box.Width<24 || box.Height<8 || box.Width>1200 || box.Height>220)){
+                    Tx("TargetMessage").Text="Draw a small rectangle around the name text only (24–1,200 by 8–220 pixels).";
+                    return;
+                }
+                if(prefs.GameW>0 && prefs.GameH>0 && (prefs.GameW!=bounds.Width || prefs.GameH!=bounds.Height)){
+                    if(place && prefs.HasNameArea){
+                        var r=GameHud.Region(prefs,bounds);
+                        prefs.NameX=r.X-bounds.X;prefs.NameY=r.Y-bounds.Y;prefs.NameW=r.Width;prefs.NameH=r.Height;
+                    }
+                    if(!place && prefs.CardX>=0){
+                        prefs.CardX=(int)(prefs.CardX*(double)bounds.Width/prefs.GameW);
+                        prefs.CardY=(int)(prefs.CardY*(double)bounds.Height/prefs.GameH);
+                    }
+                }
+                prefs.GameW=bounds.Width;prefs.GameH=bounds.Height;
+                if(place){
+                    prefs.CardX=box.Left-bounds.Left;prefs.CardY=box.Top-bounds.Top;
+                } else {
+                    prefs.NameX=box.Left-bounds.Left;prefs.NameY=box.Top-bounds.Top;
+                    prefs.NameW=box.Width;prefs.NameH=box.Height;
+                }
+                prefs.TargetEnabled=true;
+                Remember();UpdateTargetOptions();
+                Tx("TargetMessage").Text=place?"Position saved.":"Name area saved. Select an enemy in the game.";
+                previewUntil=DateTime.UtcNow.AddSeconds(3);
+            } finally {choosing=false;win.Opacity=1;}
+        }
+        PixelRect Pick(IntPtr game,PixelRect bounds,bool place) {
+            var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
+            double sx=device.M11,sy=device.M22;
+            var scene=new Canvas {Background=new SolidColorBrush(Color.FromArgb(42,5,10,18)),Cursor=Cursors.Cross};
+            var picker=new Window {Owner=win,Topmost=true,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,
+                WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,
+                Left=bounds.Left/sx,Top=bounds.Top/sy,Width=bounds.Width/sx,Height=bounds.Height/sy,Content=scene};
+            var help=new Border{Background=Ink("161D29"),BorderBrush=gold,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(9),
+                Padding=new Thickness(17,12,17,12),IsHitTestVisible=false,
+                Child=new TextBlock{FontSize=15,FontWeight=FontWeights.SemiBold,Foreground=gold,Text=place?
+                    "Click to position the XP display    ·    Esc to cancel":"Drag around the enemy name in the target HUD    ·    Esc to cancel"}};
+            var rect=new Border{BorderBrush=gold,BorderThickness=new Thickness(2),Background=new SolidColorBrush(Color.FromArgb(30,255,212,120)),IsHitTestVisible=false,Visibility=Visibility.Collapsed};
+            if(place)rect.Child=new TextBlock{Text="Target XP",Foreground=gold,Background=Ink("171E29"),FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Center,Padding=new Thickness(12)};
+            scene.Children.Add(help);scene.Children.Add(rect);
+            PixelPoint start=PixelPoint.Empty;
+            PixelRect result=PixelRect.Empty;
+            bool drawing=false;
+            Action move=()=>{
+                var pt=Forms.Cursor.Position;
+                pt.X=Math.Max(bounds.Left,Math.Min(bounds.Right-1,pt.X));
+                pt.Y=Math.Max(bounds.Top,Math.Min(bounds.Bottom-1,pt.Y));
+                Canvas.SetTop(help,pt.Y>bounds.Bottom-120*sy?18:picker.Height-76);
+                if(!drawing && !place)return;
+                if(place) {
+                    int w=(int)(292*sx*prefs.Scale/100),h=(int)(166*sy*prefs.Scale/100);
+                    result=new PixelRect(Math.Max(bounds.Left,Math.Min(bounds.Right-w,pt.X)),Math.Max(bounds.Top,Math.Min(bounds.Bottom-h,pt.Y)),w,h);
+                } else result=PixelRect.FromLTRB(Math.Min(start.X,pt.X),Math.Min(start.Y,pt.Y),Math.Max(start.X,pt.X),Math.Max(start.Y,pt.Y));
+                Canvas.SetLeft(rect,(result.Left-bounds.Left)/sx);Canvas.SetTop(rect,(result.Top-bounds.Top)/sy);
+                rect.Width=result.Width/sx;rect.Height=result.Height/sy;rect.Visibility=Visibility.Visible;
+            };
+            picker.Loaded+=delegate{picker.Activate();picker.Focus();help.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));Canvas.SetLeft(help,Math.Max(2,(picker.Width-help.DesiredSize.Width)/2));move();};
+            picker.KeyDown+=(o,e)=>{if(e.Key==Key.Escape)picker.DialogResult=false;};
+            scene.MouseRightButtonDown+=delegate{picker.DialogResult=false;};
+            scene.MouseLeftButtonDown+=delegate{start=Forms.Cursor.Position;drawing=true;scene.CaptureMouse();move();};
+            scene.MouseMove+=delegate{move();};
+            scene.MouseLeftButtonUp+=delegate{
+                if(!drawing)return;
+                move();scene.ReleaseMouseCapture();picker.DialogResult=!result.IsEmpty;
+            };
+            return picker.ShowDialog()==true?result:PixelRect.Empty;
+        }
+        async void ReadSelection(IntPtr game,PixelRect region,Hunt hunt){
+            if(scanning || DateTime.UtcNow<readRetry)return;
+            int generation=scanGeneration;
+            scanning=true;
+            try {
+                bool alternate=visionPass++%2==1;
+                var lines=await Task.Run(async delegate{
+                    using(var image=GameHud.Capture(game,region)){
+                        if(image==null)return null;
+                        return await vision.Read(image,alternate).ConfigureAwait(false);
+                    }
+                });
+                if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
+                if(lines==null){selection=candidate=null;statusText="Name area covered. Keep the target name visible.";return;}
+                Recognized(hunt,lines);
+            } catch(Exception ex) {
+                if(generation==scanGeneration){
+                    selection=candidate=null;
+                    readRetry=DateTime.UtcNow.AddSeconds(5);
+                    statusText="Name reader unavailable. Check Windows English OCR and the marked area. "+ex.GetBaseException().Message;
+                }
+            } finally {scanning=false;}
+        }
+        void Recognized(Hunt hunt,string[] lines) {
+            string found=null,unknown=null;
+            foreach(var raw in lines) {
+                found=hunt.Identify(raw);
+                if(found!=null)break;
+                string cleaned=Regex.Replace(raw,@"\s+"," ").Trim();
+                if(unknown==null && cleaned.Length>=3 && cleaned.Length<=45 && Regex.IsMatch(cleaned,@"^[\p{L}][\p{L} '\-’]+$") &&
+                    !String.Equals(cleaned,active.Name,StringComparison.OrdinalIgnoreCase))unknown=cleaned;
+            }
+            if(found==null && unknown!=null && unknown==candidate)found=unknown;
+            candidate=unknown;
+            if(found!=null){selection=found;misses=0;statusText="Last name read    "+selection;}
+            else if(++misses>=2) {selection=null;statusText="No readable target. Check that the name fits the marked area.";}
+        }
+        void TickTarget() {
+            if(closed || choosing)return;
+            try {RenderTarget();}
+            catch(Exception ex) {
+                statusText="Target display paused. "+ex.GetBaseException().Message;
+                if(floatWin!=null)floatWin.Hide();
+            }
+        }
+        void RenderTarget(){
+            bool demo=DateTime.UtcNow<previewUntil;
+            if(!prefs.TargetEnabled && !demo) {
+                if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
+                return;
+            }
+            var game=GameHud.Window;
+            var client=GameHud.Bounds(game);
+            bool live=GameHud.Active(game);
+            var book=active==null?null:active.Hunt;
+            if(book!=visionBook || (book!=null && lastArea!=book.Area)){
+                DateTime endPreview=previewUntil;
+                visionBook=book;lastArea=book==null?"":book.Area;ResetSight();
+                if(demo)previewUntil=endPreview;
+            }
+            if(page==4)UpdateTargetOptions();
+            if(client.IsEmpty || !demo && (!prefs.TargetEnabled || !live || book==null || !feed.Data.Online || feed.Issue!=null || win.WindowState==WindowState.Minimized)){
+                if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
+                if(selection!=null || candidate!=null){selection=candidate=null;scanGeneration++;}
+                return;
+            }
+            var region=GameHud.Region(prefs,client);
+            string shown=null,source="SELECTED TARGET";
+            Kill kill=null;
+            long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
+            if(demo){
+                source="PREVIEW";
+                shown=book!=null && book.LastKill!=null?book.LastKill.Enemy:"Target XP";
+            } else {
+                if(!region.IsEmpty){
+                    ReadSelection(game,region,book);
+                    shown=selection;
+                }
+                kill=book.LastKill;
+                if(kill!=null && !Fresh(kill,now,AwardSeconds))kill=null;
+                if((!prefs.HasNameArea || DateTime.UtcNow<readRetry) && book.LastHit!=null && Fresh(book.LastHit,now,5)) {
+                    shown=book.LastHit.Enemy;source="LAST HIT";
+                }
+                if(kill!=null && shown==kill.Enemy && now-Skill.TimeCode(kill.Stamp)<2)shown=null;
+            }
+            if(shown==null && kill==null){
+                if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
+                return;
+            }
+            string key=source+"|"+shown+"|"+(kill==null?"":kill.Id+"/"+kill.Stamp)+"|"+(book==null?0:book.Recorded)+"|"+prefs.Scale;
+            EnsureCard();
+            if(key!=floatKey){
+                var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
+                DrawCard(prediction,source,kill);
+                floatKey=key;
+            }
+            var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
+            double scale=prefs.Scale/100.0;
+            var previous=floatFrame.LayoutTransform as ScaleTransform;
+            if(previous==null || previous.ScaleX!=scale)floatFrame.LayoutTransform=new ScaleTransform(scale,scale);
+            floatFrame.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+            double sx=device.M11,sy=device.M22;
+            int width=(int)Math.Ceiling(floatFrame.DesiredSize.Width*sx),height=(int)Math.Ceiling(floatFrame.DesiredSize.Height*sy);
+            var pos=CardPosition(client,region,width,height);
+            floatWin.Left=pos.X/sx;floatWin.Top=pos.Y/sy;
+            if(!floatWin.IsVisible)floatWin.Show();
+        }
+        static bool Fresh(Kill k,long now,int seconds){
+            long delta=now-Skill.TimeCode(k.Stamp);return delta>=0 && delta<seconds;
+        }
+        PixelPoint CardPosition(PixelRect client,PixelRect r,int w,int h) {
+            int x=client.Right-w-30,y=client.Top+client.Height/4;
+            if(!r.IsEmpty){
+                x=r.Right+16;y=r.Top;
+                if(x+w>client.Right-8)x=r.Left-w-16;
+                if(x<client.Left+8){x=r.Left;y=r.Bottom+18;}
+            }
+            if(prefs.CardX>=0 && prefs.CardY>=0 && prefs.GameW>0 && prefs.GameH>0) {
+                x=client.Left+(int)(prefs.CardX*(double)client.Width/prefs.GameW);
+                y=client.Top+(int)(prefs.CardY*(double)client.Height/prefs.GameH);
+            }
+            x=Math.Max(client.Left+5,Math.Min(client.Right-w-5,x));y=Math.Max(client.Top+5,Math.Min(client.Bottom-h-5,y));
+            if(!r.IsEmpty && new PixelRect(x,y,w,h).IntersectsWith(r)){
+                if(r.Bottom+h+16<client.Bottom)y=r.Bottom+12;
+                else if(r.Top-h-12>client.Top)y=r.Top-h-12;
+                else x=r.Left-w-12>client.Left?r.Left-w-12:r.Right+12;
+            }
+            return new PixelPoint(x,y);
+        }
+        void EnsureCard(){
+            if(floatWin!=null)return;
+            floatBody=new StackPanel();
+            floatFrame=new Border {Background=Ink("F3181E2A"),BorderBrush=Ink("566377"),BorderThickness=new Thickness(1),
+                Padding=new Thickness(14,10,14,11),CornerRadius=new CornerRadius(10),Width=292,Child=floatBody,UseLayoutRounding=true};
+            floatWin=new Window {Title="Gorgon Target XP",Content=floatFrame,WindowStyle=WindowStyle.None,AllowsTransparency=true,
+                Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.Manual,
+                SizeToContent=SizeToContent.WidthAndHeight,Topmost=true,ShowInTaskbar=false,ShowActivated=false,IsHitTestVisible=false,FontFamily=new FontFamily("Segoe UI")};
+            TextOptions.SetTextFormattingMode(floatFrame,TextFormattingMode.Display);
+            floatWin.SourceInitialized+=delegate{
+                var hwnd=new WindowInteropHelper(floatWin).Handle;
+                PutStyle(hwnd,-20,GetStyle(hwnd,-20)|0x080000A0);
+            };
+        }
+        static TextBlock CardLabel(string text,double size,Brush color,bool bold) {
+            return new TextBlock{Text=text,Foreground=color,FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,
+                TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center};
+        }
+        void DrawCard(Prediction estimate,string source,Kill kill){
+            floatBody.Children.Clear();
+            if(estimate!=null) {
+                string hint=estimate.Samples==0?"No kill history":estimate.Samples+(estimate.Samples==1?" kill":" kills")+
+                    (String.IsNullOrEmpty(estimate.Area)?" · all areas":" · "+estimate.Area);
+                DrawPart(source,estimate.Name,estimate.Gains,hint,false);
+            }
+            if(kill!=null){
+                if(estimate!=null)floatBody.Children.Add(new Border{Height=1,Background=Ink("414B5F"),Margin=new Thickness(0,9,0,9)});
+                DrawPart("LAST KILL",kill.Enemy,kill.Gains,"",true);
+            }
+        }
+        void DrawPart(string source,string enemy,List<Reward> rewards,string hint,bool actual){
+            var accent=actual?green:gold;
+            var header=new DockPanel{Margin=new Thickness(0,0,0,3)};
+            var text=CardLabel(actual?(rewards.Count==0?"UNMATCHED":"XP AWARDED"):(rewards.Count==0?"NO HISTORY":"ESTIMATE"),10.5,accent,true);
+            DockPanel.SetDock(text,Dock.Right);header.Children.Add(text);
+            var icon=new Cross{Stroke=accent,StrokeThickness=1.4,Data=Geometry.Parse(actual?"M1,6 L4,9 11,2":"M6,1 A5,5 0 1 1 5.99,1 M6,0 V4 M6,8 V12 M0,6 H4 M8,6 H12"),Margin=new Thickness(0,0,7,0),VerticalAlignment=VerticalAlignment.Center};
+            header.Children.Add(icon);header.Children.Add(CardLabel(source,10.5,dim,true));
+            floatBody.Children.Add(header);
+            var title=CardLabel(enemy,16.5,Ink("F4F6FB"),true);title.Margin=new Thickness(0,0,0,5);
+            floatBody.Children.Add(title);
+            if(rewards.Count==0){
+                var msg=CardLabel(actual?"No clear XP match in the combat log.":"Waiting for a matching direct kill.",12,dim,false);
+                floatBody.Children.Add(msg);return;
+            }
+            foreach(var reward in rewards.OrderByDescending(g=>g.XP)){
+                var row=new DockPanel{Height=22};
+                string rgb;Symbol(reward.Skill,out rgb);
+                var value=CardLabel((actual?"+":"≈ ")+Num(reward.XP),13.5,actual?green:Ink("F0F2F7"),true);
+                DockPanel.SetDock(value,Dock.Right);row.Children.Add(value);
+                row.Children.Add(new Border {Background=Ink(rgb),Width=4,Height=12,CornerRadius=new CornerRadius(2),Margin=new Thickness(0,0,8,0)});
+                var name=CardLabel(reward.Skill+(reward.Prodigy?"":" · regular"),12.5,Ink("D2DCE9"),false);row.Children.Add(name);
+                floatBody.Children.Add(row);
+            }
+            string units=rewards.All(g=>g.Prodigy)?"Prodigy XP":rewards.Any(g=>g.Prodigy)?"Prodigy + regular XP":"Regular XP";
+            var note=CardLabel(actual?units+"  ·  Matched by log time":units+"  ·  "+hint,11.5,dim,false);
+            note.Margin=new Thickness(0,5,0,0);floatBody.Children.Add(note);
+        }
+    }
+}

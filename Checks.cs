@@ -9,6 +9,52 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        static void HuntTests(string root) {
+            string folder=Path.Combine(root,"KillLogs");Directory.CreateDirectory(folder);
+            string path=Path.Combine(folder,"Chat-26-12-05.log");
+            Func<string,string> hit=enemy=>L("[Combat] Tester: Storm Kick on "+enemy+" #281! Dmg: 2000 health");
+            Func<string,string> finish=enemy=>hit(enemy).TrimEnd()+". (FATALITY!)\r\n";
+            string rat="Ratkin Mugger";
+            string area=L("******* Entering Area: Statehelm");
+            File.WriteAllText(path,L(Header)+area+hit(rat)+X("Priest",70000)+X("Endurance",60)+
+                L("[JSON:ParagonXP] {\"Skill\":\"FirstAid\",\"XP\":70000}")+X("First Aid",70000)+finish(rat)+
+                X("Priest",90000)+finish(rat)+X("Priest",85000,true)+finish(rat)+hit("City Slime"));
+            var r=new Reader(new Settings {Folder=folder});r.Load();var h=r.Data.Player.Hunt;
+            var p=h.Estimate(rat);
+            Verify(h.LastHit.Enemy=="City Slime" && h.Recorded==3 && p.Samples==3 && p.Area=="Statehelm" &&
+                p.Gains.Single(x=>x.Skill=="Priest").XP==85000 && p.Gains.Single(x=>x.Skill=="Endurance").XP==60 &&
+                h.LastKill.Enemy==rat && h.LastKill.Gains.Single().XP==85000 && r.Data.Awards==5,"learn historical hits, per-skill medians and credited awards without re-counting JSON");
+            Verify(h.Identify("Ratkin Mugger Lv 105")==rat && h.Identify("Ratldn Mugger")==rat && h.Identify("Ratkin Mugger #281")==rat &&
+                h.Identify("Unrelated name")==null && h.Estimate("City Slime").Samples==0,"recognize known targets, avoid attributing XP to an unknown target");
+            string attack=finish("City Slime");
+            File.AppendAllText(path,X("Priest",103000)+attack.Substring(0,30));r.Poll(false);
+            Verify(h.LastKill.Enemy==rat,"do not match an incomplete fatality");
+            File.AppendAllText(path,attack.Substring(30));r.Poll(false);
+            Verify(h.LastKill.Enemy=="City Slime" && h.LastKill.Gains.Single().XP==103000 && h.LastHit==null,"complete kill can span tail reads");
+            File.AppendAllText(path,X("Priest",1)+X("Priest",2)+finish("Doubtful")+X("Priest",23,false,3)+finish("Late")+
+                X("Priest",400)+L("[Combat] Someone: Storm Kick on City Slime #267! Dmg: 2000 health. (FATALITY!)")+finish("Another")+
+                L("[Party] Tester: You earned 300 Prodigy XP in Priest.")+finish("Chat"));
+            r.Poll(false);
+            Verify(h.Recorded==4 && h.LastKill.Gains.Count==0 && h.Estimate("Doubtful").Samples==0 && h.Estimate("Late").Samples==0,
+                "reject duplicate-skill batches, stale awards, other players and pasted chat");
+            File.AppendAllText(path,L("[Status] You earned 451 XP and reached level 27 in Archery.")+
+                L("[Combat] Tester: Shot on Basilisk #912 (CRIT!) Dmg: 3100 armor (FATALITY!)"));
+            r.Poll(false);
+            Verify(h.LastKill.Enemy=="Basilisk" && !h.LastKill.Gains.Single().Prodigy && h.LastKill.Gains.Single().XP==451 &&
+                !r.Data.Player.Skills.ContainsKey("Archery"),"regular combat XP remains separate from Prodigy bars");
+            File.AppendAllText(path,L("****** Entering Area: Serbule"));r.Poll(false);
+            Verify(h.LastHit==null && h.LastKill==null && h.Estimate(rat).Area==null && h.Estimate(rat).Samples==3,"clear live target on zoning and label cross-area fallback");
+            for(int i=1;i<=12;i++)File.AppendAllText(path,X("Priest",i*10)+finish(rat));
+            r.Poll(false);p=h.Estimate(rat);
+            Verify(p.Samples==8 && p.Area=="Serbule" && p.Gains.Single().XP==85,"prefer only the latest eight kills in the current area");
+            File.AppendAllText(path,L(Header.Replace("Tester","Alt")));r.Poll(false);
+            Verify(r.Data.Player.Hunt.Estimate(rat).Samples==0,"enemy histories are character specific");
+            File.AppendAllText(path,L(Header)+area);r.Poll(false);
+            Verify(r.Data.Player.Hunt.LastKill==null && r.Data.Player.Hunt.Estimate(rat).Samples==3,"return to previous character without replaying old kill popup");
+            var saved=new Settings{TargetEnabled=true,NameX=50,NameY=100,NameW=240,NameH=24,GameW=1920,GameH=1080,CardX=200,CardY=215};
+            string file=Path.Combine(root,"hud.xml");
+            Verify(saved.Save(file) && Settings.Read(file).HasNameArea && Settings.Read(file).TargetEnabled && Settings.Read(file).CardY==215,"remember name area and card placement");
+        }
         static void ThresholdTests(string root) {
             var options=new Settings();
             int t;
@@ -103,6 +149,7 @@ namespace GorgonProdigy {
             Directory.CreateDirectory(logs);Directory.CreateDirectory(reports);
             RateTests(root);
             ThresholdTests(root);
+            HuntTests(root);
             string p=Path.Combine(logs,"Chat-26-12-05.log"), sheet=Path.Combine(reports,"Character_Tester_Local.json");
             string json=@"{ 'Report':'CharacterSheet', 'Character':'Tester', 'ServerName':'Local', 'Timestamp':'"+new DateTime(2026,12,5,17,1,3,DateTimeKind.Local).ToUniversalTime().ToString("u")+@"', 'MostRecentArea':'AreaTestZone', 'Skills':{ 'Priest':{ 'Level':110,'BonusLevels':10,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1 }, 'FirstAid':{'Level':104,'BonusLevels':4,'ProdigyXpTowardNextLevel':42000, 'ProdigyXpNeededForNextLevel':250000000}}}";
             File.WriteAllText(sheet,json.Replace('\'','"'));

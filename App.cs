@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyFileVersion("1.1.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -27,6 +27,8 @@ namespace GorgonProdigy {
         DispatcherTimer ticker=new DispatcherTimer();
         bool loading,locked,hotkey,saveError,testing,closed;
         int version=-1,page,loadId;
+        int chosenPeriod;
+        static readonly int[] Periods={5,15,60,0};
         DateTime retry;
         Skill editing;
         long editId;
@@ -62,6 +64,10 @@ namespace GorgonProdigy {
                 Remember();Back();
             });
             On("Browse",Browse);On("Default",()=>Box("PathBox").Text=Reader.DefaultFolder);
+            foreach(int minutes in Periods) {
+                int value=minutes;
+                On("Rate"+value,()=>SelectPeriod(value));
+            }
             foreach(string id in new[]{"Scale","Alpha","Limit","Rows"}) {
                 string copy=id;
                 F<Slider>(id).ValueChanged+=delegate{
@@ -133,7 +139,7 @@ namespace GorgonProdigy {
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
-            double row=prefs.Compact?45:79;
+            double row=BarHeight;
             El("Scroll").MaxHeight=row*Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130)/row)));
             El("Drag").Height=prefs.Compact && page==0?38:46;
             El("Tabs").Height=prefs.Compact?31:37;
@@ -165,9 +171,20 @@ namespace GorgonProdigy {
             Layout();
         }
         void Back(){editing=null;Panel(0);Refresh();}
+        void SelectPeriod(int minutes) {
+            chosenPeriod=minutes;
+            foreach(int n in Periods) {
+                var button=Btn("Rate"+n);
+                button.Background=n==minutes?gold:Ink("293244");
+                button.Foreground=n==minutes?Ink("151B25"):Ink("D1DAE8");
+            }
+            Tx("RateInfo").Text=minutes==0?"Average all Prodigy gains since login, including breaks.":
+                "Average the last "+minutes+" minutes, or time since login if shorter.";
+        }
         void OpenOptions() {
             editing=null;
             Tx("Subtitle").Text="Settings";
+            SelectPeriod(prefs.RateMinutes);
             F<CheckBox>("Always").IsChecked=prefs.OnTop;
             F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
             F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
@@ -198,6 +215,7 @@ namespace GorgonProdigy {
                 Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);return;
             }
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
+            prefs.RateMinutes=chosenPeriod;
             prefs.Folder=folder;prefs.Scale=(int)F<Slider>("Scale").Value;prefs.Alpha=(int)F<Slider>("Alpha").Value;
             prefs.Recent=(int)F<Slider>("Limit").Value;prefs.Rows=(int)F<Slider>("Rows").Value;
             win.Topmost=prefs.OnTop;
@@ -226,13 +244,20 @@ namespace GorgonProdigy {
             }
             Panel(3);
         }
-        void OpenSkill(Skill s) {
-            editing=s;editId=s.LastId;
-            Tx("Subtitle").Text=s.Name;
+        void DetailStats(Skill s) {
             long gained=s.Session==feed.Data.Session?s.LoginXP:0;int tokens=s.Session==feed.Data.Session?s.LoginTokens:0;
             string source=s.FromSheet?"Character sheet":s.Synced?"Manually synced":s.Exact?"Log balance":s.Minimum?"Minimum logged XP":"Log estimate";
             string level=s.SheetData==null?"":("   ·   Skill level "+s.SheetData.Level);
-            Tx("Stats").Text=source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens");
+            var pace=s.Measure(feed.Data,rateTime,prefs.RateMinutes);
+            string rate=pace.Seconds==0?"— XP/h":RateText(pace.PerHour,true);
+            string eta=EtaText(pace.EtaSeconds,s.Minimum);
+            Tx("Stats").Text=source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens")+
+                "\n"+Period+"    "+rate+"\nNext token at this pace    "+eta;
+        }
+        void OpenSkill(Skill s) {
+            editing=s;editId=s.LastId;
+            Tx("Subtitle").Text=s.Name;
+            DetailStats(s);
             Box("Balance").Text=s.Exact?Num(s.Current):"";
             Box("Threshold").Text=Num(s.Target);
             Tx("Explain").Text=s.Exact?"Tracked from the last known value.":s.Minimum?"Earlier XP is unknown. The bar shows the minimum logged amount.":"Possible range from the logs   "+Num(s.Low)+" – "+Num(s.High);
@@ -314,6 +339,9 @@ namespace GorgonProdigy {
                 if((editing!=null || page==3) && (active!=feed.Data.Player || feed.Issue!=null))Back();
                 if(page==3)OpenSheet();
                 Refresh();
+            } else {
+                DateTime now=DateTime.Now;
+                if(now.Ticks/TimeSpan.TicksPerSecond!=rateTime.Ticks/TimeSpan.TicksPerSecond)RefreshRates(now);
             }
         }
         public Window Start(){

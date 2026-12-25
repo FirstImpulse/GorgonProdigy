@@ -87,6 +87,16 @@
               <TextBlock Name="Left" Foreground="#A6B1C3" FontSize="12" DockPanel.Dock="Right" VerticalAlignment="Center"/>
               <TextBlock FontSize="12.5" TextTrimming="CharacterEllipsis"><Run Name="Count" Foreground="#DDE2EB"/><Run Name="Goal" Foreground="#97A4B8"/></TextBlock>
             </DockPanel>
+            <DockPanel Name="PaceLine" Margin="0,3,0,0">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Name="TokenLabel" Text="Next token" FontSize="12" Foreground="#ABB8CA" VerticalAlignment="Center"/>
+                <TextBlock Name="Eta" Text="—" FontSize="12.5" FontWeight="SemiBold" Margin="6,0,0,0" Foreground="#EDF1F7" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Name="Trend" Data="M1,10 L5,6 8,8 14,2 M9.5,2 H14 V6.5" StrokeThickness="1.45" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Name="Hourly" Text="— XP/h" FontSize="12.5" FontWeight="SemiBold" Foreground="#D3DEEB"/>
+              </StackPanel>
+            </DockPanel>
           </StackPanel>
         </Grid>
       </Border>
@@ -169,6 +179,14 @@
             </StackPanel>
             <StackPanel Name="Options">
               <CheckBox Name="Always" Foreground="#F1F3F9" Content="Always on top" Margin="0,2,0,12"/>
+              <TextBlock Text="XP per hour and token ETA" FontWeight="SemiBold"/>
+              <UniformGrid Columns="4" Margin="0,7,0,5" Height="29">
+                <Button Name="Rate5" Content="5 min" Margin="0,0,3,0"/>
+                <Button Name="Rate15" Content="15 min" Margin="0,0,3,0"/>
+                <Button Name="Rate60" Content="60 min" Margin="0,0,3,0"/>
+                <Button Name="Rate0" Content="Login"/>
+              </UniformGrid>
+              <TextBlock Name="RateInfo" FontSize="12" Foreground="#A7B4C8" TextWrapping="Wrap" Margin="0,0,0,9"/>
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>

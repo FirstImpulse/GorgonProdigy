@@ -51,9 +51,17 @@ namespace GorgonProdigy {
             if(real)feed.Load();
             else {
                 var data=feed.Data;
-                data.Parse("*** Logged In As Scout. Server Sample.",1,"");
-                foreach(var x in new[]{"Endurance","First Aid","Priest","Survival Instincts"})
-                    data.Parse("[Status] You earned "+(x=="Endurance"?145000:43100625)+" Prodigy XP in "+x+".",data.Awards+2,"");
+                var now=DateTime.Now;
+                Func<int,string> stamp=offset=>now.AddMinutes(offset).ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
+                data.Parse("*** Logged In As Scout. Server Sample.",1,stamp(-40));
+                var names=new[]{"Endurance","First Aid","Priest","Survival Instincts"};
+                for(int j=0;j<names.Length;j++) {
+                    long start=new long[]{141000,135001010,40000312,97000650}[j];
+                    long gain=new long[]{1400,63100625,18000625,41020735}[j];
+                    data.Parse("[Status] You earned "+start+" Prodigy XP in "+names[j]+".",data.Awards+2,stamp(-26));
+                    data.Player.Skills[names[j]].Calibrate(prefs,start,data.Player.Skills[names[j]].Target);
+                    data.Parse("[Status] You earned "+gain+" Prodigy XP in "+names[j]+".",data.Awards+2,stamp(-3));
+                }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
             OpenSkill(active.Skills.Values.First(s=>s.Name=="Priest"));Shot(dir,"edit");Back();

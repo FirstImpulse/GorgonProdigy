@@ -14,9 +14,37 @@ namespace GorgonProdigy {
         static readonly CultureInfo US=CultureInfo.GetCultureInfo("en-US");
         static string Num(long value){return value.ToString("N0",US);}
         static string Short(long value){
+            if(value>=1000000000)return (value/1000000000.0).ToString("0.##",US)+"B";
             if(value>=1000000)return (value/1000000.0).ToString("0.#",US)+"M";
             if(value>=10000)return (value/1000.0).ToString("0.#",US)+"K";
             return Num(value);
+        }
+        static string RateText(double hourly,bool full) {
+            if(hourly>0 && hourly<1)return "<1 XP/h";
+            long rounded=(long)Math.Round(hourly,MidpointRounding.AwayFromZero);
+            return (full?Num(rounded):Short(rounded))+" XP/h";
+        }
+        static string EtaText(double seconds,bool upperBound) {
+            if(double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds<=0)return "—";
+            long sec=(long)Math.Ceiling(seconds);
+            string prefix=upperBound?"≤ ":"";
+            if(sec<60)return prefix+sec+"s";
+            long min=sec/60;
+            if(min<60)return prefix+min+"m"+(sec%60==0?"":" "+(sec%60)+"s");
+            min=(sec+59)/60;
+            long hr=min/60;
+            if(hr<24)return prefix+hr+"h"+(min%60==0?"":" "+(min%60)+"m");
+            hr=(min+59)/60;
+            if(hr>=24000)return prefix+Num((hr+23)/24)+"d";
+            return prefix+(hr/24)+"d"+(hr%24==0?"":" "+(hr%24)+"h");
+        }
+        string Period {get{return prefs.RateMinutes==0?"Since login":prefs.RateMinutes+" min average";}}
+        double BarHeight {get{return prefs.Compact?63:99;}}
+        DateTime rateTime;
+        void RefreshRates(DateTime now) {
+            rateTime=now;
+            if(page==0)foreach(var bar in bars)bar.ShowPace();
+            if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
         }
         static SolidColorBrush Ink(string hex) {
             var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+hex));b.Freeze();return b;
@@ -51,7 +79,8 @@ namespace GorgonProdigy {
             Button pin;
             Border fill;
             Grid track;
-            TextBlock name,percent,left;
+            TextBlock name,percent,left,hourly,eta,label;
+            Brush accent;
             Run count,goal;
             Overlay host;
             T Part<T>(string name) where T:class{return (T)Row.FindName(name);}
@@ -61,6 +90,7 @@ namespace GorgonProdigy {
                 pin=Part<Button>("Pin");name=Part<TextBlock>("SkillName");
                 percent=Part<TextBlock>("Percent");left=Part<TextBlock>("Left");track=Part<Grid>("Track");fill=Part<Border>("Fill");
                 count=Part<Run>("Count");goal=Part<Run>("Goal");
+                hourly=Part<TextBlock>("Hourly");eta=Part<TextBlock>("Eta");label=Part<TextBlock>("TokenLabel");
                 string rgb;
                 Path mark=Part<Path>("Mark");
                 mark.Data=Geometry.Parse(Symbol(skill.Name,out rgb));
@@ -70,6 +100,7 @@ namespace GorgonProdigy {
                 var badge=Part<Border>("Badge");
                 badge.Background=Ink("13"+rgb);badge.BorderBrush=Ink("32"+rgb);
                 mark.Stroke=ink;percent.Foreground=ink;
+                accent=ink;
                 name.Text=skill.Name;
                 pin.Click+=delegate{
                     Skill.Pref.Pinned=!Skill.Pref.Pinned;
@@ -86,11 +117,35 @@ namespace GorgonProdigy {
                 double w=track.ActualWidth;
                 fill.Width=Math.Min(w,Skill.Current==0?0:Math.Max(1,w*Skill.Current/Skill.Target));
                 left.Visibility=w<266?Visibility.Collapsed:Visibility.Visible;
+                label.Text=w<268?"ETA":"Next token";
                 name.MaxWidth=Math.Max(72,w-98);
+            }
+            public void ShowPace(){
+                var s=Skill;
+                var data=host.feed.Data;
+                Pace pace=s.Measure(data,host.rateTime,host.prefs.RateMinutes);
+                bool measured=pace.Seconds>0 && host.feed.Issue==null;
+                bool hasRate=measured && pace.XP>0;
+                string rate=measured?RateText(pace.PerHour,false):"— XP/h";
+                string time=hasRate?EtaText(pace.EtaSeconds,s.Minimum):"—";
+                if(hourly.Text!=rate)hourly.Text=rate;
+                if(eta.Text!=time)eta.Text=time;
+                hourly.Foreground=hasRate?accent:dim;
+                Part<Path>("Trend").Stroke=hasRate?accent:faint;
+                eta.Foreground=hasRate?host.win.Foreground:dim;
+                string tooltip=s.Name+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
+                if(!s.Exact)tooltip+="Log range    "+Num(s.Low)+" – "+Num(s.High)+"\n";
+                tooltip+="This login    +"+Num(s.Session==data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==data.Session?s.LoginTokens:0)+" tokens\n";
+                if(measured) {
+                    tooltip+=host.Period+"    "+RateText(pace.PerHour,true)+"\n";
+                    tooltip+=hasRate?"Next token at this pace    "+time:"Waiting for Prodigy gains in this period.";
+                } else tooltip+=data.Online?"Waiting for log data.":"Logged out. Rates resume at login.";
+                tooltip+="\nSelect to view details or sync XP.";
+                if(!Object.Equals(tooltip,Row.ToolTip))Row.ToolTip=tooltip;
             }
             public void Update(){
                 var s=Skill;bool compact=host.prefs.Compact;
-                Row.Height=compact?45:79;
+                Row.Height=host.BarHeight;
                 Part<DockPanel>("Numbers").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
                 var badge=Part<Border>("Badge");
                 badge.Width=badge.Height=compact?27:35;
@@ -104,10 +159,7 @@ namespace GorgonProdigy {
                 percent.Text=s.Prefix+Math.Min(99.9,Math.Round(100.0*s.Current/s.Target,1)).ToString("0.0",US)+"%";
                 count.Text=Num(s.Current);goal.Text=" / "+Num(s.Target)+" XP";
                 left.Text=(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
-                string tooltip=s.Name+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
-                if(!s.Exact)tooltip+="Log range    "+Num(s.Low)+" – "+Num(s.High)+"\n";
-                tooltip+="This login    +"+Num(s.Session==host.feed.Data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==host.feed.Data.Session?s.LoginTokens:0)+" tokens";
-                Row.ToolTip=tooltip+"\nSelect to view details or sync XP.";
+                ShowPace();
                 SizeBar();
             }
         }
@@ -126,6 +178,7 @@ namespace GorgonProdigy {
             F<ScrollViewer>("Scroll").ScrollToTop();Remember();Refresh();
         }
         void Refresh() {
+            rateTime=DateTime.Now;
             var data=feed==null?null:feed.Data;
             var ch=data==null?null:data.Player;
             if(active!=ch) {
@@ -159,7 +212,9 @@ namespace GorgonProdigy {
             Btn("Lock").Foreground=locked?gold:dim;
             Btn("Lock").ToolTip=hotkey?"Click through to game  ·  Ctrl + Alt + P":"Ctrl + Alt + P is in use. Click-through unavailable.";
             bool approx=list.Any(x=>!x.Exact && !x.Minimum),min=list.Any(x=>x.Minimum);
-            string msg=(approx?"≈ Estimated   ":"")+(min?"≥ Minimum   ":"")+((approx||min)?"·   Click a skill to sync XP":"Click a skill for details   ·   Star to pin");
+            string msg=(approx?"≈ Estimated   ":"")+(min?"≥ Minimum   ":"")+((approx||min)?"·   ":"")+Period+
+                (prefs.Width>=405 && !min?"   ·   Click a skill to sync":"");
+            if(data!=null && !data.Online)msg="Logged out   ·   Rates resume at login";
             if(list.Any(x=>x.Conflict))msg="XP mismatch   ·   Click a skill to resync";
             if(empty)msg="Tracking Prodigy XP from local game files";
             bool fromSheet=mode==2 && CanAdd() && !locked;
@@ -172,6 +227,7 @@ namespace GorgonProdigy {
             Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
             Tx("Hint").Foreground=saveError||issue!=null||locked?gold:dim;
             Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||fromSheet);
+            if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
             Layout();
         }
     }

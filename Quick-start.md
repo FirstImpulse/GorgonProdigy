@@ -1,6 +1,18 @@
-# Gorgon Prodigy
+# Gorgon Prodigy 1.1
 
 Run **GorgonProdigy.exe** on 64-bit Windows with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode if the game covers the overlay.
+
+If you have version 1.0 open, close it and launch this version. Your saved XP, stars and window preferences carry over.
+
+## XP per hour and time to the next token
+
+Each bar shows the skill’s Prodigy XP per hour and its estimated time to the next token. Both numbers stay visible in compact mode. In a narrow window, **ETA** means time until the next token. Hover over the row or click the skill for the full hourly rate.
+
+Open **Settings → XP per hour and token ETA** to choose **5 min**, **15 min** (default), **60 min**, or **Login**. Save settings to apply your selection to all skills. A shorter window responds faster to changes in your group or hunting spot. Login averages all time since the current login, including breaks.
+
+The tracker counts the Prodigy XP awarded to that skill in the selected time window. If you logged in more recently, it uses elapsed time since login. It can reconstruct the rate from the game log even when the tracker was closed. A manual XP sync or a new character sheet affects the remaining balance without counting as earned XP.
+
+The estimate divides remaining XP by the current rate. It changes as your pace changes. A token award starts the next estimate with any XP that carried over. **≤** indicates the longest projected time at that pace when the starting balance is only a minimum. **—** indicates no recent gains or that you are logged out. Early estimates can fluctuate until you have several minutes of awards.
 
 ## Set up your bars
 

@@ -17,7 +17,7 @@ namespace GorgonProdigy {
     }
 
     public class Settings {
-        public int Recent=4, Alpha=97, Rows=6, Scale=100;
+        public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
         public string Folder=Reader.DefaultFolder;
@@ -36,6 +36,7 @@ namespace GorgonProdigy {
                     x.Recent=Clip(x.Recent,2,20);
                     x.Rows=Clip(x.Rows,1,30);
                     x.Scale=Clip(x.Scale,80,150);
+                    if(!new[]{0,5,15,60}.Contains(x.RateMinutes))x.RateMinutes=15;
                     return x;
                 }
             } catch {return new Settings();}
@@ -57,6 +58,14 @@ namespace GorgonProdigy {
         public Gain(long id, long xp, bool token,long when) {Id=id;XP=xp;Token=token;When=when;}
     }
 
+    // Only credited Prodigy awards count toward the rate. Edits to the balance,
+    // sheet refreshes and spending tokens must never look like XP gains.
+    public struct Pace {
+        public long XP,Seconds,Remaining;
+        public double PerHour {get{return Seconds>0?XP*3600.0/Seconds:0;}}
+        public double EtaSeconds {get{return XP>0 && Seconds>0?Remaining*(double)Seconds/XP:double.NaN;}}
+    }
+
     public sealed class Skill {
         public readonly string Name,Player;
         public SkillSetting Pref;
@@ -67,6 +76,7 @@ namespace GorgonProdigy {
         public SheetSkill SheetData;
         public DateTime SheetAt;
         bool startPossible;
+        int loginFirst;
         readonly List<Gain> history=new List<Gain>();
         public Skill(string name, string player,Settings settings) {
             Name=name;Player=player;
@@ -101,29 +111,51 @@ namespace GorgonProdigy {
             }
         }
         public void Add(long id,string stamp,long amount,bool token,int session) {
-            if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;}
+            if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;loginFirst=history.Count;}
             LastStamp=stamp; LastId=id;LastXP=amount;
             Total+=amount;LoginXP+=amount;
             if(token){Tokens++;LoginTokens++;}
             long when=TimeCode(stamp);
             Gain g=new Gain(id,amount,token,when);
             history.Add(g);
-            if(FromSheet && when<=TimeCode(SheetAt.ToString("yy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture)))return;
+            if(FromSheet && when<=SheetAt.Ticks/TimeSpan.TicksPerSecond)return;
             Step(g);
             if(Pref.Anchor==id && Pref.Stamp==stamp && Pref.AnchorGain==amount && Pref.AnchorXP>=0 && Pref.AnchorXP<Target) {
                 Low=High=Pref.AnchorXP; Synced=true; Conflict=false;
             }
         }
-        static long TimeCode(string stamp) {
-            long value=0;
-            foreach(char c in stamp) if(c>='0' && c<='9')value=value*10+c-'0';
-            return value;
+        internal static long TimeCode(string stamp) {
+            DateTime parsed;
+            return DateTime.TryParseExact("20"+stamp,"yyyy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture,
+                DateTimeStyles.None,out parsed)?parsed.Ticks/TimeSpan.TicksPerSecond:0;
+        }
+        public Pace Measure(Ledger data,DateTime now,int minutes) {
+            var pace=new Pace {Remaining=Target-Current};
+            if(!data.Online || data.LoginSecond==0 || data.Player==null || Player!=data.Player.Key)return pace;
+            long through=now.Ticks/TimeSpan.TicksPerSecond;
+            if(through<data.LoginSecond)return pace;
+            // Use the last N whole seconds, limited to the active login. Same-second
+            // character changes are separated by the login index, not just time.
+            long elapsed=Math.Max(1,through-data.LoginSecond);
+            pace.Seconds=minutes==0?elapsed:Math.Min(elapsed,minutes*60L);
+            if(Session!=data.Session)return pace;
+            if(minutes==0 || through-data.LoginSecond<minutes*60L) {
+                pace.XP=LoginXP;
+            } else {
+                long after=through-pace.Seconds;
+                for(int i=history.Count-1;i>=loginFirst;i--) {
+                    Gain g=history[i];
+                    if(g.When<=after)break;
+                    if(g.When<=through)pace.XP+=g.XP;
+                }
+            }
+            return pace;
         }
         public void ApplySheet(SheetSkill info, DateTime at) {
             SheetData=info;SheetAt=at;
             if(info.Current<0 || (Synced && !FromSheet && Pref.SyncTicks>=at.Ticks))return;
             Target=info.Target;Low=High=info.Current;Synced=true;FromSheet=true;Conflict=false;
-            long cut=TimeCode(at.ToString("yy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture));
+            long cut=at.Ticks/TimeSpan.TicksPerSecond;
             foreach(var g in history)if(g.When>cut)Step(g);
         }
         public void Calibrate(Settings settings,long now,long target) {
@@ -164,6 +196,7 @@ namespace GorgonProdigy {
         public Character Player;
         public bool Online;
         public int Version, Session, Awards;
+        public long LoginSecond;
         public readonly Settings Options;
         static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
         static readonly Regex Award=new Regex(@"^\[Status\] You earned ([0-9,]+) Prodigy XP (?:and reached (?:Prodigy )?level [\d,]+ )?in (.+?)( and gained a Prodigy Token)?[.!]$",RegexOptions.Compiled);
@@ -179,6 +212,7 @@ namespace GorgonProdigy {
                     foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && s.Anchor==0 && s.SyncTicks>0))
                         ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
                 }
+                LoginSecond=Skill.TimeCode(stamp);
                 Session++;Online=true;Version++;return;
             }
             if(!Online || Player==null)return;

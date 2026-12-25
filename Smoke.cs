@@ -26,6 +26,15 @@ namespace GorgonProdigy {
                     win.UpdateLayout();
                     if(phase==0) {
                         Pass(feed.Data.Awards==2 && bars.Count==2 && win.ActualWidth>320 && win.ActualHeight>185,"native window and initial multi-skill load");
+                        var first=bars[0].Row;
+                        var rate=(TextBlock)first.FindName("Hourly");
+                        var eta=(TextBlock)first.FindName("Eta");
+                        Pass(rate.Text.EndsWith("XP/h") && rate.Text!="— XP/h" && eta.Text!="—","per-skill rates and token ETA visible");
+                        RefreshRates(DateTime.Now.AddMinutes(16));
+                        Pass(rate.Text=="0 XP/h" && eta.Text=="—","idle clock clears rates and ETA without another log line");
+                        RefreshRates(DateTime.Now);
+                        Pass(rate.Text!="0 XP/h" && eta.Text!="—","restore recent awards");
+                        Pass(EtaText(0.1,false)=="1s" && EtaText(3660,false)=="1h 1m" && EtaText(90000,true)=="≤ 1d 1h","ETA rounding and upper bound labels");
                         bool real=hotkey;
                         if(!real){Console.WriteLine("Hotkey occupied. Simulating isolated lock command.");hotkey=true;}
                         Press("Lock");Pass(locked && (GetStyle(handle,-20)&0x20)!=0,"enable click-through");
@@ -49,9 +58,12 @@ namespace GorgonProdigy {
                         if(feed.Data.Awards<3)return;
                         Pass(bars.Count==1 && bars[0].Skill.Current==10 && bars[0].Skill.Synced,"live tail and token rollover");
                         Press("Gear");win.Opacity=0;
+                        Press("Rate60");Press("Cancel");win.Opacity=0;
+                        Pass(prefs.RateMinutes==15,"cancel leaves rate window unchanged");
+                        Press("Gear");win.Opacity=0;Press("Rate5");
                         F<Slider>("Scale").Value=110;F<Slider>("Rows").Value=5;F<Slider>("Limit").Value=6;
                         Press("Save");win.Opacity=0;
-                        Pass(prefs.Scale==110 && prefs.Rows==5 && prefs.Recent==6 && page==0,"settings apply");
+                        Pass(prefs.Scale==110 && prefs.Rows==5 && prefs.Recent==6 && prefs.RateMinutes==5 && page==0,"settings and rate window apply");
                         File.AppendAllText(file,line("******** Logged In As Alt. Server Local.")+line("[Status] You earned 100 Prodigy XP in Bard."));
                         phase++;return;
                     }

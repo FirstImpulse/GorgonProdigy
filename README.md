@@ -1,6 +1,8 @@
 # Gorgon Prodigy
 
-Gorgon Prodigy is an unofficial Windows overlay for **Project: Gorgon**. Track several skills at once, see how close they are to a Prodigy token, and check which combat skills need another ability use.
+[**Download Gorgon Prodigy v1.8 for Windows (EXE, 519 KB)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.8/GorgonProdigy-v1.8.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.8)
+
+Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several skills at once, see how close each one is to a Prodigy token, and check when to use another combat ability.
 
 <p>
   <img src="docs/screenshots/Preview.png" alt="Prodigy XP bars, hourly rates and token estimates for four sample skills" width="422" align="top">
@@ -9,31 +11,26 @@ Gorgon Prodigy is an unofficial Windows overlay for **Project: Gorgon**. Track s
 
 ## Getting started
 
-1. On 64-bit Windows 10 or 11, install .NET Framework 4.8 if needed. For the floating overlays, run the game in windowed or borderless mode.
-2. Download the source using **Code → Download ZIP**, extract it, and open Windows PowerShell in the folder containing `build.ps1`.
-3. Build the tracker and run its checks, then start the app.
+You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-```powershell
-.\build.ps1 -Test
-.\build\GorgonProdigy.exe
-```
-
-Enable English chat logging and XP status messages in the game. The tracker finds the default log folder automatically. If your balance is estimated, click a skill and choose **Sync XP** to enter its current value. Keep the daily logs so it can catch up after you close the app.
+1. Download **GorgonProdigy-v1.8.exe** using the link above. Close any previous version and double-click the new file. Your settings and synced XP carry over.
+2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
+3. If a skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## While playing
 
-- **Prodigy XP** shows the current level and the Prodigy level in brackets. Pin favorite skills and set a threshold for a separate column with red alerts.
-- **Combat XP** counts down 60 seconds from the last recognized ability use for each skill. The XP column shows the last minute of logged gains. These timers estimate eligibility. A canceled or missing cast can affect the result.
+- **Prodigy XP** shows the regular level followed by the Prodigy level in brackets. Pin your favorite skills and set a percentage threshold for a separate column with red alerts.
+- **Combat XP** gives each skill a 60-second timer from its last recognized ability use. The XP column shows gains over the last minute. Missing or canceled casts can affect the countdown.
 - **Target XP** estimates XP per kill and kills to the next token from earlier fights. The optional name reader uses Windows English OCR.
 - **Buffs** can use logged casts and optional icon matching. Shared icons and missing log entries limit recognition.
 
-Drag the Combat XP title to reposition it. **Ctrl + Alt + P** toggles click-through. The gear menu reopens the Combat XP window.
+Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through. Reopen the window from Settings.
 
 ## Data and privacy
 
 The tracker reads local game logs and character reports. Optional screen readers process the marked game regions locally. Preferences and synced balances live in `%LOCALAPPDATA%\GorgonProdigy\settings.xml`. The screenshots above use sample data.
 
-See the [player guide](Quick-start.md) for setup and troubleshooting, or [build notes](BUILD.md) for test options and implementation details. Tags `v1.0` through `v1.8` preserve the imported source snapshots.
+See the [player guide](Quick-start.md) for setup and troubleshooting. To build from source or run the tests, follow the [build instructions](BUILD.md).
 
 ## Credits
 

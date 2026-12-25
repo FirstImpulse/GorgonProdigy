@@ -237,17 +237,20 @@
               </DockPanel>
             </StackPanel>
             <StackPanel Name="BuffOptions">
-              <CheckBox Name="BuffOn" Foreground="#EEF1F7" Content="Track buffs below the XP bars" FontWeight="SemiBold" Margin="0,0,0,9"/>
-              <TextBlock Text="Cast timers use combat messages addressed to your character. The ≈ sign marks an estimated duration. An effect can end early." TextWrapping="Wrap" LineHeight="19" Foreground="#CBD7E6"/>
+              <CheckBox Name="BuffOn" Foreground="#EEF1F7" Content="Show combat log timers" FontWeight="SemiBold" Margin="0,0,0,9"/>
+              <TextBlock Text="Timers start on supported casts aimed at you. Durations are estimates. If a buff ends early, click × to dismiss its timer." TextWrapping="Wrap" LineHeight="19" Foreground="#CBD7E6"/>
+              <TextBlock Name="BuffMode" TextWrapping="Wrap" FontSize="12" Foreground="#86DDC2" Margin="0,8,0,0"/>
               <Border Background="#10151F" CornerRadius="7" Margin="0,13,0,12" Padding="12">
                 <StackPanel>
-                  <TextBlock Name="BuffRegion" FontWeight="SemiBold"/>
-                  <TextBlock Text="Drag around your own active effect icons. Include room for new icons in the same rows. Keep the tracker outside the box." TextWrapping="Wrap" Margin="0,6,0,10" Foreground="#BDCBDF" LineHeight="18"/>
-                  <Button Name="MarkBuffs" Style="{StaticResource Action}" Content="Mark buff icons"/>
+                  <TextBlock Text="Icon matching   ·   Experimental" FontWeight="SemiBold"/>
+                  <TextBlock Text="Many effects share an icon. Matches can be missing or incorrect. They have no effect on cast timers." TextWrapping="Wrap" Margin="0,6,0,10" Foreground="#BDCBDF" LineHeight="18"/>
+                  <CheckBox Name="ScanBuffs" Content="Use saved icon area" Foreground="#EEF1F7" Margin="0,0,0,7"/>
+                  <TextBlock Name="BuffRegion" FontSize="12" Foreground="#A7B4C8" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                  <Button Name="MarkBuffs" Background="#283346" Padding="9,7" Content="Mark buff icons"/>
                 </StackPanel>
               </Border>
               <TextBlock Name="BuffMessage" Foreground="#F2CB85" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"/>
-              <TextBlock Text="Icon matching runs locally while the game is in front. It can also find debuffs. Click a shared icon’s row to choose its name until it disappears." TextWrapping="Wrap" LineHeight="18" Foreground="#BECCDD"/>
+              <TextBlock Text="Icon matching runs locally while the game is in front. Click a shared icon to choose a name. Turn off the saved area to keep just the timers." TextWrapping="Wrap" LineHeight="18" Foreground="#BECCDD"/>
               <TextBlock Text="Some portions copyright 2026 Elder Game, LLC." Margin="0,9,0,0" FontSize="11" TextWrapping="Wrap" Foreground="#96A6BE"/>
               <DockPanel Margin="0,13,0,0">
                 <Button Name="BuffDone" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Done"/>

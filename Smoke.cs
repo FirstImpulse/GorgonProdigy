@@ -18,19 +18,34 @@ namespace GorgonProdigy {
             Pass(page==5 && !prefs.BuffEnabled && El("BuffOptions").IsVisible,"buff controls start off and appear in Settings");
             Press("BuffDone");win.Opacity=0;
             var blank=new EffectReader();
-            var shared=new IconMatch{Id=3667,Names=new[]{"Moment of Resolve","Unfettered"},Box=new System.Drawing.Rectangle(4,4,40,40)};
+            var shared=new IconMatch{Id=3667,Score=.98,Names=new[]{"Moment of Resolve","Unfettered"},Box=new System.Drawing.Rectangle(4,4,40,40)};
             using(var empty=new System.Drawing.Bitmap(108,48)){
                 Pass(blank.Scan(empty).Count==0,"empty patch does not produce buffs");
                 var matches=new System.Collections.Generic.List<IconMatch>{shared};
                 MergeIcons(matches,empty,1);MergeIcons(matches,empty,2);
+                DrawEffects(new System.Collections.Generic.List<Cast>(),2,null);
+                Pass(F<StackPanel>("EffectRows").Children.Count==0,"only show repeated high-confidence icon matches");
+                MergeIcons(matches,empty,3);
+                DrawEffects(new System.Collections.Generic.List<Cast>(),3,null);
+                var iconRow=(DockPanel)F<StackPanel>("EffectRows").Children[0];
+                Pass(iconRow.Children.OfType<TextBlock>().Any(t=>t.Text.StartsWith("Choose effect")),"a shared icon alone never guesses the buff name");
                 var casts=new System.Collections.Generic.List<Cast>{new Cast{Icon=3667,Name="Unfettered",Start=1,End=21}};
                 DrawEffects(casts,2,null);
                 Pass(F<StackPanel>("EffectRows").Children.Count==1 && Tx("BuffSummary").Text=="1 icon   ·   1 cast timer","matching cast and shared icon combine into one row");
                 MergeIcons(blank.Scan(empty),empty,3);Pass(icons.Count==1,"one missed buff scan does not clear the row");
-                MergeIcons(blank.Scan(empty),empty,4);DrawEffects(casts,4,null);
-                Pass(icons.Count==0 && F<StackPanel>("EffectRows").Children.Count==0,"removing a matched icon ends its timer early");
+                MergeIcons(blank.Scan(empty),empty,4);MergeIcons(blank.Scan(empty),empty,5);DrawEffects(casts,5,null);
+                Pass(icons.Count==0 && F<StackPanel>("EffectRows").Children.Count==1 && Tx("BuffSummary").Text=="1 cast timer","losing an icon leaves the combat timer running");
                 ClearIcons();
             }
+            prefs.BuffEnabled=true;prefs.BuffIcons=false;
+            long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
+            active.Effects.Read("[Combat] Ally #122: Moment of Resolve 9 on Test!","Test",DateTime.Now.ToString("yy-MM-dd HH:mm:ss"));
+            TickBuffs();win.UpdateLayout();
+            Pass(F<StackPanel>("EffectRows").Children.Count==1 && iconReader==null,"timers work independently with screen detection off");
+            var castRow=(DockPanel)F<StackPanel>("EffectRows").Children[0];
+            castRow.Children.OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pass(active.Effects.Active(now+1).Count==0 && F<StackPanel>("EffectRows").Children.Count==0,"dismiss an expired buff without turning tracking off");
+            prefs.BuffEnabled=false;prefs.BuffIcons=true;Vis("BuffPanel",false);ClearIcons();
             var rect=new System.Drawing.Rectangle(55,40,1920,1080);
             var cfg=new Settings{GameW=1280,GameH=720,NameX=400,NameY=100,NameW=200,NameH=20};
             var region=GameHud.Region(cfg,rect);

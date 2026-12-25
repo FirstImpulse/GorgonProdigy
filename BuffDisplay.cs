@@ -19,7 +19,7 @@ namespace GorgonProdigy {
             public string Choice;
         }
         readonly Dictionary<int,SeenEffect> icons=new Dictionary<int,SeenEffect>();
-        readonly Dictionary<int,long> removed=new Dictionary<int,long>();
+        const int ConfirmHits=3;
         readonly List<Action<long>> clocks=new List<Action<long>>();
         EffectReader iconReader;
         Character effectOwner;
@@ -35,17 +35,28 @@ namespace GorgonProdigy {
                 prefs.BuffW=prefs.BuffH=0;ClearIcons();Remember();OpenBuffs();
                 Tx("BuffMessage").Text="Area cleared. Cast timers can still run.";
             });
+            F<CheckBox>("ScanBuffs").Click+=delegate{
+                prefs.BuffIcons=F<CheckBox>("ScanBuffs").IsChecked==true;
+                ClearIcons();Remember();BuffMode();
+            };
             F<CheckBox>("BuffOn").Click+=delegate{
                 prefs.BuffEnabled=F<CheckBox>("BuffOn").IsChecked==true;
-                ClearIcons();Remember();Vis("BuffPanel",prefs.BuffEnabled);
+                ClearIcons();Remember();Vis("BuffPanel",prefs.BuffEnabled);BuffMode();
             };
             Vis("BuffPanel",prefs.BuffEnabled);
+        }
+        void BuffMode(){
+            Vis("ScanBuffs",prefs.HasBuffArea);
+            F<CheckBox>("ScanBuffs").IsEnabled=prefs.BuffEnabled;
+            F<CheckBox>("ScanBuffs").IsChecked=prefs.HasBuffArea && prefs.BuffIcons;
+            Tx("BuffMode").Text=!prefs.BuffEnabled?"Buff tracking off":prefs.ScanBuffArea?
+                "Combat log timers + experimental icons":"Combat log only   ·   No buff area captured";
         }
         void OpenBuffs(){
             editing=null;Panel(5);Tx("Subtitle").Text="Buffs & effects";
             F<CheckBox>("BuffOn").IsChecked=prefs.BuffEnabled;
-            Tx("BuffMessage").Text="";
-            Tx("BuffRegion").Text=prefs.HasBuffArea?"Icon area   ·   "+prefs.BuffW+" × "+prefs.BuffH+" px":"Optional icon detection";
+            BuffMode();Tx("BuffMessage").Text="";
+            Tx("BuffRegion").Text=prefs.HasBuffArea?"Icon area   ·   "+prefs.BuffW+" × "+prefs.BuffH+" px":"To try it, mark only your own effect icons.";
             Btn("MarkBuffs").Content=prefs.HasBuffArea?"Mark icons again":"Mark buff icons";
             Vis("ForgetBuffs",prefs.HasBuffArea);
         }
@@ -66,12 +77,12 @@ namespace GorgonProdigy {
                 prefs.BuffX=box.X-client.Left;prefs.BuffY=box.Y-client.Top;
                 prefs.BuffW=box.Width;prefs.BuffH=box.Height;
                 prefs.BuffGameW=client.Width;prefs.BuffGameH=client.Height;
-                prefs.BuffEnabled=true;ClearIcons();Remember();OpenBuffs();
+                prefs.BuffEnabled=prefs.BuffIcons=true;ClearIcons();Remember();OpenBuffs();
                 Tx("BuffMessage").Text="Saved. Select Done and return to the game.";
             } finally {win.Opacity=1;choosing=false;}
         }
         void ClearIcons(){
-            iconGeneration++;icons.Clear();removed.Clear();iconReader=null;
+            iconGeneration++;icons.Clear();iconReader=null;
             rowsKey=null;summary=null;lastScan=nextScan=0;
             F<StackPanel>("EffectRows").Children.Clear();clocks.Clear();
         }
@@ -87,19 +98,17 @@ namespace GorgonProdigy {
         }
         void MergeIcons(List<IconMatch> hits,Bitmap image,long now) {
             foreach(var entry in icons.Values)entry.Missing++;
-            foreach(var group in hits.GroupBy(m=>m.Id)){
+            foreach(var group in hits.Where(m=>m.Score>=.965).GroupBy(m=>m.Id)){
                 var hit=group.First();hit.Count=group.Count();
                 SeenEffect entry;
                 if(!icons.TryGetValue(hit.Id,out entry)){
                     icons[hit.Id]=entry=new SeenEffect{Picture=Thumbnail(image,hit.Box)};
                 }
                 entry.Match=hit;entry.Missing=0;entry.Hits++;
-                removed.Remove(hit.Id);
             }
             foreach(var pair in icons.ToList()){
                 var entry=pair.Value;
-                if(entry.Missing>0 && (entry.Hits<2 || entry.Missing>=2)){
-                    if(entry.Hits>=2)removed[pair.Key]=now;
+                if(entry.Missing>0 && (entry.Hits<ConfirmHits || entry.Missing>=3)){
                     icons.Remove(pair.Key);
                 }
             }
@@ -135,7 +144,7 @@ namespace GorgonProdigy {
             }
             long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
             string state=owner==null?"Waiting for login":null;
-            if(owner!=null && prefs.HasBuffArea){
+            if(owner!=null && prefs.ScanBuffArea){
                 IntPtr game=GameHud.Window;
                 var region=GameHud.BuffArea(prefs,GameHud.Bounds(game));
                 if(!GameHud.Active(game) || win.WindowState==WindowState.Minimized)state="Icons paused";
@@ -149,26 +158,39 @@ namespace GorgonProdigy {
             DrawEffects(owner==null?new List<Cast>():owner.Effects.Active(now),now,state);
         }
         void DrawEffects(List<Cast> casts,long now,string state){
-            var found=icons.Values.Where(e=>e.Hits>=2).OrderBy(e=>e.Match.Names[0]).ToList();
-            var visible=found.Select(e=>e.Match.Id).ToList();
-            var times=casts.Where(c=>!removed.ContainsKey(c.Icon) || c.Start>=removed[c.Icon]).ToList();
-            var extras=times.Where(c=>!visible.Contains(c.Icon)).ToList();
+            // OCR and icon misses cannot cancel or hide a combat-log timer.
+            var found=icons.Values.Where(e=>e.Hits>=ConfirmHits).OrderBy(e=>e.Match.Names[0]).ToList();
+            var times=casts;
             var count=found.Sum(e=>e.Match.Count);
             string header=count>0?count+(count==1?" icon":" icons"):"";
             if(times.Count>0)header+=(count>0?"   ·   ":"")+times.Count+(times.Count==1?" cast timer":" cast timers");
-            Tx("BuffSummary").Text=state??(header.Length>0?header:prefs.HasBuffArea?"No icons matched":"Waiting for a supported cast");
+            Tx("BuffSummary").Text=state??(header.Length>0?header:prefs.ScanBuffArea?"No icons matched":"Waiting for a supported cast");
             string key=String.Join("|",found.Select(e=>e.Match.Id+"/"+e.Match.Count+"/"+e.Choice))+";"+
-                String.Join("|",times.Select(c=>c.Icon+"/"+c.Start))+";"+(state!=null);
+                String.Join("|",times.Select(c=>c.Icon+"/"+c.Start+"/"+c.End))+";"+(state!=null);
             if(rowsKey!=key) {
                 var rows=F<StackPanel>("EffectRows");rows.Children.Clear();clocks.Clear();
-                foreach(var item in found)EffectRow(rows,item,times.FirstOrDefault(c=>c.Icon==item.Match.Id),state!=null);
-                foreach(var cast in extras)EffectRow(rows,null,cast,false);
+                foreach(var cast in times){
+                    var item=found.FirstOrDefault(i=>i.Match.Id==cast.Icon && (i.Choice==null || i.Choice==cast.Name));
+                    EffectRow(rows,item,cast,false);
+                    if(item!=null)found.Remove(item);
+                }
+                foreach(var item in found)EffectRow(rows,item,null,state!=null);
                 rowsKey=key;
             }
             foreach(var update in clocks)update(now);
         }
         void EffectRow(StackPanel rows,SeenEffect item,Cast cast,bool paused) {
             var row=new DockPanel{Height=30,Background=Brushes.Transparent};
+            if(cast!=null){
+                var dismiss=new Button{Content="×",Width=22,Height=24,Padding=new Thickness(0),FontSize=16,
+                    Foreground=dim,ToolTip="Dismiss this timer until the next cast or log reload"};
+                System.Windows.Automation.AutomationProperties.SetName(dismiss,"Dismiss "+cast.Name);
+                dismiss.Click+=delegate{
+                    if(locked || active==null)return;
+                    active.Effects.Dismiss(cast);rowsKey=null;TickBuffs();
+                };
+                DockPanel.SetDock(dismiss,Dock.Right);row.Children.Add(dismiss);
+            }
             var right=CardLabel("",11.5,dim,true);
             DockPanel.SetDock(right,Dock.Right);right.Margin=new Thickness(9,0,1,0);row.Children.Add(right);
             string name,origin;
@@ -180,10 +202,9 @@ namespace GorgonProdigy {
                 var img=new Image{Source=item.Picture,Stretch=Stretch.Uniform,Width=23,Height=23,Margin=new Thickness(0,0,7,0)};
                 row.Children.Add(img);
                 bool shared=m.Names.Length>1;
-                if(cast!=null && item.Choice!=null && item.Choice!=cast.Name)cast=null;
-                name=item.Choice??(cast!=null?cast.Name:shared?m.Names[0]+" +"+(m.Names.Length-1)+" more":m.Names[0]);
+                name=item.Choice??(cast!=null?cast.Name:shared?"Choose effect ("+m.Names.Length+")":m.Names[0]);
                 if(m.Count>1)name+="  ×"+m.Count;
-                origin=paused?"Paused":item.Choice!=null?"Chosen":shared && cast==null?"Shared":"Icon";
+                origin=cast!=null?"Cast":paused?"Paused":item.Choice!=null?"Chosen":shared?"Shared":"Icon";
                 if(shared){
                     name+="  ▾";row.Cursor=Cursors.Hand;
                     row.ToolTip="Shared icon. Click to choose a name while visible.\n"+String.Join(", ",m.Names.Take(6))+(m.Names.Length>6?"…":"");
@@ -203,11 +224,12 @@ namespace GorgonProdigy {
             right.Text=origin;
             right.Foreground=paused?dim:cast==null?green:gold;
             if(cast!=null)clocks.Add(t=>{
-                string label=origin+"   ≈ "+Math.Max(0,cast.End-t)+"s";
+                string label=cast.Icon==3736?"Up to "+cast.Remaining(t):origin+"   ≈ "+cast.Remaining(t);
                 if(right.Text!=label)right.Text=label;
             });
             var title=CardLabel(name,13,paused?dim:Ink("E1E8F3"),true);
             if(row.ToolTip==null)row.ToolTip=name+(cast!=null?"\nEstimated from a cast. May end early.":"\nMatched by icon.");
+            if(cast!=null && cast.Note!=null)row.ToolTip=cast.Name+"\n"+cast.Note;
             row.Children.Add(title);rows.Children.Add(row);
         }
     }

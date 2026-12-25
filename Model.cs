@@ -29,6 +29,8 @@ namespace GorgonProdigy {
         public bool TargetEnabled;
         public bool KeepTargetVisible=true;
         public bool BuffEnabled;
+        public bool BuffIcons=true;
+        public bool ScanBuffArea {get{return BuffEnabled && BuffIcons && HasBuffArea;}}
         public int BuffX,BuffY,BuffW,BuffH,BuffGameW,BuffGameH;
         public bool HasBuffArea {get{return BuffGameW>0 && BuffGameH>0 && BuffX>=0 && BuffY>=0 &&
             BuffW>=20 && BuffH>=20 && BuffW<=2000 && BuffH<=1200 && BuffW*BuffH<=480000 &&

@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.6
+# Gorgon Prodigy 1.7
 
-Run **GorgonProdigy-v1.6.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.7.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.6. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.7. Your saved XP, stars, rate window and overlay preferences carry over.
 
 ## Skill levels
 
@@ -12,17 +12,24 @@ The regular level comes from the latest matching character sheet or a newer regu
 
 For **[—]**, select the skill, enter your in-game Prodigy level and choose **Save level**. This leaves the XP balance and target unchanged. The tracker applies later token awards to that starting level and switches to the game’s reported level when available. Clear the manual field and save to remove it. If the regular level is missing, generate a fresh character sheet in the game.
 
-## Track active buffs and other effects
+## Track buffs from combat messages
 
-Open **Settings → Buffs & effects** (also under the crosshair). Enable **Track buffs below the XP bars** and choose **Done**. This is optional and starts off. You can use either mode below or combine them.
+Open **Settings → Buffs & effects** and enable **Show combat log timers**. Leave the icon area empty, or uncheck **Use saved icon area**. The green **Combat log only** message means the tracker is not reading your buff icons. The target-name reader has independent settings.
 
-- **Cast timers** start from English combat messages aimed at your character, including casts by other players. Supported effects are Adrenaline Wave, Armor Wave, Health Wave, Power Wave, Lend Grace, Unfettered, Toxic Flesh, Gallop, Canter and Coaxed. **Cast ≈ 13s** means the base duration suggests 13 seconds left. Early removals, interruptions and duration modifiers can make that estimate wrong. Recasts refresh it. Reopening the app replays recent casts.
-- **Icon detection** also covers effects without a logged cast, including debuffs. Select **Mark buff icons** and drag a rectangle around your own visible effects, leaving room for more in those rows. Mark the actual icon strip, excluding other players, action bars and the target panel. Keep the XP bars outside it. Allow several seconds after returning to the game. Icons around 40 pixels across gave better results than small icons in testing.
-- **Icon** means a visual match to a published icon. Each match needs two sightings. Two missed scans remove it and end an associated timer early. A timer shown next to an icon is still an estimate from the log. Without a matching cast, the tracker displays the icon without a countdown. A multiplier counts matching icons, which may differ from the number of stacks.
-- **Shared** means several effects use that image. Click its row and choose a name from the list. The choice lasts until the icon disappears or tracking resets. **Automatic** restores the suggested label. A corresponding cast can help identify a shared icon. Unlock click-through with **Ctrl + Alt + P** to interact. Scroll to see more than four rows.
-- **Icons paused** marks the last readings while the game is in the background. The tracker clears them after 20 seconds. Covered or scaled icons, overlays, animated effects and updates to the game can cause missed or incorrect matches. **No icons matched** doesn’t mean you have no buffs. The game’s effect pane is the best way to confirm them.
+A timer starts when a supported cast in the English combat log names your character as its recipient. The tracker applies the base duration for that ability and refreshes it on a recast. It can reconstruct recent casts when you open the app. It cannot verify that a buff is still active or list everything on your character.
 
-The tracker uses the [v494 third-party data](https://cdn.projectgorgon.com/v494/data/index.html) offline. The catalog describes effects, but it cannot report which ones are active on your character. The app reads only the HUD areas you mark while the game is in front. It keeps thumbnails in memory and stores just the area coordinates and settings. Choose **Clear icon area** to use cast timers alone, or turn buff tracking off to stop both.
+- **Cast ≈ 13s** means an estimated 13 seconds remain. Duration modifiers, deaths, dispels and early consumption can change the time. Click **×** to dismiss an outdated timer. This hides it until another cast or a log reload. Unlock click-through with **Ctrl + Alt + P** first.
+- **Tethered Soul** shows the maximum time left. Its protection can end as soon as a linked ally dies. **Healing Mist** tracks the longer health effect on non-golem casts. The tracker skips the instant golem heal with the same name.
+- Other supported effects are Moment of Resolve, Haste Concoction, Adrenaline Wave, Armor Wave, Health Wave, Power Wave, Lend Grace, Unfettered, Toxic Flesh, Gallop, Canter, Coaxed, and the Extra Skin, Extra Heart and Extra Toes mutations. Mutations replace each other. Effects without a supported log message have no timer.
+- The tracker shows up to four rows at a time. Scroll to see more.
+
+### Optional icon matching
+
+**Mark buff icons** enables experimental icon detection in addition to timers. Drag around your visible effect icons, leaving room for new icons. Keep other windows and action bars outside the box. Uncheck **Use saved icon area** to stop scanning without forgetting the box. **Clear icon area** removes the saved coordinates.
+
+The [v494 catalog](https://cdn.projectgorgon.com/v494/data/index.html) contains 850 effect icons. More than half correspond to multiple names. **Choose effect** lets you label an ambiguous icon until it disappears. A matching cast can also supply a name. The tracker waits for three strong matches and drops an icon after three missed scans. A missed or mislabeled icon cannot cancel a combat timer.
+
+The tracker checks the marked rectangle locally while the game is in front. It keeps thumbnails in memory and saves only settings and coordinates. **Icons paused** marks previous matches while the game is in the background. The tracker clears them after 20 seconds. Even a strong match can be wrong, and effects can be missed or include debuffs. Use the game's own effects pane to confirm your active buffs.
 
 ## Follow a selected enemy
 

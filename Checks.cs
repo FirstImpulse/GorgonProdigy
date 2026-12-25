@@ -59,10 +59,29 @@ namespace GorgonProdigy {
                 effects.Active(zero+62).Count==0,"refresh timers and handle mutually exclusive casts and exact expiry");
             File.AppendAllText(file,L("***** Logged Out",19));r.Poll(false);
             Verify(effects.Active(zero+20).Count==0,"logout clears all buff predictions");
+            File.AppendAllText(file,L(Header,20)+L("[Combat] Caster #33: Moment of Resolve 9 on Tester!",21)+
+                L("[Combat] Caster #33: Haste Concoction 3 on Tester!",21)+L("[Combat] Caster #33: Mutation: Extra Skin 9 on Tester!",21)+
+                L("[Combat] Caster #33: Tether Soul 3 on Tester!",21)+L("[Combat] Caster's Minigolem #34: Healing Mist 7 on Tester!",21));
+            r.Poll(false);
+            var party=effects.Active(zero+22);
+            Verify(party.Count==4 && party[0].End==zero+29 && party[1].End==zero+31 && party[2].Remaining(zero+22)=="59m 59s" &&
+                party.Any(c=>c.Name=="Tethered Soul"),"parse recipient-specific party buffs, rank durations and mutations, skipping golem bursts");
+            File.AppendAllText(file,L("[Combat] Caster #33: Haste Concoction 6 on Tester!",23)+
+                L("[Combat] Caster #33: Mutation: Extra Heart 5 on Tester!",23)+L("[Combat] Caster #33: Healing Mist 7 on Tester!",23));
+            r.Poll(false);effects.Dismiss(party[1]);
+            var updated=effects.Active(zero+30);
+            Verify(updated.Count==4 && updated.Any(c=>c.Name=="Haste Concoction" && c.End==zero+36) &&
+                !updated.Any(c=>c.Name=="Mutation: Extra Skin") && updated.Any(c=>c.Name=="Healing Mist" && c.End==zero+53),
+                "new casts survive stale dismissals, update mutations and distinguish timed Healing Mist");
+            effects.Dismiss(updated.First(c=>c.Name=="Tethered Soul"));
+            Verify(effects.Active(zero+30).Count==3,"dismiss a consumed timer independently");
             string prefs=Path.Combine(folder,"Options.xml");
             var opt=new Settings{BuffEnabled=true,BuffW=720,BuffH=96,BuffGameW=1920,BuffGameH=1080,BuffX=240,BuffY=25,KeepTargetVisible=false};
             Verify(opt.Save(prefs) && Settings.Read(prefs).HasBuffArea && Settings.Read(prefs).BuffEnabled && !Settings.Read(prefs).KeepTargetVisible,
                 "save icon crop independently of the target and preserve waiting preference");
+            opt.BuffIcons=false;
+            Verify(opt.Save(prefs) && !Settings.Read(prefs).ScanBuffArea && Settings.Read(prefs).HasBuffArea && Settings.Read(prefs).BuffEnabled,
+                "timers-only mode survives restart with a saved but disabled crop");
         }
         static void SignalTests(string root){
             var gate=new ScanGate();bool timed;

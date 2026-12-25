@@ -360,7 +360,7 @@ namespace GorgonProdigy {
                 else if(r.Top-h-12>client.Top)y=r.Top-h-12;
                 else x=r.Left-w-12>client.Left?r.Left-w-12:r.Right+12;
             }
-            var strip=prefs.BuffEnabled?GameHud.BuffArea(prefs,client):PixelRect.Empty;
+            var strip=prefs.ScanBuffArea?GameHud.BuffArea(prefs,client):PixelRect.Empty;
             if(!strip.IsEmpty && new PixelRect(x,y,w,h).IntersectsWith(strip)){
                 foreach(var next in new[]{new PixelPoint(x,strip.Bottom+12),new PixelPoint(x,strip.Top-h-12),
                     new PixelPoint(strip.Left-w-12,y),new PixelPoint(strip.Right+12,y)}){

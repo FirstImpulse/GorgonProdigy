@@ -25,16 +25,25 @@ namespace GorgonProdigy {
         readonly TargetLock sight=new TargetLock();
         static readonly System.Diagnostics.Stopwatch elapsed=System.Diagnostics.Stopwatch.StartNew();
         string statusText;
-        int scanGeneration;
+        readonly AbilityFeed abilities=new AbilityFeed();
+        readonly ScanGate scans=new ScanGate();
+        string idleReason,lastGoodName;
+        int missedFrames;
+        int visionSession=-1;
         const int CardWidth=378;
         bool alternate;
-        bool scanning,choosing,editingOptions;
+        bool choosing,editingOptions;
         DateTime previewUntil=DateTime.MinValue,readRetry=DateTime.MinValue;
         string lastArea;
         const int AwardSeconds=7;
         void SetupTargets(){
             On("TargetButton",()=>{if(page==4)Back();else OpenTargets();});
             On("TargetDone",Back);
+            On("RestartReader",()=>{
+                ResetSight();scans.Restart();vision=new NameReader();
+                UpdateTargetOptions();
+                Tx("TargetMessage").Text="Reader restarted. Return to the game and select an enemy.";
+            });
             On("MarkRegion",()=>SelectOnGame(false));
             On("PlaceCard",()=>SelectOnGame(true));
             On("PreviewCard",()=>{
@@ -60,7 +69,9 @@ namespace GorgonProdigy {
         }
         void ResetSight(){
             sight.Clear();alternate=false;statusText=floatKey=null;
-            previewUntil=DateTime.MinValue;readRetry=DateTime.MinValue;scanGeneration++;
+            if(scans.Cancel())vision=new NameReader();
+            idleReason=lastGoodName=null;missedFrames=0;abilities.Clear();
+            previewUntil=DateTime.MinValue;readRetry=DateTime.MinValue;
             if(floatWin!=null)floatWin.Hide();
         }
         void OpenTargets(){
@@ -74,9 +85,10 @@ namespace GorgonProdigy {
             Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:dim;
             Tx("RegionInfo").Text=prefs.HasNameArea?"Name area   ·   "+prefs.NameW+" × "+prefs.NameH+" px":"No name area selected";
             Tx("VisionStatus").Text=!prefs.TargetEnabled?"Mark a name to enable the display.":!prefs.HasNameArea?
-                "Combat log only. Mark a name for estimates before attacking.":statusText??"Ready. Return to the game and select an enemy.";
+                "Using game logs. Mark a name for estimates before attacking.":statusText??"Ready. Return to the game and select an enemy.";
             Btn("MarkRegion").Content=prefs.HasNameArea?"Mark name again":"Mark enemy name";
             Vis("ForgetRegion",prefs.HasNameArea);
+            Vis("RestartReader",prefs.TargetEnabled && prefs.HasNameArea);
         }
         void SelectOnGame(bool place){
             var game=GameHud.Window;
@@ -160,47 +172,88 @@ namespace GorgonProdigy {
             };
             return picker.ShowDialog()==true?result:PixelRect.Empty;
         }
+        bool StillReading(int id,IntPtr game,Hunt hunt,PixelRect region){
+            return !closed && scans.Valid(id) && hunt==visionBook && GameHud.Active(game) &&
+                GameHud.Region(prefs,GameHud.Bounds(game))==region;
+        }
         async void ReadSelection(IntPtr game,PixelRect region,Hunt hunt){
-            if(scanning || DateTime.UtcNow<readRetry)return;
-            int generation=scanGeneration;
-            scanning=true;
+            if(DateTime.UtcNow<readRetry)return;
+            bool stalled;
+            int scan=scans.Begin(elapsed.ElapsedMilliseconds,out stalled);
+            if(stalled){
+                idleReason="Name reader retrying…";
+                statusText="A slow name scan timed out. Retrying automatically.";
+                if(scan!=0)vision=new NameReader();
+            }
+            if(scan==0)return;
+            var reader=vision;
             try {
                 bool mode=alternate;
                 using(var image=await Task.Run(()=>GameHud.Capture(game,region))){
-                    if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
-                    if(image==null){sight.Observe(null,false,elapsed.ElapsedMilliseconds);statusText="Name area covered. Keep the target name visible.";return;}
-                    var lines=await Task.Run(()=>vision.Read(image,mode));
-                    if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
-                    // Choose a mode by the result, never by the parity of the frame.
-                    if(!lines.Any(line=>hunt.Identify(line)!=null)){
-                        var fallback=await Task.Run(()=>vision.Read(image,!mode));
-                        if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
-                        if(fallback.Any(line=>hunt.Identify(line)!=null)){alternate=!mode;lines=fallback;}
-                        else lines=lines.Concat(fallback).ToArray();
+                    if(!StillReading(scan,game,hunt,region))return;
+                    if(image==null){
+                        sight.Observe(null,false,elapsed.ElapsedMilliseconds);
+                        idleReason="Target name area covered";
+                        statusText="Name area covered. Keep the target name visible.";return;
                     }
-                    Recognized(hunt,lines);
+                    var lines=await Task.Run(()=>reader.Read(image,mode));
+                    if(!StillReading(scan,game,hunt,region))return;
+                    var first=hunt.ReadName(lines);
+                    long ms=elapsed.ElapsedMilliseconds;
+                    string prior=sight.At(ms),hint=abilities.Recent(hunt,ms);
+                    string second=null,third=null;
+                    if(first==null || first!=prior || Hunt.Fragment(first,hint)){
+                        var fallback=await Task.Run(()=>reader.Read(image,!mode));
+                        if(!StillReading(scan,game,hunt,region))return;
+                        second=hunt.ReadName(fallback);
+                        lines=lines.Concat(fallback).ToArray();
+                        if(second!=null && (first==null || Hunt.Fragment(first,second)))alternate=!mode;
+                        if(first==null && second==null){
+                            var isolated=await Task.Run(()=>reader.Read(image,false,true));
+                            if(!StillReading(scan,game,hunt,region))return;
+                            third=hunt.ReadName(isolated);
+                            lines=lines.Concat(isolated).ToArray();
+                        }
+                    }
+                    var best=Hunt.ChooseName(first,second,prior,hint)??third;
+                    bool agreement=best!=null && first==second && first!=null;
+                    Recognized(hunt,lines,best,agreement,hint);
                 }
             } catch(Exception ex) {
-                if(generation==scanGeneration){
+                if(scans.Valid(scan)){
+                    vision=new NameReader();
                     sight.Observe(null,false,elapsed.ElapsedMilliseconds);
                     readRetry=DateTime.UtcNow.AddSeconds(1);
-                    statusText="Name reader unavailable. Check Windows English OCR and the marked area. "+ex.GetBaseException().Message;
+                    idleReason="Name reader retrying…";
+                    statusText="Check Windows English OCR and the marked area. "+ex.GetBaseException().Message;
                 }
-            } finally {scanning=false;}
+            } finally {scans.Finish(scan);}
         }
-        void Recognized(Hunt hunt,string[] lines) {
-            string found=null,unknown=null;
-            foreach(var raw in lines) {
-                found=hunt.Identify(raw);
-                if(found!=null)break;
-                string cleaned=Regex.Replace(raw,@"\s+"," ").Trim();
-                if(unknown==null && cleaned.Length>=3 && cleaned.Length<=45 && Regex.IsMatch(cleaned,@"^[\p{L}][\p{L} '\-’]+$") &&
-                    !String.Equals(cleaned,active.Name,StringComparison.OrdinalIgnoreCase))unknown=cleaned;
-            }
+        void Recognized(Hunt hunt,string[] lines,string best=null,bool agreement=false,string hint=null) {
+            string found=best??hunt.ReadName(lines),unknown=null;
             long ms=elapsed.ElapsedMilliseconds;
-            sight.Observe(found??unknown,found!=null,ms);
+            string prior=sight.At(ms);
+            if(found==null)foreach(var raw in lines) {
+                string cleaned=Hunt.CleanName(raw);
+                if(cleaned.Length>=3 && cleaned.Length<=45 && Regex.IsMatch(cleaned,@"^[\p{L}][\p{L} '\-’]+$") &&
+                    !String.Equals(cleaned,active.Name,StringComparison.OrdinalIgnoreCase)){unknown=cleaned;break;}
+            }
+            string name=found??unknown;
+            // A clipped suffix can be a real, different enemy. Never switch on
+            // that fragment while the full name is still independently supported.
+            if(Hunt.Fragment(name,hint) || (!agreement && Hunt.Fragment(name,prior)))name=null;
+            sight.Observe(name,found!=null,ms,agreement);
             string selected=sight.At(ms);
-            statusText=selected==null?"No readable target. Check that the name fits the marked area.":"Last name read    "+selected;
+            if(selected!=null){
+                lastGoodName=selected;
+                statusText="Last name read    "+selected;idleReason=null;missedFrames=0;
+            } else {
+                missedFrames=lines.Length==0?Math.Max(-8,Math.Min(0,missedFrames)-1):Math.Min(9,Math.Max(0,missedFrames)+1);
+                if(missedFrames==9)idleReason="Name unclear · check crosshair";
+                else if(missedFrames==-8 || idleReason!="Name unclear · check crosshair")idleReason=null;
+                statusText="Scanning for a name. Check the marked area if the enemy is visible."+
+                    (lastGoodName==null?"":" Last read: "+lastGoodName);
+            }
         }
         void TickTarget() {
             if(closed || choosing)return;
@@ -220,7 +273,9 @@ namespace GorgonProdigy {
             var client=GameHud.Bounds(game);
             bool live=GameHud.Active(game);
             var book=active==null?null:active.Hunt;
-            if(book!=visionBook || (book!=null && lastArea!=book.Area)){
+            int session=feed==null?-1:feed.Data.Session;
+            if(book!=visionBook || session!=visionSession || (book!=null && lastArea!=book.Area)){
+                visionSession=session;
                 DateTime endPreview=previewUntil;
                 visionBook=book;lastArea=book==null?"":book.Area;ResetSight();
                 if(demo)previewUntil=endPreview;
@@ -228,7 +283,8 @@ namespace GorgonProdigy {
             if(page==4)UpdateTargetOptions();
             if(client.IsEmpty || !demo && (!prefs.TargetEnabled || !live || book==null || !feed.Data.Online || feed.Issue!=null || win.WindowState==WindowState.Minimized)){
                 if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
-                sight.Clear();scanGeneration++;
+                sight.Clear();abilities.Clear();
+                if(scans.Cancel())vision=new NameReader();
                 return;
             }
             var region=GameHud.Region(prefs,client);
@@ -239,14 +295,23 @@ namespace GorgonProdigy {
                 source="PREVIEW";
                 shown=book!=null && book.LastKill!=null?book.LastKill.Enemy:"Target XP";
             } else {
+                long ms=elapsed.ElapsedMilliseconds;
+                abilities.Poll(feed.Folder,book,active.Name,DateTime.UtcNow,ms);
                 if(!region.IsEmpty){
                     ReadSelection(game,region,book);
-                    shown=sight.At(elapsed.ElapsedMilliseconds);
+                    shown=sight.At(ms);
+                } else if(prefs.HasNameArea){
+                    statusText="Name area outside the game. Mark the name again.";
+                    idleReason="Re-mark the enemy name";
                 }
                 kill=book.LastKill;
                 if(kill!=null && !Fresh(kill,now,AwardSeconds))kill=null;
-                if(shown==null && book.LastHit!=null && Fresh(book.LastHit,now,5)) {
-                    shown=book.LastHit.Enemy;source="LAST HIT";
+                var hint=abilities.Recent(book,ms);
+                string hit=book.LastHit!=null && Fresh(book.LastHit,now,8)?book.LastHit.Enemy:null;
+                if(hint!=null && (shown==null || !book.KnownEnemy(shown) || !sight.Fresh(ms) || Hunt.Fragment(shown,hint))){
+                    shown=hint;source="ABILITY TARGET";
+                } else if(hit!=null && (shown==null || !book.KnownEnemy(shown) || Hunt.Fragment(shown,hit))){
+                    shown=hit;source="LAST HIT";
                 }
             }
             if(shown==null && kill==null && !prefs.KeepTargetVisible){
@@ -254,6 +319,7 @@ namespace GorgonProdigy {
                 return;
             }
             string key=source+"|"+shown+"|"+(kill==null?"":kill.Id+"/"+kill.Stamp)+"|"+(book==null?0:book.Recorded)+"|"+prefs.Scale;
+            if(shown==null && kill==null)key+="|"+idleReason;
             EnsureCard();
             if(key!=floatKey){
                 var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
@@ -332,7 +398,7 @@ namespace GorgonProdigy {
                 var idle=new DockPanel();
                 var flag=CardLabel("TARGET XP",11,gold,true);
                 flag.Margin=new Thickness(0,0,18,0);idle.Children.Add(flag);
-                idle.Children.Add(CardLabel(prefs.HasNameArea?"Waiting for a target…":"Waiting for your next hit…",13,dim,false));
+                idle.Children.Add(CardLabel(idleReason??(prefs.HasNameArea?"Waiting for a target…":"Waiting for an attack…"),13,dim,false));
                 floatBody.Children.Add(idle);
             }
             if(estimate!=null) {

@@ -64,6 +64,51 @@ namespace GorgonProdigy {
             Verify(opt.Save(prefs) && Settings.Read(prefs).HasBuffArea && Settings.Read(prefs).BuffEnabled && !Settings.Read(prefs).KeepTargetVisible,
                 "save icon crop independently of the target and preserve waiting preference");
         }
+        static void SignalTests(string root){
+            var gate=new ScanGate();bool timed;
+            int start=gate.Begin(0,out timed);
+            Verify(start>0 && gate.Begin(3000,out timed)==0 && !timed,"only one normal scan runs");
+            int retry=gate.Begin(3300,out timed);gate.Finish(start);
+            Verify(timed && retry>start && gate.Valid(retry) && !gate.Valid(start),"a hung scan is replaced and a late result cannot unlock the new scan");
+            gate.Cancel();gate.Finish(retry);int live=gate.Begin(3500,out timed);
+            gate.Restart();gate.Finish(live);
+            Verify(!gate.Valid(live) && gate.Begin(3501,out timed)>live,"restart immediately discards old scans");
+            var sight=new TargetLock();
+            sight.Observe("Winter Court Saboteur",true,0,true);
+            sight.Observe("Dread Pixie",true,300,true);
+            Verify(sight.At(300)=="Dread Pixie","two agreeing name passes acquire and switch on the first scan");
+            sight.Clear();sight.Observe("Dread Pixie",true,300);
+            sight.Observe(null,false,600);sight.Observe(null,false,900);sight.Observe("Dread Pixie",true,1800);
+            Verify(sight.At(1800)=="Dread Pixie","reacquire across intermittent blank frames");
+            var h=new Hunt();
+            const string stamp="26-12-25 04:25:07";
+            foreach(var name in new[]{"Pixie","Dread Pixie","Gloamroot"})
+                h.Combat("Test on "+name+" #1304409! Dmg: 6307 health",stamp);
+            Verify(Hunt.ChooseName("Pixie","Dread Pixie",null,null)=="Dread Pixie" &&
+                Hunt.ChooseName("Dread Pixie","Pixie",null,null)=="Dread Pixie" &&
+                h.ReadName(new[]{"Dread","Pixie"})=="Dread Pixie" &&
+                h.Identify("[Lv 103] Dread Pixie 3,000/5,000 HP")=="Dread Pixie","prefer complete names over fragments in both orders and combine split names");
+            string folder=Path.Combine(root,"ChatLogs");Directory.CreateDirectory(folder);
+            string file=Path.Combine(root,"Player.log");
+            const string line="[09:25:17] UseAbility(Ability(CorruptHate11,9011)): unusableCode = TooFarAway, target = Selectable(Gloamroot, ID1314612)";
+            var clock=new DateTime(2026,12,25,9,25,17,DateTimeKind.Utc);
+            var abilities=new AbilityFeed();
+            File.WriteAllText(file,line+"\r\n");abilities.Poll(folder,h,"Tester",clock,0);
+            File.AppendAllText(file,line.Substring(0,66));abilities.Poll(folder,h,"Tester",clock,100);
+            Verify(abilities.Recent(h,100)==null,"ignore previous sessions and incomplete ability lines");
+            File.AppendAllText(file,line.Substring(66)+"\r\n");abilities.Poll(folder,h,"Tester",clock,300);
+            Verify(abilities.Recent(h,300)=="Gloamroot","use exact ability target before damage including out of range");
+            abilities.Accept(line.Replace("TooFarAway","NoTarget"),h,"Tester",clock,400);
+            abilities.Accept(line.Replace("Gloamroot","Friendly"),h,"Tester",clock,500);
+            abilities.Accept(line,h,"Gloamroot",clock,500);
+            abilities.Accept(line,h,"Tester",clock.AddSeconds(30),600);
+            Verify(abilities.Recent(h,600)==null,"drop no-target and refuse unknown allies, self and stale events");
+            abilities.Accept(line,h,"Tester",clock,1000);
+            Verify(abilities.Recent(h,9000)==null,"ability hints expire after eight seconds");
+            abilities.Accept(line,h,"Tester",clock,9100);
+            h.Combat("Strike on Gloamroot #1314612! Dmg: 300 health. (FATALITY!)",stamp);
+            Verify(abilities.Recent(h,9200)==null,"a fatal hit ends the matching ability hint");
+        }
         static void HuntTests(string root) {
             var cfg=new Settings();
             var hero=new Character("Test","Local");
@@ -151,19 +196,37 @@ namespace GorgonProdigy {
             var list=new ThresholdList();
             Verify(list.Update(ch,900) && list.Rows(3,2).SequenceEqual(new[]{end}) && priest.PercentText=="≥89.9%",
                 "Endurance qualifies at 225,000 while a skill one XP short stays below");
-            Verify(list.Rows(0,2).Count==3 && list.Rows(1,2).SequenceEqual(new[]{end,bard}) &&
-                list.Rows(2,2).Count==4 && !end.Pref.Pinned,"include inactive skills without modifying pins or recent slots");
+            Verify(list.Rows(0,2).Count==3 && list.Rows(1,2).SequenceEqual(new[]{bard}) &&
+                list.Rows(2,2).Count==4 && !end.Pref.Pinned,"unstarred threshold skills stay out of Pinned");
+            end.Pref.Pinned=true;
+            Verify(!list.Rows(1,2).Contains(end) && end.UpdateAlert(options) && end.Unread && end.Pref.Pinned,
+                "a starred threshold skill moves columns with its star preserved and a new dot");
+            end.Acknowledge();end.Pref.Pinned=false;
+            Verify(!end.UpdateAlert(options) && !end.Unread,"reading an alert does not re-arm in the same cycle");
             d.Parse("[Status] You earned 1 Prodigy XP in Priest.",6,stamp);
             Verify(list.Update(ch,900) && list.Rows(3,2).SequenceEqual(new[]{priest,end}) && priest.PercentText=="≥90.0%" &&
-                list.Rows(0,2).Count==3 && list.Rows(1,2).Count==3,"crossing is inclusive, promoted and deduplicated");
+                list.Rows(0,2).Count==3 && list.Rows(1,2).Count==1 && priest.UpdateAlert(options) && priest.Unread,
+                "crossing is inclusive, promoted and deduplicated");
             d.Parse("[Status] You earned 24,000 Prodigy XP in Endurance.",7,stamp);
-            Verify(!list.Update(ch,900) && list.Rows(3,2).First()==priest,"no scrolling or rearranging on continued gains");
+            Verify(!list.Update(ch,900) && list.Rows(3,2).First()==priest && !end.UpdateAlert(options) && !end.Unread,
+                "no repeated red dots, scrolling or rearranging on continued gains");
+            var ackFile=Path.Combine(root,"alerts.xml");
+            Verify(options.Save(ackFile),"write threshold acknowledgments");
+            var savedAlerts=Settings.Read(ackFile);
+            var restored=new Skill("Endurance",ch.Key,savedAlerts);restored.Add(7,stamp,249000,false,1);
+            Verify(!restored.UpdateAlert(savedAlerts) && !restored.Unread &&
+                new Skill("Priest",ch.Key,savedAlerts).Unread && !new Skill("Priest","Other @ Local",savedAlerts).Unread,
+                "both read and unread alerts persist independently by character");
+            restored.Add(11,stamp,230000,true,1);
+            Verify(restored.UpdateAlert(savedAlerts) && restored.Unread,"new cycle re-arms after offline rollover even if already over threshold");
             d.Parse("[Status] You earned 25,000,007 Prodigy XP in Priest and gained a Prodigy Token.",8,stamp);
             list.Update(ch,900);
+            Verify(priest.UpdateAlert(options) && priest.Unread && !priest.Pref.AlertLive,"retain a past alert until explicit acknowledgment");
+            priest.Acknowledge();
             Verify(priest.Current==7 && !list.Rows(1,2).Contains(priest) && !list.Rows(3,2).Contains(priest) &&
                 list.Rows(0,2).Contains(priest),"rollover clears auto-show without hiding an active skill from Recent");
             bard.Calibrate(options,9550,10000);
-            Verify(list.Update(ch,955) && list.Rows(1,2).Count==2 && list.Rows(3,2).Contains(bard),"custom XP goal and fractional threshold");
+            Verify(list.Update(ch,955) && list.Rows(1,2).Count==0 && list.Rows(3,2).Contains(bard),"custom target and threshold also move starred skills");
             bard.Calibrate(options,9549,10000);
             list.Update(ch,955);
             Verify(!list.Rows(3,2).Contains(bard) && list.Rows(1,2).Contains(bard),"manual corrections are immediate and preserve permanent pins");
@@ -269,6 +332,7 @@ namespace GorgonProdigy {
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
         public static void Main(string[] args) {
+            SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             Test(Path.Combine(args[0],Guid.NewGuid().ToString()));

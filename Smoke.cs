@@ -181,10 +181,22 @@ namespace GorgonProdigy {
                     }
                     if(phase==5) {
                         if(feed.Data.Awards<7)return;
-                        Pass(bars.Count==3 && bars[0].Skill.Name=="Endurance" && !bars[0].Skill.Pref.Pinned &&
-                            ((FrameworkElement)bars[0].Row.FindName("AutoMark")).IsVisible && F<ScrollViewer>("Scroll").VerticalOffset==0,
-                            "unpinned skill becomes visible at the top even after scrolling");
+                        Pass(bars.Count==2 && sideBars.Count==1 && sideBars[0].Skill.Name=="Endurance" && !sideBars[0].Skill.Pref.Pinned &&
+                            ((FrameworkElement)sideBars[0].Row.FindName("Acknowledge")).IsVisible && El("AlertDot").IsVisible &&
+                            El("ThresholdColumn").IsVisible && F<ScrollViewer>("Scroll").VerticalOffset>0,
+                            "crossing opens a red alert in a separate column without disturbing Pinned");
+                        ((Button)sideBars[0].Row.FindName("Pin")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+                        Pass(bars.Count==2 && sideBars.Count==1 && sideBars[0].Skill.Pref.Pinned,"starred skill remains in its own column");
                         Press("Matches");Pass(bars.Count==1 && bars[0].Skill.Current==226250,"only matching skills in percentage tab");
+                        Pass(El("AlertDot").IsVisible && El("ReadAll").IsVisible,"viewing the threshold tab does not silently acknowledge");
+                        ((Button)bars[0].Row.FindName("Acknowledge")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+                        Pass(!bars[0].Skill.Unread && El("AlertDot").IsVisible && Tx("PastAlerts").Text.Contains("Priest"),
+                            "a single dot clears only its own alert, leaving the earlier Priest crossing unread");
+                        Press("ReadAll");
+                        Pass(!El("AlertDot").IsVisible && !El("AlertTools").IsVisible,"acknowledge all clears remaining notices");
+                        Press("Pinned");
+                        Pass(!El("ReadColumn").IsVisible && sideBars.Count==1 && bars.Count==2,"acknowledgment preserves the separate column");
+                        Press("Matches");
                         Press("Compact");win.Opacity=0;
                         File.AppendAllText(file,line("[Status] You earned 23751 Prodigy XP in Endurance and gained a Prodigy Token."));
                         phase++;return;
@@ -192,8 +204,10 @@ namespace GorgonProdigy {
                     if(phase==6) {
                         if(feed.Data.Awards<8)return;
                         Pass(bars.Count==0 && active.Skills["Endurance"].Current==1 && mode==3,"automatic removal after rollover in compact mode");
+                        Press("Pinned");Pass(bars.Count==3 && sideBars.Count==0 && !El("ThresholdColumn").IsVisible,"star returns to Pinned after token");
+                        Press("Matches");
                         Press("Gear");win.Opacity=0;F<CheckBox>("AutoShow").IsChecked=false;Press("Save");win.Opacity=0;
-                        Pass(mode==1 && bars.Count==2 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
+                        Pass(mode==1 && bars.Count==3 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
                         VerifyFloatingTarget();
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);

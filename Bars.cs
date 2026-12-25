@@ -43,7 +43,7 @@ namespace GorgonProdigy {
         DateTime rateTime;
         void RefreshRates(DateTime now) {
             rateTime=now;
-            if(page==0)foreach(var bar in bars)bar.ShowPace();
+            if(page==0)foreach(var bar in bars.Concat(sideBars))bar.ShowPace();
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
         }
         static SolidColorBrush Ink(string hex) {
@@ -84,7 +84,9 @@ namespace GorgonProdigy {
             Run count,goal;
             Overlay host;
             T Part<T>(string name) where T:class{return (T)Row.FindName(name);}
-            public Bar(Overlay app,Skill skill) {
+            readonly bool side;
+            public Bar(Overlay app,Skill skill,bool column=false) {
+                side=column;
                 Skill=skill;host=app;
                 Row=(Border)((DataTemplate)host.win.FindResource("SkillRow")).LoadContent();
                 pin=Part<Button>("Pin");name=Part<TextBlock>("SkillName");
@@ -102,13 +104,18 @@ namespace GorgonProdigy {
                 mark.Stroke=ink;percent.Foreground=ink;
                 accent=ink;
                 name.Text=skill.Name;
+                var ack=Part<Button>("Acknowledge");
+                ack.Click+=delegate{
+                    if(host.locked)return;
+                    Skill.Acknowledge();host.Remember();host.Refresh();
+                };
                 pin.Click+=delegate{
                     Skill.Pref.Pinned=!Skill.Pref.Pinned;
                     Skill.SaveSetting(host.prefs);
                     host.Remember();host.Refresh();
                 };
                 Row.MouseLeftButtonUp+=(o,e)=>{
-                    if(!pin.IsMouseOver && !host.locked)host.OpenSkill(Skill);
+                    if(!pin.IsMouseOver && !ack.IsMouseOver && !host.locked)host.OpenSkill(Skill);
                 };
                 track.SizeChanged+=delegate{SizeBar();};
                 Update();
@@ -150,19 +157,22 @@ namespace GorgonProdigy {
                 Row.Height=host.BarHeight;
                 Part<DockPanel>("Numbers").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
                 var badge=Part<Border>("Badge");
+                badge.Visibility=side?Visibility.Collapsed:Visibility.Visible;
                 badge.Width=badge.Height=compact?27:35;
                 badge.Margin=new Thickness(0,0,compact?9:12,0);
                 Part<Viewbox>("Symbol").Height=Part<Viewbox>("Symbol").Width=compact?17:22;
-                Part<Grid>("Inside").Margin=new Thickness(compact?12:15,0,compact?12:15,0);
+                Part<Grid>("Inside").Margin=new Thickness(compact||side?12:15,0,compact||side?12:15,0);
                 track.Height=compact?5:7;track.Margin=new Thickness(0,compact?3:6,0,0);
-                name.FontSize=compact?13:14.5;percent.FontSize=compact?13:15;
+                name.FontSize=compact||side?13:14.5;percent.FontSize=compact||side?13:15;
                 var levels=Part<TextBlock>("Levels");
                 levels.Text=host.active.Levels(s.Name).Text;
-                levels.FontSize=compact?12:13;
+                levels.FontSize=compact||side?12:13;
                 pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:faint;
                 pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
                 percent.Text=s.PercentText;
-                Part<Path>("AutoMark").Visibility=s.AtThreshold(host.prefs.ActiveThreshold)?Visibility.Visible:Visibility.Collapsed;
+                bool matched=s.AtThreshold(host.prefs.ActiveThreshold);
+                Part<Path>("AutoMark").Visibility=matched && !s.Unread?Visibility.Visible:Visibility.Collapsed;
+                Part<Button>("Acknowledge").Visibility=matched && s.Unread?Visibility.Visible:Visibility.Collapsed;
                 count.Text=Num(s.Current);goal.Text=" / "+Num(s.Target)+" XP";
                 left.Text=(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
                 ShowPace();
@@ -170,6 +180,38 @@ namespace GorgonProdigy {
             }
         }
         readonly List<Bar> bars=new List<Bar>();
+        readonly List<Bar> sideBars=new List<Bar>();
+        void Acknowledge(bool columnOnly){
+            if(active==null || locked)return;
+            foreach(var s in active.Skills.Values)
+                if(!columnOnly || s.AtThreshold(prefs.ActiveThreshold))s.Acknowledge();
+            Remember();Refresh();
+        }
+        void SetRows(List<Bar> rows,List<Skill> skills,bool column){
+            if(!skills.SequenceEqual(rows.Select(x=>x.Skill))) {
+                var container=F<StackPanel>(column?"ThresholdRows":"List");container.Children.Clear();rows.Clear();
+                foreach(var s in skills){var bar=new Bar(this,s,column);rows.Add(bar);container.Children.Add(bar.Row);}
+            } else foreach(var row in rows)row.Update();
+        }
+        void ShowAlerts(Character ch,string tag){
+            bool enabled=ch!=null && prefs.AutoShow,changed=false;
+            if(enabled && feed.Issue==null)
+                foreach(var skill in ch.Skills.Values)changed|=skill.UpdateAlert(prefs);
+            if(changed)Remember();
+            var unread=enabled?ch.Skills.Values.Where(s=>s.Unread).ToList():new List<Skill>();
+            var earlier=unread.Where(s=>!s.Pref.AlertLive).Select(s=>s.Name).ToList();
+            Vis("AlertDot",unread.Count>0);
+            Btn("Matches").Padding=new Thickness(5,0,unread.Count>0?17:5,0);
+            Vis("AlertTools",mode==3 && unread.Count>0);
+            Tx("AlertCount").Text=unread.Count+(unread.Count==1?" unread alert":" unread alerts");
+            Vis("PastAlerts",mode==3 && earlier.Count>0);
+            Tx("PastAlerts").Text="Earlier alerts   ·   "+String.Join(", ",earlier);
+            var column=enabled && mode==1?priority.Rows(3,prefs.Recent):new List<Skill>();
+            Vis("ThresholdColumn",column.Count>0);
+            Tx("ColumnTitle").Text=tag+"   ·   "+column.Count+(column.Count==1?" skill":" skills");
+            Vis("ReadColumn",column.Any(s=>s.Unread));
+            SetRows(sideBars,column,true);
+        }
         readonly ThresholdList priority=new ThresholdList();
         Character active;
         bool CanAdd() {
@@ -202,7 +244,10 @@ namespace GorgonProdigy {
                 F<ScrollViewer>("Scroll").ScrollToTop();
             }
             if(mode==3 && !prefs.AutoShow)mode=SavedView(ch);
-            if(priority.Update(ch,prefs.ActiveThreshold))F<ScrollViewer>("Scroll").ScrollToTop();
+            if(priority.Update(ch,prefs.ActiveThreshold)){
+                if(mode==1)F<ScrollViewer>("ThresholdScroll").ScrollToTop();
+                else F<ScrollViewer>("Scroll").ScrollToTop();
+            }
             int n=ch==null?0:ch.Skills.Count;
             string issue=feed==null?null:feed.Issue;
             Tx("Player").Text=ch!=null?ch.Name:loading?"Reading logs":"Waiting";
@@ -212,9 +257,10 @@ namespace GorgonProdigy {
             Btn("All").Content="All"+(n>0?"  "+n:"");
             Vis("T3",prefs.AutoShow);
             string tag=prefs.ShowAtText+"%+";
+            ShowAlerts(ch,tag);
             Btn("Matches").Content=tag;
             Btn("Matches").ToolTip="Show only skills at "+prefs.ShowAtText+"% or higher. Change the threshold in Settings.";
-            Btn("Pinned").ToolTip=prefs.AutoShow?"Starred skills plus "+tag+" skills":"Skills you starred";
+            Btn("Pinned").ToolTip=prefs.AutoShow?"Starred skills with a separate "+tag+" column":"Skills you starred";
             Btn("Recent").ToolTip=prefs.AutoShow?"Recently active skills plus "+tag+" skills":"Most recently active skills";
             var names=new[]{"Recent","Pinned","All","Matches"};
             for(int i=0;i<names.Length;i++){
@@ -227,10 +273,8 @@ namespace GorgonProdigy {
             Tx("Empty").Text=loading?"Reading Prodigy history…":issue??(ch==null?"Waiting for a Project Gorgon login.\nEnable chat logging in the game.":n==0?"No Prodigy gains found for "+ch.Name+".\nNew skills appear when they earn Prodigy XP.":"Star skills in Recent or All to keep them here.");
             if(mode==3 && ch!=null && empty && issue==null)
                 Tx("Empty").Text="No skills at "+prefs.ShowAtText+"% yet.\nSkills appear here automatically.";
-            if(!list.SequenceEqual(bars.Select(x=>x.Skill))) {
-                var container=F<StackPanel>("List");container.Children.Clear();bars.Clear();
-                foreach(var s in list){var bar=new Bar(this,s);bars.Add(bar);container.Children.Add(bar.Row);}
-            } else foreach(var row in bars)row.Update();
+            if(mode==1 && empty && sideBars.Count>0)Tx("Empty").Text="No other pinned skills.\nStars return here below "+prefs.ShowAtText+"%.";
+            SetRows(bars,list,false);
             Btn("Compact").Content=prefs.Compact?"\uE70D":"\uE70E";
             Btn("Compact").ToolTip=prefs.Compact?"Show full XP values":"Compact bars";
             Btn("Lock").Content=locked?"\uE72E":"\uE785";

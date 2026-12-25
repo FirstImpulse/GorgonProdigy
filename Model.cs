@@ -15,6 +15,9 @@ namespace GorgonProdigy {
         public long SyncTicks;
         public int ManualProdigy=-1;
         public long LevelAfter;
+        public int AlertThreshold;
+        public long AlertToken;
+        public bool AlertLive,AlertRead;
         public string Stamp;
     }
 
@@ -96,6 +99,24 @@ namespace GorgonProdigy {
         public SkillSetting Pref;
         public long Target,Low,High,LastId,LastXP,Total,LoginXP;
         public int Tokens,LoginTokens,Session=-1;
+        public long LastTokenId;
+        public bool Unread {get{return Pref.AlertThreshold>0 && !Pref.AlertRead;}}
+        // Persist a single alert per character and skill. Replaying earlier XP
+        // on launch must not recreate a dot the user has already cleared.
+        public bool UpdateAlert(Settings settings) {
+            int cutoff=settings.ActiveThreshold;
+            if(cutoff==0)return false;
+            if(AtThreshold(cutoff)){
+                if(Pref.AlertLive && Pref.AlertThreshold==cutoff && Pref.AlertToken==LastTokenId)return false;
+                Pref.AlertLive=true;Pref.AlertRead=false;
+                Pref.AlertThreshold=cutoff;Pref.AlertToken=LastTokenId;
+            }else{
+                if(!Pref.AlertLive)return false;
+                Pref.AlertLive=false;
+            }
+            SaveSetting(settings);return true;
+        }
+        public void Acknowledge(){if(Unread)Pref.AlertRead=true;}
         public int ManualLevel {get;private set;}
         public void SetManualLevel(Settings settings,int level){
             ManualLevel=Pref.ManualProdigy=level;
@@ -146,7 +167,7 @@ namespace GorgonProdigy {
             if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;loginFirst=history.Count;}
             LastStamp=stamp; LastId=id;LastXP=amount;
             Total+=amount;LoginXP+=amount;
-            if(token){Tokens++;LoginTokens++;}
+            if(token){Tokens++;LoginTokens++;LastTokenId=id;}
             if(token && ManualLevel>=0 && id>Pref.LevelAfter)ManualLevel++;
             long when=TimeCode(stamp);
             Gain g=new Gain(id,amount,token,when);
@@ -288,6 +309,7 @@ namespace GorgonProdigy {
         }
         public List<Skill> Rows(int mode,int recent) {
             if(owner==null || mode==3)return matches.ToList();
+            if(mode==1)return owner.Select(mode,recent).Except(matches).ToList();
             return matches.Union(owner.Select(mode,recent)).ToList();
         }
     }

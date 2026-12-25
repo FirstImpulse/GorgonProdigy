@@ -71,6 +71,9 @@
           <StackPanel Grid.Column="1">
             <DockPanel>
               <TextBlock Name="Percent" DockPanel.Dock="Right" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <Button Name="Acknowledge" DockPanel.Dock="Right" Padding="0" Height="22" Width="23" Visibility="Collapsed" ToolTip="Acknowledge this threshold alert" AutomationProperties.Name="Acknowledge threshold alert">
+                <Ellipse Width="9" Height="9" Fill="#FF545F" Stroke="#FF8990" StrokeThickness="1"/>
+              </Button>
               <Path Name="AutoMark" DockPanel.Dock="Right" Stroke="#F5D499" StrokeThickness="1.2" Fill="#C48B40" StrokeLineJoin="Round"
                     Data="M6,1 L11,7 6,13 1,7 Z M6,4 L8,7 6,10 4,7 Z" Margin="2,0,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
               <Grid HorizontalAlignment="Left" Margin="0,0,4,0">
@@ -135,13 +138,21 @@
           </DockPanel>
         </Border>
         <StackPanel Name="Dashboard">
+          <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
           <Grid Name="Tabs" Height="37" Background="#191F2B">
             <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1"/>
             <DockPanel Margin="11,0,15,0">
               <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                 <Border Name="T0" BorderThickness="0,0,0,2"><Button Name="Recent" Content="Recent" ToolTip="Most recently active skills" Padding="6,0"/></Border>
                 <Border Name="T1" BorderThickness="0,0,0,2" Margin="7,0"><Button Name="Pinned" Content="Pinned" ToolTip="Skills you starred" Padding="6,0"/></Border>
-                <Border Name="T3" BorderThickness="0,0,0,2" Margin="0,0,7,0"><Button Name="Matches" Content="90%+" ToolTip="Only show skills at or above your XP threshold" Padding="5,0"/></Border>
+                <Border Name="T3" BorderThickness="0,0,0,2" Margin="0,0,7,0">
+                  <Grid>
+                    <Button Name="Matches" Content="90%+" ToolTip="Skills at or above your XP threshold" Padding="5,0"/>
+                    <Ellipse Name="AlertDot" Fill="#FF545F" Width="8" Height="8" HorizontalAlignment="Right" Margin="0,0,4,0" Visibility="Collapsed" IsHitTestVisible="False"/>
+                  </Grid>
+                </Border>
                 <Border Name="T2" BorderThickness="0,0,0,2"><Button Name="All" Content="All" ToolTip="All skills with recorded Prodigy XP" Padding="6,0"/></Border>
               </StackPanel>
               <DockPanel Name="Identity" HorizontalAlignment="Right" Margin="6,0,0,0">
@@ -150,10 +161,30 @@
               </DockPanel>
             </DockPanel>
           </Grid>
+          <DockPanel Name="AlertTools" Margin="15,4,12,3" Visibility="Collapsed">
+            <Button Name="ReadAll" DockPanel.Dock="Right" Padding="6,5" Foreground="{StaticResource Accent}" Content="Acknowledge all"/>
+            <TextBlock Name="AlertCount" FontSize="12" Foreground="#D0D8E4" VerticalAlignment="Center"/>
+          </DockPanel>
+          <TextBlock Name="PastAlerts" Visibility="Collapsed" Margin="15,0,15,8" TextWrapping="Wrap" Foreground="#B4C0D1" FontSize="12"/>
           <TextBlock Name="Empty" Margin="22,27" Foreground="#B2BCCE" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21" Text="Reading Prodigy history…"/>
           <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel Name="List"/>
           </ScrollViewer>
+          </StackPanel>
+          <Border Grid.Column="1" Name="ThresholdColumn" Width="304" BorderBrush="#374053" BorderThickness="1,0,0,0" Background="#191F2B" Visibility="Collapsed">
+            <StackPanel>
+              <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1">
+                <DockPanel Name="ColumnHeading" Height="36" Margin="13,0,9,0">
+                  <Button Name="ReadColumn" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Content="Acknowledge all" Padding="5,3" FontSize="12"/>
+                  <TextBlock Name="ColumnTitle" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#EDF2FB" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+              </Border>
+              <ScrollViewer Name="ThresholdScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Name="ThresholdRows"/>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+          </Grid>
           <Border Name="BuffPanel" Visibility="Collapsed" Background="#171E2B" BorderThickness="0,1,0,1" BorderBrush="{StaticResource Edge}" Padding="16,5,15,7">
             <StackPanel>
               <DockPanel Height="26">
@@ -187,7 +218,10 @@
                 <StackPanel>
                   <TextBlock Name="RegionInfo" Text="No name area selected" FontWeight="SemiBold"/>
                   <TextBlock Name="VisionStatus" FontSize="12" Margin="0,4,0,10" Foreground="#ADBCD1" TextWrapping="Wrap"/>
-                  <Button Name="MarkRegion" Style="{StaticResource Action}" Content="Mark enemy name"/>
+                  <DockPanel>
+                    <Button Name="RestartReader" DockPanel.Dock="Right" Background="#283346" Content="Restart reader" Padding="9,5" Margin="7,0,0,0"/>
+                    <Button Name="MarkRegion" Style="{StaticResource Action}" Content="Mark enemy name"/>
+                  </DockPanel>
                 </StackPanel>
               </Border>
               <UniformGrid Columns="2">
@@ -196,7 +230,7 @@
               </UniformGrid>
               <TextBlock Name="TargetMessage" Foreground="#F2CB85" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,3"/>
               <TextBlock Text="Kills left uses each skill’s remaining XP and typical reward from up to eight kills. Actual XP stays for seven seconds after a direct kill." TextWrapping="Wrap" LineHeight="18" FontSize="12.5" Foreground="#BECCDD"/>
-              <TextBlock Text="Windows reads only the marked area while the game is in front. Images stay in memory. Without a marked area, the display follows your last hit." Margin="0,9,0,0" TextWrapping="Wrap" LineHeight="18" FontSize="12" Foreground="#A7B4C8"/>
+              <TextBlock Text="The reader checks the marked area while the game is in front. If it misses a name, the display can use the latest ability target or direct hit from your game logs." Margin="0,9,0,0" TextWrapping="Wrap" LineHeight="18" FontSize="12" Foreground="#A7B4C8"/>
               <DockPanel Margin="0,13,0,0">
                 <Button Name="TargetDone" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Done"/>
                 <Button Name="ForgetRegion" Content="Clear name area" HorizontalAlignment="Left"/>

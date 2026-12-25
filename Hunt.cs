@@ -17,23 +17,27 @@ namespace GorgonProdigy {
             return 1+(skill.Target-skill.Current-1)/XP;
         }
     }
-    // Treat misses and provisional readings separately. Use elapsed time even if
-    // recognition temporarily stops, and never accept a single stray frame.
+    // A blank frame does not erase useful evidence. Two independent renderings
+    // of a known name can agree before the next 320 ms update.
     public sealed class TargetLock {
-        string current,proposed;
-        int repeats;
-        long seen,attempt;
-        public void Clear(){current=proposed=null;repeats=0;}
+        string current;
+        readonly Queue<KeyValuePair<long,string>> reads=new Queue<KeyValuePair<long,string>>();
+        long seen;
+        public void Clear(){current=null;reads.Clear();}
+        public bool Fresh(long ms){return At(ms)!=null && ms-seen<950;}
         public string At(long ms){
             if(ms-seen>=3000)current=null;
             return current;
         }
-        public void Observe(string name,bool known,long ms) {
-            if(name==null){proposed=null;repeats=0;return;}
-            if(name==proposed && ms-attempt<1400)repeats++;
-            else {proposed=name;repeats=1;}
-            attempt=ms;
-            if(name==At(ms) || repeats>=(known?2:3)){current=name;seen=ms;}
+        public void Observe(string name,bool known,long ms,bool agreement=false) {
+            while(reads.Count>0 && ms-reads.Peek().Key>=2200)reads.Dequeue();
+            if(name==null)return;
+            reads.Enqueue(new KeyValuePair<long,string>(ms,name));
+            if(name==At(ms) || (known && agreement) ||
+                reads.Count(r=>String.Equals(name,r.Value,StringComparison.OrdinalIgnoreCase))>=(known?2:3)){
+                if(current!=name)reads.Clear();
+                current=name;seen=ms;
+            }
         }
     }
     public sealed class Kill {
@@ -60,6 +64,35 @@ namespace GorgonProdigy {
         public int Recorded,Finishes;
         public string Area="";
         public Kill LastKill,LastHit;
+        public bool KnownEnemy(string name) {
+            string found;
+            return !String.IsNullOrEmpty(name) && known.TryGetValue(Normalize(name),out found) && String.Equals(found,name,StringComparison.OrdinalIgnoreCase);
+        }
+        public static bool Fragment(string shorter,string longer){
+            return !String.IsNullOrEmpty(shorter) && !String.IsNullOrEmpty(longer) &&
+                (longer.StartsWith(shorter+" ",StringComparison.OrdinalIgnoreCase) ||
+                 longer.EndsWith(" "+shorter,StringComparison.OrdinalIgnoreCase));
+        }
+        public string ReadName(string[] lines){
+            string best=null;
+            for(int i=0;i<lines.Length;i++){
+                if(i+1<lines.Length){
+                    string joined=lines[i]+" "+lines[i+1];
+                    if(KnownEnemy(joined))return joined;
+                }
+                string option=Identify(lines[i]);
+                if(option!=null && (best==null || Fragment(best,option)))best=option;
+            }
+            return best;
+        }
+        public static string ChooseName(string a,string b,string prior,string hint){
+            if(a==null || a==b)return b;
+            if(b==null)return a;
+            if(Fragment(a,b))return b;
+            if(Fragment(b,a))return a;
+            if(a==hint || b==hint)return hint;
+            return b==prior?b:a;
+        }
         public void Reset(string area) {
             Area=area??"";LastHit=null;LastKill=null;Break();
         }
@@ -129,7 +162,7 @@ namespace GorgonProdigy {
         // Prefer an exact key. Permit only a small, unambiguous spelling error.
         public string Identify(string raw) {
             if(String.IsNullOrWhiteSpace(raw) || raw.Length>100)return null;
-            string key=Normalize(Regex.Replace(raw,@"\b(?:level|lv|lvl)\.?\s*\d+\b","",RegexOptions.IgnoreCase));
+            string key=Normalize(CleanName(raw));
             string name;
             if(known.TryGetValue(key,out name))return name;
             if(key.Length<6)return null;
@@ -142,6 +175,10 @@ namespace GorgonProdigy {
                 else if(cost==best)match=null;
             }
             return best<=allowed?match:null;
+        }
+        public static string CleanName(string raw){
+            var s=Regex.Replace(raw,@"\b(?:level|lv|lvl)\.?\s*\d+\b|#\s*\d+|\b[\d,]+\s*/\s*[\d,]+\s*(?:hp)?\b"," ",RegexOptions.IgnoreCase);
+            return Regex.Replace(s,@"\s+"," ").Trim(' ','|','[',']','(',')','·','★','*','•',':','!','<','>');
         }
         static int Distance(string a,string b) {
             int[] row=new int[b.Length+1];

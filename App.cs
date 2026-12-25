@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.5.0.0")]
-[assembly:AssemblyFileVersion("1.5.0.0")]
+[assembly:AssemblyVersion("1.6.0.0")]
+[assembly:AssemblyFileVersion("1.6.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -54,6 +54,7 @@ namespace GorgonProdigy {
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
+            On("ReadAll",()=>Acknowledge(false));On("ReadColumn",()=>Acknowledge(true));
             F<CheckBox>("AutoShow").Checked+=delegate{ShowThresholdHelp();};
             F<CheckBox>("AutoShow").Unchecked+=delegate{ShowThresholdHelp();};
             Box("ShowPercent").TextChanged+=delegate{ShowThresholdHelp();};
@@ -144,14 +145,19 @@ namespace GorgonProdigy {
         }
         void Layout() {
             double scale=prefs.Scale/100.0;
-            var frame=El("Frame");frame.Width=prefs.Width;
+            var frame=El("Frame");
+            double extra=page==0 && sideBars.Count>0?El("ThresholdColumn").Width:0;
+            frame.Width=extra>0?Math.Min(prefs.Width+extra,Math.Max(326+extra,SystemParameters.WorkArea.Width/scale)):prefs.Width;
             El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
             Tx("TitleText").FontSize=prefs.Width<352?15:17;
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             double row=BarHeight;
-            double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130-(prefs.BuffEnabled?162:0))/row)));
+            double space=available-130-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
+            El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;
+            El("ColumnHeading").Height=prefs.Compact?30:36;
             // Avoid a one-pixel scrollbar when a newly promoted row exactly fills
             // the requested number of bars at fractional desktop scaling.
             El("Scroll").MaxHeight=bars.Count<=capacity?Double.PositiveInfinity:row*capacity;
@@ -197,9 +203,9 @@ namespace GorgonProdigy {
             int value;
             bool valid=Settings.TryThreshold(Box("ShowPercent").Text,out value);
             Tx("ShowHelp").Foreground=enabled && !valid?Ink("FFBB91"):dim;
-            Tx("ShowHelp").Text=!enabled?"Enable to bring skills near their next token to the top.":
+            Tx("ShowHelp").Text=!enabled?"Enable alerts and a separate column beside Pinned.":
                 !valid?"Enter 0.1 to 99.9 with up to one decimal place.":
-                "Matching skills appear first, even if unpinned. Use the "+(value/10m).ToString("0.#",US)+"%+ tab to see only those skills.";
+                "At "+(value/10m).ToString("0.#",US)+"%, skills move to a separate column beside Pinned. Click a red dot to acknowledge it.";
         }
         void SelectPeriod(int minutes) {
             chosenPeriod=minutes;

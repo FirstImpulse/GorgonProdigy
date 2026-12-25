@@ -70,6 +70,7 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            if(mode==1){Compact();Shot(dir,"CompactPinned");Compact();}
             OpenTargets();Shot(dir,"TargetSetup");Back();
             OpenBuffs();Shot(dir,"BuffSetup");Back();
             bool saved=prefs.BuffEnabled;

@@ -66,7 +66,7 @@ namespace GorgonProdigy {
     }
     internal sealed class NameReader {
         OcrEngine engine;
-        public async Task<string[]> Read(Bitmap image,bool alternate) {
+        public async Task<string[]> Read(Bitmap image,bool alternate,bool isolate=false) {
             if(engine==null) {
                 engine=OcrEngine.TryCreateFromLanguage(new Windows.Globalization.Language("en-US"));
                 if(engine==null)engine=OcrEngine.TryCreateFromUserProfileLanguages();
@@ -86,7 +86,16 @@ namespace GorgonProdigy {
             }
             // Bright text, including red names on a dark HUD, is easier to recognize
             // as dark ink on white. Try original colors on a miss for other themes.
-            if(!alternate)for(int i=0;i<pixels.Length;i+=4){
+            if(isolate)for(int i=0;i<pixels.Length;i+=4){
+                // A third pass suppresses most background scenery and health bar
+                // colors, retaining bright lettering and red/orange enemy names.
+                int red=pixels[i+2],green=pixels[i+1],blue=pixels[i];
+                int strength=Math.Max(Math.Min(red,Math.Min(green,blue))-157,
+                    Math.Min(red-133,red-Math.Max(blue,green)-32));
+                byte c=(byte)Math.Max(0,Math.Min(255,128-strength*6));
+                pixels[i]=pixels[i+1]=pixels[i+2]=c;
+            }
+            else if(!alternate)for(int i=0;i<pixels.Length;i+=4){
                 int v=Math.Max(pixels[i+2],Math.Max(pixels[i+1],pixels[i]));
                 byte c=(byte)(255-Math.Max(0,Math.Min(255,(v-86)*2)));
                 pixels[i]=pixels[i+1]=pixels[i+2]=c;

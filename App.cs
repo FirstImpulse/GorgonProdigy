@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.1.0.0")]
-[assembly:AssemblyFileVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -51,6 +51,11 @@ namespace GorgonProdigy {
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
+            On("Matches",()=>Choose(3));
+            F<CheckBox>("AutoShow").Checked+=delegate{ShowThresholdHelp();};
+            F<CheckBox>("AutoShow").Unchecked+=delegate{ShowThresholdHelp();};
+            Box("ShowPercent").TextChanged+=delegate{ShowThresholdHelp();};
+            Box("ShowPercent").GotKeyboardFocus+=delegate{Box("ShowPercent").SelectAll();};
             On("Compact",Compact);On("Lock",ToggleLock);
             On("Gear",()=>{if(page==2)Back();else OpenOptions();});
             On("Back",Back);On("Cancel",Back);On("Save",SaveOptions);
@@ -83,6 +88,7 @@ namespace GorgonProdigy {
             win.PreviewKeyDown+=(o,e)=>{
                 if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==1){Sync();e.Handled=true;}
+                else if(e.Key==Key.Enter && page==2 && Box("ShowPercent").IsKeyboardFocused){SaveOptions();e.Handled=true;}
             };
             win.SourceInitialized+=delegate{
                 handle=new WindowInteropHelper(win).Handle;
@@ -140,7 +146,13 @@ namespace GorgonProdigy {
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             double row=BarHeight;
-            El("Scroll").MaxHeight=row*Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130)/row)));
+            double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130)/row)));
+            // Avoid a one-pixel scrollbar when a newly promoted row exactly fills
+            // the requested number of bars at fractional desktop scaling.
+            El("Scroll").MaxHeight=bars.Count<=capacity?Double.PositiveInfinity:row*capacity;
+            bool tight=prefs.Width<365 && prefs.AutoShow;
+            El("T1").Margin=new Thickness(tight?1:7,0,tight?1:7,0);
+            El("T3").Margin=new Thickness(0,0,tight?1:7,0);
             El("Drag").Height=prefs.Compact && page==0?38:46;
             El("Tabs").Height=prefs.Compact?31:37;
         }
@@ -171,6 +183,17 @@ namespace GorgonProdigy {
             Layout();
         }
         void Back(){editing=null;Panel(0);Refresh();}
+        void ShowThresholdHelp() {
+            bool enabled=F<CheckBox>("AutoShow").IsChecked==true;
+            Box("ShowPercent").IsEnabled=enabled;
+            Box("ShowPercent").Opacity=enabled?1:.55;
+            int value;
+            bool valid=Settings.TryThreshold(Box("ShowPercent").Text,out value);
+            Tx("ShowHelp").Foreground=enabled && !valid?Ink("FFBB91"):dim;
+            Tx("ShowHelp").Text=!enabled?"Enable to bring skills near their next token to the top.":
+                !valid?"Enter 0.1 to 99.9 with up to one decimal place.":
+                "Matching skills appear first, even if unpinned. Use the "+(value/10m).ToString("0.#",US)+"%+ tab to see only those skills.";
+        }
         void SelectPeriod(int minutes) {
             chosenPeriod=minutes;
             foreach(int n in Periods) {
@@ -185,6 +208,9 @@ namespace GorgonProdigy {
             editing=null;
             Tx("Subtitle").Text="Settings";
             SelectPeriod(prefs.RateMinutes);
+            Box("ShowPercent").Text=prefs.ShowAtText;
+            F<CheckBox>("AutoShow").IsChecked=prefs.AutoShow;
+            ShowThresholdHelp();
             F<CheckBox>("Always").IsChecked=prefs.OnTop;
             F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
             F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
@@ -209,12 +235,24 @@ namespace GorgonProdigy {
         }
         class Owner:Forms.IWin32Window {public IntPtr Handle{get;private set;}public Owner(IntPtr h){Handle=h;}}
         void SaveOptions() {
+            bool auto=F<CheckBox>("AutoShow").IsChecked==true;
+            int threshold;
+            if(!Settings.TryThreshold(Box("ShowPercent").Text,out threshold)) {
+                if(auto) {
+                    ShowThresholdHelp();
+                    F<ScrollViewer>("Secondary").ScrollToTop();
+                    Box("ShowPercent").Focus();Box("ShowPercent").SelectAll();return;
+                }
+                threshold=prefs.ShowAtTenths;
+            }
             string folder=Box("PathBox").Text.Trim().Trim('"');
             bool change=!String.Equals(folder,prefs.Folder,StringComparison.OrdinalIgnoreCase);
             if(change && !Directory.Exists(folder)){
                 Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);return;
             }
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
+            prefs.AutoShow=auto;prefs.ShowAtTenths=threshold;
+            if(!auto)prefs.ThresholdViews.Clear();
             prefs.RateMinutes=chosenPeriod;
             prefs.Folder=folder;prefs.Scale=(int)F<Slider>("Scale").Value;prefs.Alpha=(int)F<Slider>("Alpha").Value;
             prefs.Recent=(int)F<Slider>("Limit").Value;prefs.Rows=(int)F<Slider>("Rows").Value;

@@ -56,7 +56,7 @@ namespace GorgonProdigy {
                 data.Parse("*** Logged In As Scout. Server Sample.",1,stamp(-40));
                 var names=new[]{"Endurance","First Aid","Priest","Survival Instincts"};
                 for(int j=0;j<names.Length;j++) {
-                    long start=new long[]{141000,135001010,40000312,97000650}[j];
+                    long start=new long[]{141000,175001010,40000312,97000650}[j];
                     long gain=new long[]{1400,63100625,18000625,41020735}[j];
                     data.Parse("[Status] You earned "+start+" Prodigy XP in "+names[j]+".",data.Awards+2,stamp(-26));
                     data.Player.Skills[names[j]].Calibrate(prefs,start,data.Player.Skills[names[j]].Target);
@@ -64,6 +64,7 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            Choose(3);Shot(dir,"threshold");Choose(0);
             OpenSkill(active.Skills.Values.First(s=>s.Name=="Priest"));Shot(dir,"edit");Back();
             OpenOptions();Shot(dir,"settings");Back();
             Compact();Shot(dir,"small");Compact();

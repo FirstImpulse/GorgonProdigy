@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.1
+# Build Gorgon Prodigy 1.2
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, and Windows Forms for the folder chooser. No package restore or external service is required.
 
@@ -16,3 +16,5 @@ For each skill the initial possible XP interval is zero through target minus one
 Manual values attach to the last processed award using daily file and byte position, log timestamp and grant amount. A skill seeded before any logged award starts with the entered amount. On a fresh scan the program reapplies the checkpoint and processes later awards once. Report timestamps are converted from UTC to local time, matching the game’s daily logs on the same machine.
 
 The rolling rate sums the current login’s awards in the interval (now − window, now]. For a shorter login, or for the Login setting, it uses all gains since login and divides by elapsed login time with a floor of one second. Token ETA uses the unrounded rate. The app refreshes estimates when the log changes and once per second while idle. Both the XP rate and the ETA are suppressed after logout. The existing preferences file accepts the new RateMinutes field, with zero representing Login.
+
+Auto-show defaults to 90 percent for new and upgraded installations. Settings store the percentage in tenths. The comparison uses integer multiplication on the XP balance and target so a displayed percentage cannot trigger the threshold early. ThresholdList keeps new matches first and merges them with the selected view without changing stars or the count of recent skills. The threshold tab uses only the matched list. The build produces GorgonProdigy.exe, distributed as GorgonProdigy-v1.2.exe so it can coexist with the older file.

@@ -81,6 +81,40 @@ namespace GorgonProdigy {
                         ((Button)F<StackPanel>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Box("Balance").Text="1,321";Press("Sync");win.Opacity=0;
                         Pass(mode==1 && bars.Count==2 && active.Skills["Fire Magic"].Current==1321,"sync and pin before gaining XP");
+                        Press("Gear");win.Opacity=0;Box("ShowPercent").Text="100";Press("Save");
+                        Pass(page==2 && prefs.ShowAtTenths==900,"reject unreachable 100% threshold");
+                        Box("ShowPercent").Text="90.5";Press("Cancel");win.Opacity=0;
+                        Pass(prefs.ShowAtTenths==900,"cancel keeps auto-show unchanged");
+                        Press("Gear");win.Opacity=0;Box("ShowPercent").Text="90.5";F<Slider>("Rows").Value=1;Press("Save");win.Opacity=0;
+                        Pass(prefs.ActiveThreshold==905 && Btn("Matches").Content.ToString()=="90.5%+","settings change the threshold tab");
+                        Press("Matches");
+                        Pass(bars.Count==0 && mode==3 && Tx("Empty").Text.Contains("90.5%"),"threshold-only waiting view");
+                        Press("Pinned");
+                        F<ScrollViewer>("Scroll").ScrollToBottom();win.UpdateLayout();
+                        File.AppendAllText(file,line("[Status] You earned 225948 Prodigy XP in Endurance."));
+                        phase++;return;
+                    }
+                    if(phase==4) {
+                        if(feed.Data.Awards<6)return;
+                        Pass(bars.Count==2 && F<ScrollViewer>("Scroll").VerticalOffset>0,"no scroll change one XP below cutoff");
+                        File.AppendAllText(file,line("[Status] You earned 1 Prodigy XP in Endurance."));
+                        phase++;return;
+                    }
+                    if(phase==5) {
+                        if(feed.Data.Awards<7)return;
+                        Pass(bars.Count==3 && bars[0].Skill.Name=="Endurance" && !bars[0].Skill.Pref.Pinned &&
+                            ((FrameworkElement)bars[0].Row.FindName("AutoMark")).IsVisible && F<ScrollViewer>("Scroll").VerticalOffset==0,
+                            "unpinned skill becomes visible at the top even after scrolling");
+                        Press("Matches");Pass(bars.Count==1 && bars[0].Skill.Current==226250,"only matching skills in percentage tab");
+                        Press("Compact");win.Opacity=0;
+                        File.AppendAllText(file,line("[Status] You earned 23751 Prodigy XP in Endurance and gained a Prodigy Token."));
+                        phase++;return;
+                    }
+                    if(phase==6) {
+                        if(feed.Data.Awards<8)return;
+                        Pass(bars.Count==0 && active.Skills["Endurance"].Current==1 && mode==3,"automatic removal after rollover in compact mode");
+                        Press("Gear");win.Opacity=0;F<CheckBox>("AutoShow").IsChecked=false;Press("Save");win.Opacity=0;
+                        Pass(mode==1 && bars.Count==2 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);
                     }

@@ -9,6 +9,54 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        static void ThresholdTests(string root) {
+            var options=new Settings();
+            int t;
+            Verify(options.ActiveThreshold==900 && options.ShowAtText=="90","default to automatic visibility at 90%");
+            Verify(Settings.TryThreshold("95.5%",out t) && t==955 && Settings.TryThreshold("89,9",out t) && t==899 &&
+                !Settings.TryThreshold("0",out t) && !Settings.TryThreshold("100",out t) && !Settings.TryThreshold("89.95",out t) &&
+                !Settings.TryThreshold("invalid",out t),"fractional input, range and precision validation");
+            var d=new Ledger(options);
+            const string stamp="26-12-25 01:00:00";
+            d.Parse(Header,1,stamp);
+            d.Parse("[Status] You earned 225,000 Prodigy XP in Endurance.",2,stamp);
+            d.Parse("[Status] You earned 224999999 Prodigy XP in Priest.",3,stamp);
+            d.Parse("[Status] You earned 200,000 Prodigy XP in Bard.",4,stamp);
+            d.Parse("[Status] You earned 500 Prodigy XP in First Aid.",5,stamp);
+            var ch=d.Player;
+            var priest=ch.Skills["Priest"];var end=ch.Skills["Endurance"];var bard=ch.Skills["Bard"];
+            bard.Pref.Pinned=true;
+            var list=new ThresholdList();
+            Verify(list.Update(ch,900) && list.Rows(3,2).SequenceEqual(new[]{end}) && priest.PercentText=="≥89.9%",
+                "Endurance qualifies at 225,000 while a skill one XP short stays below");
+            Verify(list.Rows(0,2).Count==3 && list.Rows(1,2).SequenceEqual(new[]{end,bard}) &&
+                list.Rows(2,2).Count==4 && !end.Pref.Pinned,"include inactive skills without modifying pins or recent slots");
+            d.Parse("[Status] You earned 1 Prodigy XP in Priest.",6,stamp);
+            Verify(list.Update(ch,900) && list.Rows(3,2).SequenceEqual(new[]{priest,end}) && priest.PercentText=="≥90.0%" &&
+                list.Rows(0,2).Count==3 && list.Rows(1,2).Count==3,"crossing is inclusive, promoted and deduplicated");
+            d.Parse("[Status] You earned 24,000 Prodigy XP in Endurance.",7,stamp);
+            Verify(!list.Update(ch,900) && list.Rows(3,2).First()==priest,"no scrolling or rearranging on continued gains");
+            d.Parse("[Status] You earned 25,000,007 Prodigy XP in Priest and gained a Prodigy Token.",8,stamp);
+            list.Update(ch,900);
+            Verify(priest.Current==7 && !list.Rows(1,2).Contains(priest) && !list.Rows(3,2).Contains(priest) &&
+                list.Rows(0,2).Contains(priest),"rollover clears auto-show without hiding an active skill from Recent");
+            bard.Calibrate(options,9550,10000);
+            Verify(list.Update(ch,955) && list.Rows(1,2).Count==2 && list.Rows(3,2).Contains(bard),"custom XP goal and fractional threshold");
+            bard.Calibrate(options,9549,10000);
+            list.Update(ch,955);
+            Verify(!list.Rows(3,2).Contains(bard) && list.Rows(1,2).Contains(bard),"manual corrections are immediate and preserve permanent pins");
+            list.Update(ch,0);
+            Verify(list.Rows(1,2).SequenceEqual(new[]{bard}) && list.Rows(0,2).Count==2,"disable restores normal views");
+            list.Update(ch,900);
+            d.Parse(Header.Replace("Tester","Other"),9,stamp);
+            list.Update(d.Player,900);
+            Verify(list.Rows(3,2).Count==0 && list.Rows(1,2).Count==0,"new character cannot inherit threshold matches");
+            options.ThresholdViews.Add(ch.Key);options.ShowAtTenths=955;
+            string file=Path.Combine(root,"threshold.xml");
+            Verify(options.Save(file) && Settings.Read(file).ActiveThreshold==955 && Settings.Read(file).ThresholdViews.Contains(ch.Key),"custom percentage and threshold-only tab survive restart");
+            options.AutoShow=false;
+            Verify(options.Save(file) && Settings.Read(file).ActiveThreshold==0 && Settings.Read(file).ShowAtText=="95.5","disabled state preserves the last chosen percentage");
+        }
         static void RateTests(string root) {
             var options=new Settings();
             var d=new Ledger(options);
@@ -54,6 +102,7 @@ namespace GorgonProdigy {
             string logs=Path.Combine(root,"ChatLogs"),reports=Path.Combine(root,"Reports");
             Directory.CreateDirectory(logs);Directory.CreateDirectory(reports);
             RateTests(root);
+            ThresholdTests(root);
             string p=Path.Combine(logs,"Chat-26-12-05.log"), sheet=Path.Combine(reports,"Character_Tester_Local.json");
             string json=@"{ 'Report':'CharacterSheet', 'Character':'Tester', 'ServerName':'Local', 'Timestamp':'"+new DateTime(2026,12,5,17,1,3,DateTimeKind.Local).ToUniversalTime().ToString("u")+@"', 'MostRecentArea':'AreaTestZone', 'Skills':{ 'Priest':{ 'Level':110,'BonusLevels':10,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1 }, 'FirstAid':{'Level':104,'BonusLevels':4,'ProdigyXpTowardNextLevel':42000, 'ProdigyXpNeededForNextLevel':250000000}}}";
             File.WriteAllText(sheet,json.Replace('\'','"'));

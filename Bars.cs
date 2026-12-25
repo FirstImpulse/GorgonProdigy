@@ -118,7 +118,7 @@ namespace GorgonProdigy {
                 fill.Width=Math.Min(w,Skill.Current==0?0:Math.Max(1,w*Skill.Current/Skill.Target));
                 left.Visibility=w<266?Visibility.Collapsed:Visibility.Visible;
                 label.Text=w<268?"ETA":"Next token";
-                name.MaxWidth=Math.Max(72,w-98);
+                name.MaxWidth=Math.Max(72,w-(Part<Path>("AutoMark").Visibility==Visibility.Visible?111:95));
             }
             public void ShowPace(){
                 var s=Skill;
@@ -134,6 +134,7 @@ namespace GorgonProdigy {
                 Part<Path>("Trend").Stroke=hasRate?accent:faint;
                 eta.Foreground=hasRate?host.win.Foreground:dim;
                 string tooltip=s.Name+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
+                if(s.AtThreshold(host.prefs.ActiveThreshold))tooltip+="At or above the "+host.prefs.ShowAtText+"% auto-show threshold.\n";
                 if(!s.Exact)tooltip+="Log range    "+Num(s.Low)+" – "+Num(s.High)+"\n";
                 tooltip+="This login    +"+Num(s.Session==data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==data.Session?s.LoginTokens:0)+" tokens\n";
                 if(measured) {
@@ -156,7 +157,8 @@ namespace GorgonProdigy {
                 name.FontSize=compact?13:14.5;percent.FontSize=compact?13:15;
                 pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:faint;
                 pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
-                percent.Text=s.Prefix+Math.Min(99.9,Math.Round(100.0*s.Current/s.Target,1)).ToString("0.0",US)+"%";
+                percent.Text=s.PercentText;
+                Part<Path>("AutoMark").Visibility=s.AtThreshold(host.prefs.ActiveThreshold)?Visibility.Visible:Visibility.Collapsed;
                 count.Text=Num(s.Current);goal.Text=" / "+Num(s.Target)+" XP";
                 left.Text=(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
                 ShowPace();
@@ -164,16 +166,25 @@ namespace GorgonProdigy {
             }
         }
         readonly List<Bar> bars=new List<Bar>();
+        readonly ThresholdList priority=new ThresholdList();
         Character active;
         bool CanAdd() {
             return active!=null && active.Report!=null && active.Report.Skills.Values.Any(s=>s.Capped && !active.Skills.ContainsKey(s.Name));
         }
         int mode;
+        int SavedView(Character ch) {
+            if(ch==null)return 0;
+            if(prefs.AutoShow && prefs.ThresholdViews.Contains(ch.Key))return 3;
+            return prefs.ShowPins.Contains(ch.Key)?1:0;
+        }
         void Choose(int index){
+            if(index==3 && !prefs.AutoShow)return;
             mode=index;
             if(active!=null){
                 if(index==1 && !prefs.ShowPins.Contains(active.Key))prefs.ShowPins.Add(active.Key);
                 if(index==0)prefs.ShowPins.Remove(active.Key);
+                if(index==3 && !prefs.ThresholdViews.Contains(active.Key))prefs.ThresholdViews.Add(active.Key);
+                if(index==0 || index==1)prefs.ThresholdViews.Remove(active.Key);
             }
             F<ScrollViewer>("Scroll").ScrollToTop();Remember();Refresh();
         }
@@ -183,9 +194,11 @@ namespace GorgonProdigy {
             var ch=data==null?null:data.Player;
             if(active!=ch) {
                 active=ch;
-                mode=ch!=null && prefs.ShowPins.Contains(ch.Key)?1:0;
+                mode=SavedView(ch);
                 F<ScrollViewer>("Scroll").ScrollToTop();
             }
+            if(mode==3 && !prefs.AutoShow)mode=SavedView(ch);
+            if(priority.Update(ch,prefs.ActiveThreshold))F<ScrollViewer>("Scroll").ScrollToTop();
             int n=ch==null?0:ch.Skills.Count;
             string issue=feed==null?null:feed.Issue;
             Tx("Player").Text=ch!=null?ch.Name:loading?"Reading logs":"Waiting";
@@ -193,15 +206,23 @@ namespace GorgonProdigy {
                 (ch.Report==null?"":"\n"+ch.Report.Area+"  ·  Sheet "+ch.Report.At.ToString("MMM d, HH:mm",US));
             F<Ellipse>("Light").Fill=issue!=null?gold:ch!=null && data.Online?green:faint;
             Btn("All").Content="All"+(n>0?"  "+n:"");
-            var names=new[]{"Recent","Pinned","All"};
-            for(int i=0;i<3;i++){
+            Vis("T3",prefs.AutoShow);
+            string tag=prefs.ShowAtText+"%+";
+            Btn("Matches").Content=tag;
+            Btn("Matches").ToolTip="Show only skills at "+prefs.ShowAtText+"% or higher. Change the threshold in Settings.";
+            Btn("Pinned").ToolTip=prefs.AutoShow?"Starred skills plus "+tag+" skills":"Skills you starred";
+            Btn("Recent").ToolTip=prefs.AutoShow?"Recently active skills plus "+tag+" skills":"Most recently active skills";
+            var names=new[]{"Recent","Pinned","All","Matches"};
+            for(int i=0;i<names.Length;i++){
                 Btn(names[i]).Foreground=mode==i?gold:dim;
                 F<Border>("T"+i).BorderBrush=mode==i?gold:Brushes.Transparent;
             }
-            var list=ch==null?new List<Skill>():ch.Select(mode,prefs.Recent);
+            var list=priority.Rows(mode,prefs.Recent);
             bool empty=list.Count==0;
             Vis("Empty",empty);Vis("Scroll",!empty);
             Tx("Empty").Text=loading?"Reading Prodigy history…":issue??(ch==null?"Waiting for a Project Gorgon login.\nEnable chat logging in the game.":n==0?"No Prodigy gains found for "+ch.Name+".\nNew skills appear when they earn Prodigy XP.":"Star skills in Recent or All to keep them here.");
+            if(mode==3 && ch!=null && empty && issue==null)
+                Tx("Empty").Text="No skills at "+prefs.ShowAtText+"% yet.\nSkills appear here automatically.";
             if(!list.SequenceEqual(bars.Select(x=>x.Skill))) {
                 var container=F<StackPanel>("List");container.Children.Clear();bars.Clear();
                 foreach(var s in list){var bar=new Bar(this,s);bars.Add(bar);container.Children.Add(bar.Row);}
@@ -217,6 +238,7 @@ namespace GorgonProdigy {
             if(data!=null && !data.Online)msg="Logged out   ·   Rates resume at login";
             if(list.Any(x=>x.Conflict))msg="XP mismatch   ·   Click a skill to resync";
             if(empty)msg="Tracking Prodigy XP from local game files";
+            if(mode==3 && empty)msg="Change the XP threshold in Settings";
             bool fromSheet=mode==2 && CanAdd() && !locked;
             Vis("FromSheet",fromSheet);
             if(fromSheet)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();

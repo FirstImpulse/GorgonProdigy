@@ -1,8 +1,17 @@
-# Gorgon Prodigy 1.1
+# Gorgon Prodigy 1.2
 
-Run **GorgonProdigy.exe** on 64-bit Windows with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode if the game covers the overlay.
+Run **GorgonProdigy-v1.2.exe** on 64-bit Windows with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode if the game covers the overlay.
 
-If you have version 1.0 open, close it and launch this version. Your saved XP, stars and window preferences carry over.
+Close the older tracker before launching v1.2. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Automatically show skills near a token
+
+**Auto-show starts at 90%.** Open **Settings → Auto-show skills at** to enter a value from 0.1 to 99.9 percent, then select **Save settings**. Uncheck the option to return to the previous views. The percentage applies to all skills and characters.
+
+- When a skill reaches the threshold it moves to the top, even if it is unpinned, inactive, or outside your recent list. A gold diamond marks each match. The tracker scrolls up for a new match. Continued gains on the same skill leave your scroll position alone.
+- Select **90%+** to see only qualifying skills. This tab follows your chosen percentage. The tracker remembers that view for the character. If the list is empty, it keeps watching for new matches.
+- At the next token, the skill loses its gold diamond if its new bar is below the threshold. It leaves the percentage tab and goes back to the usual rules for Recent, Pinned and All. Stars never change automatically.
+- Each skill uses its own XP target. At 90%, the standard bar qualifies at 225,000,000 XP and Endurance at 225,000 XP. The comparison uses the underlying XP value. The displayed percentage rounds down to one decimal place. Skills marked **≈** use their estimated balance and **≥** skills use the minimum logged amount. Sync the skill to make the threshold exact.
 
 ## XP per hour and time to the next token
 
@@ -16,8 +25,8 @@ The estimate divides remaining XP by the current rate. It changes as your pace c
 
 ## Set up your bars
 
-1. **Recent** shows the four skills that earned Prodigy XP most recently. Their names stay in alphabetical order so the bars hold still while you fight.
-2. Open **All** and click the star beside each skill you want. Switch to **Pinned** to keep just those bars visible. Pins and synced XP are saved separately for each character and server.
+1. **Recent** starts with the four skills that earned Prodigy XP most recently. Auto-show matches appear first, followed by the other recent skills in alphabetical order.
+2. Open **All** and click the star beside each skill you want. Switch to **Pinned** for starred skills and any auto-show matches. Pins and synced XP are saved separately for each character and server.
 3. If a skill has no recorded gains yet, open **All → + From sheet**. Choose a capped skill with Prodigy unlocked, enter its current XP and select **Sync and pin**. The sheet can list capped skills that do not support Prodigy. The button appears when a matching sheet has additional capped skills.
 4. Each row shows current progress toward the next token. Select a row to see XP and tokens earned during this login, the regular skill level if available, and the source of the balance. Hover for a quick breakdown.
 

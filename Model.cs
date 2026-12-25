@@ -20,6 +20,18 @@ namespace GorgonProdigy {
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
+        public bool AutoShow=true;
+        public int ShowAtTenths=900;
+        public List<string> ThresholdViews=new List<string>();
+        public string ShowAtText {get{return (ShowAtTenths/10m).ToString("0.#",CultureInfo.InvariantCulture);}}
+        public int ActiveThreshold {get{return AutoShow?ShowAtTenths:0;}}
+        public static bool TryThreshold(string input,out int tenths) {
+            tenths=0;
+            decimal value;
+            if(!decimal.TryParse(input.Trim().TrimEnd('%').Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,out value) || value<0.1m || value>99.9m || value*10m!=decimal.Truncate(value*10m))return false;
+            tenths=(int)(value*10m);return true;
+        }
         public string Folder=Reader.DefaultFolder;
         public List<SkillSetting> Skills = new List<SkillSetting>();
         public List<string> ShowPins = new List<string>();
@@ -37,6 +49,7 @@ namespace GorgonProdigy {
                     x.Rows=Clip(x.Rows,1,30);
                     x.Scale=Clip(x.Scale,80,150);
                     if(!new[]{0,5,15,60}.Contains(x.RateMinutes))x.RateMinutes=15;
+                    if(x.ShowAtTenths<1 || x.ShowAtTenths>999)x.ShowAtTenths=900;
                     return x;
                 }
             } catch {return new Settings();}
@@ -176,6 +189,9 @@ namespace GorgonProdigy {
         public bool Minimum {get{return !Exact && (Tokens==0 || (High-Low)>Target/10);}}
         public long Current {get{return Exact || Minimum || startPossible ? Low : Low+(High-Low)/2;}}
         public string Prefix {get{return Exact?"":Minimum?"≥":"≈";}}
+        // Use unrounded XP, so even one XP short of the requested percentage stays below it.
+        public bool AtThreshold(int tenths) {return tenths>0 && Target>0 && Current*1000L>=Target*tenths;}
+        public string PercentText {get{return Prefix+((Current*1000L/Target)/10m).ToString("0.0",CultureInfo.InvariantCulture)+"%";}}
     }
 
     public sealed class Character {
@@ -188,6 +204,28 @@ namespace GorgonProdigy {
             if(mode==0) rows=rows.OrderByDescending(x=>x.LastId).Take(count);
             if(mode==1) rows=rows.Where(x=>x.Pref.Pinned);
             return rows.OrderBy(x=>x.Name,StringComparer.OrdinalIgnoreCase).ToList();
+        }
+    }
+
+    // Keep the most recent crossings first. A gain on a skill that was already
+    // visible should not shuffle the rows or pull the user away from a scrolled list.
+    public sealed class ThresholdList {
+        readonly List<Skill> matches=new List<Skill>();
+        Character owner;
+        int cutoff;
+        public bool Update(Character ch,int tenths) {
+            if(ch!=owner || cutoff!=tenths){matches.Clear();owner=ch;cutoff=tenths;}
+            if(ch==null || tenths==0)return false;
+            var eligible=ch.Skills.Values.Where(s=>s.AtThreshold(tenths)).ToList();
+            matches.RemoveAll(s=>!eligible.Contains(s));
+            var added=eligible.Except(matches).OrderByDescending(s=>(decimal)s.Current/s.Target)
+                .ThenBy(s=>s.Name,StringComparer.OrdinalIgnoreCase).ToList();
+            matches.InsertRange(0,added);
+            return added.Count>0;
+        }
+        public List<Skill> Rows(int mode,int recent) {
+            if(owner==null || mode==3)return matches.ToList();
+            return matches.Union(owner.Select(mode,recent)).ToList();
         }
     }
 

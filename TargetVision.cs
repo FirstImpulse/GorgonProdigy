@@ -42,6 +42,15 @@ namespace GorgonProdigy {
                 (int)Math.Round(prefs.NameW*sx),(int)Math.Round(prefs.NameH*sy));
             return r.Width>=24 && r.Height>=8 && r.Width<=1200 && r.Height<=220 && client.Contains(r)?r:Rectangle.Empty;
         }
+        public static Rectangle BuffArea(Settings p,Rectangle client) {
+            if(!p.HasBuffArea || client.IsEmpty)return Rectangle.Empty;
+            double sx=client.Width/(double)p.BuffGameW,sy=client.Height/(double)p.BuffGameH;
+            var r=new Rectangle(client.X+(int)Math.Round(p.BuffX*sx),client.Y+(int)Math.Round(p.BuffY*sy),
+                (int)Math.Round(p.BuffW*sx),(int)Math.Round(p.BuffH*sy));
+            return r.Width>=20 && r.Height>=20 && r.Width<=2000 && r.Height<=1200 && r.Width*r.Height<=480000 &&
+                r.Width*r.Height<=client.Width*client.Height/2 && client.Contains(r)
+                ?r:Rectangle.Empty;
+        }
         public static Bitmap Capture(IntPtr game,Rectangle r) {
             if(!Active(game) || r.IsEmpty || !Bounds(game).Contains(r))return null;
             foreach(int x in new[]{r.Left+1,r.Left+r.Width/2,r.Right-2})
@@ -76,7 +85,7 @@ namespace GorgonProdigy {
                 try{Marshal.Copy(locked.Scan0,pixels,0,pixels.Length);}finally{enlarged.UnlockBits(locked);}
             }
             // Bright text, including red names on a dark HUD, is easier to recognize
-            // as dark ink on white. Alternate with the original colors for other themes.
+            // as dark ink on white. Try original colors on a miss for other themes.
             if(!alternate)for(int i=0;i<pixels.Length;i+=4){
                 int v=Math.Max(pixels[i+2],Math.Max(pixels[i+1],pixels[i]));
                 byte c=(byte)(255-Math.Max(0,Math.Min(255,(v-86)*2)));

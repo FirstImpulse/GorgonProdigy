@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.3.0.0")]
-[assembly:AssemblyFileVersion("1.3.0.0")]
+[assembly:AssemblyVersion("1.4.0.0")]
+[assembly:AssemblyFileVersion("1.4.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -50,6 +50,7 @@ namespace GorgonProdigy {
             using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Overlay.xaml"))win=(Window)XamlReader.Load(stream);
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
             SetupTargets();
+            SetupBuffs();
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
@@ -105,7 +106,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickTarget();};
+            ticker.Tick+=delegate{Tick();TickTarget();TickBuffs();};
         }
         void Compact() {
             if(page!=0||locked)return;
@@ -149,7 +150,7 @@ namespace GorgonProdigy {
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             double row=BarHeight;
-            double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130)/row)));
+            double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130-(prefs.BuffEnabled?162:0))/row)));
             // Avoid a one-pixel scrollbar when a newly promoted row exactly fills
             // the requested number of bars at fractional desktop scaling.
             El("Scroll").MaxHeight=bars.Count<=capacity?Double.PositiveInfinity:row*capacity;
@@ -181,6 +182,7 @@ namespace GorgonProdigy {
             page=index;
             Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
             Vis("TargetOptions",index==4);
+            Vis("BuffOptions",index==5);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
             win.Opacity=index==0?prefs.Alpha/100.0:1;

@@ -22,8 +22,12 @@ namespace GorgonProdigy {
         string floatKey;
         NameReader vision=new NameReader();
         Hunt visionBook;
-        string selection,candidate,statusText;
-        int misses,visionPass,scanGeneration;
+        readonly TargetLock sight=new TargetLock();
+        static readonly System.Diagnostics.Stopwatch elapsed=System.Diagnostics.Stopwatch.StartNew();
+        string statusText;
+        int scanGeneration;
+        const int CardWidth=364;
+        bool alternate;
         bool scanning,choosing,editingOptions;
         DateTime previewUntil=DateTime.MinValue,readRetry=DateTime.MinValue;
         string lastArea;
@@ -48,10 +52,14 @@ namespace GorgonProdigy {
                 prefs.TargetEnabled=F<CheckBox>("TargetOn").IsChecked==true;
                 ResetSight();Remember();UpdateTargetOptions();
             };
+            F<CheckBox>("KeepTarget").Click+=delegate{
+                if(editingOptions)return;
+                prefs.KeepTargetVisible=F<CheckBox>("KeepTarget").IsChecked==true;Remember();
+            };
             Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:dim;
         }
         void ResetSight(){
-            selection=candidate=statusText=floatKey=null;visionPass=misses=0;
+            sight.Clear();alternate=false;statusText=floatKey=null;
             previewUntil=DateTime.MinValue;readRetry=DateTime.MinValue;scanGeneration++;
             if(floatWin!=null)floatWin.Hide();
         }
@@ -61,7 +69,8 @@ namespace GorgonProdigy {
             UpdateTargetOptions();
         }
         void UpdateTargetOptions(){
-            editingOptions=true;F<CheckBox>("TargetOn").IsChecked=prefs.TargetEnabled;editingOptions=false;
+            editingOptions=true;F<CheckBox>("TargetOn").IsChecked=prefs.TargetEnabled;
+            F<CheckBox>("KeepTarget").IsChecked=prefs.KeepTargetVisible;editingOptions=false;
             Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:dim;
             Tx("RegionInfo").Text=prefs.HasNameArea?"Name area   ·   "+prefs.NameW+" × "+prefs.NameH+" px":"No name area selected";
             Tx("VisionStatus").Text=!prefs.TargetEnabled?"Mark a name to enable the display.":!prefs.HasNameArea?
@@ -110,7 +119,7 @@ namespace GorgonProdigy {
                 previewUntil=DateTime.UtcNow.AddSeconds(3);
             } finally {choosing=false;win.Opacity=1;}
         }
-        PixelRect Pick(IntPtr game,PixelRect bounds,bool place) {
+        PixelRect Pick(IntPtr game,PixelRect bounds,bool place,bool buffs=false) {
             var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
             double sx=device.M11,sy=device.M22;
             var scene=new Canvas {Background=new SolidColorBrush(Color.FromArgb(42,5,10,18)),Cursor=Cursors.Cross};
@@ -120,7 +129,7 @@ namespace GorgonProdigy {
             var help=new Border{Background=Ink("161D29"),BorderBrush=gold,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(9),
                 Padding=new Thickness(17,12,17,12),IsHitTestVisible=false,
                 Child=new TextBlock{FontSize=15,FontWeight=FontWeights.SemiBold,Foreground=gold,Text=place?
-                    "Click to position the XP display    ·    Esc to cancel":"Drag around the enemy name in the target HUD    ·    Esc to cancel"}};
+                    "Click to position the XP display    ·    Esc to cancel":buffs?"Drag around your own buff icons    ·    Esc to cancel":"Drag around the enemy name in the target HUD    ·    Esc to cancel"}};
             var rect=new Border{BorderBrush=gold,BorderThickness=new Thickness(2),Background=new SolidColorBrush(Color.FromArgb(30,255,212,120)),IsHitTestVisible=false,Visibility=Visibility.Collapsed};
             if(place)rect.Child=new TextBlock{Text="Target XP",Foreground=gold,Background=Ink("171E29"),FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Center,Padding=new Thickness(12)};
             scene.Children.Add(help);scene.Children.Add(rect);
@@ -134,7 +143,7 @@ namespace GorgonProdigy {
                 Canvas.SetTop(help,pt.Y>bounds.Bottom-120*sy?18:picker.Height-76);
                 if(!drawing && !place)return;
                 if(place) {
-                    int w=(int)(292*sx*prefs.Scale/100),h=(int)(166*sy*prefs.Scale/100);
+                    int w=(int)(CardWidth*sx*prefs.Scale/100),h=(int)(166*sy*prefs.Scale/100);
                     result=new PixelRect(Math.Max(bounds.Left,Math.Min(bounds.Right-w,pt.X)),Math.Max(bounds.Top,Math.Min(bounds.Bottom-h,pt.Y)),w,h);
                 } else result=PixelRect.FromLTRB(Math.Min(start.X,pt.X),Math.Min(start.Y,pt.Y),Math.Max(start.X,pt.X),Math.Max(start.Y,pt.Y));
                 Canvas.SetLeft(rect,(result.Left-bounds.Left)/sx);Canvas.SetTop(rect,(result.Top-bounds.Top)/sy);
@@ -156,20 +165,25 @@ namespace GorgonProdigy {
             int generation=scanGeneration;
             scanning=true;
             try {
-                bool alternate=visionPass++%2==1;
-                var lines=await Task.Run(async delegate{
-                    using(var image=GameHud.Capture(game,region)){
-                        if(image==null)return null;
-                        return await vision.Read(image,alternate).ConfigureAwait(false);
+                bool mode=alternate;
+                using(var image=await Task.Run(()=>GameHud.Capture(game,region))){
+                    if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
+                    if(image==null){sight.Observe(null,false,elapsed.ElapsedMilliseconds);statusText="Name area covered. Keep the target name visible.";return;}
+                    var lines=await Task.Run(()=>vision.Read(image,mode));
+                    if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
+                    // Choose a mode by the result, never by the parity of the frame.
+                    if(!lines.Any(line=>hunt.Identify(line)!=null)){
+                        var fallback=await Task.Run(()=>vision.Read(image,!mode));
+                        if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
+                        if(fallback.Any(line=>hunt.Identify(line)!=null)){alternate=!mode;lines=fallback;}
+                        else lines=lines.Concat(fallback).ToArray();
                     }
-                });
-                if(closed || generation!=scanGeneration || !GameHud.Active(game) || hunt!=visionBook)return;
-                if(lines==null){selection=candidate=null;statusText="Name area covered. Keep the target name visible.";return;}
-                Recognized(hunt,lines);
+                    Recognized(hunt,lines);
+                }
             } catch(Exception ex) {
                 if(generation==scanGeneration){
-                    selection=candidate=null;
-                    readRetry=DateTime.UtcNow.AddSeconds(5);
+                    sight.Observe(null,false,elapsed.ElapsedMilliseconds);
+                    readRetry=DateTime.UtcNow.AddSeconds(1);
                     statusText="Name reader unavailable. Check Windows English OCR and the marked area. "+ex.GetBaseException().Message;
                 }
             } finally {scanning=false;}
@@ -183,10 +197,10 @@ namespace GorgonProdigy {
                 if(unknown==null && cleaned.Length>=3 && cleaned.Length<=45 && Regex.IsMatch(cleaned,@"^[\p{L}][\p{L} '\-’]+$") &&
                     !String.Equals(cleaned,active.Name,StringComparison.OrdinalIgnoreCase))unknown=cleaned;
             }
-            if(found==null && unknown!=null && unknown==candidate)found=unknown;
-            candidate=unknown;
-            if(found!=null){selection=found;misses=0;statusText="Last name read    "+selection;}
-            else if(++misses>=2) {selection=null;statusText="No readable target. Check that the name fits the marked area.";}
+            long ms=elapsed.ElapsedMilliseconds;
+            sight.Observe(found??unknown,found!=null,ms);
+            string selected=sight.At(ms);
+            statusText=selected==null?"No readable target. Check that the name fits the marked area.":"Last name read    "+selected;
         }
         void TickTarget() {
             if(closed || choosing)return;
@@ -214,7 +228,7 @@ namespace GorgonProdigy {
             if(page==4)UpdateTargetOptions();
             if(client.IsEmpty || !demo && (!prefs.TargetEnabled || !live || book==null || !feed.Data.Online || feed.Issue!=null || win.WindowState==WindowState.Minimized)){
                 if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
-                if(selection!=null || candidate!=null){selection=candidate=null;scanGeneration++;}
+                sight.Clear();scanGeneration++;
                 return;
             }
             var region=GameHud.Region(prefs,client);
@@ -227,16 +241,15 @@ namespace GorgonProdigy {
             } else {
                 if(!region.IsEmpty){
                     ReadSelection(game,region,book);
-                    shown=selection;
+                    shown=sight.At(elapsed.ElapsedMilliseconds);
                 }
                 kill=book.LastKill;
                 if(kill!=null && !Fresh(kill,now,AwardSeconds))kill=null;
-                if((!prefs.HasNameArea || DateTime.UtcNow<readRetry) && book.LastHit!=null && Fresh(book.LastHit,now,5)) {
+                if(shown==null && book.LastHit!=null && Fresh(book.LastHit,now,5)) {
                     shown=book.LastHit.Enemy;source="LAST HIT";
                 }
-                if(kill!=null && shown==kill.Enemy && now-Skill.TimeCode(kill.Stamp)<2)shown=null;
             }
-            if(shown==null && kill==null){
+            if(shown==null && kill==null && !prefs.KeepTargetVisible){
                 if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
                 return;
             }
@@ -247,6 +260,7 @@ namespace GorgonProdigy {
                 DrawCard(prediction,source,kill);
                 floatKey=key;
             }
+            foreach(var update in killLabels)update();
             var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
             double scale=prefs.Scale/100.0;
             var previous=floatFrame.LayoutTransform as ScaleTransform;
@@ -255,7 +269,8 @@ namespace GorgonProdigy {
             double sx=device.M11,sy=device.M22;
             int width=(int)Math.Ceiling(floatFrame.DesiredSize.Width*sx),height=(int)Math.Ceiling(floatFrame.DesiredSize.Height*sy);
             var pos=CardPosition(client,region,width,height);
-            floatWin.Left=pos.X/sx;floatWin.Top=pos.Y/sy;
+            if(!floatWin.IsVisible || Math.Abs(floatWin.Left-pos.X/sx)>.01)floatWin.Left=pos.X/sx;
+            if(!floatWin.IsVisible || Math.Abs(floatWin.Top-pos.Y/sy)>.01)floatWin.Top=pos.Y/sy;
             if(!floatWin.IsVisible)floatWin.Show();
         }
         static bool Fresh(Kill k,long now,int seconds){
@@ -278,13 +293,21 @@ namespace GorgonProdigy {
                 else if(r.Top-h-12>client.Top)y=r.Top-h-12;
                 else x=r.Left-w-12>client.Left?r.Left-w-12:r.Right+12;
             }
+            var strip=prefs.BuffEnabled?GameHud.BuffArea(prefs,client):PixelRect.Empty;
+            if(!strip.IsEmpty && new PixelRect(x,y,w,h).IntersectsWith(strip)){
+                foreach(var next in new[]{new PixelPoint(x,strip.Bottom+12),new PixelPoint(x,strip.Top-h-12),
+                    new PixelPoint(strip.Left-w-12,y),new PixelPoint(strip.Right+12,y)}){
+                    var box=new PixelRect(next.X,next.Y,w,h);
+                    if(client.Contains(box) && !box.IntersectsWith(r))return next;
+                }
+            }
             return new PixelPoint(x,y);
         }
         void EnsureCard(){
             if(floatWin!=null)return;
             floatBody=new StackPanel();
             floatFrame=new Border {Background=Ink("F3181E2A"),BorderBrush=Ink("566377"),BorderThickness=new Thickness(1),
-                Padding=new Thickness(14,10,14,11),CornerRadius=new CornerRadius(10),Width=292,Child=floatBody,UseLayoutRounding=true};
+                Padding=new Thickness(14,10,14,11),CornerRadius=new CornerRadius(10),Width=CardWidth,Child=floatBody,UseLayoutRounding=true};
             floatWin=new Window {Title="Gorgon Target XP",Content=floatFrame,WindowStyle=WindowStyle.None,AllowsTransparency=true,
                 Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.Manual,
                 SizeToContent=SizeToContent.WidthAndHeight,Topmost=true,ShowInTaskbar=false,ShowActivated=false,IsHitTestVisible=false,FontFamily=new FontFamily("Segoe UI")};
@@ -298,8 +321,17 @@ namespace GorgonProdigy {
             return new TextBlock{Text=text,Foreground=color,FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center};
         }
+        readonly List<Action> killLabels=new List<Action>();
         void DrawCard(Prediction estimate,string source,Kill kill){
-            floatBody.Children.Clear();
+            killLabels.Clear();
+            floatBody=new StackPanel();
+            if(estimate==null && kill==null) {
+                var idle=new DockPanel();
+                var flag=CardLabel("TARGET XP",11,gold,true);
+                flag.Margin=new Thickness(0,0,18,0);idle.Children.Add(flag);
+                idle.Children.Add(CardLabel(prefs.HasNameArea?"Waiting for a target…":"Waiting for your next hit…",13,dim,false));
+                floatBody.Children.Add(idle);
+            }
             if(estimate!=null) {
                 string hint=estimate.Samples==0?"No kill history":estimate.Samples+(estimate.Samples==1?" kill":" kills")+
                     (String.IsNullOrEmpty(estimate.Area)?" · all areas":" · "+estimate.Area);
@@ -309,6 +341,11 @@ namespace GorgonProdigy {
                 if(estimate!=null)floatBody.Children.Add(new Border{Height=1,Background=Ink("414B5F"),Margin=new Thickness(0,9,0,9)});
                 DrawPart("LAST KILL",kill.Enemy,kill.Gains,"",true);
             }
+            floatFrame.Child=floatBody;
+        }
+        static void RightCell(DockPanel row,TextBlock cell,double width) {
+            cell.Width=width;cell.TextAlignment=TextAlignment.Right;
+            DockPanel.SetDock(cell,Dock.Right);row.Children.Add(cell);
         }
         void DrawPart(string source,string enemy,List<Reward> rewards,string hint,bool actual){
             var accent=actual?green:gold;
@@ -324,17 +361,32 @@ namespace GorgonProdigy {
                 var msg=CardLabel(actual?"No clear XP match in the combat log.":"Waiting for a matching direct kill.",12,dim,false);
                 floatBody.Children.Add(msg);return;
             }
+            var typical=actual && active!=null?active.Hunt.Estimate(enemy).Gains:rewards;
+            var columns=new DockPanel{Height=18};
+            RightCell(columns,CardLabel("Kills left",11,dim,true),84);
+            RightCell(columns,CardLabel(actual?"XP earned":"XP / kill",11,dim,true),98);
+            columns.Children.Add(CardLabel("Skill",11,dim,true));floatBody.Children.Add(columns);
             foreach(var reward in rewards.OrderByDescending(g=>g.XP)){
                 var row=new DockPanel{Height=22};
                 string rgb;Symbol(reward.Skill,out rgb);
                 var value=CardLabel((actual?"+":"≈ ")+Num(reward.XP),13.5,actual?green:Ink("F0F2F7"),true);
-                DockPanel.SetDock(value,Dock.Right);row.Children.Add(value);
+                var count=CardLabel("—",13.5,gold,true);
+                RightCell(row,count,84);RightCell(row,value,98);
+                var basis=typical.FirstOrDefault(r=>r.Skill==reward.Skill && r.Prodigy && reward.Prodigy);
+                if(basis!=null){
+                    Action update=()=>{
+                        var left=basis.KillsLeft(active);
+                        string label=left.HasValue?(active.Skills[basis.Skill].Minimum?"≤ ":"")+Num(left.Value):"—";
+                        if(count.Text!=label)count.Text=label;
+                    };
+                    killLabels.Add(update);update();
+                }
                 row.Children.Add(new Border {Background=Ink(rgb),Width=4,Height=12,CornerRadius=new CornerRadius(2),Margin=new Thickness(0,0,8,0)});
                 var name=CardLabel(reward.Skill+(reward.Prodigy?"":" · regular"),12.5,Ink("D2DCE9"),false);row.Children.Add(name);
                 floatBody.Children.Add(row);
             }
             string units=rewards.All(g=>g.Prodigy)?"Prodigy XP":rewards.Any(g=>g.Prodigy)?"Prodigy + regular XP":"Regular XP";
-            var note=CardLabel(actual?units+"  ·  Matched by log time":units+"  ·  "+hint,11.5,dim,false);
+            var note=CardLabel(rewards.Any(g=>g.Prodigy)?"Est. kills to next token   ·   "+(actual?"After this kill":hint):units+"  ·  "+(actual?"Matched by log time":hint),11.5,dim,false);
             note.Margin=new Thickness(0,5,0,0);floatBody.Children.Add(note);
         }
     }

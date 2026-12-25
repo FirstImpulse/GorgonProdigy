@@ -68,6 +68,16 @@ namespace GorgonProdigy {
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
             OpenTargets();Shot(dir,"TargetSetup");Back();
+            OpenBuffs();Shot(dir,"BuffSetup");Back();
+            bool saved=prefs.BuffEnabled;
+            prefs.BuffEnabled=true;Vis("BuffPanel",true);
+            var demo=new Effects();string time="26-12-05 17:01:00";
+            demo.Read("[Combat] Scout: Psi Adrenaline Wave 4 on Scout!","Scout",time);
+            demo.Read("[Combat] Scout: Unfetter 3 on Scout!","Scout",time);
+            long instant=Skill.TimeCode(time)+7;
+            DrawEffects(demo.Active(instant),instant,null);
+            Shot(dir,"BuffTimers");
+            ClearIcons();prefs.BuffEnabled=saved;Vis("BuffPanel",saved);
             EnsureCard();
             var book=active.Hunt;
             var estimate=book.Estimate("Ratkin Mugger");

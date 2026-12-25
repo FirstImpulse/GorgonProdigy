@@ -14,12 +14,32 @@ namespace GorgonProdigy {
             Press("TargetButton");win.Opacity=0;
             Pass(page==4 && !prefs.TargetEnabled && !prefs.HasNameArea && El("TargetOptions").IsVisible,"opt-in target setup from crosshair");
             Press("TargetDone");win.Opacity=0;
+            Press("Gear");Press("SettingsBuffs");win.Opacity=0;
+            Pass(page==5 && !prefs.BuffEnabled && El("BuffOptions").IsVisible,"buff controls start off and appear in Settings");
+            Press("BuffDone");win.Opacity=0;
+            var blank=new EffectReader();
+            var shared=new IconMatch{Id=3667,Names=new[]{"Moment of Resolve","Unfettered"},Box=new System.Drawing.Rectangle(4,4,40,40)};
+            using(var empty=new System.Drawing.Bitmap(108,48)){
+                Pass(blank.Scan(empty).Count==0,"empty patch does not produce buffs");
+                var matches=new System.Collections.Generic.List<IconMatch>{shared};
+                MergeIcons(matches,empty,1);MergeIcons(matches,empty,2);
+                var casts=new System.Collections.Generic.List<Cast>{new Cast{Icon=3667,Name="Unfettered",Start=1,End=21}};
+                DrawEffects(casts,2,null);
+                Pass(F<StackPanel>("EffectRows").Children.Count==1 && Tx("BuffSummary").Text=="1 icon   ·   1 cast timer","matching cast and shared icon combine into one row");
+                MergeIcons(blank.Scan(empty),empty,3);Pass(icons.Count==1,"one missed buff scan does not clear the row");
+                MergeIcons(blank.Scan(empty),empty,4);DrawEffects(casts,4,null);
+                Pass(icons.Count==0 && F<StackPanel>("EffectRows").Children.Count==0,"removing a matched icon ends its timer early");
+                ClearIcons();
+            }
             var rect=new System.Drawing.Rectangle(55,40,1920,1080);
             var cfg=new Settings{GameW=1280,GameH=720,NameX=400,NameY=100,NameW=200,NameH=20};
             var region=GameHud.Region(cfg,rect);
+            cfg.BuffX=200;cfg.BuffY=100;cfg.BuffW=300;cfg.BuffH=40;cfg.BuffGameW=1280;cfg.BuffGameH=720;
+            Pass(GameHud.BuffArea(cfg,rect)==new System.Drawing.Rectangle(355,190,450,60),"independent scaled icon strip coordinates");
+            cfg.BuffH=1300;Pass(GameHud.BuffArea(cfg,rect).IsEmpty,"oversized buff areas are rejected");
             Pass(region.X==655 && region.Y==190 && region.Width==300 && region.Height==30,"target crop follows game movement and resolution changes");
             cfg.NameH=1000;Pass(GameHud.Region(cfg,rect).IsEmpty && GameHud.Capture(IntPtr.Zero,region)==null,"reject oversized and non-game captures");
-            var book=new Hunt();book.Reset("Statehelm");
+            var book=active.Hunt;book.Reset("Statehelm");
             string stamp=DateTime.Now.ToString("yy-MM-dd HH:mm:ss");
             foreach(string name in new[]{"Ratkin Mugger","Feverish Bloodscum","City Slime","Grimalkin"}){
                 book.Collect("Priest",812344,true,stamp);
@@ -30,22 +50,30 @@ namespace GorgonProdigy {
                     graphics.Clear(System.Drawing.Color.FromArgb(28,24,17));
                     graphics.DrawString(name,font,name=="City Slime"?System.Drawing.Brushes.Red:System.Drawing.Brushes.Wheat,11,6);
                     var lines=System.Threading.Tasks.Task.Run(()=>vision.Read(bitmap,false)).GetAwaiter().GetResult();
-                    Recognized(book,lines);
+                    Recognized(book,lines);Recognized(book,lines);
+                    string selection=sight.At(elapsed.ElapsedMilliseconds);
                     Pass(selection==name && book.Estimate(selection).Gains.Single().XP==812344,"local OCR, name match and XP prediction for "+name);
                 }
             }
             Recognized(book,new string[0]);Recognized(book,new string[0]);
-            Pass(selection==null,"clear a lost target");
+            Pass(sight.At(elapsed.ElapsedMilliseconds)=="Grimalkin" && sight.At(elapsed.ElapsedMilliseconds+3000)==null,"brief gaps hold the last good read then expire");
             EnsureCard();DrawCard(book.Estimate("City Slime"),"SELECTED TARGET",book.LastKill);
+            Pass(killLabels.Count==2,"live kills-left labels for current and awarded skills");
             floatWin.Left=-12000;floatWin.Top=-12000;floatWin.Opacity=0;
             floatWin.Show();floatWin.UpdateLayout();
             var windowHandle=new WindowInteropHelper(floatWin).Handle;
             int flags=GetStyle(windowHandle,-20);
             Pass(floatWin.ActualWidth>=290 && floatWin.ActualHeight>180 && !floatWin.IsActive && (flags&0x08000020)==0x08000020,
                 "floating target window has a size, stays unfocused and passes mouse clicks");
-            var point=CardPosition(rect,region,292,320);
-            var frame=new System.Drawing.Rectangle(point.X,point.Y,292,320);
+            var point=CardPosition(rect,region,CardWidth,320);
+            var frame=new System.Drawing.Rectangle(point.X,point.Y,CardWidth,320);
             Pass(!region.IntersectsWith(frame) && rect.Contains(frame),"display is outside the name reader and inside the game");
+            prefs.BuffEnabled=true;prefs.BuffGameW=rect.Width;prefs.BuffGameH=rect.Height;
+            prefs.BuffX=point.X-rect.X;prefs.BuffY=point.Y-rect.Y;prefs.BuffW=400;prefs.BuffH=60;
+            var shifted=CardPosition(rect,region,CardWidth,320);
+            frame=new System.Drawing.Rectangle(shifted.X,shifted.Y,CardWidth,320);
+            Pass(!region.IntersectsWith(frame) && !GameHud.BuffArea(prefs,rect).IntersectsWith(frame) && rect.Contains(frame),"display avoids the marked buff area");
+            prefs.BuffEnabled=false;
             floatWin.Hide();ResetSight();
         }
         public void SmokeTest(Application app,string file) {

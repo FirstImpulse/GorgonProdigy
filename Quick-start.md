@@ -1,8 +1,20 @@
-# Gorgon Prodigy 1.3
+# Gorgon Prodigy 1.4
 
-Run **GorgonProdigy-v1.3.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.4.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.3. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.4. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Track active buffs and other effects
+
+Open **Settings → Buffs & effects** (also under the crosshair). Enable **Track buffs below the XP bars** and choose **Done**. This is optional and starts off. You can use either mode below or combine them.
+
+- **Cast timers** start from English combat messages aimed at your character, including casts by other players. Supported effects are Adrenaline Wave, Armor Wave, Health Wave, Power Wave, Lend Grace, Unfettered, Toxic Flesh, Gallop, Canter and Coaxed. **Cast ≈ 13s** means the base duration suggests 13 seconds left. Early removals, interruptions and duration modifiers can make that estimate wrong. Recasts refresh it. Reopening the app replays recent casts.
+- **Icon detection** also covers effects without a logged cast, including debuffs. Select **Mark buff icons** and drag a rectangle around your own visible effects, leaving room for more in those rows. Mark the actual icon strip, excluding other players, action bars and the target panel. Keep the XP bars outside it. Allow several seconds after returning to the game. Icons around 40 pixels across gave better results than small icons in testing.
+- **Icon** means a visual match to a published icon. Each match needs two sightings. Two missed scans remove it and end an associated timer early. A timer shown next to an icon is still an estimate from the log. Without a matching cast, the tracker displays the icon without a countdown. A multiplier counts matching icons, which may differ from the number of stacks.
+- **Shared** means several effects use that image. Click its row and choose a name from the list. The choice lasts until the icon disappears or tracking resets. **Automatic** restores the suggested label. A corresponding cast can help identify a shared icon. Unlock click-through with **Ctrl + Alt + P** to interact. Scroll to see more than four rows.
+- **Icons paused** marks the last readings while the game is in the background. The tracker clears them after 20 seconds. Covered or scaled icons, overlays, animated effects and updates to the game can cause missed or incorrect matches. **No icons matched** doesn’t mean you have no buffs. The game’s effect pane is the best way to confirm them.
+
+The tracker uses the [v494 third-party data](https://cdn.projectgorgon.com/v494/data/index.html) offline. The catalog describes effects, but it cannot report which ones are active on your character. The app reads only the HUD areas you mark while the game is in front. It keeps thumbnails in memory and stores just the area coordinates and settings. Choose **Clear icon area** to use cast timers alone, or turn buff tracking off to stop both.
 
 ## Follow a selected enemy
 
@@ -13,7 +25,11 @@ Close the older tracker before launching v1.3. Your saved XP, stars, rate window
 
 **Before the kill**, the tracker shows per-skill medians from up to eight previous matched kills of the same enemy by this character. It prefers kills in the current area and falls back to all areas if needed. Each skill uses the kills where it earned XP. These are historical examples. Different active skills, groups and buffs can change your actual rewards. An unfamiliar enemy needs a matching direct kill before an estimate is available.
 
+**Kills left** divides the remaining Prodigy XP for each skill by that enemy’s median XP for that skill and rounds up. With 1,001 XP remaining at 500 XP per kill, the tracker shows 3. The estimate assumes each future kill earns that skill a similar reward. **≤** marks an upper bound at that rate when only a minimum balance is known. **—** means regular XP, a missing balance or a conflict that needs a sync. A new token starts the calculation again with any XP carried over. Skills with no known reward from that enemy have no prediction.
+
 **After the kill**, green values show the XP amounts logged per skill for seven seconds. The previous kill can appear under a newly selected enemy. Regular combat XP is labeled separately and never goes into your Prodigy bars. The award lines omit the enemy ID, so attribution uses nearby XP messages from the same second as your direct fatal hit. A missing or ambiguous match can show **Unmatched**. Party kills, pets and indirect damage may lack a named finishing hit and produce no award card. Their logged Prodigy gains still count toward the tracker.
+
+**Keep panel visible between targets** is on by default. It replaces an empty panel with a short waiting message. Turn it off in the crosshair menu to hide the panel between fights. The reader confirms a name across frames and holds it for up to three seconds through gaps. If the selection becomes unreadable, **Last hit** can show the most recent direct hit for up to five seconds. The panel hides when you switch away from the game or minimize the tracker.
 
 **If the name is missing or incorrect**, make sure the game is in front, the tracker is not minimized and the name area is unobstructed. Mark it again after moving the HUD or changing scale. The name reader uses Windows OCR locally on the selected rectangle. It can misread stylized text. Check that English OCR is installed in Windows language settings. The tracker saves your rectangle coordinates and does not save or upload screenshots. The floating display is off until you enable it.
 
@@ -64,8 +80,8 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Drag its left or right edge | Change the width |
 | Double-click the title or use the chevron | Switch between compact and detailed bars |
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
-| Crosshair | Set up the selected enemy reader and position the floating XP panel |
-| Gear | Set opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
+| Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
+| Gear | Configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Escape or back arrow | Leave settings or skill details without applying edits |
 

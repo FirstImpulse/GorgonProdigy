@@ -9,7 +9,50 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        static void EffectTests(string root){
+            string folder=Path.Combine(root,"Effects");Directory.CreateDirectory(folder);
+            string file=Path.Combine(folder,"Chat-26-12-05.log");
+            File.WriteAllText(file,L(Header)+L("[Combat] Tester: Unfetter 3 on Tester!",1)+L("[Combat] Friend: Psi Adrenaline Wave 4 on Tester!",2)+
+                L("[Combat] Tester: Gallop on Friend!",3)+L("[Combat] Tester: Toughen Up 11 on Tester!",3)+L("[Party] Friend: Coax on Tester!",3));
+            var r=new Reader(new Settings{Folder=folder});r.Load();
+            long zero=Skill.TimeCode("26-12-05 17:01:00");
+            var effects=r.Data.Player.Effects;
+            var active=effects.Active(zero+4);
+            Verify(active.Count==2 && active[0].Name=="Unfettered" && active[0].End==zero+21 && active[1].Name=="Adrenaline Wave" &&
+                active[1].End==zero+62,"estimate supported self and incoming casts, ignore unrelated targets, heals, and chat");
+            File.AppendAllText(file,L("[Combat] Tester: Unfetter 2 on Tester!",12)+L("[Combat] Tester: Canter on Tester!",12)+L("[Combat] Tester: Gallop on Tester!",13));
+            r.Poll(false);
+            Verify(effects.Active(zero+22).Count==3 && effects.Active(zero+27).First().Name=="Gallop" && effects.Active(zero+28).Count==1 &&
+                effects.Active(zero+62).Count==0,"refresh timers and handle mutually exclusive casts and exact expiry");
+            File.AppendAllText(file,L("***** Logged Out",19));r.Poll(false);
+            Verify(effects.Active(zero+20).Count==0,"logout clears all buff predictions");
+            string prefs=Path.Combine(folder,"Options.xml");
+            var opt=new Settings{BuffEnabled=true,BuffW=720,BuffH=96,BuffGameW=1920,BuffGameH=1080,BuffX=240,BuffY=25,KeepTargetVisible=false};
+            Verify(opt.Save(prefs) && Settings.Read(prefs).HasBuffArea && Settings.Read(prefs).BuffEnabled && !Settings.Read(prefs).KeepTargetVisible,
+                "save icon crop independently of the target and preserve waiting preference");
+        }
         static void HuntTests(string root) {
+            var cfg=new Settings();
+            var hero=new Character("Test","Local");
+            var test=hero.Skills["Priest"]=new Skill("Priest",hero.Key,cfg);
+            test.Calibrate(cfg,700,1000);
+            var grant=new Reward("Priest",100,true);
+            Verify(grant.KillsLeft(hero)==3 && new Reward("Priest",99,true).KillsLeft(hero)==4 &&
+                new Reward("Priest",500,true).KillsLeft(hero)==1,"kills use per-skill goal, ceil, and at least one kill");
+            Verify(!new Reward("Priest",100,false).KillsLeft(hero).HasValue && !new Reward("Priest",0,true).KillsLeft(hero).HasValue &&
+                !new Reward("Other",100,true).KillsLeft(hero).HasValue,"no invented counts for regular, empty or missing XP");
+            test.Add(1,"26-12-05 17:01:00",350,true,1);
+            Verify(test.Current==50 && grant.KillsLeft(hero)==10,"token rollover carries XP into the next kill estimate");
+            var lockOn=new TargetLock();
+            lockOn.Observe("Wolf",true,0);lockOn.Observe("Wolf",true,320);
+            lockOn.Observe(null,false,640);lockOn.Observe(null,false,960);lockOn.Observe("Boar",true,1280);
+            Verify(lockOn.At(1800)=="Wolf","missed frames and a single wrong name do not drop the target");
+            lockOn.Observe("Boar",true,1900);
+            Verify(lockOn.At(1900)=="Boar" && lockOn.At(4899)=="Boar" && lockOn.At(4900)==null,"confirmed switch and time-based expiry");
+            lockOn.Observe("New",false,5100);lockOn.Observe("New",false,5400);
+            Verify(lockOn.At(5400)==null,"discard short unrecognized text");
+            lockOn.Observe("New",false,5700);
+            Verify(lockOn.At(5700)=="New","acquire a stable new name");
             string folder=Path.Combine(root,"KillLogs");Directory.CreateDirectory(folder);
             string path=Path.Combine(folder,"Chat-26-12-05.log");
             Func<string,string> hit=enemy=>L("[Combat] Tester: Storm Kick on "+enemy+" #281! Dmg: 2000 health");
@@ -193,6 +236,7 @@ namespace GorgonProdigy {
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
         public static void Main(string[] args) {
+            EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             Test(Path.Combine(args[0],Guid.NewGuid().ToString()));
             if(args.Length<2)return;
             var watch=Stopwatch.StartNew();var r=new Reader(new Settings());r.Load();

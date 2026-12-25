@@ -22,6 +22,12 @@ namespace GorgonProdigy {
         public bool Compact, OnTop=true;
         public bool AutoShow=true;
         public bool TargetEnabled;
+        public bool KeepTargetVisible=true;
+        public bool BuffEnabled;
+        public int BuffX,BuffY,BuffW,BuffH,BuffGameW,BuffGameH;
+        public bool HasBuffArea {get{return BuffGameW>0 && BuffGameH>0 && BuffX>=0 && BuffY>=0 &&
+            BuffW>=20 && BuffH>=20 && BuffW<=2000 && BuffH<=1200 && BuffW*BuffH<=480000 &&
+            (long)BuffX+BuffW<=BuffGameW && (long)BuffY+BuffH<=BuffGameH;}}
         public int NameX,NameY,NameW,NameH,GameW,GameH;
         public int CardX=-1,CardY=-1;
         public bool HasNameArea {get{return GameW>0 && GameH>0 && NameX>=0 && NameY>=0 && NameW>=24 && NameH>=8 && NameW<=1200 && NameH<=220 && NameX+NameW<=GameW && NameY+NameH<=GameH;}}
@@ -201,6 +207,7 @@ namespace GorgonProdigy {
     public sealed class Character {
         public string Name,Server,Key;
         public readonly Hunt Hunt=new Hunt();
+        public readonly Effects Effects=new Effects();
         public Sheet Report;
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
         public Character(string player,string server) {Name=player;Server=server;Key=player+" @ "+server;}
@@ -240,7 +247,7 @@ namespace GorgonProdigy {
         public bool Online;
         public int Version, Session, Awards;
         public long LoginSecond;
-        public byte[] CombatPrefix;
+        public byte[] CombatPrefix,Recipient;
         public readonly Settings Options;
         static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
         static readonly Regex Award=new Regex(@"^\[Status\] You earned ([0-9,]+) Prodigy XP (?:and reached (?:Prodigy )?level [\d,]+ )?in (.+?)( and gained a Prodigy Token)?[.!]$",RegexOptions.Compiled);
@@ -248,7 +255,7 @@ namespace GorgonProdigy {
         public void Parse(string body, long id,string stamp) {
             if(body[0]=='*') {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
-                    if(Player!=null)Player.Hunt.Reset("");
+                    if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
                     Online=false;Version++;return;
                 }
                 const string area="Entering Area: ";
@@ -263,12 +270,15 @@ namespace GorgonProdigy {
                         ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
                 }
                 Player.Hunt.Reset("");
+                Player.Effects.Clear();
+                Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
                 Session++;Online=true;Version++;return;
             }
             if(!Online || Player==null)return;
             if(body.StartsWith("[Combat] ",StringComparison.Ordinal)) {
+                if(body.EndsWith(" on "+Player.Name+"!",StringComparison.Ordinal))Player.Effects.Read(body,Player.Name,stamp);
                 string prefix="[Combat] "+Player.Name+": ";
                 if(body.StartsWith(prefix,StringComparison.Ordinal))Player.Hunt.Combat(body.Substring(prefix.Length),stamp);
                 else Player.Hunt.Break();
@@ -370,6 +380,12 @@ namespace GorgonProdigy {
                 src[p+5]=='a' && src[p+6]=='t' && src[p+7]==']') {
                 if(!Data.Online || Data.Player==null)return;
                 var hunt=Data.Player.Hunt;
+                if(src[last-1]=='!' && last-p>Data.Recipient.Length){
+                    var tailMarker=Data.Recipient;
+                    int i=tailMarker.Length-1;
+                    for(;i>=0 && src[last-tailMarker.Length+i]==tailMarker[i];i--){}
+                    if(i<0)Data.Player.Effects.Read(Encoding.UTF8.GetString(src,p,last-p),Data.Player.Name,Encoding.ASCII.GetString(src,offset,17));
+                }
                 var prefix=Data.CombatPrefix;
                 int body=p+prefix.Length;
                 if(body>=last || Array.IndexOf(src,(byte)'#',body,last-body)<0) {hunt.Break();return;}

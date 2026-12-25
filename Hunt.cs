@@ -10,6 +10,31 @@ namespace GorgonProdigy {
         public long XP;
         public bool Prodigy;
         public Reward(string name,long amount,bool prodigy) {Skill=name;XP=amount;Prodigy=prodigy;}
+        public long? KillsLeft(Character character){
+            Skill skill;
+            if(!Prodigy || XP<=0 || character==null || !character.Skills.TryGetValue(Skill,out skill) ||
+                skill.Conflict || skill.Target<=skill.Current)return null;
+            return 1+(skill.Target-skill.Current-1)/XP;
+        }
+    }
+    // Treat misses and provisional readings separately. Use elapsed time even if
+    // recognition temporarily stops, and never accept a single stray frame.
+    public sealed class TargetLock {
+        string current,proposed;
+        int repeats;
+        long seen,attempt;
+        public void Clear(){current=proposed=null;repeats=0;}
+        public string At(long ms){
+            if(ms-seen>=3000)current=null;
+            return current;
+        }
+        public void Observe(string name,bool known,long ms) {
+            if(name==null){proposed=null;repeats=0;return;}
+            if(name==proposed && ms-attempt<1400)repeats++;
+            else {proposed=name;repeats=1;}
+            attempt=ms;
+            if(name==At(ms) || repeats>=(known?2:3)){current=name;seen=ms;}
+        }
     }
     public sealed class Kill {
         public string Enemy,Area,Id,Stamp;
@@ -91,7 +116,7 @@ namespace GorgonProdigy {
                 long median=(sorted[(sorted.Count-1)/2]+sorted[sorted.Count/2]+1)/2;
                 result.Gains.Add(new Reward(group.Key,median,prodigy));
             }
-            result.Gains=result.Gains.OrderByDescending(g=>g.XP).Take(6).ToList();
+            result.Gains=result.Gains.OrderByDescending(g=>g.XP).ToList();
             return result;
         }
         static string Normalize(string s) {

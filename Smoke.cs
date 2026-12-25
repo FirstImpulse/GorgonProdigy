@@ -10,6 +10,39 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
         void Press(string name){Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();}
+        void VerifyCombat(){
+            var clock=feed.Data.Clock;
+            long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
+            clock.Use(CombatAbility.FromId("FirstAid7"),now-14,true);
+            clock.Use(CombatAbility.FromId("CorruptHate11"),now-6,true);
+            EnsureCombat();combatWin.Opacity=0;combatWin.Left=-12000;combatWin.Top=-12000;
+            TickCombat();combatWin.UpdateLayout();
+            var hwnd=new WindowInteropHelper(combatWin).Handle;
+            Console.WriteLine("Combat {0} {1}x{2} focused {3} active label '{4}' rows {5} idle {6}",
+                combatWin.IsVisible,combatWin.ActualWidth,combatWin.ActualHeight,combatWin.IsActive,combatCount.Text,combatRows.Count,combatIdle.IsVisible);
+            Pass(combatWin.IsVisible && Math.Abs(combatWin.ActualWidth-CombatWidth)<1 && combatWin.ActualHeight>100 && combatWin.ActualHeight<155 &&
+                 !combatWin.IsActive && combatCount.Text=="2 active" && combatRows.Count==2 && !combatIdle.IsVisible,
+                 "independent compact combat window displays two skill timers without taking focus");
+            Pass((string)combatRows[1].Body.ToolTip!=null && combatRows[1].Body.ToolTip.ToString().Contains("Corrupt Hate 11"),
+                 "hover detail identifies the last ability");
+            bool original=hotkey;hotkey=true;
+            Press("Lock");
+            Pass((GetStyle(hwnd,-20)&0x20)!=0 && !combatFrame.IsHitTestVisible,"click-through applies to both windows");
+            ToggleLock();hotkey=original;
+            Pass((GetStyle(hwnd,-20)&0x20)==0 && combatFrame.IsHitTestVisible,"unlock restores combat window interaction");
+            DrawCombat(clock.Active(now+50),now+50,"Idle");combatWin.UpdateLayout();
+            Pass(combatCount.Text=="1 active" && combatRows[0].Body.IsVisible && !combatRows[1].Body.IsVisible,
+                 "expiring a skill collapses its row");
+            DrawCombat(clock.Active(now+60),now+60,"Idle");combatWin.UpdateLayout();
+            Pass(combatIdle.IsVisible && combatWin.ActualHeight<90,"combat window shrinks on idle");
+            combatClose.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pass(!prefs.ShowCombatClock && !combatWin.IsVisible,"close hides only the combat window");
+            Press("Gear");win.Opacity=0;F<CheckBox>("ShowCombat").IsChecked=true;Press("Save");win.Opacity=0;
+            TickCombat();combatWin.UpdateLayout();
+            Pass(prefs.ShowCombatClock && combatWin.IsVisible && combatCount.Text=="2 active" && new WindowInteropHelper(combatWin).Handle==hwnd,
+                 "Settings restores the existing window with both timers still running");
+            combatWin.Hide();clock.Clear();
+        }
         void VerifyFloatingTarget(){
             Press("TargetButton");win.Opacity=0;
             Pass(page==4 && !prefs.TargetEnabled && !prefs.HasNameArea && El("TargetOptions").IsVisible,"opt-in target setup from crosshair");
@@ -223,6 +256,7 @@ namespace GorgonProdigy {
                         Press("Matches");
                         Press("Gear");win.Opacity=0;F<CheckBox>("AutoShow").IsChecked=false;Press("Save");win.Opacity=0;
                         Pass(mode==1 && bars.Count==3 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
+                        VerifyCombat();
                         VerifyFloatingTarget();
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);

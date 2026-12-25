@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.7.0.0")]
-[assembly:AssemblyFileVersion("1.7.0.0")]
+[assembly:AssemblyVersion("1.8.0.0")]
+[assembly:AssemblyFileVersion("1.8.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -100,7 +100,7 @@ namespace GorgonProdigy {
                 hotkey=RegisterHotKey(handle,keyId,0x4003,0x50);
                 Refresh();
             };
-            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
+            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
             Layout();
@@ -108,7 +108,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickTarget();TickBuffs();};
+            ticker.Tick+=delegate{Tick();TickTarget();TickBuffs();if(!testing)TickCombat();};
         }
         void Compact() {
             if(page!=0||locked)return;
@@ -183,6 +183,7 @@ namespace GorgonProdigy {
             const int mask=0x08000020;
             PutStyle(handle,-20,locked?flags|mask:flags&~mask);
             El("Frame").IsHitTestVisible=!locked;
+            CombatLock();
             Refresh();
         }
         void Panel(int index){
@@ -225,6 +226,7 @@ namespace GorgonProdigy {
             F<CheckBox>("AutoShow").IsChecked=prefs.AutoShow;
             ShowThresholdHelp();
             F<CheckBox>("Always").IsChecked=prefs.OnTop;
+            F<CheckBox>("ShowCombat").IsChecked=prefs.ShowCombatClock;
             F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
             F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
             foreach(string k in new[]{"Scale","Alpha","Limit","Rows"})Tx(k+"Val").Text=(int)F<Slider>(k).Value+((k=="Alpha"||k=="Scale")?"%":"");
@@ -264,6 +266,7 @@ namespace GorgonProdigy {
                 Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);return;
             }
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
+            prefs.ShowCombatClock=F<CheckBox>("ShowCombat").IsChecked==true;
             prefs.AutoShow=auto;prefs.ShowAtTenths=threshold;
             if(!auto)prefs.ThresholdViews.Clear();
             prefs.RateMinutes=chosenPeriod;

@@ -1,0 +1,4253 @@
+Animal Handling	CleverTrick1	Clever Trick
+Animal Handling	CleverTrick2	Clever Trick 2
+Animal Handling	CleverTrick3	Clever Trick 3
+Animal Handling	CleverTrick4	Clever Trick 4
+Animal Handling	CleverTrick5	Clever Trick 5
+Animal Handling	CleverTrick6	Clever Trick 6
+Animal Handling	CleverTrick7	Clever Trick 7
+Animal Handling	FeedPet1	Feed Pet
+Animal Handling	FeedPet10	Feed Pet 10
+Animal Handling	FeedPet11	Feed Pet 11
+Animal Handling	FeedPet12	Feed Pet 12
+Animal Handling	FeedPet13	Feed Pet 13
+Animal Handling	FeedPet2	Feed Pet 2
+Animal Handling	FeedPet3	Feed Pet 3
+Animal Handling	FeedPet4	Feed Pet 4
+Animal Handling	FeedPet5	Feed Pet 5
+Animal Handling	FeedPet6	Feed Pet 6
+Animal Handling	FeedPet7	Feed Pet 7
+Animal Handling	FeedPet8	Feed Pet 8
+Animal Handling	FeedPet9	Feed Pet 9
+Animal Handling	GetItOffMe1	Get It Off Me
+Animal Handling	GetItOffMe10	Get It Off Me 10
+Animal Handling	GetItOffMe11	Get It Off Me 11
+Animal Handling	GetItOffMe12	Get It Off Me 12
+Animal Handling	GetItOffMe13	Get It Off Me 13
+Animal Handling	GetItOffMe2	Get It Off Me 2
+Animal Handling	GetItOffMe3	Get It Off Me 3
+Animal Handling	GetItOffMe4	Get It Off Me 4
+Animal Handling	GetItOffMe5	Get It Off Me 5
+Animal Handling	GetItOffMe6	Get It Off Me 6
+Animal Handling	GetItOffMe7	Get It Off Me 7
+Animal Handling	GetItOffMe8	Get It Off Me 8
+Animal Handling	GetItOffMe9	Get It Off Me 9
+Animal Handling	MarkWeakness1	Mark Weakness
+Animal Handling	MarkWeakness10	Mark Weakness 10
+Animal Handling	MarkWeakness2	Mark Weakness 2
+Animal Handling	MarkWeakness3	Mark Weakness 3
+Animal Handling	MarkWeakness4	Mark Weakness 4
+Animal Handling	MarkWeakness5	Mark Weakness 5
+Animal Handling	MarkWeakness6	Mark Weakness 6
+Animal Handling	MarkWeakness7	Mark Weakness 7
+Animal Handling	MarkWeakness8	Mark Weakness 8
+Animal Handling	MarkWeakness9	Mark Weakness 9
+Animal Handling	MonstrousRage1	Monstrous Rage
+Animal Handling	MonstrousRage10	Monstrous Rage 10
+Animal Handling	MonstrousRage11	Monstrous Rage 11
+Animal Handling	MonstrousRage12	Monstrous Rage 12
+Animal Handling	MonstrousRage13	Monstrous Rage 13
+Animal Handling	MonstrousRage2	Monstrous Rage 2
+Animal Handling	MonstrousRage3	Monstrous Rage 3
+Animal Handling	MonstrousRage4	Monstrous Rage 4
+Animal Handling	MonstrousRage5	Monstrous Rage 5
+Animal Handling	MonstrousRage6	Monstrous Rage 6
+Animal Handling	MonstrousRage7	Monstrous Rage 7
+Animal Handling	MonstrousRage8	Monstrous Rage 8
+Animal Handling	MonstrousRage9	Monstrous Rage 9
+Animal Handling	NimbleLimbs1	Nimble Limbs
+Animal Handling	NimbleLimbs10	Nimble Limbs 10
+Animal Handling	NimbleLimbs11	Nimble Limbs 11
+Animal Handling	NimbleLimbs2	Nimble Limbs 2
+Animal Handling	NimbleLimbs3	Nimble Limbs 3
+Animal Handling	NimbleLimbs4	Nimble Limbs 4
+Animal Handling	NimbleLimbs5	Nimble Limbs 5
+Animal Handling	NimbleLimbs6	Nimble Limbs 6
+Animal Handling	NimbleLimbs7	Nimble Limbs 7
+Animal Handling	NimbleLimbs8	Nimble Limbs 8
+Animal Handling	NimbleLimbs9	Nimble Limbs 9
+Animal Handling	RevivePet1	Revive Pet
+Animal Handling	ShrillCommand1	Shrill Command
+Animal Handling	ShrillCommand10	Shrill Command 10
+Animal Handling	ShrillCommand11	Shrill Command 11
+Animal Handling	ShrillCommand12	Shrill Command 12
+Animal Handling	ShrillCommand2	Shrill Command 2
+Animal Handling	ShrillCommand3	Shrill Command 3
+Animal Handling	ShrillCommand4	Shrill Command 4
+Animal Handling	ShrillCommand5	Shrill Command 5
+Animal Handling	ShrillCommand6	Shrill Command 6
+Animal Handling	ShrillCommand7	Shrill Command 7
+Animal Handling	ShrillCommand8	Shrill Command 8
+Animal Handling	ShrillCommand9	Shrill Command 9
+Animal Handling	SicEm1	Sic 'Em
+Animal Handling	SicEm10	Sic 'Em 10
+Animal Handling	SicEm11	Sic 'Em 11
+Animal Handling	SicEm12	Sic 'Em 12
+Animal Handling	SicEm2	Sic 'Em 2
+Animal Handling	SicEm3	Sic 'Em 3
+Animal Handling	SicEm4	Sic 'Em 4
+Animal Handling	SicEm5	Sic 'Em 5
+Animal Handling	SicEm6	Sic 'Em 6
+Animal Handling	SicEm7	Sic 'Em 7
+Animal Handling	SicEm8	Sic 'Em 8
+Animal Handling	SicEm9	Sic 'Em 9
+Animal Handling	StabledPet1	Call Stabled Pet #1
+Animal Handling	StabledPet2	Call Stabled Pet #2
+Animal Handling	StabledPet3	Call Stabled Pet #3
+Animal Handling	StabledPet4	Call Stabled Pet #4
+Animal Handling	StabledPet5	Call Stabled Pet #5
+Animal Handling	StabledPet6	Call Stabled Pet #6
+Animal Handling	StabledPet7	Call Stabled Pet #7
+Animal Handling	StabledPetLiving	Call Living Stabled Pet
+Animal Handling	TameBear	Tame Bear
+Animal Handling	TameBee	Tame Bee
+Animal Handling	TameCat	Tame Big Cat
+Animal Handling	TameRat	Tame Rat
+Animal Handling	ThatllDo1	That'll Do
+Animal Handling	ThatllDo10	That'll Do 10
+Animal Handling	ThatllDo11	That'll Do 11
+Animal Handling	ThatllDo12	That'll Do 12
+Animal Handling	ThatllDo13	That'll Do 13
+Animal Handling	ThatllDo2	That'll Do 2
+Animal Handling	ThatllDo3	That'll Do 3
+Animal Handling	ThatllDo4	That'll Do 4
+Animal Handling	ThatllDo5	That'll Do 5
+Animal Handling	ThatllDo6	That'll Do 6
+Animal Handling	ThatllDo7	That'll Do 7
+Animal Handling	ThatllDo8	That'll Do 8
+Animal Handling	ThatllDo9	That'll Do 9
+Animal Handling	TSysBonusMarkWeakness1	Mark Weakness
+Animal Handling	TSysBonusMarkWeakness10	Mark Weakness 10
+Animal Handling	TSysBonusMarkWeakness2	Mark Weakness 2
+Animal Handling	TSysBonusMarkWeakness3	Mark Weakness 3
+Animal Handling	TSysBonusMarkWeakness4	Mark Weakness 4
+Animal Handling	TSysBonusMarkWeakness5	Mark Weakness 5
+Animal Handling	TSysBonusMarkWeakness6	Mark Weakness 6
+Animal Handling	TSysBonusMarkWeakness7	Mark Weakness 7
+Animal Handling	TSysBonusMarkWeakness8	Mark Weakness 8
+Animal Handling	TSysBonusMarkWeakness9	Mark Weakness 9
+Animal Handling	UnnaturalWrath1	Unnatural Wrath
+Animal Handling	UnnaturalWrath10	Unnatural Wrath 10
+Animal Handling	UnnaturalWrath11	Unnatural Wrath 11
+Animal Handling	UnnaturalWrath2	Unnatural Wrath 2
+Animal Handling	UnnaturalWrath3	Unnatural Wrath 3
+Animal Handling	UnnaturalWrath4	Unnatural Wrath 4
+Animal Handling	UnnaturalWrath5	Unnatural Wrath 5
+Animal Handling	UnnaturalWrath6	Unnatural Wrath 6
+Animal Handling	UnnaturalWrath7	Unnatural Wrath 7
+Animal Handling	UnnaturalWrath8	Unnatural Wrath 8
+Animal Handling	UnnaturalWrath9	Unnatural Wrath 9
+Animal Handling	WildEndurance1	Wild Endurance
+Animal Handling	WildEndurance10	Wild Endurance 10
+Animal Handling	WildEndurance11	Wild Endurance 11
+Animal Handling	WildEndurance2	Wild Endurance 2
+Animal Handling	WildEndurance3	Wild Endurance 3
+Animal Handling	WildEndurance4	Wild Endurance 4
+Animal Handling	WildEndurance5	Wild Endurance 5
+Animal Handling	WildEndurance6	Wild Endurance 6
+Animal Handling	WildEndurance7	Wild Endurance 7
+Animal Handling	WildEndurance8	Wild Endurance 8
+Animal Handling	WildEndurance9	Wild Endurance 9
+Archery	AcidArrow1	Acid Arrow
+Archery	AcidArrow10	Acid Arrow 10
+Archery	AcidArrow11	Acid Arrow 11
+Archery	AcidArrow12	Acid Arrow 12
+Archery	AcidArrow13	Acid Arrow 13
+Archery	AcidArrow2	Acid Arrow 2
+Archery	AcidArrow3	Acid Arrow 3
+Archery	AcidArrow4	Acid Arrow 4
+Archery	AcidArrow5	Acid Arrow 5
+Archery	AcidArrow6	Acid Arrow 6
+Archery	AcidArrow7	Acid Arrow 7
+Archery	AcidArrow8	Acid Arrow 8
+Archery	AcidArrow9	Acid Arrow 9
+Archery	AimedShot1	Aimed Shot
+Archery	AimedShot10	Aimed Shot 10
+Archery	AimedShot10B	Aimed Shot 10 (Energy Bow)
+Archery	AimedShot11	Aimed Shot 11
+Archery	AimedShot11B	Aimed Shot 11 (Energy Bow)
+Archery	AimedShot2	Aimed Shot 2
+Archery	AimedShot3	Aimed Shot 3
+Archery	AimedShot4	Aimed Shot 4
+Archery	AimedShot5	Aimed Shot 5
+Archery	AimedShot6	Aimed Shot 6
+Archery	AimedShot7	Aimed Shot 7
+Archery	AimedShot7B	Aimed Shot 7 (Energy Bow)
+Archery	AimedShot8	Aimed Shot 8
+Archery	AimedShot8B	Aimed Shot 8 (Energy Bow)
+Archery	AimedShot9	Aimed Shot 9
+Archery	AimedShot9B	Aimed Shot 9 (Energy Bow)
+Archery	BlitzShot1	Blitz Shot
+Archery	BlitzShot10	Blitz Shot 10
+Archery	BlitzShot10B	Blitz Shot 10 (Energy Bow)
+Archery	BlitzShot11	Blitz Shot 11
+Archery	BlitzShot11B	Blitz Shot 11 (Energy Bow)
+Archery	BlitzShot12	Blitz Shot 12
+Archery	BlitzShot12B	Blitz Shot 12 (Energy Bow)
+Archery	BlitzShot13	Blitz Shot 13
+Archery	BlitzShot13B	Blitz Shot 13 (Energy Bow)
+Archery	BlitzShot2	Blitz Shot 2
+Archery	BlitzShot3	Blitz Shot 3
+Archery	BlitzShot4	Blitz Shot 4
+Archery	BlitzShot5	Blitz Shot 5
+Archery	BlitzShot6	Blitz Shot 6
+Archery	BlitzShot7	Blitz Shot 7
+Archery	BlitzShot8	Blitz Shot 8
+Archery	BlitzShot9	Blitz Shot 9
+Archery	BlitzShot9B	Blitz Shot 9 (Energy Bow)
+Archery	BowBash1	Bow Bash
+Archery	BowBash10	Bow Bash 10
+Archery	BowBash11	Bow Bash 11
+Archery	BowBash2	Bow Bash 2
+Archery	BowBash3	Bow Bash 3
+Archery	BowBash4	Bow Bash 4
+Archery	BowBash5	Bow Bash 5
+Archery	BowBash6	Bow Bash 6
+Archery	BowBash7	Bow Bash 7
+Archery	BowBash8	Bow Bash 8
+Archery	BowBash9	Bow Bash 9
+Archery	FireArrow1	Fire Arrow
+Archery	FireArrow10	Fire Arrow 10
+Archery	FireArrow2	Fire Arrow 2
+Archery	FireArrow3	Fire Arrow 3
+Archery	FireArrow4	Fire Arrow 4
+Archery	FireArrow5	Fire Arrow 5
+Archery	FireArrow6	Fire Arrow 6
+Archery	FireArrow7	Fire Arrow 7
+Archery	FireArrow8	Fire Arrow 8
+Archery	FireArrow9	Fire Arrow 9
+Archery	HeavyMultiShot1	Heavy Multishot
+Archery	HeavyMultiShot2	Heavy Multishot 2
+Archery	HeavyMultiShot3	Heavy Multishot 3
+Archery	HeavyMultiShot4	Heavy Multishot 4
+Archery	HeavyMultiShot5	Heavy Multishot 5
+Archery	HeavyMultiShot6	Heavy Multishot 6
+Archery	HeavyMultiShot7	Heavy Multishot 7
+Archery	HeavyMultiShot8	Heavy Multishot 8
+Archery	HeavyShot1	Heavy Shot
+Archery	HeavyShot10	Heavy Shot 10
+Archery	HeavyShot11	Heavy Shot 11
+Archery	HeavyShot2	Heavy Shot 2
+Archery	HeavyShot3	Heavy Shot 3
+Archery	HeavyShot4	Heavy Shot 4
+Archery	HeavyShot5	Heavy Shot 5
+Archery	HeavyShot6	Heavy Shot 6
+Archery	HeavyShot7	Heavy Shot 7
+Archery	HeavyShot8	Heavy Shot 8
+Archery	HeavyShot9	Heavy Shot 9
+Archery	HookShot1	Hook Shot
+Archery	HookShot2	Hook Shot 2
+Archery	HookShot3	Hook Shot 3
+Archery	HookShot4	Hook Shot 4
+Archery	HookShot5	Hook Shot 5
+Archery	HookShot6	Hook Shot 6
+Archery	HookShot7	Hook Shot 7
+Archery	HookShot8	Hook Shot 8
+Archery	HookShot9	Hook Shot 9
+Archery	LongShot1	Long Shot
+Archery	LongShot2	Long Shot 2
+Archery	LongShot3	Long Shot 3
+Archery	LongShot4	Long Shot 4
+Archery	LongShot5	Long Shot 5
+Archery	LongShot6	Long Shot 6
+Archery	LongShot7	Long Shot 7
+Archery	LongShot8	Long Shot 8
+Archery	LongShot9	Long Shot 9
+Archery	ManglingShot1	Mangling Shot
+Archery	ManglingShot10	Mangling Shot 10
+Archery	ManglingShot11	Mangling Shot 11
+Archery	ManglingShot2	Mangling Shot 2
+Archery	ManglingShot3	Mangling Shot 3
+Archery	ManglingShot4	Mangling Shot 4
+Archery	ManglingShot5	Mangling Shot 5
+Archery	ManglingShot6	Mangling Shot 6
+Archery	ManglingShot7	Mangling Shot 7
+Archery	ManglingShot8	Mangling Shot 8
+Archery	ManglingShot9	Mangling Shot 9
+Archery	MultiShot1	Multishot
+Archery	MultiShot10	Multishot 10
+Archery	MultiShot11	Multishot 11
+Archery	MultiShot2	Multishot 2
+Archery	MultiShot3	Multishot 3
+Archery	MultiShot4	Multishot 4
+Archery	MultiShot5	Multishot 5
+Archery	MultiShot6	Multishot 6
+Archery	MultiShot7	Multishot 7
+Archery	MultiShot8	Multishot 8
+Archery	MultiShot9	Multishot 9
+Archery	OrcAcidArrow1	Acid Arrow (Orc)
+Archery	OrcAcidArrow2	Acid Arrow 2 (Orc)
+Archery	OrcAcidArrow3	Acid Arrow 3 (Orc)
+Archery	OrcAcidArrow4	Acid Arrow 4 (Orc)
+Archery	OrcAcidArrow5	Acid Arrow 5 (Orc)
+Archery	OrcAcidArrow6	Acid Arrow 6 (Orc)
+Archery	OrcAcidArrow7	Acid Arrow 7 (Orc)
+Archery	OrcAcidArrow8	Acid Arrow 8 (Orc)
+Archery	OrcAimedShot1	Aimed Shot (Orc)
+Archery	OrcAimedShot2	Aimed Shot 2 (Orc)
+Archery	OrcAimedShot3	Aimed Shot 3 (Orc)
+Archery	OrcAimedShot4	Aimed Shot 4 (Orc)
+Archery	OrcAimedShot5	Aimed Shot 5 (Orc)
+Archery	OrcAimedShot6	Aimed Shot 6 (Orc)
+Archery	OrcAimedShot7	Aimed Shot 7 (Orc)
+Archery	OrcBlitzShot1	Blitz Shot (Orc)
+Archery	OrcBlitzShot2	Blitz Shot 2 (Orc)
+Archery	OrcBlitzShot3	Blitz Shot 3 (Orc)
+Archery	OrcBlitzShot4	Blitz Shot 4 (Orc)
+Archery	OrcBlitzShot5	Blitz Shot 5 (Orc)
+Archery	OrcBlitzShot6	Blitz Shot 6 (Orc)
+Archery	OrcBlitzShot7	Blitz Shot 7 (Orc)
+Archery	OrcBlitzShot8	Blitz Shot 8 (Orc)
+Archery	OrcBlitzShot9	Blitz Shot 9 (Orc)
+Archery	OrcBowBash1	Bow Bash (Orc)
+Archery	OrcBowBash2	Bow Bash 2 (Orc)
+Archery	OrcBowBash3	Bow Bash 3 (Orc)
+Archery	OrcBowBash4	Bow Bash 4 (Orc)
+Archery	OrcBowBash5	Bow Bash 5 (Orc)
+Archery	OrcBowBash6	Bow Bash 6 (Orc)
+Archery	OrcBowBash7	Bow Bash 7 (Orc)
+Archery	OrcFireArrow1	Fire Arrow (Orc)
+Archery	OrcFireArrow2	Fire Arrow 2 (Orc)
+Archery	OrcFireArrow3	Fire Arrow 3 (Orc)
+Archery	OrcFireArrow4	Fire Arrow 4 (Orc)
+Archery	OrcFireArrow5	Fire Arrow 5 (Orc)
+Archery	OrcFireArrow6	Fire Arrow 6 (Orc)
+Archery	OrcFireArrow7	Fire Arrow 7 (Orc)
+Archery	OrcFireArrow8	Fire Arrow 8 (Orc)
+Archery	OrcHeavyMultiShot1	Heavy Multishot (Orc)
+Archery	OrcHeavyMultiShot2	Heavy Multishot 2 (Orc)
+Archery	OrcHeavyMultiShot3	Heavy Multishot 3 (Orc)
+Archery	OrcHeavyMultiShot4	Heavy Multishot 4 (Orc)
+Archery	OrcHeavyMultiShot5	Heavy Multishot 5 (Orc)
+Archery	OrcHeavyShot1	Heavy Shot (Orc)
+Archery	OrcHeavyShot2	Heavy Shot 2 (Orc)
+Archery	OrcHeavyShot3	Heavy Shot 3 (Orc)
+Archery	OrcHeavyShot4	Heavy Shot 4 (Orc)
+Archery	OrcHeavyShot5	Heavy Shot 5 (Orc)
+Archery	OrcHeavyShot6	Heavy Shot 6 (Orc)
+Archery	OrcHookShot1	Hook Shot (Orc)
+Archery	OrcHookShot2	Hook Shot 2 (Orc)
+Archery	OrcHookShot3	Hook Shot 3 (Orc)
+Archery	OrcHookShot4	Hook Shot 4 (Orc)
+Archery	OrcHookShot5	Hook Shot 5 (Orc)
+Archery	OrcLongShot1	Long Shot (Orc)
+Archery	OrcLongShot2	Long Shot 2 (Orc)
+Archery	OrcLongShot3	Long Shot 3 (Orc)
+Archery	OrcLongShot4	Long Shot 4 (Orc)
+Archery	OrcLongShot5	Long Shot 5 (Orc)
+Archery	OrcManglingShot1	Mangling Shot
+Archery	OrcManglingShot2	Mangling Shot 2
+Archery	OrcManglingShot3	Mangling Shot 3
+Archery	OrcManglingShot4	Mangling Shot 4
+Archery	OrcManglingShot5	Mangling Shot 5
+Archery	OrcManglingShot6	Mangling Shot 6
+Archery	OrcManglingShot7	Mangling Shot 7
+Archery	OrcMultiShot1	Multishot (Orc)
+Archery	OrcMultiShot2	Multishot 2 (Orc)
+Archery	OrcMultiShot3	Multishot 3 (Orc)
+Archery	OrcMultiShot4	Multishot 4 (Orc)
+Archery	OrcMultiShot5	Multishot 5 (Orc)
+Archery	OrcMultiShot6	Multishot 6 (Orc)
+Archery	OrcPoisonArrow1	Poison Arrow (Orc)
+Archery	OrcPoisonArrow2	Poison Arrow 2 (Orc)
+Archery	OrcPoisonArrow3	Poison Arrow 3 (Orc)
+Archery	OrcPoisonArrow4	Poison Arrow 4 (Orc)
+Archery	OrcPoisonArrow5	Poison Arrow 5 (Orc)
+Archery	OrcPoisonArrow6	Poison Arrow 6 (Orc)
+Archery	OrcPoisonArrow7	Poison Arrow 7 (Orc)
+Archery	OrcPoisonArrow8	Poison Arrow 8 (Orc)
+Archery	OrcRestorativeArrow1	Restorative Arrow
+Archery	OrcRestorativeArrow2	Restorative Arrow 2
+Archery	OrcRestorativeArrow3	Restorative Arrow 3
+Archery	OrcRestorativeArrow4	Restorative Arrow 4
+Archery	OrcRestorativeArrow5	Restorative Arrow 5
+Archery	OrcRestorativeArrow6	Restorative Arrow 6
+Archery	OrcSnareArrow1	Snare Arrow (Orc)
+Archery	OrcSnareArrow2	Snare Arrow 2 (Orc)
+Archery	OrcSnareArrow3	Snare Arrow 3 (Orc)
+Archery	OrcSnareArrow4	Snare Arrow 4 (Orc)
+Archery	OrcSnareArrow5	Snare Arrow 5 (Orc)
+Archery	OrcSnareArrow6	Snare Arrow 6 (Orc)
+Archery	OrcSnareArrow7	Snare Arrow 7 (Orc)
+Archery	OrcSnareArrow8	Snare Arrow 8 (Orc)
+Archery	PoisonArrow1	Poison Arrow
+Archery	PoisonArrow10	Poison Arrow 10
+Archery	PoisonArrow11	Poison Arrow 11
+Archery	PoisonArrow12	Poison Arrow 12
+Archery	PoisonArrow13	Poison Arrow 13
+Archery	PoisonArrow2	Poison Arrow 2
+Archery	PoisonArrow3	Poison Arrow 3
+Archery	PoisonArrow4	Poison Arrow 4
+Archery	PoisonArrow5	Poison Arrow 5
+Archery	PoisonArrow6	Poison Arrow 6
+Archery	PoisonArrow7	Poison Arrow 7
+Archery	PoisonArrow8	Poison Arrow 8
+Archery	PoisonArrow9	Poison Arrow 9
+Archery	RestorativeArrow1	Restorative Arrow
+Archery	RestorativeArrow10	Restorative Arrow 10
+Archery	RestorativeArrow2	Restorative Arrow 2
+Archery	RestorativeArrow3	Restorative Arrow 3
+Archery	RestorativeArrow4	Restorative Arrow 4
+Archery	RestorativeArrow5	Restorative Arrow 5
+Archery	RestorativeArrow6	Restorative Arrow 6
+Archery	RestorativeArrow7	Restorative Arrow 7
+Archery	RestorativeArrow8	Restorative Arrow 8
+Archery	RestorativeArrow9	Restorative Arrow 9
+Archery	SnareArrow1	Snare Arrow
+Archery	SnareArrow10	Snare Arrow 10
+Archery	SnareArrow11	Snare Arrow 11
+Archery	SnareArrow12	Snare Arrow 12
+Archery	SnareArrow2	Snare Arrow 2
+Archery	SnareArrow3	Snare Arrow 3
+Archery	SnareArrow4	Snare Arrow 4
+Archery	SnareArrow5	Snare Arrow 5
+Archery	SnareArrow6	Snare Arrow 6
+Archery	SnareArrow7	Snare Arrow 7
+Archery	SnareArrow8	Snare Arrow 8
+Archery	SnareArrow9	Snare Arrow 9
+Armor Patching	ArmorPatching1	Patch Armor
+Armor Patching	ArmorPatching10	Patch Armor 10
+Armor Patching	ArmorPatching11	Patch Armor 11
+Armor Patching	ArmorPatching12	Patch Armor 12
+Armor Patching	ArmorPatching13	Patch Armor 13
+Armor Patching	ArmorPatching2	Patch Armor 2
+Armor Patching	ArmorPatching3	Patch Armor 3
+Armor Patching	ArmorPatching4	Patch Armor 4
+Armor Patching	ArmorPatching5	Patch Armor 5
+Armor Patching	ArmorPatching6	Patch Armor 6
+Armor Patching	ArmorPatching7	Patch Armor 7
+Armor Patching	ArmorPatching8	Patch Armor 8
+Armor Patching	ArmorPatching9	Patch Armor 9
+Armor Patching	Yetiskin1	Yetiskin
+Armor Patching	Yetiskin2	Yetiskin 2
+Bard	AnthemOfAvoidance1	Anthem of Avoidance
+Bard	AnthemOfAvoidance10	Anthem of Avoidance 10
+Bard	AnthemOfAvoidance11	Anthem of Avoidance 11
+Bard	AnthemOfAvoidance2	Anthem of Avoidance 2
+Bard	AnthemOfAvoidance3	Anthem of Avoidance 3
+Bard	AnthemOfAvoidance4	Anthem of Avoidance 4
+Bard	AnthemOfAvoidance5	Anthem of Avoidance 5
+Bard	AnthemOfAvoidance6	Anthem of Avoidance 6
+Bard	AnthemOfAvoidance7	Anthem of Avoidance 7
+Bard	AnthemOfAvoidance8	Anthem of Avoidance 8
+Bard	AnthemOfAvoidance9	Anthem of Avoidance 9
+Bard	BlastOfDefiance1	Blast of Defiance
+Bard	BlastOfDefiance10	Blast of Defiance 10
+Bard	BlastOfDefiance11	Blast of Defiance 11
+Bard	BlastOfDefiance12	Blast of Defiance 12
+Bard	BlastOfDefiance2	Blast of Defiance 2
+Bard	BlastOfDefiance3	Blast of Defiance 3
+Bard	BlastOfDefiance4	Blast of Defiance 4
+Bard	BlastOfDefiance5	Blast of Defiance 5
+Bard	BlastOfDefiance6	Blast of Defiance 6
+Bard	BlastOfDefiance7	Blast of Defiance 7
+Bard	BlastOfDefiance8	Blast of Defiance 8
+Bard	BlastOfDefiance9	Blast of Defiance 9
+Bard	BlastOfDespair1	Blast of Despair
+Bard	BlastOfDespair10	Blast of Despair 10
+Bard	BlastOfDespair11	Blast of Despair 11
+Bard	BlastOfDespair2	Blast of Despair 2
+Bard	BlastOfDespair3	Blast of Despair 3
+Bard	BlastOfDespair4	Blast of Despair 4
+Bard	BlastOfDespair5	Blast of Despair 5
+Bard	BlastOfDespair6	Blast of Despair 6
+Bard	BlastOfDespair7	Blast of Despair 7
+Bard	BlastOfDespair8	Blast of Despair 8
+Bard	BlastOfDespair9	Blast of Despair 9
+Bard	BlastOfFury1	Blast of Fury
+Bard	BlastOfFury10	Blast of Fury 10
+Bard	BlastOfFury11	Blast of Fury 11
+Bard	BlastOfFury12	Blast of Fury 12
+Bard	BlastOfFury13	Blast of Fury 13
+Bard	BlastOfFury2	Blast of Fury 2
+Bard	BlastOfFury3	Blast of Fury 3
+Bard	BlastOfFury4	Blast of Fury 4
+Bard	BlastOfFury5	Blast of Fury 5
+Bard	BlastOfFury6	Blast of Fury 6
+Bard	BlastOfFury7	Blast of Fury 7
+Bard	BlastOfFury8	Blast of Fury 8
+Bard	BlastOfFury9	Blast of Fury 9
+Bard	Disharmony1	Disharmony
+Bard	Disharmony10	Disharmony 10
+Bard	Disharmony11	Disharmony 11
+Bard	Disharmony12	Disharmony 12
+Bard	Disharmony13	Disharmony 13
+Bard	Disharmony2	Disharmony 2
+Bard	Disharmony3	Disharmony 3
+Bard	Disharmony4	Disharmony 4
+Bard	Disharmony5	Disharmony 5
+Bard	Disharmony6	Disharmony 6
+Bard	Disharmony7	Disharmony 7
+Bard	Disharmony8	Disharmony 8
+Bard	Disharmony9	Disharmony 9
+Bard	EntrancingLullaby1	Entrancing Lullaby
+Bard	EntrancingLullaby2	Entrancing Lullaby 2
+Bard	EntrancingLullaby3	Entrancing Lullaby 3
+Bard	EntrancingLullaby4	Entrancing Lullaby 4
+Bard	EntrancingLullaby5	Entrancing Lullaby 5
+Bard	EntrancingLullaby6	Entrancing Lullaby 6
+Bard	EntrancingLullaby7	Entrancing Lullaby 7
+Bard	HymnOfResurrection1	Hymn of Resurrection
+Bard	HymnOfResurrection2	Hymn of Resurrection 2
+Bard	HymnOfResurrection3	Hymn of Resurrection 3
+Bard	HymnOfResurrection4	Hymn of Resurrection 4
+Bard	MomentOfResolve1	Moment of Resolve
+Bard	MomentOfResolve10	Moment of Resolve 10
+Bard	MomentOfResolve11	Moment of Resolve 11
+Bard	MomentOfResolve12	Moment of Resolve 12
+Bard	MomentOfResolve2	Moment of Resolve 2
+Bard	MomentOfResolve3	Moment of Resolve 3
+Bard	MomentOfResolve4	Moment of Resolve 4
+Bard	MomentOfResolve5	Moment of Resolve 5
+Bard	MomentOfResolve6	Moment of Resolve 6
+Bard	MomentOfResolve7	Moment of Resolve 7
+Bard	MomentOfResolve8	Moment of Resolve 8
+Bard	MomentOfResolve9	Moment of Resolve 9
+Bard	Rally1	Rally
+Bard	Rally10	Rally 10
+Bard	Rally11	Rally 11
+Bard	Rally12	Rally 12
+Bard	Rally13	Rally 13
+Bard	Rally2	Rally 2
+Bard	Rally3	Rally 3
+Bard	Rally4	Rally 4
+Bard	Rally5	Rally 5
+Bard	Rally6	Rally 6
+Bard	Rally7	Rally 7
+Bard	Rally8	Rally 8
+Bard	Rally9	Rally 9
+Bard	SongOfBravery1	Song of Bravery
+Bard	SongOfBravery10	Song of Bravery 10
+Bard	SongOfBravery11	Song of Bravery 11
+Bard	SongOfBravery12	Song of Bravery 12
+Bard	SongOfBravery13	Song of Bravery 13
+Bard	SongOfBravery2	Song of Bravery 2
+Bard	SongOfBravery3	Song of Bravery 3
+Bard	SongOfBravery4	Song of Bravery 4
+Bard	SongOfBravery5	Song of Bravery 5
+Bard	SongOfBravery6	Song of Bravery 6
+Bard	SongOfBravery7	Song of Bravery 7
+Bard	SongOfBravery8	Song of Bravery 8
+Bard	SongOfBravery9	Song of Bravery 9
+Bard	SongOfDiscord1	Song of Discord
+Bard	SongOfDiscord10	Song of Discord 10
+Bard	SongOfDiscord11	Song of Discord 11
+Bard	SongOfDiscord12	Song of Discord 12
+Bard	SongOfDiscord13	Song of Discord 13
+Bard	SongOfDiscord2	Song of Discord 2
+Bard	SongOfDiscord3	Song of Discord 3
+Bard	SongOfDiscord4	Song of Discord 4
+Bard	SongOfDiscord5	Song of Discord 5
+Bard	SongOfDiscord6	Song of Discord 6
+Bard	SongOfDiscord7	Song of Discord 7
+Bard	SongOfDiscord8	Song of Discord 8
+Bard	SongOfDiscord9	Song of Discord 9
+Bard	SongOfDiscordInternal1	(Internal - SoD1)
+Bard	SongOfDiscordInternal10	(Internal - SoD10)
+Bard	SongOfDiscordInternal11	(Internal - SoD11)
+Bard	SongOfDiscordInternal12	(Internal - SoD12)
+Bard	SongOfDiscordInternal13	(Internal - SoD13)
+Bard	SongOfDiscordInternal2	(Internal - SoD2)
+Bard	SongOfDiscordInternal3	(Internal - SoD3)
+Bard	SongOfDiscordInternal4	(Internal - SoD4)
+Bard	SongOfDiscordInternal5	(Internal - SoD5)
+Bard	SongOfDiscordInternal6	(Internal - SoD6)
+Bard	SongOfDiscordInternal7	(Internal - SoD7)
+Bard	SongOfDiscordInternal8	(Internal - SoD8)
+Bard	SongOfDiscordInternal9	(Internal - SoD9)
+Bard	SongOfResurgence1	Song of Resurgence
+Bard	SongOfResurgence10	Song of Resurgence 10
+Bard	SongOfResurgence11	Song of Resurgence 11
+Bard	SongOfResurgence12	Song of Resurgence 12
+Bard	SongOfResurgence13	Song of Resurgence 13
+Bard	SongOfResurgence2	Song of Resurgence 2
+Bard	SongOfResurgence3	Song of Resurgence 3
+Bard	SongOfResurgence4	Song of Resurgence 4
+Bard	SongOfResurgence5	Song of Resurgence 5
+Bard	SongOfResurgence6	Song of Resurgence 6
+Bard	SongOfResurgence7	Song of Resurgence 7
+Bard	SongOfResurgence8	Song of Resurgence 8
+Bard	SongOfResurgence9	Song of Resurgence 9
+Bard	ThunderousNote1	Thunderous Note
+Bard	ThunderousNote10	Thunderous Note 10
+Bard	ThunderousNote11	Thunderous Note 11
+Bard	ThunderousNote12	Thunderous Note 12
+Bard	ThunderousNote2	Thunderous Note 2
+Bard	ThunderousNote3	Thunderous Note 3
+Bard	ThunderousNote4	Thunderous Note 4
+Bard	ThunderousNote5	Thunderous Note 5
+Bard	ThunderousNote6	Thunderous Note 6
+Bard	ThunderousNote7	Thunderous Note 7
+Bard	ThunderousNote8	Thunderous Note 8
+Bard	ThunderousNote9	Thunderous Note 9
+Bard	VirtuososBallad1	Virtuoso's Ballad
+Bard	VirtuososBallad10	Virtuoso's Ballad 10
+Bard	VirtuososBallad11	Virtuoso's Ballad 11
+Bard	VirtuososBallad2	Virtuoso's Ballad 2
+Bard	VirtuososBallad3	Virtuoso's Ballad 3
+Bard	VirtuososBallad4	Virtuoso's Ballad 4
+Bard	VirtuososBallad5	Virtuoso's Ballad 5
+Bard	VirtuososBallad6	Virtuoso's Ballad 6
+Bard	VirtuososBallad7	Virtuoso's Ballad 7
+Bard	VirtuososBallad8	Virtuoso's Ballad 8
+Bard	VirtuososBallad9	Virtuoso's Ballad 9
+Battle Chemistry	FreezingMist1	Freezing Mist
+Battle Chemistry	FreezingMist10	Freezing Mist 10
+Battle Chemistry	FreezingMist11	Freezing Mist 11
+Battle Chemistry	FreezingMist12	Freezing Mist 12
+Battle Chemistry	FreezingMist13	Freezing Mist 13
+Battle Chemistry	FreezingMist2	Freezing Mist 2
+Battle Chemistry	FreezingMist3	Freezing Mist 3
+Battle Chemistry	FreezingMist4	Freezing Mist 4
+Battle Chemistry	FreezingMist5	Freezing Mist 5
+Battle Chemistry	FreezingMist6	Freezing Mist 6
+Battle Chemistry	FreezingMist7	Freezing Mist 7
+Battle Chemistry	FreezingMist8	Freezing Mist 8
+Battle Chemistry	FreezingMist9	Freezing Mist 9
+Battle Chemistry	HasteConcoction1	Haste Concoction
+Battle Chemistry	HasteConcoction2	Haste Concoction 2
+Battle Chemistry	HasteConcoction3	Haste Concoction 3
+Battle Chemistry	HasteConcoction4	Haste Concoction 4
+Battle Chemistry	HasteConcoction5	Haste Concoction 5
+Battle Chemistry	HasteConcoction6	Haste Concoction 6
+Battle Chemistry	HasteConcoction7	Haste Concoction 7
+Battle Chemistry	HasteConcoction8	Haste Concoction 8
+Battle Chemistry	HealingInjection1	Healing Injection
+Battle Chemistry	HealingInjection10	Healing Injection 10
+Battle Chemistry	HealingInjection11	Healing Injection 11
+Battle Chemistry	HealingInjection12	Healing Injection 12
+Battle Chemistry	HealingInjection13	Healing Injection 13
+Battle Chemistry	HealingInjection2	Healing Injection 2
+Battle Chemistry	HealingInjection3	Healing Injection 3
+Battle Chemistry	HealingInjection4	Healing Injection 4
+Battle Chemistry	HealingInjection5	Healing Injection 5
+Battle Chemistry	HealingInjection6	Healing Injection 6
+Battle Chemistry	HealingInjection7	Healing Injection 7
+Battle Chemistry	HealingInjection8	Healing Injection 8
+Battle Chemistry	HealingInjection9	Healing Injection 9
+Battle Chemistry	HealingMist1	Healing Mist
+Battle Chemistry	HealingMist10	Healing Mist 10
+Battle Chemistry	HealingMist11	Healing Mist 11
+Battle Chemistry	HealingMist12	Healing Mist 12
+Battle Chemistry	HealingMist13	Healing Mist 13
+Battle Chemistry	HealingMist2	Healing Mist 2
+Battle Chemistry	HealingMist3	Healing Mist 3
+Battle Chemistry	HealingMist4	Healing Mist 4
+Battle Chemistry	HealingMist5	Healing Mist 5
+Battle Chemistry	HealingMist6	Healing Mist 6
+Battle Chemistry	HealingMist7	Healing Mist 7
+Battle Chemistry	HealingMist8	Healing Mist 8
+Battle Chemistry	HealingMist9	Healing Mist 9
+Battle Chemistry	MutationExtraHeart1	Mutation: Extra Heart
+Battle Chemistry	MutationExtraHeart10	Mutation: Extra Heart 10
+Battle Chemistry	MutationExtraHeart11	Mutation: Extra Heart 11
+Battle Chemistry	MutationExtraHeart12	Mutation: Extra Heart 12
+Battle Chemistry	MutationExtraHeart13	Mutation: Extra Heart 13
+Battle Chemistry	MutationExtraHeart2	Mutation: Extra Heart 2
+Battle Chemistry	MutationExtraHeart3	Mutation: Extra Heart 3
+Battle Chemistry	MutationExtraHeart4	Mutation: Extra Heart 4
+Battle Chemistry	MutationExtraHeart5	Mutation: Extra Heart 5
+Battle Chemistry	MutationExtraHeart6	Mutation: Extra Heart 6
+Battle Chemistry	MutationExtraHeart7	Mutation: Extra Heart 7
+Battle Chemistry	MutationExtraHeart8	Mutation: Extra Heart 8
+Battle Chemistry	MutationExtraHeart9	Mutation: Extra Heart 9
+Battle Chemistry	MutationExtraSkin1	Mutation: Extra Skin
+Battle Chemistry	MutationExtraSkin10	Mutation: Extra Skin 10
+Battle Chemistry	MutationExtraSkin11	Mutation: Extra Skin 11
+Battle Chemistry	MutationExtraSkin12	Mutation: Extra Skin 12
+Battle Chemistry	MutationExtraSkin13	Mutation: Extra Skin 13
+Battle Chemistry	MutationExtraSkin2	Mutation: Extra Skin 2
+Battle Chemistry	MutationExtraSkin3	Mutation: Extra Skin 3
+Battle Chemistry	MutationExtraSkin4	Mutation: Extra Skin 4
+Battle Chemistry	MutationExtraSkin5	Mutation: Extra Skin 5
+Battle Chemistry	MutationExtraSkin6	Mutation: Extra Skin 6
+Battle Chemistry	MutationExtraSkin7	Mutation: Extra Skin 7
+Battle Chemistry	MutationExtraSkin8	Mutation: Extra Skin 8
+Battle Chemistry	MutationExtraSkin9	Mutation: Extra Skin 9
+Battle Chemistry	MutationExtraToes1	Mutation: Extra Toes
+Battle Chemistry	MutationExtraToes10	Mutation: Extra Toes 10
+Battle Chemistry	MutationExtraToes11	Mutation: Extra Toes 11
+Battle Chemistry	MutationExtraToes12	Mutation: Extra Toes 12
+Battle Chemistry	MutationExtraToes2	Mutation: Extra Toes 2
+Battle Chemistry	MutationExtraToes3	Mutation: Extra Toes 3
+Battle Chemistry	MutationExtraToes4	Mutation: Extra Toes 4
+Battle Chemistry	MutationExtraToes5	Mutation: Extra Toes 5
+Battle Chemistry	MutationExtraToes6	Mutation: Extra Toes 6
+Battle Chemistry	MutationExtraToes7	Mutation: Extra Toes 7
+Battle Chemistry	MutationExtraToes8	Mutation: Extra Toes 8
+Battle Chemistry	MutationExtraToes9	Mutation: Extra Toes 9
+Battle Chemistry	SummonMinigolem1	Create Primitive Golem
+Battle Chemistry	SummonMinigolem10	Create Impressive Golem
+Battle Chemistry	SummonMinigolem10B	Create Impressive Bomb Golem
+Battle Chemistry	SummonMinigolem2	Create Simple Golem
+Battle Chemistry	SummonMinigolem3	Create Basic Golem
+Battle Chemistry	SummonMinigolem4	Create Standard Golem
+Battle Chemistry	SummonMinigolem4A	Create Armored Standard Golem
+Battle Chemistry	SummonMinigolem5	Create Improved Golem
+Battle Chemistry	SummonMinigolem6	Create Augmented Golem
+Battle Chemistry	SummonMinigolem7	Create Superior Golem
+Battle Chemistry	SummonMinigolem8	Create Greater Golem
+Battle Chemistry	SummonMinigolem9	Create Heightened Golem
+Battle Chemistry	ToxicIrritant1	Toxic Irritant
+Battle Chemistry	ToxicIrritant10	Toxic Irritant 10
+Battle Chemistry	ToxicIrritant11	Toxic Irritant 11
+Battle Chemistry	ToxicIrritant12	Toxic Irritant 12
+Battle Chemistry	ToxicIrritant13	Toxic Irritant 13
+Battle Chemistry	ToxicIrritant2	Toxic Irritant 2
+Battle Chemistry	ToxicIrritant3	Toxic Irritant 3
+Battle Chemistry	ToxicIrritant4	Toxic Irritant 4
+Battle Chemistry	ToxicIrritant5	Toxic Irritant 5
+Battle Chemistry	ToxicIrritant6	Toxic Irritant 6
+Battle Chemistry	ToxicIrritant7	Toxic Irritant 7
+Battle Chemistry	ToxicIrritant8	Toxic Irritant 8
+Battle Chemistry	ToxicIrritant9	Toxic Irritant 9
+Battle Chemistry	ToxinBomb1	Toxin Bomb
+Battle Chemistry	ToxinBomb10	Toxin Bomb 10
+Battle Chemistry	ToxinBomb10B	Mycotoxin Formula 10
+Battle Chemistry	ToxinBomb10C	Acid Bomb 10
+Battle Chemistry	ToxinBomb11	Toxin Bomb 11
+Battle Chemistry	ToxinBomb11B	Mycotoxin Formula 11
+Battle Chemistry	ToxinBomb11C	Acid Bomb 11
+Battle Chemistry	ToxinBomb12	Toxin Bomb 12
+Battle Chemistry	ToxinBomb12B	Mycotoxin Formula 12
+Battle Chemistry	ToxinBomb12C	Acid Bomb 12
+Battle Chemistry	ToxinBomb13	Toxin Bomb 13
+Battle Chemistry	ToxinBomb13B	Mycotoxin Formula 13
+Battle Chemistry	ToxinBomb13C	Acid Bomb 13
+Battle Chemistry	ToxinBomb1B	Mycotoxin Formula
+Battle Chemistry	ToxinBomb1C	Acid Bomb
+Battle Chemistry	ToxinBomb2	Toxin Bomb 2
+Battle Chemistry	ToxinBomb2B	Mycotoxin Formula 2
+Battle Chemistry	ToxinBomb2C	Acid Bomb 2
+Battle Chemistry	ToxinBomb3	Toxin Bomb 3
+Battle Chemistry	ToxinBomb3B	Mycotoxin Formula 3
+Battle Chemistry	ToxinBomb3C	Acid Bomb 3
+Battle Chemistry	ToxinBomb4	Toxin Bomb 4
+Battle Chemistry	ToxinBomb4B	Mycotoxin Formula 4
+Battle Chemistry	ToxinBomb4C	Acid Bomb 4
+Battle Chemistry	ToxinBomb5	Toxin Bomb 5
+Battle Chemistry	ToxinBomb5B	Mycotoxin Formula 5
+Battle Chemistry	ToxinBomb5C	Acid Bomb 5
+Battle Chemistry	ToxinBomb6	Toxin Bomb 6
+Battle Chemistry	ToxinBomb6B	Mycotoxin Formula 6
+Battle Chemistry	ToxinBomb6C	Acid Bomb 6
+Battle Chemistry	ToxinBomb7	Toxin Bomb 7
+Battle Chemistry	ToxinBomb7B	Mycotoxin Formula 7
+Battle Chemistry	ToxinBomb7C	Acid Bomb 7
+Battle Chemistry	ToxinBomb8	Toxin Bomb 8
+Battle Chemistry	ToxinBomb8B	Mycotoxin Formula 8
+Battle Chemistry	ToxinBomb8C	Acid Bomb 8
+Battle Chemistry	ToxinBomb9	Toxin Bomb 9
+Battle Chemistry	ToxinBomb9B	Mycotoxin Formula 9
+Battle Chemistry	ToxinBomb9C	Acid Bomb 9
+Battle Chemistry	TriggerGolem	Trigger Golem
+Cow	ChewCud1	Chew Cud
+Cow	ChewCud10	Chew Cud 10
+Cow	ChewCud2	Chew Cud 2
+Cow	ChewCud3	Chew Cud 3
+Cow	ChewCud4	Chew Cud 4
+Cow	ChewCud5	Chew Cud 5
+Cow	ChewCud6	Chew Cud 6
+Cow	ChewCud7	Chew Cud 7
+Cow	ChewCud8	Chew Cud 8
+Cow	ChewCud9	Chew Cud 9
+Cow	ClobberingHoof1	Clobbering Hoof
+Cow	ClobberingHoof10	Clobbering Hoof 10
+Cow	ClobberingHoof11	Clobbering Hoof 11
+Cow	ClobberingHoof12	Clobbering Hoof 12
+Cow	ClobberingHoof13	Clobbering Hoof 13
+Cow	ClobberingHoof2	Clobbering Hoof 2
+Cow	ClobberingHoof3	Clobbering Hoof 3
+Cow	ClobberingHoof4	Clobbering Hoof 4
+Cow	ClobberingHoof5	Clobbering Hoof 5
+Cow	ClobberingHoof6	Clobbering Hoof 6
+Cow	ClobberingHoof7	Clobbering Hoof 7
+Cow	ClobberingHoof8	Clobbering Hoof 8
+Cow	ClobberingHoof9	Clobbering Hoof 9
+Cow	CollectMilk	Collect Milk
+Cow	CollectMilk2	Collect Milk 2
+Cow	CollectMilk3	Collect Milk 3
+Cow	CollectMilk4	Collect Milk 4
+Cow	CowBash1	Bash
+Cow	CowBash2	Bash 2
+Cow	CowBash3	Bash 3
+Cow	CowBash4	Bash 4
+Cow	CowBash5	Bash 5
+Cow	CowBash6	Bash 6
+Cow	CowBash7	Bash 7
+Cow	CowBash8	Bash 8
+Cow	CowBash9	Bash 9
+Cow	CowKick1	Front Kick
+Cow	CowKick10	Front Kick 10
+Cow	CowKick11	Front Kick 11
+Cow	CowKick12	Front Kick 12
+Cow	CowKick13	Front Kick 13
+Cow	CowKick2	Front Kick 2
+Cow	CowKick3	Front Kick 3
+Cow	CowKick4	Front Kick 4
+Cow	CowKick5	Front Kick 5
+Cow	CowKick6	Front Kick 6
+Cow	CowKick7	Front Kick 7
+Cow	CowKick8	Front Kick 8
+Cow	CowKick9	Front Kick 9
+Cow	CowStomp1	Stampede
+Cow	CowStomp10	Stampede 10
+Cow	CowStomp11	Stampede 11
+Cow	CowStomp12	Stampede 12
+Cow	CowStomp13	Stampede 13
+Cow	CowStomp2	Stampede 2
+Cow	CowStomp3	Stampede 3
+Cow	CowStomp4	Stampede 4
+Cow	CowStomp5	Stampede 5
+Cow	CowStomp6	Stampede 6
+Cow	CowStomp7	Stampede 7
+Cow	CowStomp8	Stampede 8
+Cow	CowStomp9	Stampede 9
+Cow	DeadlyEmission1	Deadly Emission
+Cow	DeadlyEmission10	Deadly Emission 10
+Cow	DeadlyEmission2	Deadly Emission 2
+Cow	DeadlyEmission3	Deadly Emission 3
+Cow	DeadlyEmission4	Deadly Emission 4
+Cow	DeadlyEmission5	Deadly Emission 5
+Cow	DeadlyEmission6	Deadly Emission 6
+Cow	DeadlyEmission7	Deadly Emission 7
+Cow	DeadlyEmission8	Deadly Emission 8
+Cow	DeadlyEmission9	Deadly Emission 9
+Cow	Graze1	Graze
+Cow	MooOfCalm1	Moo of Calm
+Cow	MooOfCalm10	Moo of Calm 10
+Cow	MooOfCalm2	Moo of Calm 2
+Cow	MooOfCalm3	Moo of Calm 3
+Cow	MooOfCalm4	Moo of Calm 4
+Cow	MooOfCalm5	Moo of Calm 5
+Cow	MooOfCalm6	Moo of Calm 6
+Cow	MooOfCalm7	Moo of Calm 7
+Cow	MooOfCalm8	Moo of Calm 8
+Cow	MooOfCalm9	Moo of Calm 9
+Cow	MooOfDetermination1	Moo of Determination
+Cow	MooOfDetermination10	Moo of Determination 10
+Cow	MooOfDetermination2	Moo of Determination 2
+Cow	MooOfDetermination3	Moo of Determination 3
+Cow	MooOfDetermination4	Moo of Determination 4
+Cow	MooOfDetermination5	Moo of Determination 5
+Cow	MooOfDetermination6	Moo of Determination 6
+Cow	MooOfDetermination7	Moo of Determination 7
+Cow	MooOfDetermination8	Moo of Determination 8
+Cow	MooOfDetermination9	Moo of Determination 9
+Cow	ToughHoof1	Tough Hoof
+Cow	ToughHoof10	Tough Hoof 10
+Cow	ToughHoof2	Tough Hoof 2
+Cow	ToughHoof3	Tough Hoof 3
+Cow	ToughHoof4	Tough Hoof 4
+Cow	ToughHoof5	Tough Hoof 5
+Cow	ToughHoof6	Tough Hoof 6
+Cow	ToughHoof7	Tough Hoof 7
+Cow	ToughHoof8	Tough Hoof 8
+Cow	ToughHoof9	Tough Hoof 9
+Crossbow	AcidBolt1	Acid Bolt
+Crossbow	AcidBolt10	Acid Bolt 10
+Crossbow	AcidBolt11	Acid Bolt 11
+Crossbow	AcidBolt12	Acid Bolt 12
+Crossbow	AcidBolt2	Acid Bolt 2
+Crossbow	AcidBolt3	Acid Bolt 3
+Crossbow	AcidBolt4	Acid Bolt 4
+Crossbow	AcidBolt5	Acid Bolt 5
+Crossbow	AcidBolt6	Acid Bolt 6
+Crossbow	AcidBolt7	Acid Bolt 7
+Crossbow	AcidBolt8	Acid Bolt 8
+Crossbow	AcidBolt9	Acid Bolt 9
+Crossbow	FieryBolt1	Fiery Bolt
+Crossbow	FieryBolt10	Fiery Bolt 10
+Crossbow	FieryBolt11	Fiery Bolt 11
+Crossbow	FieryBolt12	Fiery Bolt 12
+Crossbow	FieryBolt13	Fiery Bolt 13
+Crossbow	FieryBolt2	Fiery Bolt 2
+Crossbow	FieryBolt3	Fiery Bolt 3
+Crossbow	FieryBolt4	Fiery Bolt 4
+Crossbow	FieryBolt5	Fiery Bolt 5
+Crossbow	FieryBolt6	Fiery Bolt 6
+Crossbow	FieryBolt7	Fiery Bolt 7
+Crossbow	FieryBolt8	Fiery Bolt 8
+Crossbow	FieryBolt9	Fiery Bolt 9
+Crossbow	KnockbackBolt1	Knockback Bolt
+Crossbow	KnockbackBolt10	Knockback Bolt 10
+Crossbow	KnockbackBolt11	Knockback Bolt 11
+Crossbow	KnockbackBolt12	Knockback Bolt 12
+Crossbow	KnockbackBolt13	Knockback Bolt 13
+Crossbow	KnockbackBolt2	Knockback Bolt 2
+Crossbow	KnockbackBolt3	Knockback Bolt 3
+Crossbow	KnockbackBolt4	Knockback Bolt 4
+Crossbow	KnockbackBolt5	Knockback Bolt 5
+Crossbow	KnockbackBolt6	Knockback Bolt 6
+Crossbow	KnockbackBolt7	Knockback Bolt 7
+Crossbow	KnockbackBolt8	Knockback Bolt 8
+Crossbow	KnockbackBolt9	Knockback Bolt 9
+Crossbow	ShootCrossbow1	Shoot Crossbow
+Crossbow	ShootCrossbow10	Shoot Crossbow 10
+Crossbow	ShootCrossbow10a	Shoot Darkness Bolt 2
+Crossbow	ShootCrossbow11	Shoot Crossbow 11
+Crossbow	ShootCrossbow11a	Shoot Darkness Bolt 3
+Crossbow	ShootCrossbow12	Shoot Crossbow 12
+Crossbow	ShootCrossbow12a	Shoot Darkness Bolt 4
+Crossbow	ShootCrossbow2	Shoot Crossbow 2
+Crossbow	ShootCrossbow3	Shoot Crossbow 3
+Crossbow	ShootCrossbow4	Shoot Crossbow 4
+Crossbow	ShootCrossbow5	Shoot Crossbow 5
+Crossbow	ShootCrossbow6	Shoot Crossbow 6
+Crossbow	ShootCrossbow7	Shoot Crossbow 7
+Crossbow	ShootCrossbow8	Shoot Crossbow 8
+Crossbow	ShootCrossbow9	Shoot Crossbow 9
+Crossbow	ShootCrossbow9a	Shoot Darkness Bolt
+Deer	DeerBash1	Deer Bash
+Deer	DeerBash10	Deer Bash 10
+Deer	DeerBash11	Deer Bash 11
+Deer	DeerBash12	Deer Bash 12
+Deer	DeerBash2	Deer Bash 2
+Deer	DeerBash3	Deer Bash 3
+Deer	DeerBash4	Deer Bash 4
+Deer	DeerBash5	Deer Bash 5
+Deer	DeerBash6	Deer Bash 6
+Deer	DeerBash7	Deer Bash 7
+Deer	DeerBash8	Deer Bash 8
+Deer	DeerBash9	Deer Bash 9
+Deer	DeerBlast1	Cuteness Overload
+Deer	DeerBlast2	Cuteness Overload 2
+Deer	DeerBlast3	Cuteness Overload 3
+Deer	DeerBlast4	Cuteness Overload 4
+Deer	DeerBlast5	Cuteness Overload 5
+Deer	DeerBlast6	Cuteness Overload 6
+Deer	DeerBlast7	Cuteness Overload 7
+Deer	DeerBlast8	Cuteness Overload 8
+Deer	DeerBlast9	Cuteness Overload 9
+Deer	DeerBuff1	Doe Eyes
+Deer	DeerBuff10	Doe Eyes 10
+Deer	DeerBuff2	Doe Eyes 2
+Deer	DeerBuff3	Doe Eyes 3
+Deer	DeerBuff4	Doe Eyes 4
+Deer	DeerBuff5	Doe Eyes 5
+Deer	DeerBuff6	Doe Eyes 6
+Deer	DeerBuff7	Doe Eyes 7
+Deer	DeerBuff8	Doe Eyes 8
+Deer	DeerBuff9	Doe Eyes 9
+Deer	DeerDash1	Bounding Escape
+Deer	DeerDash2	Bounding Escape 2
+Deer	DeerDash3	Bounding Escape 3
+Deer	DeerDash4	Bounding Escape 4
+Deer	DeerDash5	Bounding Escape 5
+Deer	DeerDash6	Bounding Escape 6
+Deer	DeerDash7	Bounding Escape 7
+Deer	DeerDash8	Bounding Escape 8
+Deer	DeerDash9	Bounding Escape 9
+Deer	DeerKick1	Deer Kick
+Deer	DeerKick10	Deer Kick 10
+Deer	DeerKick11	Deer Kick 11
+Deer	DeerKick12	Deer Kick 12
+Deer	DeerKick13	Deer Kick 13
+Deer	DeerKick2	Deer Kick 2
+Deer	DeerKick3	Deer Kick 3
+Deer	DeerKick4	Deer Kick 4
+Deer	DeerKick5	Deer Kick 5
+Deer	DeerKick6	Deer Kick 6
+Deer	DeerKick7	Deer Kick 7
+Deer	DeerKick8	Deer Kick 8
+Deer	DeerKick9	Deer Kick 9
+Deer	DeerPummel1	Pummeling Hooves
+Deer	DeerPummel10	Pummeling Hooves 10
+Deer	DeerPummel11	Pummeling Hooves 11
+Deer	DeerPummel12	Pummeling Hooves 12
+Deer	DeerPummel2	Pummeling Hooves 2
+Deer	DeerPummel3	Pummeling Hooves 3
+Deer	DeerPummel4	Pummeling Hooves 4
+Deer	DeerPummel5	Pummeling Hooves 5
+Deer	DeerPummel6	Pummeling Hooves 6
+Deer	DeerPummel7	Pummeling Hooves 7
+Deer	DeerPummel8	Pummeling Hooves 8
+Deer	DeerPummel9	Pummeling Hooves 9
+Deer	DeerSlash1	Antler Slash
+Deer	DeerSlash10	Antler Slash 10
+Deer	DeerSlash11	Antler Slash 11
+Deer	DeerSlash12	Antler Slash 12
+Deer	DeerSlash13	Antler Slash 13
+Deer	DeerSlash2	Antler Slash 2
+Deer	DeerSlash3	Antler Slash 3
+Deer	DeerSlash4	Antler Slash 4
+Deer	DeerSlash5	Antler Slash 5
+Deer	DeerSlash6	Antler Slash 6
+Deer	DeerSlash7	Antler Slash 7
+Deer	DeerSlash8	Antler Slash 8
+Deer	DeerSlash9	Antler Slash 9
+Deer	FeignInjury	Feign Injury
+Deer	ForestChallenge1	Forest Challenge
+Deer	ForestChallenge2	Forest Challenge 2
+Deer	ForestChallenge3	Forest Challenge 3
+Deer	ForestChallenge4	Forest Challenge 4
+Deer	ForestChallenge5	Forest Challenge 5
+Deer	ForestChallenge6	Forest Challenge 6
+Deer	ForestChallenge7	Forest Challenge 7
+Deer	ForestChallenge8	Forest Challenge 8
+Deer	KingOfTheForest1	King of the Forest
+Deer	KingOfTheForest2	King of the Forest 2
+Deer	KingOfTheForest3	King of the Forest 3
+Deer	KingOfTheForest4	King of the Forest 4
+Deer	KingOfTheForest5	King of the Forest 5
+Deer	KingOfTheForest6	King of the Forest 6
+Deer	KingOfTheForest7	King of the Forest 7
+Deer	KingOfTheForest8	King of the Forest 8
+Deer	KingOfTheForest9	King of the Forest 9
+Deer	SummonDeer1	Summon Deer
+Deer	SummonDeer2	Summon Deer 2
+Deer	SummonDeer3	Summon Deer 3
+Deer	SummonDeer4	Summon Deer 4
+Deer	SummonDeer5	Summon Deer 5
+Deer	SummonDeer6	Summon Deer 6
+Deer	SummonDeer7	Summon Deer 7
+Deer	SummonDeer8	Summon Deer 8
+Druid	Brambleskin1	Brambleskin
+Druid	Brambleskin10	Brambleskin 10
+Druid	Brambleskin11	Brambleskin 11
+Druid	Brambleskin12	Brambleskin 12
+Druid	Brambleskin13	Brambleskin 13
+Druid	Brambleskin2	Brambleskin 2
+Druid	Brambleskin3	Brambleskin 3
+Druid	Brambleskin4	Brambleskin 4
+Druid	Brambleskin5	Brambleskin 5
+Druid	Brambleskin6	Brambleskin 6
+Druid	Brambleskin7	Brambleskin 7
+Druid	Brambleskin8	Brambleskin 8
+Druid	Brambleskin9	Brambleskin 9
+Druid	CloudSight1	Cloud Sight
+Druid	CloudSight10	Cloud Sight 10
+Druid	CloudSight2	Cloud Sight 2
+Druid	CloudSight3	Cloud Sight 3
+Druid	CloudSight4	Cloud Sight 4
+Druid	CloudSight5	Cloud Sight 5
+Druid	CloudSight6	Cloud Sight 6
+Druid	CloudSight7	Cloud Sight 7
+Druid	CloudSight8	Cloud Sight 8
+Druid	CloudSight9	Cloud Sight 9
+Druid	CosmicStrike1	Cosmic Strike
+Druid	CosmicStrike10	Cosmic Strike 10
+Druid	CosmicStrike11	Cosmic Strike 11
+Druid	CosmicStrike12	Cosmic Strike 12
+Druid	CosmicStrike2	Cosmic Strike 2
+Druid	CosmicStrike3	Cosmic Strike 3
+Druid	CosmicStrike4	Cosmic Strike 4
+Druid	CosmicStrike5	Cosmic Strike 5
+Druid	CosmicStrike6	Cosmic Strike 6
+Druid	CosmicStrike7	Cosmic Strike 7
+Druid	CosmicStrike8	Cosmic Strike 8
+Druid	CosmicStrike9	Cosmic Strike 9
+Druid	Delerium1	Delerium
+Druid	Delerium10	Delerium 10
+Druid	Delerium11	Delerium 11
+Druid	Delerium12	Delerium 12
+Druid	Delerium2	Delerium 2
+Druid	Delerium3	Delerium 3
+Druid	Delerium4	Delerium 4
+Druid	Delerium5	Delerium 5
+Druid	Delerium6	Delerium 6
+Druid	Delerium7	Delerium 7
+Druid	Delerium8	Delerium 8
+Druid	Delerium9	Delerium 9
+Druid	Energize1	Energize
+Druid	Energize2	Energize 2
+Druid	Energize3	Energize 3
+Druid	Energize4	Energize 4
+Druid	Energize5	Energize 5
+Druid	Energize6	Energize 6
+Druid	FillWithBile1	Fill With Bile
+Druid	FillWithBile2	Fill With Bile 2
+Druid	FillWithBile3	Fill With Bile 3
+Druid	FillWithBile4	Fill With Bile 4
+Druid	FillWithBile5	Fill With Bile 5
+Druid	FillWithBile6	Fill With Bile 6
+Druid	FillWithBile7	Fill With Bile 7
+Druid	FillWithBile8	Fill With Bile 8
+Druid	HealingSanctuary1	Healing Sanctuary
+Druid	HealingSanctuary10	Healing Sanctuary 10
+Druid	HealingSanctuary2	Healing Sanctuary 2
+Druid	HealingSanctuary3	Healing Sanctuary 3
+Druid	HealingSanctuary4	Healing Sanctuary 4
+Druid	HealingSanctuary5	Healing Sanctuary 5
+Druid	HealingSanctuary6	Healing Sanctuary 6
+Druid	HealingSanctuary7	Healing Sanctuary 7
+Druid	HealingSanctuary8	Healing Sanctuary 8
+Druid	HealingSanctuary9	Healing Sanctuary 9
+Druid	HeartThorn1	Heart Thorn
+Druid	HeartThorn10	Heart Thorn 10
+Druid	HeartThorn11	Heart Thorn 11
+Druid	HeartThorn12	Heart Thorn 12
+Druid	HeartThorn13	Heart Thorn 13
+Druid	HeartThorn2	Heart Thorn 2
+Druid	HeartThorn3	Heart Thorn 3
+Druid	HeartThorn4	Heart Thorn 4
+Druid	HeartThorn5	Heart Thorn 5
+Druid	HeartThorn6	Heart Thorn 6
+Druid	HeartThorn7	Heart Thorn 7
+Druid	HeartThorn8	Heart Thorn 8
+Druid	HeartThorn9	Heart Thorn 9
+Druid	HuntersStride1	Hunter's Stride
+Druid	HuntersStride2	Hunter's Stride 2
+Druid	HuntersStride3	Hunter's Stride 3
+Druid	HuntersStride4	Hunter's Stride 4
+Druid	HuntersStride5	Hunter's Stride 5
+Druid	HuntersStride6	Hunter's Stride 6
+Druid	HuntersStride7	Hunter's Stride 7
+Druid	HuntersStride8	Hunter's Stride 8
+Druid	HuntersStride9	Hunter's Stride 9
+Druid	PulseOfLife1	Pulse of Life
+Druid	PulseOfLife10	Pulse of Life 10
+Druid	PulseOfLife2	Pulse of Life 2
+Druid	PulseOfLife3	Pulse of Life 3
+Druid	PulseOfLife4	Pulse of Life 4
+Druid	PulseOfLife5	Pulse of Life 5
+Druid	PulseOfLife6	Pulse of Life 6
+Druid	PulseOfLife7	Pulse of Life 7
+Druid	PulseOfLife8	Pulse of Life 8
+Druid	PulseOfLife9	Pulse of Life 9
+Druid	Regrowth1	Regrowth
+Druid	Regrowth10	Regrowth 10
+Druid	Regrowth2	Regrowth 2
+Druid	Regrowth3	Regrowth 3
+Druid	Regrowth4	Regrowth 4
+Druid	Regrowth5	Regrowth 5
+Druid	Regrowth6	Regrowth 6
+Druid	Regrowth7	Regrowth 7
+Druid	Regrowth8	Regrowth 8
+Druid	Regrowth9	Regrowth 9
+Druid	Rotflesh10	Rotflesh 4
+Druid	Rotflesh11	Rotflesh 5
+Druid	Rotflesh12	Rotflesh 6
+Druid	Rotflesh13	Rotflesh 7
+Druid	Rotflesh7	Rotflesh
+Druid	Rotflesh8	Rotflesh 2
+Druid	Rotflesh9	Rotflesh 3
+Druid	Rotskin1	Rotskin
+Druid	Rotskin10	Rotskin 10
+Druid	Rotskin11	Rotskin 11
+Druid	Rotskin12	Rotskin 12
+Druid	Rotskin13	Rotskin 13
+Druid	Rotskin2	Rotskin 2
+Druid	Rotskin3	Rotskin 3
+Druid	Rotskin4	Rotskin 4
+Druid	Rotskin5	Rotskin 5
+Druid	Rotskin6	Rotskin 6
+Druid	Rotskin7	Rotskin 7
+Druid	Rotskin8	Rotskin 8
+Druid	Rotskin9	Rotskin 9
+Druid	Shillelagh1	Shillelagh
+Druid	Shillelagh2	Shillelagh 2
+Druid	Shillelagh3	Shillelagh 3
+Druid	Shillelagh4	Shillelagh 4
+Druid	Shillelagh5	Shillelagh 5
+Druid	Shillelagh6	Shillelagh 6
+Druid	Shillelagh7	Shillelagh 7
+Druid	Shillelagh8	Shillelagh 8
+Druid	Shillelagh9	Shillelagh 9
+Druid	Toxinball1	Toxinball
+Druid	Toxinball10	Toxinball 10
+Druid	Toxinball11	Toxinball 11
+Druid	Toxinball12	Toxinball 12
+Druid	Toxinball13	Toxinball 13
+Druid	Toxinball2	Toxinball 2
+Druid	Toxinball3	Toxinball 3
+Druid	Toxinball4	Toxinball 4
+Druid	Toxinball5	Toxinball 5
+Druid	Toxinball6	Toxinball 6
+Druid	Toxinball7	Toxinball 7
+Druid	Toxinball8	Toxinball 8
+Druid	Toxinball9	Toxinball 9
+Druid	TracklessSteps1	Trackless Steps
+Druid	TracklessSteps2	Trackless Steps 2
+Druid	TracklessSteps3	Trackless Steps 3
+Druid	TracklessSteps4	Trackless Steps 4
+Druid	TracklessSteps5	Trackless Steps 5
+Druid	TracklessSteps6	Trackless Steps 6
+Endurance	DigDeep1	Dig Deep
+Endurance	DigDeep10	Dig Deep 10
+Endurance	DigDeep11	Dig Deep 11
+Endurance	DigDeep12	Dig Deep 12
+Endurance	DigDeep2	Dig Deep 2
+Endurance	DigDeep3	Dig Deep 3
+Endurance	DigDeep4	Dig Deep 4
+Endurance	DigDeep5	Dig Deep 5
+Endurance	DigDeep6	Dig Deep 6
+Endurance	DigDeep7	Dig Deep 7
+Endurance	DigDeep8	Dig Deep 8
+Endurance	DigDeep9	Dig Deep 9
+Endurance	PushOnward1	Push Onward
+Endurance	PushOnward10	Push Onward 10
+Endurance	PushOnward11	Push Onward 11
+Endurance	PushOnward12	Push Onward 12
+Endurance	PushOnward2	Push Onward 2
+Endurance	PushOnward3	Push Onward 3
+Endurance	PushOnward4	Push Onward 4
+Endurance	PushOnward5	Push Onward 5
+Endurance	PushOnward6	Push Onward 6
+Endurance	PushOnward7	Push Onward 7
+Endurance	PushOnward8	Push Onward 8
+Endurance	PushOnward9	Push Onward 9
+Fairy Magic	AstralStrike1	Astral Strike
+Fairy Magic	AstralStrike2	Astral Strike 2
+Fairy Magic	AstralStrike3	Astral Strike 3
+Fairy Magic	AstralStrike4	Astral Strike 4
+Fairy Magic	AstralStrike5	Astral Strike 5
+Fairy Magic	AstralStrike6	Astral Strike 6
+Fairy Magic	AstralStrike7	Astral Strike 7
+Fairy Magic	AstralStrike8	Astral Strike 8
+Fairy Magic	FaeConduit1	Fae Conduit
+Fairy Magic	FaeConduit10	Fae Conduit 10
+Fairy Magic	FaeConduit2	Fae Conduit 2
+Fairy Magic	FaeConduit3	Fae Conduit 3
+Fairy Magic	FaeConduit4	Fae Conduit 4
+Fairy Magic	FaeConduit5	Fae Conduit 5
+Fairy Magic	FaeConduit6	Fae Conduit 6
+Fairy Magic	FaeConduit7	Fae Conduit 7
+Fairy Magic	FaeConduit8	Fae Conduit 8
+Fairy Magic	FaeConduit9	Fae Conduit 9
+Fairy Magic	FairyFire1	Fairy Fire
+Fairy Magic	FairyFire10	Fairy Fire 10
+Fairy Magic	FairyFire11	Fairy Fire 11
+Fairy Magic	FairyFire12	Fairy Fire 12
+Fairy Magic	FairyFire13	Fairy Fire 13
+Fairy Magic	FairyFire2	Fairy Fire 2
+Fairy Magic	FairyFire3	Fairy Fire 3
+Fairy Magic	FairyFire4	Fairy Fire 4
+Fairy Magic	FairyFire5	Fairy Fire 5
+Fairy Magic	FairyFire6	Fairy Fire 6
+Fairy Magic	FairyFire7	Fairy Fire 7
+Fairy Magic	FairyFire8	Fairy Fire 8
+Fairy Magic	FairyFire9	Fairy Fire 9
+Fairy Magic	PixieFlare1	Pixie Flare
+Fairy Magic	PixieFlare10	Pixie Flare 10
+Fairy Magic	PixieFlare11	Pixie Flare 11
+Fairy Magic	PixieFlare12	Pixie Flare 12
+Fairy Magic	PixieFlare13	Pixie Flare 13
+Fairy Magic	PixieFlare2	Pixie Flare 2
+Fairy Magic	PixieFlare3	Pixie Flare 3
+Fairy Magic	PixieFlare4	Pixie Flare 4
+Fairy Magic	PixieFlare5	Pixie Flare 5
+Fairy Magic	PixieFlare6	Pixie Flare 6
+Fairy Magic	PixieFlare7	Pixie Flare 7
+Fairy Magic	PixieFlare8	Pixie Flare 8
+Fairy Magic	PixieFlare9	Pixie Flare 9
+Fire Magic	Calefaction1	Calefaction
+Fire Magic	Calefaction10	Calefaction 10
+Fire Magic	Calefaction2	Calefaction 2
+Fire Magic	Calefaction3	Calefaction 3
+Fire Magic	Calefaction4	Calefaction 4
+Fire Magic	Calefaction5	Calefaction 5
+Fire Magic	Calefaction6	Calefaction 6
+Fire Magic	Calefaction7	Calefaction 7
+Fire Magic	Calefaction8	Calefaction 8
+Fire Magic	Calefaction9	Calefaction 9
+Fire Magic	CharringFireball	Charring Fireball
+Fire Magic	ColdProtection1	Cold Protection
+Fire Magic	ColdProtection10	Cold Protection 10
+Fire Magic	ColdProtection11	Cold Protection 11
+Fire Magic	ColdProtection12	Cold Protection 12
+Fire Magic	ColdProtection2	Cold Protection 2
+Fire Magic	ColdProtection3	Cold Protection 3
+Fire Magic	ColdProtection4	Cold Protection 4
+Fire Magic	ColdProtection5	Cold Protection 5
+Fire Magic	ColdProtection6	Cold Protection 6
+Fire Magic	ColdProtection7	Cold Protection 7
+Fire Magic	ColdProtection8	Cold Protection 8
+Fire Magic	ColdProtection9	Cold Protection 9
+Fire Magic	CrushingBall1	Room-Temperature Ball
+Fire Magic	CrushingBall10	Room-Temperature Ball 10
+Fire Magic	CrushingBall11	Room-Temperature Ball 11
+Fire Magic	CrushingBall2	Room-Temperature Ball 2
+Fire Magic	CrushingBall3	Room-Temperature Ball 3
+Fire Magic	CrushingBall4	Room-Temperature Ball 4
+Fire Magic	CrushingBall5	Room-Temperature Ball 5
+Fire Magic	CrushingBall6	Room-Temperature Ball 6
+Fire Magic	CrushingBall7	Room-Temperature Ball 7
+Fire Magic	CrushingBall8	Room-Temperature Ball 8
+Fire Magic	CrushingBall9	Room-Temperature Ball 9
+Fire Magic	DefensiveBurst1	Defensive Burst
+Fire Magic	DefensiveBurst10	Defensive Burst 10
+Fire Magic	DefensiveBurst11	Defensive Burst 11
+Fire Magic	DefensiveBurst2	Defensive Burst 2
+Fire Magic	DefensiveBurst3	Defensive Burst 3
+Fire Magic	DefensiveBurst4	Defensive Burst 4
+Fire Magic	DefensiveBurst5	Defensive Burst 5
+Fire Magic	DefensiveBurst6	Defensive Burst 6
+Fire Magic	DefensiveBurst7	Defensive Burst 7
+Fire Magic	DefensiveBurst8	Defensive Burst 8
+Fire Magic	DefensiveBurst9	Defensive Burst 9
+Fire Magic	DefensiveChill1	Defensive Chill
+Fire Magic	DefensiveChill10	Defensive Chill 10
+Fire Magic	DefensiveChill2	Defensive Chill 2
+Fire Magic	DefensiveChill3	Defensive Chill 3
+Fire Magic	DefensiveChill4	Defensive Chill 4
+Fire Magic	DefensiveChill5	Defensive Chill 5
+Fire Magic	DefensiveChill6	Defensive Chill 6
+Fire Magic	DefensiveChill7	Defensive Chill 7
+Fire Magic	DefensiveChill8	Defensive Chill 8
+Fire Magic	DefensiveChill9	Defensive Chill 9
+Fire Magic	Fireball0	Warmthball
+Fire Magic	Fireball1	Fireball
+Fire Magic	Fireball10	Fireball 10
+Fire Magic	Fireball11	Fireball 11
+Fire Magic	Fireball2	Fireball 2
+Fire Magic	Fireball3	Fireball 3
+Fire Magic	Fireball4	Fireball 4
+Fire Magic	Fireball5	Fireball 5
+Fire Magic	Fireball6	Fireball 6
+Fire Magic	Fireball7	Fireball 7
+Fire Magic	Fireball8	Fireball 8
+Fire Magic	Fireball9	Fireball 9
+Fire Magic	FireBreath0	Heat Breath
+Fire Magic	FireBreath1	Fire Breath
+Fire Magic	FireBreath10	Fire Breath 10
+Fire Magic	FireBreath11	Fire Breath 11
+Fire Magic	FireBreath2	Fire Breath 2
+Fire Magic	FireBreath3	Fire Breath 3
+Fire Magic	FireBreath4	Fire Breath 4
+Fire Magic	FireBreath5	Fire Breath 5
+Fire Magic	FireBreath6	Fire Breath 6
+Fire Magic	FireBreath7	Fire Breath 7
+Fire Magic	FireBreath8	Fire Breath 8
+Fire Magic	FireBreath9	Fire Breath 9
+Fire Magic	FireWall1	Wall of Fire
+Fire Magic	FireWall10	Wall of Fire 10
+Fire Magic	FireWall11	Wall of Fire 11
+Fire Magic	FireWall2	Wall of Fire 2
+Fire Magic	FireWall3	Wall of Fire 3
+Fire Magic	FireWall4	Wall of Fire 4
+Fire Magic	FireWall4B	Wall of Fire 4 (Purple)
+Fire Magic	FireWall5	Wall of Fire 5
+Fire Magic	FireWall6	Wall of Fire 6
+Fire Magic	FireWall7	Wall of Fire 7
+Fire Magic	FireWall8	Wall of Fire 8
+Fire Magic	FireWall9	Wall of Fire 9
+Fire Magic	FireWallCold10	Wall of Coldfire 10
+Fire Magic	FireWallCold11	Wall of Coldfire 11
+Fire Magic	FireWallCold5	Wall of Coldfire 5
+Fire Magic	FireWallCold6	Wall of Coldfire 6
+Fire Magic	FireWallCold7	Wall of Coldfire 7
+Fire Magic	FireWallCold8	Wall of Coldfire 8
+Fire Magic	FireWallCold9	Wall of Coldfire 9
+Fire Magic	FireWallGreen10	Wall of Healing Flame 10
+Fire Magic	FireWallGreen11	Wall of Healing Flame 11
+Fire Magic	FireWallGreen5	Wall of Healing Flame 5
+Fire Magic	FireWallGreen6	Wall of Healing Flame 6
+Fire Magic	FireWallGreen7	Wall of Healing Flame 7
+Fire Magic	FireWallGreen8	Wall of Healing Flame 8
+Fire Magic	FireWallGreen9	Wall of Healing Flame 9
+Fire Magic	FireWallTaunty10	Wall of Smarmy Flame 10
+Fire Magic	FireWallTaunty11	Wall of Smarmy Flame 11
+Fire Magic	FireWallTaunty5	Wall of Smarmy Flame 5
+Fire Magic	FireWallTaunty6	Wall of Smarmy Flame 6
+Fire Magic	FireWallTaunty7	Wall of Smarmy Flame 7
+Fire Magic	FireWallTaunty8	Wall of Smarmy Flame 8
+Fire Magic	FireWallTaunty9	Wall of Smarmy Flame 9
+Fire Magic	FleshToFuel1	Flesh to Fuel
+Fire Magic	FleshToFuel2	Flesh to Fuel 2
+Fire Magic	FleshToFuel3	Flesh to Fuel 3
+Fire Magic	FleshToFuel4	Flesh to Fuel 4
+Fire Magic	FleshToFuel5	Flesh to Fuel 5
+Fire Magic	FleshToFuel6	Flesh to Fuel 6
+Fire Magic	FleshToFuel7	Flesh to Fuel 7
+Fire Magic	FleshToFuel8	Flesh to Fuel 8
+Fire Magic	Frostball0	Chillball
+Fire Magic	Frostball1	Frostball
+Fire Magic	Frostball10	Frostball 10
+Fire Magic	Frostball11	Frostball 11
+Fire Magic	Frostball12	Frostball 12
+Fire Magic	Frostball2	Frostball 2
+Fire Magic	Frostball3	Frostball 3
+Fire Magic	Frostball4	Frostball 4
+Fire Magic	Frostball5	Frostball 5
+Fire Magic	Frostball6	Frostball 6
+Fire Magic	Frostball7	Frostball 7
+Fire Magic	Frostball8	Frostball 8
+Fire Magic	Frostball9	Frostball 9
+Fire Magic	InsulateFire1	Insulate Fire
+Fire Magic	InsulateFire2	Insulate Fire 2
+Fire Magic	InsulateFire3	Insulate Fire 3
+Fire Magic	InsulateFire4	Insulate Fire 4
+Fire Magic	MagmaSphere1	Summon Magmasphere
+Fire Magic	MagmaSphere2	Summon Magmasphere 2
+Fire Magic	MagmaSphere3	Summon Magmasphere 3
+Fire Magic	MagmaSphere4	Summon Magmasphere 4
+Fire Magic	MagmaSphere5	Summon Magmasphere 5
+Fire Magic	MagmaSphere6	Summon Magmasphere 6
+Fire Magic	MagmaSphere7	Summon Magmasphere 7
+Fire Magic	MoltenVeins0	Boiling Veins
+Fire Magic	MoltenVeins1	Molten Veins
+Fire Magic	MoltenVeins2	Molten Veins 2
+Fire Magic	MoltenVeins3	Molten Veins 3
+Fire Magic	MoltenVeins4	Molten Veins 4
+Fire Magic	MoltenVeins5	Molten Veins 5
+Fire Magic	MoltenVeins6	Molten Veins 6
+Fire Magic	MoltenVeins7	Molten Veins 7
+Fire Magic	MoltenVeins8	Molten Veins 8
+Fire Magic	MoltenVeins9	Molten Veins 9
+Fire Magic	RingOfFire1	Ring of Fire
+Fire Magic	RingOfFire10	Ring of Fire 10
+Fire Magic	RingOfFire2	Ring of Fire 2
+Fire Magic	RingOfFire3	Ring of Fire 3
+Fire Magic	RingOfFire4	Ring of Fire 4
+Fire Magic	RingOfFire5	Ring of Fire 5
+Fire Magic	RingOfFire6	Ring of Fire 6
+Fire Magic	RingOfFire7	Ring of Fire 7
+Fire Magic	RingOfFire8	Ring of Fire 8
+Fire Magic	RingOfFire9	Ring of Fire 9
+Fire Magic	ScintillatingDoom1	Scintillating Doom
+Fire Magic	ScintillatingDoom2	Scintillating Doom 2
+Fire Magic	ScintillatingDoom3	Scintillating Doom 3
+Fire Magic	ScintillatingDoom4	Scintillating Doom 4
+Fire Magic	ScintillatingDoom5	Scintillating Doom 5
+Fire Magic	ScintillatingFlame1	Scintillating Flame
+Fire Magic	ScintillatingFlame10	Scintillating Flame 10
+Fire Magic	ScintillatingFlame2	Scintillating Flame 2
+Fire Magic	ScintillatingFlame3	Scintillating Flame 3
+Fire Magic	ScintillatingFlame4	Scintillating Flame 4
+Fire Magic	ScintillatingFlame5	Scintillating Flame 5
+Fire Magic	ScintillatingFlame6	Scintillating Flame 6
+Fire Magic	ScintillatingFlame7	Scintillating Flame 7
+Fire Magic	ScintillatingFlame8	Scintillating Flame 8
+Fire Magic	ScintillatingFlame9	Scintillating Flame 9
+Fire Magic	ScintillatingFrost1	Scintillating Frost
+Fire Magic	ScintillatingFrost10	Scintillating Frost 10
+Fire Magic	ScintillatingFrost2	Scintillating Frost 2
+Fire Magic	ScintillatingFrost3	Scintillating Frost 3
+Fire Magic	ScintillatingFrost4	Scintillating Frost 4
+Fire Magic	ScintillatingFrost5	Scintillating Frost 5
+Fire Magic	ScintillatingFrost6	Scintillating Frost 6
+Fire Magic	ScintillatingFrost7	Scintillating Frost 7
+Fire Magic	ScintillatingFrost8	Scintillating Frost 8
+Fire Magic	ScintillatingFrost9	Scintillating Frost 9
+Fire Magic	SoulFireball2	Flare Fireball
+Fire Magic	SoulFireball4	Flare Fireball 2
+Fire Magic	SuperFireball0	Super Warmthball
+Fire Magic	SuperFireball1	Super Fireball
+Fire Magic	SuperFireball2	Super Fireball 2
+Fire Magic	SuperFireball3	Super Fireball 3
+Fire Magic	SuperFireball4	Super Fireball 4
+Fire Magic	SuperFireball5	Super Fireball 5
+Fire Magic	SuperFireball6	Super Fireball 6
+Fire Magic	SuperFireball7	Super Fireball 7
+Fire Magic	SuperFireball8	Super Fireball 8
+Fire Magic	SuperFireball9	Super Fireball 9
+Fire Magic	TriggeredMoltenVeinsHealPet	(Internal)
+First Aid	BoneRepair	Set Broken Bone
+First Aid	EmergencySoberize	Emergency Alcohol Treatment
+First Aid	FieldProphylactic	Field Prophylactic
+First Aid	FieldProphylactic2	Field Prophylactic 2
+First Aid	FieldSurgery1	Field Surgery
+First Aid	FieldSurgery2	Field Surgery 2
+First Aid	FieldSurgery3	Field Surgery 3
+First Aid	FieldSurgery4	Field Surgery 4
+First Aid	FieldSurgery5	Field Surgery 5
+First Aid	FieldSurgery6	Field Surgery 6
+First Aid	FirstAid1	First Aid
+First Aid	FirstAid10	First Aid 10
+First Aid	FirstAid11	First Aid 11
+First Aid	FirstAid12	First Aid 12
+First Aid	FirstAid13	First Aid 13
+First Aid	FirstAid2	First Aid 2
+First Aid	FirstAid3	First Aid 3
+First Aid	FirstAid4	First Aid 4
+First Aid	FirstAid5	First Aid 5
+First Aid	FirstAid6	First Aid 6
+First Aid	FirstAid7	First Aid 7
+First Aid	FirstAid8	First Aid 8
+First Aid	FirstAid9	First Aid 9
+First Aid	FirstAidBomb1	First Aid Bomb
+First Aid	FirstAidBomb10	First Aid Bomb 10
+First Aid	FirstAidBomb11	First Aid Bomb 11
+First Aid	FirstAidBomb12	First Aid Bomb 12
+First Aid	FirstAidBomb13	First Aid Bomb 13
+First Aid	FirstAidBomb2	First Aid Bomb 2
+First Aid	FirstAidBomb3	First Aid Bomb 3
+First Aid	FirstAidBomb4	First Aid Bomb 4
+First Aid	FirstAidBomb5	First Aid Bomb 5
+First Aid	FirstAidBomb6	First Aid Bomb 6
+First Aid	FirstAidBomb7	First Aid Bomb 7
+First Aid	FirstAidBomb8	First Aid Bomb 8
+First Aid	FirstAidBomb9	First Aid Bomb 9
+First Aid	MossBoneRepair	Moss Bone Repair
+First Aid	Resuscitate1	Resuscitate
+First Aid	Resuscitate2	Resuscitate 2
+First Aid	Resuscitate2AnimalGuild	Resuscitate 2 (Animal, Guild)
+First Aid	Resuscitate2Guild	Resuscitate 2 (Guild)
+First Aid	Resuscitate2HardcoreGuild	Resuscitate 2 (Hardcore, Guild)
+First Aid	Resuscitate3	Resuscitate 3
+First Aid	Soberize1	Soberize
+First Aid	TreatColdExposure	Treat Cold Exposure
+First Aid	TreatDisease1	Treat Disease
+First Aid	TreatDisease2	Treat Disease 2
+First Aid	TreatDisease3	Treat Disease 3
+First Aid	TreatDisease4	Treat Disease 4
+Giant Bat	BatStability1	Bat Stability
+Giant Bat	BatStability2	Bat Stability 2
+Giant Bat	BatStability3	Bat Stability 3
+Giant Bat	BatStability4	Bat Stability 4
+Giant Bat	BatStability5	Bat Stability 5
+Giant Bat	BatStability6	Bat Stability 6
+Giant Bat	ConfusingDouble1	Confusing Double
+Giant Bat	ConfusingDouble10	Confusing Double 10
+Giant Bat	ConfusingDouble2	Confusing Double 2
+Giant Bat	ConfusingDouble3	Confusing Double 3
+Giant Bat	ConfusingDouble4	Confusing Double 4
+Giant Bat	ConfusingDouble5	Confusing Double 5
+Giant Bat	ConfusingDouble6	Confusing Double 6
+Giant Bat	ConfusingDouble7	Confusing Double 7
+Giant Bat	ConfusingDouble8	Confusing Double 8
+Giant Bat	ConfusingDouble9	Confusing Double 9
+Giant Bat	Deathscream1	Deathscream
+Giant Bat	Deathscream10	Deathscream 10
+Giant Bat	Deathscream2	Deathscream 2
+Giant Bat	Deathscream3	Deathscream 3
+Giant Bat	Deathscream4	Deathscream 4
+Giant Bat	Deathscream5	Deathscream 5
+Giant Bat	Deathscream6	Deathscream 6
+Giant Bat	Deathscream7	Deathscream 7
+Giant Bat	Deathscream8	Deathscream 8
+Giant Bat	Deathscream9	Deathscream 9
+Giant Bat	DrinkBlood1	Drink Blood
+Giant Bat	DrinkBlood10	Drink Blood 10
+Giant Bat	DrinkBlood11	Drink Blood 11
+Giant Bat	DrinkBlood12	Drink Blood 12
+Giant Bat	DrinkBlood13	Drink Blood 13
+Giant Bat	DrinkBlood2	Drink Blood 2
+Giant Bat	DrinkBlood3	Drink Blood 3
+Giant Bat	DrinkBlood4	Drink Blood 4
+Giant Bat	DrinkBlood5	Drink Blood 5
+Giant Bat	DrinkBlood6	Drink Blood 6
+Giant Bat	DrinkBlood7	Drink Blood 7
+Giant Bat	DrinkBlood8	Drink Blood 8
+Giant Bat	DrinkBlood9	Drink Blood 9
+Giant Bat	Rip1	Rip
+Giant Bat	Rip10	Rip 10
+Giant Bat	Rip11	Rip 11
+Giant Bat	Rip12	Rip 12
+Giant Bat	Rip13	Rip 13
+Giant Bat	Rip2	Rip 2
+Giant Bat	Rip3	Rip 3
+Giant Bat	Rip4	Rip 4
+Giant Bat	Rip5	Rip 5
+Giant Bat	Rip6	Rip 6
+Giant Bat	Rip7	Rip 7
+Giant Bat	Rip8	Rip 8
+Giant Bat	Rip9	Rip 9
+Giant Bat	Screech1	Screech
+Giant Bat	Screech10	Screech 10
+Giant Bat	Screech11	Screech 11
+Giant Bat	Screech12	Screech 12
+Giant Bat	Screech13	Screech 13
+Giant Bat	Screech2	Screech 2
+Giant Bat	Screech3	Screech 3
+Giant Bat	Screech4	Screech 4
+Giant Bat	Screech5	Screech 5
+Giant Bat	Screech6	Screech 6
+Giant Bat	Screech7	Screech 7
+Giant Bat	Screech8	Screech 8
+Giant Bat	Screech9	Screech 9
+Giant Bat	SonicBurst1	Sonic Burst
+Giant Bat	SonicBurst10	Sonic Burst 10
+Giant Bat	SonicBurst11	Sonic Burst 11
+Giant Bat	SonicBurst12	Sonic Burst 12
+Giant Bat	SonicBurst2	Sonic Burst 2
+Giant Bat	SonicBurst3	Sonic Burst 3
+Giant Bat	SonicBurst4	Sonic Burst 4
+Giant Bat	SonicBurst5	Sonic Burst 5
+Giant Bat	SonicBurst6	Sonic Burst 6
+Giant Bat	SonicBurst7	Sonic Burst 7
+Giant Bat	SonicBurst8	Sonic Burst 8
+Giant Bat	SonicBurst9	Sonic Burst 9
+Giant Bat	Tear1	Tear
+Giant Bat	Tear10	Tear 10
+Giant Bat	Tear11	Tear 11
+Giant Bat	Tear12	Tear 12
+Giant Bat	Tear13	Tear 13
+Giant Bat	Tear2	Tear 2
+Giant Bat	Tear3	Tear 3
+Giant Bat	Tear4	Tear 4
+Giant Bat	Tear5	Tear 5
+Giant Bat	Tear6	Tear 6
+Giant Bat	Tear7	Tear 7
+Giant Bat	Tear8	Tear 8
+Giant Bat	Tear9	Tear 9
+Giant Bat	VirulentBite1	Virulent Bite
+Giant Bat	VirulentBite10	Virulent Bite 10
+Giant Bat	VirulentBite11	Virulent Bite 11
+Giant Bat	VirulentBite12	Virulent Bite 12
+Giant Bat	VirulentBite13	Virulent Bite 13
+Giant Bat	VirulentBite2	Virulent Bite 2
+Giant Bat	VirulentBite3	Virulent Bite 3
+Giant Bat	VirulentBite4	Virulent Bite 4
+Giant Bat	VirulentBite5	Virulent Bite 5
+Giant Bat	VirulentBite6	Virulent Bite 6
+Giant Bat	VirulentBite7	Virulent Bite 7
+Giant Bat	VirulentBite8	Virulent Bite 8
+Giant Bat	VirulentBite9	Virulent Bite 9
+Giant Bat	WingVortex1	Wing Vortex
+Giant Bat	WingVortex10	Wing Vortex 10
+Giant Bat	WingVortex11	Wing Vortex 11
+Giant Bat	WingVortex12	Wing Vortex 12
+Giant Bat	WingVortex13	Wing Vortex 13
+Giant Bat	WingVortex2	Wing Vortex 2
+Giant Bat	WingVortex3	Wing Vortex 3
+Giant Bat	WingVortex4	Wing Vortex 4
+Giant Bat	WingVortex5	Wing Vortex 5
+Giant Bat	WingVortex6	Wing Vortex 6
+Giant Bat	WingVortex7	Wing Vortex 7
+Giant Bat	WingVortex8	Wing Vortex 8
+Giant Bat	WingVortex9	Wing Vortex 9
+Hammer	DischargingStrike1	Discharging Strike
+Hammer	DischargingStrike2	Discharging Strike 2
+Hammer	DischargingStrike3	Discharging Strike 3
+Hammer	DischargingStrike4	Discharging Strike 4
+Hammer	DischargingStrike5	Discharging Strike 5
+Hammer	DischargingStrike6	Discharging Strike 6
+Hammer	DischargingStrike7	Discharging Strike 7
+Hammer	DischargingStrike8	Discharging Strike 8
+Hammer	DischargingStrike9	Discharging Strike 9
+Hammer	HurlLightning1	Hurl Lightning
+Hammer	HurlLightning10	Hurl Lightning 10
+Hammer	HurlLightning11	Hurl Lightning 11
+Hammer	HurlLightning12	Hurl Lightning 12
+Hammer	HurlLightning13	Hurl Lightning 13
+Hammer	HurlLightning2	Hurl Lightning 2
+Hammer	HurlLightning3	Hurl Lightning 3
+Hammer	HurlLightning4	Hurl Lightning 4
+Hammer	HurlLightning5	Hurl Lightning 5
+Hammer	HurlLightning6	Hurl Lightning 6
+Hammer	HurlLightning7	Hurl Lightning 7
+Hammer	HurlLightning8	Hurl Lightning 8
+Hammer	HurlLightning9	Hurl Lightning 9
+Hammer	LatentCharge1	Latent Charge
+Hammer	LatentCharge10	Latent Charge 10
+Hammer	LatentCharge2	Latent Charge 2
+Hammer	LatentCharge3	Latent Charge 3
+Hammer	LatentCharge4	Latent Charge 4
+Hammer	LatentCharge5	Latent Charge 5
+Hammer	LatentCharge6	Latent Charge 6
+Hammer	LatentCharge7	Latent Charge 7
+Hammer	LatentCharge8	Latent Charge 8
+Hammer	LatentCharge9	Latent Charge 9
+Hammer	LeapingSmash1	Leaping Smash
+Hammer	LeapingSmash10	Leaping Smash 10
+Hammer	LeapingSmash11	Leaping Smash 11
+Hammer	LeapingSmash2	Leaping Smash 2
+Hammer	LeapingSmash3	Leaping Smash 3
+Hammer	LeapingSmash4	Leaping Smash 4
+Hammer	LeapingSmash5	Leaping Smash 5
+Hammer	LeapingSmash6	Leaping Smash 6
+Hammer	LeapingSmash7	Leaping Smash 7
+Hammer	LeapingSmash8	Leaping Smash 8
+Hammer	LeapingSmash9	Leaping Smash 9
+Hammer	LookAtMyHammer1	Look At My Hammer
+Hammer	LookAtMyHammer10	Look At My Hammer 10
+Hammer	LookAtMyHammer11	Look At My Hammer 11
+Hammer	LookAtMyHammer12	Look At My Hammer 12
+Hammer	LookAtMyHammer2	Look At My Hammer 2
+Hammer	LookAtMyHammer3	Look At My Hammer 3
+Hammer	LookAtMyHammer4	Look At My Hammer 4
+Hammer	LookAtMyHammer5	Look At My Hammer 5
+Hammer	LookAtMyHammer6	Look At My Hammer 6
+Hammer	LookAtMyHammer7	Look At My Hammer 7
+Hammer	LookAtMyHammer8	Look At My Hammer 8
+Hammer	LookAtMyHammer9	Look At My Hammer 9
+Hammer	Pound1	Pound
+Hammer	Pound10	Pound 10
+Hammer	Pound11	Pound 11
+Hammer	Pound12	Pound 12
+Hammer	Pound2	Pound 2
+Hammer	Pound3	Pound 3
+Hammer	Pound4	Pound 4
+Hammer	Pound5	Pound 5
+Hammer	Pound6	Pound 6
+Hammer	Pound7	Pound 7
+Hammer	Pound8	Pound 8
+Hammer	Pound9	Pound 9
+Hammer	PoundToSlag1	Pound To Slag
+Hammer	PoundToSlag10	Pound To Slag 10
+Hammer	PoundToSlag11	Pound To Slag 11
+Hammer	PoundToSlag2	Pound To Slag 2
+Hammer	PoundToSlag3	Pound To Slag 3
+Hammer	PoundToSlag4	Pound To Slag 4
+Hammer	PoundToSlag5	Pound To Slag 5
+Hammer	PoundToSlag6	Pound To Slag 6
+Hammer	PoundToSlag7	Pound To Slag 7
+Hammer	PoundToSlag8	Pound To Slag 8
+Hammer	PoundToSlag9	Pound To Slag 9
+Hammer	RecklessSlam1	Reckless Slam
+Hammer	RecklessSlam10	Reckless Slam 10
+Hammer	RecklessSlam11	Reckless Slam 11
+Hammer	RecklessSlam12	Reckless Slam 12
+Hammer	RecklessSlam13	Reckless Slam 13
+Hammer	RecklessSlam2	Reckless Slam 2
+Hammer	RecklessSlam3	Reckless Slam 3
+Hammer	RecklessSlam4	Reckless Slam 4
+Hammer	RecklessSlam5	Reckless Slam 5
+Hammer	RecklessSlam6	Reckless Slam 6
+Hammer	RecklessSlam7	Reckless Slam 7
+Hammer	RecklessSlam8	Reckless Slam 8
+Hammer	RecklessSlam9	Reckless Slam 9
+Hammer	ReverberatingStrike1	Reverberating Strike
+Hammer	ReverberatingStrike10	Reverberating Strike 10
+Hammer	ReverberatingStrike11	Reverberating Strike 11
+Hammer	ReverberatingStrike12	Reverberating Strike 12
+Hammer	ReverberatingStrike2	Reverberating Strike 2
+Hammer	ReverberatingStrike3	Reverberating Strike 3
+Hammer	ReverberatingStrike4	Reverberating Strike 4
+Hammer	ReverberatingStrike5	Reverberating Strike 5
+Hammer	ReverberatingStrike6	Reverberating Strike 6
+Hammer	ReverberatingStrike7	Reverberating Strike 7
+Hammer	ReverberatingStrike8	Reverberating Strike 8
+Hammer	ReverberatingStrike9	Reverberating Strike 9
+Hammer	RibShatter1	Rib Shatter
+Hammer	RibShatter10	Rib Shatter 10
+Hammer	RibShatter2	Rib Shatter 2
+Hammer	RibShatter3	Rib Shatter 3
+Hammer	RibShatter4	Rib Shatter 4
+Hammer	RibShatter5	Rib Shatter 5
+Hammer	RibShatter6	Rib Shatter 6
+Hammer	RibShatter7	Rib Shatter 7
+Hammer	RibShatter8	Rib Shatter 8
+Hammer	RibShatter9	Rib Shatter 9
+Hammer	SeismicImpact1	Seismic Impact
+Hammer	SeismicImpact10	Seismic Impact 10
+Hammer	SeismicImpact11	Seismic Impact 11
+Hammer	SeismicImpact12	Seismic Impact 12
+Hammer	SeismicImpact2	Seismic Impact 2
+Hammer	SeismicImpact3	Seismic Impact 3
+Hammer	SeismicImpact4	Seismic Impact 4
+Hammer	SeismicImpact5	Seismic Impact 5
+Hammer	SeismicImpact6	Seismic Impact 6
+Hammer	SeismicImpact7	Seismic Impact 7
+Hammer	SeismicImpact8	Seismic Impact 8
+Hammer	SeismicImpact9	Seismic Impact 9
+Hammer	Thunderstrike1	Thunderstrike
+Hammer	Thunderstrike10	Thunderstrike 10
+Hammer	Thunderstrike2	Thunderstrike 2
+Hammer	Thunderstrike3	Thunderstrike 3
+Hammer	Thunderstrike4	Thunderstrike 4
+Hammer	Thunderstrike5	Thunderstrike 5
+Hammer	Thunderstrike6	Thunderstrike 6
+Hammer	Thunderstrike7	Thunderstrike 7
+Hammer	Thunderstrike8	Thunderstrike 8
+Hammer	Thunderstrike9	Thunderstrike 9
+Hammer	WayOfTheHammer1	Way of the Hammer
+Hammer	WayOfTheHammer2	Way of the Hammer 2
+Hammer	WayOfTheHammer3	Way of the Hammer 3
+Hammer	WayOfTheHammer4	Way of the Hammer 4
+Hammer	WayOfTheHammer5	Way of the Hammer 5
+Hammer	WayOfTheHammer6	Way of the Hammer 6
+Ice Magic	Blizzard1	Blizzard
+Ice Magic	Blizzard10	Blizzard 10
+Ice Magic	Blizzard11	Blizzard 11
+Ice Magic	Blizzard12	Blizzard 12
+Ice Magic	Blizzard2	Blizzard 2
+Ice Magic	Blizzard3	Blizzard 3
+Ice Magic	Blizzard4	Blizzard 4
+Ice Magic	Blizzard5	Blizzard 5
+Ice Magic	Blizzard6	Blizzard 6
+Ice Magic	Blizzard7	Blizzard 7
+Ice Magic	Blizzard8	Blizzard 8
+Ice Magic	Blizzard9	Blizzard 9
+Ice Magic	Chill1	Chill
+Ice Magic	Chill10	Chill 10
+Ice Magic	Chill2	Chill 2
+Ice Magic	Chill3	Chill 3
+Ice Magic	Chill4	Chill 4
+Ice Magic	Chill5	Chill 5
+Ice Magic	Chill6	Chill 6
+Ice Magic	Chill7	Chill 7
+Ice Magic	Chill8	Chill 8
+Ice Magic	Chill9	Chill 9
+Ice Magic	ColdSphere1	Cold Sphere
+Ice Magic	ColdSphere10	Cold Sphere 10
+Ice Magic	ColdSphere11	Cold Sphere 11
+Ice Magic	ColdSphere12	Cold Sphere 12
+Ice Magic	ColdSphere2	Cold Sphere 2
+Ice Magic	ColdSphere3	Cold Sphere 3
+Ice Magic	ColdSphere4	Cold Sphere 4
+Ice Magic	ColdSphere5	Cold Sphere 5
+Ice Magic	ColdSphere6	Cold Sphere 6
+Ice Magic	ColdSphere7	Cold Sphere 7
+Ice Magic	ColdSphere8	Cold Sphere 8
+Ice Magic	ColdSphere9	Cold Sphere 9
+Ice Magic	CryogenicFreeze1	Cryogenic Freeze
+Ice Magic	CryogenicFreeze2	Cryogenic Freeze 2
+Ice Magic	CryogenicFreeze3	Cryogenic Freeze 3
+Ice Magic	CryogenicFreeze4	Cryogenic Freeze 4
+Ice Magic	CryogenicFreeze5	Cryogenic Freeze 5
+Ice Magic	FreezeSolid1	Freeze Solid
+Ice Magic	FreezeSolid10	Freeze Solid 10
+Ice Magic	FreezeSolid11	Freeze Solid 11
+Ice Magic	FreezeSolid12	Freeze Solid 12
+Ice Magic	FreezeSolid2	Freeze Solid 2
+Ice Magic	FreezeSolid3	Freeze Solid 3
+Ice Magic	FreezeSolid4	Freeze Solid 4
+Ice Magic	FreezeSolid5	Freeze Solid 5
+Ice Magic	FreezeSolid6	Freeze Solid 6
+Ice Magic	FreezeSolid7	Freeze Solid 7
+Ice Magic	FreezeSolid8	Freeze Solid 8
+Ice Magic	FreezeSolid9	Freeze Solid 9
+Ice Magic	Frostbite1	Frostbite
+Ice Magic	Frostbite10	Frostbite 10
+Ice Magic	Frostbite11	Frostbite 11
+Ice Magic	Frostbite2	Frostbite 2
+Ice Magic	Frostbite3	Frostbite 3
+Ice Magic	Frostbite4	Frostbite 4
+Ice Magic	Frostbite5	Frostbite 5
+Ice Magic	Frostbite6	Frostbite 6
+Ice Magic	Frostbite7	Frostbite 7
+Ice Magic	Frostbite8	Frostbite 8
+Ice Magic	Frostbite9	Frostbite 9
+Ice Magic	Ice_ColdProtection1	Cold Protection
+Ice Magic	Ice_ColdProtection10	Cold Protection 10
+Ice Magic	Ice_ColdProtection11	Cold Protection 11
+Ice Magic	Ice_ColdProtection12	Cold Protection 12
+Ice Magic	Ice_ColdProtection13	Cold Protection 13
+Ice Magic	Ice_ColdProtection2	Cold Protection 2
+Ice Magic	Ice_ColdProtection3	Cold Protection 3
+Ice Magic	Ice_ColdProtection4	Cold Protection 4
+Ice Magic	Ice_ColdProtection5	Cold Protection 5
+Ice Magic	Ice_ColdProtection6	Cold Protection 6
+Ice Magic	Ice_ColdProtection7	Cold Protection 7
+Ice Magic	Ice_ColdProtection8	Cold Protection 8
+Ice Magic	Ice_ColdProtection9	Cold Protection 9
+Ice Magic	IceArmor1	Ice Armor
+Ice Magic	IceArmor10	Ice Armor 10
+Ice Magic	IceArmor11	Ice Armor 11
+Ice Magic	IceArmor12	Ice Armor 12
+Ice Magic	IceArmor13	Ice Armor 13
+Ice Magic	IceArmor2	Ice Armor 2
+Ice Magic	IceArmor3	Ice Armor 3
+Ice Magic	IceArmor4	Ice Armor 4
+Ice Magic	IceArmor5	Ice Armor 5
+Ice Magic	IceArmor6	Ice Armor 6
+Ice Magic	IceArmor7	Ice Armor 7
+Ice Magic	IceArmor8	Ice Armor 8
+Ice Magic	IceArmor9	Ice Armor 9
+Ice Magic	IceLightning1	Ice Lightning
+Ice Magic	IceLightning10	Ice Lightning 10
+Ice Magic	IceLightning11	Ice Lightning 11
+Ice Magic	IceLightning12	Ice Lightning 12
+Ice Magic	IceLightning13	Ice Lightning 13
+Ice Magic	IceLightning2	Ice Lightning 2
+Ice Magic	IceLightning3	Ice Lightning 3
+Ice Magic	IceLightning4	Ice Lightning 4
+Ice Magic	IceLightning5	Ice Lightning 5
+Ice Magic	IceLightning6	Ice Lightning 6
+Ice Magic	IceLightning7	Ice Lightning 7
+Ice Magic	IceLightning8	Ice Lightning 8
+Ice Magic	IceLightning9	Ice Lightning 9
+Ice Magic	IceNova1	Ice Nova
+Ice Magic	IceNova10	Ice Nova 10
+Ice Magic	IceNova11	Ice Nova 11
+Ice Magic	IceNova2	Ice Nova 2
+Ice Magic	IceNova3	Ice Nova 3
+Ice Magic	IceNova4	Ice Nova 4
+Ice Magic	IceNova5	Ice Nova 5
+Ice Magic	IceNova6	Ice Nova 6
+Ice Magic	IceNova7	Ice Nova 7
+Ice Magic	IceNova8	Ice Nova 8
+Ice Magic	IceNova9	Ice Nova 9
+Ice Magic	IceSpear1	Ice Spear
+Ice Magic	IceSpear10	Ice Spear 10
+Ice Magic	IceSpear11	Ice Spear 11
+Ice Magic	IceSpear12	Ice Spear 12
+Ice Magic	IceSpear13	Ice Spear 13
+Ice Magic	IceSpear2	Ice Spear 2
+Ice Magic	IceSpear3	Ice Spear 3
+Ice Magic	IceSpear4	Ice Spear 4
+Ice Magic	IceSpear5	Ice Spear 5
+Ice Magic	IceSpear6	Ice Spear 6
+Ice Magic	IceSpear7	Ice Spear 7
+Ice Magic	IceSpear8	Ice Spear 8
+Ice Magic	IceSpear9	Ice Spear 9
+Ice Magic	IceVeins1	Ice Veins
+Ice Magic	IceVeins10	Ice Veins 10
+Ice Magic	IceVeins2	Ice Veins 2
+Ice Magic	IceVeins3	Ice Veins 3
+Ice Magic	IceVeins3B	Ice Veins 3B
+Ice Magic	IceVeins4	Ice Veins 4
+Ice Magic	IceVeins5	Ice Veins 5
+Ice Magic	IceVeins6	Ice Veins 6
+Ice Magic	IceVeins7	Ice Veins 7
+Ice Magic	IceVeins8	Ice Veins 8
+Ice Magic	IceVeins9	Ice Veins 9
+Ice Magic	Shardblast1	Shardblast
+Ice Magic	Shardblast10	Shardblast 10
+Ice Magic	Shardblast11	Shardblast 11
+Ice Magic	Shardblast12	Shardblast 12
+Ice Magic	Shardblast2	Shardblast 2
+Ice Magic	Shardblast3	Shardblast 3
+Ice Magic	Shardblast4	Shardblast 4
+Ice Magic	Shardblast5	Shardblast 5
+Ice Magic	Shardblast6	Shardblast 6
+Ice Magic	Shardblast7	Shardblast 7
+Ice Magic	Shardblast8	Shardblast 8
+Ice Magic	Shardblast9	Shardblast 9
+Ice Magic	TundraSpikes1	Tundra Spikes
+Ice Magic	TundraSpikes10	Tundra Spikes 10
+Ice Magic	TundraSpikes11	Tundra Spikes 11
+Ice Magic	TundraSpikes12	Tundra Spikes 12
+Ice Magic	TundraSpikes2	Tundra Spikes 2
+Ice Magic	TundraSpikes3	Tundra Spikes 3
+Ice Magic	TundraSpikes4	Tundra Spikes 4
+Ice Magic	TundraSpikes5	Tundra Spikes 5
+Ice Magic	TundraSpikes6	Tundra Spikes 6
+Ice Magic	TundraSpikes7	Tundra Spikes 7
+Ice Magic	TundraSpikes8	Tundra Spikes 8
+Ice Magic	TundraSpikes9	Tundra Spikes 9
+Knife Fighting	Backstab1	Backstab
+Knife Fighting	Backstab10	Backstab 10
+Knife Fighting	Backstab11	Backstab 11
+Knife Fighting	Backstab12	Backstab 12
+Knife Fighting	Backstab2	Backstab 2
+Knife Fighting	Backstab3	Backstab 3
+Knife Fighting	Backstab4	Backstab 4
+Knife Fighting	Backstab5	Backstab 5
+Knife Fighting	Backstab6	Backstab 6
+Knife Fighting	Backstab7	Backstab 7
+Knife Fighting	Backstab8	Backstab 8
+Knife Fighting	Backstab9	Backstab 9
+Knife Fighting	BlurCut1	Blur Cut
+Knife Fighting	BlurCut10	Blur Cut 10
+Knife Fighting	BlurCut11	Blur Cut 11
+Knife Fighting	BlurCut12	Blur Cut 12
+Knife Fighting	BlurCut13	Blur Cut 13
+Knife Fighting	BlurCut2	Blur Cut 2
+Knife Fighting	BlurCut3	Blur Cut 3
+Knife Fighting	BlurCut4	Blur Cut 4
+Knife Fighting	BlurCut5	Blur Cut 5
+Knife Fighting	BlurCut6	Blur Cut 6
+Knife Fighting	BlurCut7	Blur Cut 7
+Knife Fighting	BlurCut8	Blur Cut 8
+Knife Fighting	BlurCut9	Blur Cut 9
+Knife Fighting	FanOfBlades1	Fan of Blades
+Knife Fighting	FanOfBlades10	Fan of Blades 10
+Knife Fighting	FanOfBlades2	Fan of Blades 2
+Knife Fighting	FanOfBlades3	Fan of Blades 3
+Knife Fighting	FanOfBlades4	Fan of Blades 4
+Knife Fighting	FanOfBlades5	Fan of Blades 5
+Knife Fighting	FanOfBlades6	Fan of Blades 6
+Knife Fighting	FanOfBlades7	Fan of Blades 7
+Knife Fighting	FanOfBlades8	Fan of Blades 8
+Knife Fighting	FanOfBlades9	Fan of Blades 9
+Knife Fighting	FendingBlade1	Fending Blade
+Knife Fighting	FendingBlade2	Fending Blade 2
+Knife Fighting	FendingBlade3	Fending Blade 3
+Knife Fighting	FendingBlade4	Fending Blade 4
+Knife Fighting	FendingBlade5	Fending Blade 5
+Knife Fighting	FendingBlade6	Fending Blade 6
+Knife Fighting	FendingBlade7	Fending Blade 7
+Knife Fighting	FendingBlade8	Fending Blade 8
+Knife Fighting	FendingBlade9	Fending Blade 9
+Knife Fighting	Gut1	Gut
+Knife Fighting	Gut10	Gut 10
+Knife Fighting	Gut11	Gut 11
+Knife Fighting	Gut12	Gut 12
+Knife Fighting	Gut13	Gut 13
+Knife Fighting	Gut2	Gut 2
+Knife Fighting	Gut3	Gut 3
+Knife Fighting	Gut4	Gut 4
+Knife Fighting	Gut5	Gut 5
+Knife Fighting	Gut6	Gut 6
+Knife Fighting	Gut7	Gut 7
+Knife Fighting	Gut8	Gut 8
+Knife Fighting	Gut9	Gut 9
+Knife Fighting	HamstringThrow1	Hamstring Throw
+Knife Fighting	HamstringThrow10	Hamstring Throw 10
+Knife Fighting	HamstringThrow11	Hamstring Throw 11
+Knife Fighting	HamstringThrow12	Hamstring Throw 12
+Knife Fighting	HamstringThrow13	Hamstring Throw 13
+Knife Fighting	HamstringThrow2	Hamstring Throw 2
+Knife Fighting	HamstringThrow3	Hamstring Throw 3
+Knife Fighting	HamstringThrow4	Hamstring Throw 4
+Knife Fighting	HamstringThrow5	Hamstring Throw 5
+Knife Fighting	HamstringThrow6	Hamstring Throw 6
+Knife Fighting	HamstringThrow7	Hamstring Throw 7
+Knife Fighting	HamstringThrow8	Hamstring Throw 8
+Knife Fighting	HamstringThrow9	Hamstring Throw 9
+Knife Fighting	MarkingCut1	Marking Cut
+Knife Fighting	MarkingCut2	Marking Cut 2
+Knife Fighting	MarkingCut3	Marking Cut 3
+Knife Fighting	MarkingCut4	Marking Cut 4
+Knife Fighting	MarkingCut5	Marking Cut 5
+Knife Fighting	MarkingCut6	Marking Cut 6
+Knife Fighting	MarkingCut7	Marking Cut 7
+Knife Fighting	MarkingCut8	Marking Cut 8
+Knife Fighting	OpeningThrust1	Opening Thrust
+Knife Fighting	OpeningThrust10	Opening Thrust 10
+Knife Fighting	OpeningThrust11	Opening Thrust 11
+Knife Fighting	OpeningThrust12	Opening Thrust 12
+Knife Fighting	OpeningThrust13	Opening Thrust 13
+Knife Fighting	OpeningThrust2	Opening Thrust 2
+Knife Fighting	OpeningThrust3	Opening Thrust 3
+Knife Fighting	OpeningThrust4	Opening Thrust 4
+Knife Fighting	OpeningThrust5	Opening Thrust 5
+Knife Fighting	OpeningThrust6	Opening Thrust 6
+Knife Fighting	OpeningThrust7	Opening Thrust 7
+Knife Fighting	OpeningThrust8	Opening Thrust 8
+Knife Fighting	OpeningThrust9	Opening Thrust 9
+Knife Fighting	PoisonersCut1	Poisoner's Cut
+Knife Fighting	PoisonersCut2	Poisoner's Cut 2
+Knife Fighting	PoisonersCut3	Poisoner's Cut 3
+Knife Fighting	PoisonersCut4	Poisoner's Cut 4
+Knife Fighting	PoisonersCut5	Poisoner's Cut 5
+Knife Fighting	PoisonersCut6	Poisoner's Cut 6
+Knife Fighting	PoisonersCut7	Poisoner's Cut 7
+Knife Fighting	PoisonersCut8	Poisoner's Cut 8
+Knife Fighting	RangedSlice1	Slicing Ice
+Knife Fighting	RangedSlice10	Slicing Ice 10
+Knife Fighting	RangedSlice11	Slicing Ice 11
+Knife Fighting	RangedSlice12	Slicing Ice 12
+Knife Fighting	RangedSlice13	Slicing Ice 13
+Knife Fighting	RangedSlice2	Slicing Ice 2
+Knife Fighting	RangedSlice3	Slicing Ice 3
+Knife Fighting	RangedSlice4	Slicing Ice 4
+Knife Fighting	RangedSlice5	Slicing Ice 5
+Knife Fighting	RangedSlice6	Slicing Ice 6
+Knife Fighting	RangedSlice7	Slicing Ice 7
+Knife Fighting	RangedSlice8	Slicing Ice 8
+Knife Fighting	RangedSlice9	Slicing Ice 9
+Knife Fighting	Slice1	Slice
+Knife Fighting	Slice10	Slice 10
+Knife Fighting	Slice11	Slice 11
+Knife Fighting	Slice12	Slice 12
+Knife Fighting	Slice13	Slice 13
+Knife Fighting	Slice2	Slice 2
+Knife Fighting	Slice3	Slice 3
+Knife Fighting	Slice4	Slice 4
+Knife Fighting	Slice5	Slice 5
+Knife Fighting	Slice6	Slice 6
+Knife Fighting	Slice7	Slice 7
+Knife Fighting	Slice8	Slice 8
+Knife Fighting	Slice9	Slice 9
+Knife Fighting	SliceB1	Duelist's Slash
+Knife Fighting	SliceB10	Duelist's Slash 10
+Knife Fighting	SliceB11	Duelist's Slash 11
+Knife Fighting	SliceB12	Duelist's Slash 12
+Knife Fighting	SliceB13	Duelist's Slash 13
+Knife Fighting	SliceB2	Duelist's Slash 2
+Knife Fighting	SliceB3	Duelist's Slash 3
+Knife Fighting	SliceB4	Duelist's Slash 4
+Knife Fighting	SliceB5	Duelist's Slash 5
+Knife Fighting	SliceB6	Duelist's Slash 6
+Knife Fighting	SliceB7	Duelist's Slash 7
+Knife Fighting	SliceB8	Duelist's Slash 8
+Knife Fighting	SliceB9	Duelist's Slash 9
+Knife Fighting	SurgeCut1	Surge Cut
+Knife Fighting	SurgeCut10	Surge Cut 10
+Knife Fighting	SurgeCut11	Surge Cut 11
+Knife Fighting	SurgeCut12	Surge Cut 12
+Knife Fighting	SurgeCut2	Surge Cut 2
+Knife Fighting	SurgeCut3	Surge Cut 3
+Knife Fighting	SurgeCut4	Surge Cut 4
+Knife Fighting	SurgeCut5	Surge Cut 5
+Knife Fighting	SurgeCut6	Surge Cut 6
+Knife Fighting	SurgeCut7	Surge Cut 7
+Knife Fighting	SurgeCut8	Surge Cut 8
+Knife Fighting	SurgeCut9	Surge Cut 9
+Knife Fighting	SurpriseThrow1	Surprise Throw
+Knife Fighting	SurpriseThrow10	Surprise Throw 10
+Knife Fighting	SurpriseThrow11	Surprise Throw 11
+Knife Fighting	SurpriseThrow12	Surprise Throw 12
+Knife Fighting	SurpriseThrow2	Surprise Throw 2
+Knife Fighting	SurpriseThrow3	Surprise Throw 3
+Knife Fighting	SurpriseThrow4	Surprise Throw 4
+Knife Fighting	SurpriseThrow5	Surprise Throw 5
+Knife Fighting	SurpriseThrow6	Surprise Throw 6
+Knife Fighting	SurpriseThrow7	Surprise Throw 7
+Knife Fighting	SurpriseThrow8	Surprise Throw 8
+Knife Fighting	SurpriseThrow9	Surprise Throw 9
+Knife Fighting	Venomstrike1	Venomstrike
+Knife Fighting	Venomstrike10	Venomstrike 10
+Knife Fighting	Venomstrike11	Venomstrike 11
+Knife Fighting	Venomstrike12	Venomstrike 12
+Knife Fighting	Venomstrike2	Venomstrike 2
+Knife Fighting	Venomstrike3	Venomstrike 3
+Knife Fighting	Venomstrike4	Venomstrike 4
+Knife Fighting	Venomstrike5	Venomstrike 5
+Knife Fighting	Venomstrike6	Venomstrike 6
+Knife Fighting	Venomstrike7	Venomstrike 7
+Knife Fighting	Venomstrike8	Venomstrike 8
+Knife Fighting	Venomstrike9	Venomstrike 9
+Mentalism	AdrenalineWave1	Psi Adrenaline Wave
+Mentalism	AdrenalineWave2	Psi Adrenaline Wave 2
+Mentalism	AdrenalineWave3	Psi Adrenaline Wave 3
+Mentalism	AdrenalineWave4	Psi Adrenaline Wave 4
+Mentalism	AdrenalineWave5	Psi Adrenaline Wave 5
+Mentalism	AdrenalineWave6	Psi Adrenaline Wave 6
+Mentalism	AdrenalineWave7	Psi Adrenaline Wave 7
+Mentalism	AdrenalineWave8	Psi Adrenaline Wave 8
+Mentalism	AdrenalineWave9	Psi Adrenaline Wave 9
+Mentalism	Agonize1	Agonize
+Mentalism	Agonize2	Agonize 2
+Mentalism	Agonize3	Agonize 3
+Mentalism	Agonize4	Agonize 4
+Mentalism	Agonize5	Agonize 5
+Mentalism	Agonize6	Agonize 6
+Mentalism	Agonize7	Agonize 7
+Mentalism	Agonize8	Agonize 8
+Mentalism	ArmorWave1	Psi Armor Wave
+Mentalism	ArmorWave10	Psi Armor Wave 10
+Mentalism	ArmorWave2	Psi Armor Wave 2
+Mentalism	ArmorWave3	Psi Armor Wave 3
+Mentalism	ArmorWave4	Psi Armor Wave 4
+Mentalism	ArmorWave5	Psi Armor Wave 5
+Mentalism	ArmorWave6	Psi Armor Wave 6
+Mentalism	ArmorWave7	Psi Armor Wave 7
+Mentalism	ArmorWave8	Psi Armor Wave 8
+Mentalism	ArmorWave9	Psi Armor Wave 9
+Mentalism	Electrify1	Electrify
+Mentalism	Electrify2	Electrify 2
+Mentalism	Electrify3	Electrify 3
+Mentalism	Electrify4	Electrify 4
+Mentalism	Electrify5	Electrify 5
+Mentalism	Electrify6	Electrify 6
+Mentalism	Electrify7	Electrify 7
+Mentalism	Electrify8	Electrify 8
+Mentalism	Electrify9	Electrify 9
+Mentalism	HealthWave1	Psi Health Wave
+Mentalism	HealthWave10	Psi Health Wave 10
+Mentalism	HealthWave2	Psi Health Wave 2
+Mentalism	HealthWave3	Psi Health Wave 3
+Mentalism	HealthWave4	Psi Health Wave 4
+Mentalism	HealthWave5	Psi Health Wave 5
+Mentalism	HealthWave6	Psi Health Wave 6
+Mentalism	HealthWave7	Psi Health Wave 7
+Mentalism	HealthWave8	Psi Health Wave 8
+Mentalism	HealthWave9	Psi Health Wave 9
+Mentalism	Mindreave1	Mindreave
+Mentalism	Mindreave10	Mindreave 10
+Mentalism	Mindreave11	Mindreave 11
+Mentalism	Mindreave2	Mindreave 2
+Mentalism	Mindreave3	Mindreave 3
+Mentalism	Mindreave4	Mindreave 4
+Mentalism	Mindreave5	Mindreave 5
+Mentalism	Mindreave6	Mindreave 6
+Mentalism	Mindreave7	Mindreave 7
+Mentalism	Mindreave8	Mindreave 8
+Mentalism	Mindreave9	Mindreave 9
+Mentalism	Mindworm1	Mindworm
+Mentalism	Mindworm10	Mindworm 10
+Mentalism	Mindworm11	Mindworm 11
+Mentalism	Mindworm2	Mindworm 2
+Mentalism	Mindworm3	Mindworm 3
+Mentalism	Mindworm4	Mindworm 4
+Mentalism	Mindworm5	Mindworm 5
+Mentalism	Mindworm6	Mindworm 6
+Mentalism	Mindworm7	Mindworm 7
+Mentalism	Mindworm8	Mindworm 8
+Mentalism	Mindworm9	Mindworm 9
+Mentalism	PainBubble1	Pain Bubble
+Mentalism	PainBubble2	Pain Bubble 2
+Mentalism	PainBubble3	Pain Bubble 3
+Mentalism	PainBubble4	Pain Bubble 4
+Mentalism	PainBubble5	Pain Bubble 5
+Mentalism	PainBubble6	Pain Bubble 6
+Mentalism	PainBubble7	Pain Bubble 7
+Mentalism	PainBubble8	Pain Bubble 8
+Mentalism	PanicCharge1	Panic Charge
+Mentalism	PanicCharge10	Panic Charge 10
+Mentalism	PanicCharge2	Panic Charge 2
+Mentalism	PanicCharge3	Panic Charge 3
+Mentalism	PanicCharge4	Panic Charge 4
+Mentalism	PanicCharge5	Panic Charge 5
+Mentalism	PanicCharge6	Panic Charge 6
+Mentalism	PanicCharge7	Panic Charge 7
+Mentalism	PanicCharge8	Panic Charge 8
+Mentalism	PanicCharge9	Panic Charge 9
+Mentalism	PowerWave1	Psi Power Wave
+Mentalism	PowerWave10	Psi Power Wave 10
+Mentalism	PowerWave2	Psi Power Wave 2
+Mentalism	PowerWave3	Psi Power Wave 3
+Mentalism	PowerWave4	Psi Power Wave 4
+Mentalism	PowerWave5	Psi Power Wave 5
+Mentalism	PowerWave6	Psi Power Wave 6
+Mentalism	PowerWave7	Psi Power Wave 7
+Mentalism	PowerWave8	Psi Power Wave 8
+Mentalism	PowerWave9	Psi Power Wave 9
+Mentalism	Reconstruct1	Reconstruct
+Mentalism	Reconstruct10	Reconstruct 10
+Mentalism	Reconstruct2	Reconstruct 2
+Mentalism	Reconstruct3	Reconstruct 3
+Mentalism	Reconstruct4	Reconstruct 4
+Mentalism	Reconstruct5	Reconstruct 5
+Mentalism	Reconstruct6	Reconstruct 6
+Mentalism	Reconstruct7	Reconstruct 7
+Mentalism	Reconstruct8	Reconstruct 8
+Mentalism	Reconstruct9	Reconstruct 9
+Mentalism	Revitalize1	Revitalize
+Mentalism	Revitalize2	Revitalize 2
+Mentalism	Revitalize3	Revitalize 3
+Mentalism	Revitalize4	Revitalize 4
+Mentalism	Revitalize5	Revitalize 5
+Mentalism	Revitalize6	Revitalize 6
+Mentalism	Revitalize7	Revitalize 7
+Mentalism	Revitalize8	Revitalize 8
+Mentalism	Revitalize9	Revitalize 9
+Mentalism	SystemShock1	System Shock
+Mentalism	SystemShock10	System Shock 10
+Mentalism	SystemShock11	System Shock 11
+Mentalism	SystemShock2	System Shock 2
+Mentalism	SystemShock3	System Shock 3
+Mentalism	SystemShock4	System Shock 4
+Mentalism	SystemShock5	System Shock 5
+Mentalism	SystemShock6	System Shock 6
+Mentalism	SystemShock7	System Shock 7
+Mentalism	SystemShock8	System Shock 8
+Mentalism	SystemShock9	System Shock 9
+Mentalism	TSysBonusMindworm0	Mindworm 0
+Mentalism	TSysBonusMindworm1	Mindworm
+Mentalism	TSysBonusMindworm10	Mindworm 10
+Mentalism	TSysBonusMindworm11	Mindworm 11
+Mentalism	TSysBonusMindworm2	Mindworm 2
+Mentalism	TSysBonusMindworm3	Mindworm 3
+Mentalism	TSysBonusMindworm4	Mindworm 4
+Mentalism	TSysBonusMindworm5	Mindworm 5
+Mentalism	TSysBonusMindworm6	Mindworm 6
+Mentalism	TSysBonusMindworm7	Mindworm 7
+Mentalism	TSysBonusMindworm8	Mindworm 8
+Mentalism	TSysBonusMindworm9	Mindworm 9
+Necromancy	CreateZombie	Raise Zombie
+Necromancy	CreateZombie10	Raise Zombie 10
+Necromancy	CreateZombie11	Raise Zombie 11
+Necromancy	CreateZombie2	Raise Zombie 2
+Necromancy	CreateZombie3	Raise Zombie 3
+Necromancy	CreateZombie4	Raise Zombie 4
+Necromancy	CreateZombie5	Raise Zombie 5
+Necromancy	CreateZombie6	Raise Zombie 6
+Necromancy	CreateZombie7	Raise Zombie 7
+Necromancy	CreateZombie8	Raise Zombie 8
+Necromancy	CreateZombie9	Raise Zombie 9
+Necromancy	Deathgaze	Deathgaze
+Necromancy	Deathgaze10	Deathgaze 10
+Necromancy	Deathgaze2	Deathgaze 2
+Necromancy	Deathgaze3	Deathgaze 3
+Necromancy	Deathgaze4	Deathgaze 4
+Necromancy	Deathgaze5	Deathgaze 5
+Necromancy	Deathgaze6	Deathgaze 6
+Necromancy	Deathgaze7	Deathgaze 7
+Necromancy	Deathgaze8	Deathgaze 8
+Necromancy	Deathgaze9	Deathgaze 9
+Necromancy	DeathsHold1	Death's Hold
+Necromancy	DeathsHold10	Death's Hold 10
+Necromancy	DeathsHold2	Death's Hold 2
+Necromancy	DeathsHold3	Death's Hold 3
+Necromancy	DeathsHold4	Death's Hold 4
+Necromancy	DeathsHold5	Death's Hold 5
+Necromancy	DeathsHold6	Death's Hold 6
+Necromancy	DeathsHold7	Death's Hold 7
+Necromancy	DeathsHold8	Death's Hold 8
+Necromancy	DeathsHold9	Death's Hold 9
+Necromancy	HealUndead	Heal Undead
+Necromancy	HealUndead10	Heal Undead 10
+Necromancy	HealUndead11	Heal Undead 11
+Necromancy	HealUndead2	Heal Undead 2
+Necromancy	HealUndead3	Heal Undead 3
+Necromancy	HealUndead4	Heal Undead 4
+Necromancy	HealUndead5	Heal Undead 5
+Necromancy	HealUndead6	Heal Undead 6
+Necromancy	HealUndead7	Heal Undead 7
+Necromancy	HealUndead8	Heal Undead 8
+Necromancy	HealUndead9	Heal Undead 9
+Necromancy	HeartsPower	Heart's Power
+Necromancy	HeartsPower2	Heart's Power 2
+Necromancy	HeartsPower3	Heart's Power 3
+Necromancy	LifeCrush	Life Crush
+Necromancy	LifeCrush10	Life Crush 10
+Necromancy	LifeCrush11	Life Crush 11
+Necromancy	LifeCrush2	Life Crush 2
+Necromancy	LifeCrush3	Life Crush 3
+Necromancy	LifeCrush4	Life Crush 4
+Necromancy	LifeCrush5	Life Crush 5
+Necromancy	LifeCrush6	Life Crush 6
+Necromancy	LifeCrush7	Life Crush 7
+Necromancy	LifeCrush8	Life Crush 8
+Necromancy	LifeCrush9	Life Crush 9
+Necromancy	LifeSteal	Life Steal
+Necromancy	LifeSteal10	Life Steal 10
+Necromancy	LifeSteal2	Life Steal 2
+Necromancy	LifeSteal3	Life Steal 3
+Necromancy	LifeSteal4	Life Steal 4
+Necromancy	LifeSteal5	Life Steal 5
+Necromancy	LifeSteal6	Life Steal 6
+Necromancy	LifeSteal7	Life Steal 7
+Necromancy	LifeSteal8	Life Steal 8
+Necromancy	LifeSteal9	Life Steal 9
+Necromancy	ProvokeUndead1	Provoke Undead
+Necromancy	ProvokeUndead10	Provoke Undead 10
+Necromancy	ProvokeUndead2	Provoke Undead 2
+Necromancy	ProvokeUndead3	Provoke Undead 3
+Necromancy	ProvokeUndead4	Provoke Undead 4
+Necromancy	ProvokeUndead5	Provoke Undead 5
+Necromancy	ProvokeUndead6	Provoke Undead 6
+Necromancy	ProvokeUndead7	Provoke Undead 7
+Necromancy	ProvokeUndead8	Provoke Undead 8
+Necromancy	ProvokeUndead9	Provoke Undead 9
+Necromancy	RaiseFlapskull1	Raise Flapskull
+Necromancy	RaiseFlapskull2	Raise Flapskull 2
+Necromancy	RaiseRatkinMage5	Raise Skeletal Ratkin Mage 5
+Necromancy	RaiseRatkinMage6	Raise Skeletal Ratkin Mage 6
+Necromancy	RaiseRatkinMage7	Raise Skeletal Ratkin Mage 7
+Necromancy	RaiseRatkinMage8	Raise Skeletal Ratkin Mage 8
+Necromancy	RaiseSkeletonArcher	Raise Skeletal Archer
+Necromancy	RaiseSkeletonArcher10	Raise Skeletal Archer 10
+Necromancy	RaiseSkeletonArcher2	Raise Skeletal Archer 2
+Necromancy	RaiseSkeletonArcher3	Raise Skeletal Archer 3
+Necromancy	RaiseSkeletonArcher4	Raise Skeletal Archer 4
+Necromancy	RaiseSkeletonArcher5	Raise Skeletal Archer 5
+Necromancy	RaiseSkeletonArcher6	Raise Skeletal Archer 6
+Necromancy	RaiseSkeletonArcher7	Raise Skeletal Archer 7
+Necromancy	RaiseSkeletonArcher8	Raise Skeletal Archer 8
+Necromancy	RaiseSkeletonArcher9	Raise Skeletal Archer 9
+Necromancy	RaiseSkeletonMage	Raise Skeletal Battle Mage
+Necromancy	RaiseSkeletonMage2	Raise Skeletal Battle Mage 2
+Necromancy	RaiseSkeletonMage3	Raise Skeletal Battle Mage 3
+Necromancy	RaiseSkeletonMage4	Raise Skeletal Battle Mage 4
+Necromancy	RaiseSkeletonMage5	Raise Skeletal Battle Mage 5
+Necromancy	RaiseSkeletonMage6	Raise Skeletal Battle Mage 6
+Necromancy	RaiseSkeletonMage7	Raise Skeletal Battle Mage 7
+Necromancy	RaiseSkeletonMage8	Raise Skeletal Battle Mage 8
+Necromancy	RaiseSkeletonMage9	Raise Skeletal Battle Mage 9
+Necromancy	RaiseSkeletonSwordsman	Raise Skeletal Swordsman
+Necromancy	RaiseSkeletonSwordsman2	Raise Skeletal Swordsman 2
+Necromancy	RaiseSkeletonSwordsman3	Raise Skeletal Swordsman 3
+Necromancy	RaiseSkeletonSwordsman4	Raise Skeletal Swordsman 4
+Necromancy	RaiseSkeletonSwordsman5	Raise Skeletal Swordsman 5
+Necromancy	RaiseSkeletonSwordsman6	Raise Skeletal Swordsman 6
+Necromancy	RaiseSkeletonSwordsman7	Raise Skeletal Swordsman 7
+Necromancy	RaiseSkeletonSwordsman8	Raise Skeletal Swordsman 8
+Necromancy	RaiseSkeletonSwordsman9	Raise Skeletal Swordsman 9
+Necromancy	RebuildUndead	Rebuild Undead
+Necromancy	RebuildUndead10	Rebuild Undead 10
+Necromancy	RebuildUndead11	Rebuild Undead 11
+Necromancy	RebuildUndead2	Rebuild Undead 2
+Necromancy	RebuildUndead3	Rebuild Undead 3
+Necromancy	RebuildUndead4	Rebuild Undead 4
+Necromancy	RebuildUndead5	Rebuild Undead 5
+Necromancy	RebuildUndead6	Rebuild Undead 6
+Necromancy	RebuildUndead7	Rebuild Undead 7
+Necromancy	RebuildUndead8	Rebuild Undead 8
+Necromancy	RebuildUndead9	Rebuild Undead 9
+Necromancy	SparkOfDeath	Spark of Death
+Necromancy	SparkOfDeath10	Spark of Death 10
+Necromancy	SparkOfDeath2	Spark of Death 2
+Necromancy	SparkOfDeath3	Spark of Death 3
+Necromancy	SparkOfDeath4	Spark of Death 4
+Necromancy	SparkOfDeath5	Spark of Death 5
+Necromancy	SparkOfDeath6	Spark of Death 6
+Necromancy	SparkOfDeath7	Spark of Death 7
+Necromancy	SparkOfDeath8	Spark of Death 8
+Necromancy	SparkOfDeath9	Spark of Death 9
+Necromancy	SpleensPower	Spleen's Power
+Necromancy	SpleensPower2	Spleen's Power 2
+Necromancy	SpleensPower3	Spleen's Power 3
+Necromancy	SummonSkeletonBalancer	(internal)
+Necromancy	SuperZombie1	(Internal - SZ1)
+Necromancy	SuperZombie10	(Internal - SZ10)
+Necromancy	SuperZombie11	(Internal - SZ11)
+Necromancy	SuperZombie2	(Internal - SZ2)
+Necromancy	SuperZombie3	(Internal - SZ3)
+Necromancy	SuperZombie4	(Internal - SZ4)
+Necromancy	SuperZombie5	(Internal - SZ5)
+Necromancy	SuperZombie6	(Internal - SZ6)
+Necromancy	SuperZombie7	(Internal - SZ7)
+Necromancy	SuperZombie8	(Internal - SZ8)
+Necromancy	SuperZombie9	(Internal - SZ9)
+Necromancy	WaveOfDarkness	Wave of Darkness
+Necromancy	WaveOfDarkness10	Wave of Darkness 10
+Necromancy	WaveOfDarkness2	Wave of Darkness 2
+Necromancy	WaveOfDarkness3	Wave of Darkness 3
+Necromancy	WaveOfDarkness4	Wave of Darkness 4
+Necromancy	WaveOfDarkness5	Wave of Darkness 5
+Necromancy	WaveOfDarkness6	Wave of Darkness 6
+Necromancy	WaveOfDarkness7	Wave of Darkness 7
+Necromancy	WaveOfDarkness8	Wave of Darkness 8
+Necromancy	WaveOfDarkness9	Wave of Darkness 9
+Pig	GruntOfAbeyance1	Grunt of Abeyance
+Pig	GruntOfAbeyance10	Grunt of Abeyance 10
+Pig	GruntOfAbeyance11	Grunt of Abeyance 11
+Pig	GruntOfAbeyance12	Grunt of Abeyance 12
+Pig	GruntOfAbeyance2	Grunt of Abeyance 2
+Pig	GruntOfAbeyance3	Grunt of Abeyance 3
+Pig	GruntOfAbeyance4	Grunt of Abeyance 4
+Pig	GruntOfAbeyance5	Grunt of Abeyance 5
+Pig	GruntOfAbeyance6	Grunt of Abeyance 6
+Pig	GruntOfAbeyance7	Grunt of Abeyance 7
+Pig	GruntOfAbeyance8	Grunt of Abeyance 8
+Pig	GruntOfAbeyance9	Grunt of Abeyance 9
+Pig	Harmlessness	Harmlessness
+Pig	Mudbath1	Mudbath
+Pig	Mudbath2	Mudbath 2
+Pig	Mudbath3	Mudbath 3
+Pig	Mudbath4	Mudbath 4
+Pig	Mudbath5	Mudbath 5
+Pig	Mudbath6	Mudbath 6
+Pig	Mudbath7	Mudbath 7
+Pig	Mudbath8	Mudbath 8
+Pig	Mudbath9	Mudbath 9
+Pig	PigBite1	Pig Bite
+Pig	PigBite10	Pig Bite 10
+Pig	PigBite11	Pig Bite 11
+Pig	PigBite12	Pig Bite 12
+Pig	PigBite13	Pig Bite 13
+Pig	PigBite2	Pig Bite 2
+Pig	PigBite3	Pig Bite 3
+Pig	PigBite4	Pig Bite 4
+Pig	PigBite5	Pig Bite 5
+Pig	PigBite6	Pig Bite 6
+Pig	PigBite7	Pig Bite 7
+Pig	PigBite8	Pig Bite 8
+Pig	PigBite9	Pig Bite 9
+Pig	PigChomp1	Strategic Chomp
+Pig	PigChomp10	Strategic Chomp 10
+Pig	PigChomp2	Strategic Chomp 2
+Pig	PigChomp3	Strategic Chomp 3
+Pig	PigChomp4	Strategic Chomp 4
+Pig	PigChomp5	Strategic Chomp 5
+Pig	PigChomp6	Strategic Chomp 6
+Pig	PigChomp7	Strategic Chomp 7
+Pig	PigChomp8	Strategic Chomp 8
+Pig	PigChomp9	Strategic Chomp 9
+Pig	PigDash1	Terror Dash
+Pig	PigDash2	Terror Dash 2
+Pig	PigDash3	Terror Dash 3
+Pig	PigDash4	Terror Dash 4
+Pig	PigDash5	Terror Dash 5
+Pig	PigFrenzy1	Frenzy
+Pig	PigFrenzy10	Frenzy 10
+Pig	PigFrenzy11	Frenzy 11
+Pig	PigFrenzy2	Frenzy 2
+Pig	PigFrenzy3	Frenzy 3
+Pig	PigFrenzy4	Frenzy 4
+Pig	PigFrenzy5	Frenzy 5
+Pig	PigFrenzy6	Frenzy 6
+Pig	PigFrenzy7	Frenzy 7
+Pig	PigFrenzy8	Frenzy 8
+Pig	PigFrenzy9	Frenzy 9
+Pig	PigPunt1	Pig Punt
+Pig	PigPunt2	Pig Punt 2
+Pig	PigPunt3	Pig Punt 3
+Pig	PigPunt4	Pig Punt 4
+Pig	PigPunt5	Pig Punt 5
+Pig	PigPunt6	Pig Punt 6
+Pig	PigPunt7	Pig Punt 7
+Pig	PigPunt8	Pig Punt 8
+Pig	PigPunt9	Pig Punt 9
+Pig	PigRend1	Pig Rend
+Pig	PigRend2	Pig Rend 2
+Pig	PigRend3	Pig Rend 3
+Pig	PigRend4	Pig Rend 4
+Pig	PigRend5	Pig Rend 5
+Pig	PigRend6	Pig Rend 6
+Pig	PigRend7	Pig Rend 7
+Pig	PigRend8	Pig Rend 8
+Pig	PorcineAlertness1	Porcine Alertness
+Pig	PorcineAlertness2	Porcine Alertness 2
+Pig	PorcineAlertness3	Porcine Alertness 3
+Pig	PorcineAlertness4	Porcine Alertness 4
+Pig	PorcineAlertness5	Porcine Alertness 5
+Pig	PorcineAlertness6	Porcine Alertness 6
+Pig	Squeal1	Squeal
+Pig	Squeal2	Squeal 2
+Pig	Squeal3	Squeal 3
+Pig	Squeal4	Squeal 4
+Pig	Squeal5	Squeal 5
+Pig	Squeal6	Squeal 6
+Pig	Squeal7	Squeal 7
+Pig	Squeal8	Squeal 8
+Pig	Squeal9	Squeal 9
+Pig	TruffleSniff1	Truffle Sniff
+Pig	TruffleSniff10	Truffle Sniff 10
+Pig	TruffleSniff11	Truffle Sniff 11
+Pig	TruffleSniff12	Truffle Sniff 12
+Pig	TruffleSniff2	Truffle Sniff 2
+Pig	TruffleSniff3	Truffle Sniff 3
+Pig	TruffleSniff4	Truffle Sniff 4
+Pig	TruffleSniff5	Truffle Sniff 5
+Pig	TruffleSniff6	Truffle Sniff 6
+Pig	TruffleSniff7	Truffle Sniff 7
+Pig	TruffleSniff8	Truffle Sniff 8
+Pig	TruffleSniff9	Truffle Sniff 9
+Priest	Admonish1	Admonish
+Priest	Admonish10	Admonish 10
+Priest	Admonish11	Admonish 11
+Priest	Admonish12	Admonish 12
+Priest	Admonish2	Admonish 2
+Priest	Admonish3	Admonish 3
+Priest	Admonish4	Admonish 4
+Priest	Admonish5	Admonish 5
+Priest	Admonish6	Admonish 6
+Priest	Admonish7	Admonish 7
+Priest	Admonish8	Admonish 8
+Priest	Admonish9	Admonish 9
+Priest	Castigate1	Castigate
+Priest	Castigate10	Castigate 10
+Priest	Castigate2	Castigate 2
+Priest	Castigate3	Castigate 3
+Priest	Castigate4	Castigate 4
+Priest	Castigate5	Castigate 5
+Priest	Castigate6	Castigate 6
+Priest	Castigate7	Castigate 7
+Priest	Castigate8	Castigate 8
+Priest	Castigate9	Castigate 9
+Priest	CorruptHate1	Corrupt Hate
+Priest	CorruptHate10	Corrupt Hate 10
+Priest	CorruptHate11	Corrupt Hate 11
+Priest	CorruptHate12	Corrupt Hate 12
+Priest	CorruptHate2	Corrupt Hate 2
+Priest	CorruptHate3	Corrupt Hate 3
+Priest	CorruptHate4	Corrupt Hate 4
+Priest	CorruptHate5	Corrupt Hate 5
+Priest	CorruptHate6	Corrupt Hate 6
+Priest	CorruptHate7	Corrupt Hate 7
+Priest	CorruptHate8	Corrupt Hate 8
+Priest	CorruptHate9	Corrupt Hate 9
+Priest	Exhilarate1	Exhilarate
+Priest	Exhilarate2	Exhilarate 2
+Priest	Exhilarate3	Exhilarate 3
+Priest	Exhilarate4	Exhilarate 4
+Priest	Exhilarate5	Exhilarate 5
+Priest	Exhilarate6	Exhilarate 6
+Priest	Exhilarate7	Exhilarate 7
+Priest	Exhilarate8	Exhilarate 8
+Priest	Flamestrike1	Flamestrike
+Priest	Flamestrike10	Flamestrike 10
+Priest	Flamestrike11	Flamestrike 11
+Priest	Flamestrike2	Flamestrike 2
+Priest	Flamestrike3	Flamestrike 3
+Priest	Flamestrike4	Flamestrike 4
+Priest	Flamestrike5	Flamestrike 5
+Priest	Flamestrike6	Flamestrike 6
+Priest	Flamestrike7	Flamestrike 7
+Priest	Flamestrike8	Flamestrike 8
+Priest	Flamestrike9	Flamestrike 9
+Priest	FlamestrikeAutoA1	Flamestrike
+Priest	FlamestrikeAutoA10	Flamestrike 10
+Priest	FlamestrikeAutoA11	Flamestrike 11
+Priest	FlamestrikeAutoA12	Flamestrike 12
+Priest	FlamestrikeAutoA2	Flamestrike 2
+Priest	FlamestrikeAutoA3	Flamestrike 3
+Priest	FlamestrikeAutoA4	Flamestrike 4
+Priest	FlamestrikeAutoA5	Flamestrike 5
+Priest	FlamestrikeAutoA6	Flamestrike 6
+Priest	FlamestrikeAutoA7	Flamestrike 7
+Priest	FlamestrikeAutoA8	Flamestrike 8
+Priest	FlamestrikeAutoA9	Flamestrike 9
+Priest	FlamestrikeAutoB1	Flamestrike
+Priest	FlamestrikeAutoB10	Flamestrike 10
+Priest	FlamestrikeAutoB11	Flamestrike 11
+Priest	FlamestrikeAutoB12	Flamestrike 12
+Priest	FlamestrikeAutoB2	Flamestrike 2
+Priest	FlamestrikeAutoB3	Flamestrike 3
+Priest	FlamestrikeAutoB4	Flamestrike 4
+Priest	FlamestrikeAutoB5	Flamestrike 5
+Priest	FlamestrikeAutoB6	Flamestrike 6
+Priest	FlamestrikeAutoB7	Flamestrike 7
+Priest	FlamestrikeAutoB8	Flamestrike 8
+Priest	FlamestrikeAutoB9	Flamestrike 9
+Priest	GiveWarmth1	Give Warmth
+Priest	GiveWarmth2	Give Warmth 2
+Priest	GiveWarmth3	Give Warmth 3
+Priest	GiveWarmth4	Give Warmth 4
+Priest	GiveWarmth5	Give Warmth 5
+Priest	GiveWarmth6	Give Warmth 6
+Priest	GiveWarmth7	Give Warmth 7
+Priest	Invigorate1	Invigorate
+Priest	Invigorate10	Invigorate 10
+Priest	Invigorate2	Invigorate 2
+Priest	Invigorate3	Invigorate 3
+Priest	Invigorate4	Invigorate 4
+Priest	Invigorate5	Invigorate 5
+Priest	Invigorate6	Invigorate 6
+Priest	Invigorate7	Invigorate 7
+Priest	Invigorate8	Invigorate 8
+Priest	Invigorate9	Invigorate 9
+Priest	MendFlesh1	Mend Flesh
+Priest	MendFlesh10	Mend Flesh 10
+Priest	MendFlesh11	Mend Flesh 11
+Priest	MendFlesh2	Mend Flesh 2
+Priest	MendFlesh3	Mend Flesh 3
+Priest	MendFlesh4	Mend Flesh 4
+Priest	MendFlesh5	Mend Flesh 5
+Priest	MendFlesh6	Mend Flesh 6
+Priest	MendFlesh7	Mend Flesh 7
+Priest	MendFlesh8	Mend Flesh 8
+Priest	MendFlesh9	Mend Flesh 9
+Priest	RelentlessHope1	Relentless Hope
+Priest	RelentlessHope2	Relentless Hope 2
+Priest	RelentlessHope3	Relentless Hope 3
+Priest	RelentlessHope4	Relentless Hope 4
+Priest	RelentlessHope5	Relentless Hope 5
+Priest	Remedy1	Remedy
+Priest	Remedy10	Remedy 10
+Priest	Remedy2	Remedy 2
+Priest	Remedy3	Remedy 3
+Priest	Remedy4	Remedy 4
+Priest	Remedy5	Remedy 5
+Priest	Remedy6	Remedy 6
+Priest	Remedy7	Remedy 7
+Priest	Remedy8	Remedy 8
+Priest	Remedy9	Remedy 9
+Priest	RighteousFlame1	Righteous Flame
+Priest	RighteousFlame10	Righteous Flame 10
+Priest	RighteousFlame11	Righteous Flame 11
+Priest	RighteousFlame2	Righteous Flame 2
+Priest	RighteousFlame3	Righteous Flame 3
+Priest	RighteousFlame4	Righteous Flame 4
+Priest	RighteousFlame5	Righteous Flame 5
+Priest	RighteousFlame6	Righteous Flame 6
+Priest	RighteousFlame7	Righteous Flame 7
+Priest	RighteousFlame8	Righteous Flame 8
+Priest	RighteousFlame9	Righteous Flame 9
+Priest	TetherSoul1	Tether Soul
+Priest	TetherSoul2	Tether Soul 2
+Priest	TetherSoul3	Tether Soul 3
+Priest	Triage1	Triage
+Priest	Triage10	Triage 10
+Priest	Triage11	Triage 11
+Priest	Triage2	Triage 2
+Priest	Triage3	Triage 3
+Priest	Triage4	Triage 4
+Priest	Triage5	Triage 5
+Priest	Triage6	Triage 6
+Priest	Triage7	Triage 7
+Priest	Triage8	Triage 8
+Priest	Triage9	Triage 9
+Priest	TriageInternal1	(Internal - Triage1)
+Priest	TriageInternal10	(Internal - Triage10)
+Priest	TriageInternal11	(Internal - Triage11)
+Priest	TriageInternal2	(Internal - Triage2)
+Priest	TriageInternal3	(Internal - Triage3)
+Priest	TriageInternal4	(Internal - Triage4)
+Priest	TriageInternal5	(Internal - Triage5)
+Priest	TriageInternal6	(Internal - Triage6)
+Priest	TriageInternal7	(Internal - Triage7)
+Priest	TriageInternal8	(Internal - Triage8)
+Priest	TriageInternal9	(Internal - Triage9)
+Priest	Unfetter1	Unfetter
+Priest	Unfetter2	Unfetter 2
+Priest	Unfetter3	Unfetter 3
+Psychology	ButILoveYou1	But I Love You
+Psychology	ButILoveYou2	But I Love You 2
+Psychology	ButILoveYou3	But I Love You 3
+Psychology	ButILoveYou4	But I Love You 4
+Psychology	ButILoveYou5	But I Love You 5
+Psychology	CauseTerror1	Cause Terror
+Psychology	CauseTerror2	Cause Terror 2
+Psychology	CauseTerror3	Cause Terror 3
+Psychology	CauseTerror4	Cause Terror 4
+Psychology	CauseTerror5	Cause Terror 5
+Psychology	CauseTerror6	Cause Terror 6
+Psychology	FastTalk1	Fast Talk
+Psychology	FastTalk2	Fast Talk 2
+Psychology	FastTalk3	Fast Talk 3
+Psychology	FastTalk4	Fast Talk 4
+Psychology	FastTalk5	Fast Talk 5
+Psychology	FastTalk6	Fast Talk 6
+Psychology	FastTalk7	Fast Talk 7
+Psychology	InspireConfidence1	Inspire Confidence
+Psychology	InspireConfidence2	Inspire Confidence 2
+Psychology	InspireConfidence3	Inspire Confidence 3
+Psychology	InspireConfidence4	Inspire Confidence 4
+Psychology	InspireConfidence5	Inspire Confidence 5
+Psychology	InspireConfidence6	Inspire Confidence 6
+Psychology	InspireConfidence7	Inspire Confidence 7
+Psychology	Mock1	Mock
+Psychology	Mock10	Mock 10
+Psychology	Mock11	Mock 11
+Psychology	Mock12	Mock 12
+Psychology	Mock13	Mock 13
+Psychology	Mock2	Mock 2
+Psychology	Mock3	Mock 3
+Psychology	Mock4	Mock 4
+Psychology	Mock5	Mock 5
+Psychology	Mock6	Mock 6
+Psychology	Mock7	Mock 7
+Psychology	Mock8	Mock 8
+Psychology	Mock9	Mock 9
+Psychology	PepTalk1	Pep Talk
+Psychology	PepTalk10	Pep Talk 10
+Psychology	PepTalk11	Pep Talk 11
+Psychology	PepTalk2	Pep Talk 2
+Psychology	PepTalk3	Pep Talk 3
+Psychology	PepTalk4	Pep Talk 4
+Psychology	PepTalk5	Pep Talk 5
+Psychology	PepTalk6	Pep Talk 6
+Psychology	PepTalk7	Pep Talk 7
+Psychology	PepTalk8	Pep Talk 8
+Psychology	PepTalk9	Pep Talk 9
+Psychology	PositiveAttitude1	Positive Attitude
+Psychology	PositiveAttitude2	Positive Attitude 2
+Psychology	PositiveAttitude3	Positive Attitude 3
+Psychology	PositiveAttitude4	Positive Attitude 4
+Psychology	PositiveAttitude5	Positive Attitude 5
+Psychology	PositiveAttitude6	Positive Attitude 6
+Psychology	PositiveAttitude7	Positive Attitude 7
+Psychology	PositiveAttitude8	Positive Attitude 8
+Psychology	Psychoanalyze1	Psychoanalyze
+Psychology	Psychoanalyze10	Psychoanalyze 10
+Psychology	Psychoanalyze2	Psychoanalyze 2
+Psychology	Psychoanalyze3	Psychoanalyze 3
+Psychology	Psychoanalyze4	Psychoanalyze 4
+Psychology	Psychoanalyze5	Psychoanalyze 5
+Psychology	Psychoanalyze6	Psychoanalyze 6
+Psychology	Psychoanalyze7	Psychoanalyze 7
+Psychology	Psychoanalyze8	Psychoanalyze 8
+Psychology	Psychoanalyze9	Psychoanalyze 9
+Psychology	Ridicule1	Ridicule
+Psychology	Ridicule2	Ridicule 2
+Psychology	Ridicule3	Ridicule 3
+Psychology	Ridicule4	Ridicule 4
+Psychology	Ridicule5	Ridicule 5
+Psychology	Ridicule6	Ridicule 6
+Psychology	Ridicule7	Ridicule 7
+Psychology	Ridicule8	Ridicule 8
+Psychology	Soothe1	Soothe
+Psychology	Soothe10	Soothe 10
+Psychology	Soothe2	Soothe 2
+Psychology	Soothe3	Soothe 3
+Psychology	Soothe4	Soothe 4
+Psychology	Soothe5	Soothe 5
+Psychology	Soothe6	Soothe 6
+Psychology	Soothe7	Soothe 7
+Psychology	Soothe8	Soothe 8
+Psychology	Soothe9	Soothe 9
+Psychology	StrikeANerve1	Strike a Nerve
+Psychology	StrikeANerve10	Strike a Nerve 10
+Psychology	StrikeANerve2	Strike a Nerve 2
+Psychology	StrikeANerve3	Strike a Nerve 3
+Psychology	StrikeANerve4	Strike a Nerve 4
+Psychology	StrikeANerve5	Strike a Nerve 5
+Psychology	StrikeANerve6	Strike a Nerve 6
+Psychology	StrikeANerve7	Strike a Nerve 7
+Psychology	StrikeANerve8	Strike a Nerve 8
+Psychology	StrikeANerve9	Strike a Nerve 9
+Psychology	TellMeAboutYourMother1	Tell Me About Your Mother
+Psychology	TellMeAboutYourMother10	Tell Me About Your Mother 10
+Psychology	TellMeAboutYourMother2	Tell Me About Your Mother 2
+Psychology	TellMeAboutYourMother3	Tell Me About Your Mother 3
+Psychology	TellMeAboutYourMother4	Tell Me About Your Mother 4
+Psychology	TellMeAboutYourMother5	Tell Me About Your Mother 5
+Psychology	TellMeAboutYourMother6	Tell Me About Your Mother 6
+Psychology	TellMeAboutYourMother7	Tell Me About Your Mother 7
+Psychology	TellMeAboutYourMother8	Tell Me About Your Mother 8
+Psychology	TellMeAboutYourMother9	Tell Me About Your Mother 9
+Psychology	YouWereAdopted1	You Were Adopted
+Psychology	YouWereAdopted2	You Were Adopted 2
+Psychology	YouWereAdopted3	You Were Adopted 3
+Psychology	YouWereAdopted4	You Were Adopted 4
+Psychology	YouWereAdopted5	You Were Adopted 5
+Psychology	YouWereAdopted6	You Were Adopted 6
+Psychology	YouWereAdopted7	You Were Adopted 7
+Psychology	YouWereAdopted8	You Were Adopted 8
+Psychology	YouWereAdopted9	You Were Adopted 9
+Rabbit	BunFuBlast1	Bun-Fu Blast
+Rabbit	BunFuBlast10	Bun-Fu Blast 10
+Rabbit	BunFuBlast11	Bun-Fu Blast 11
+Rabbit	BunFuBlast2	Bun-Fu Blast 2
+Rabbit	BunFuBlast3	Bun-Fu Blast 3
+Rabbit	BunFuBlast4	Bun-Fu Blast 4
+Rabbit	BunFuBlast5	Bun-Fu Blast 5
+Rabbit	BunFuBlast6	Bun-Fu Blast 6
+Rabbit	BunFuBlast7	Bun-Fu Blast 7
+Rabbit	BunFuBlast8	Bun-Fu Blast 8
+Rabbit	BunFuBlast9	Bun-Fu Blast 9
+Rabbit	BunFuKick1	Bun-Fu Kick
+Rabbit	BunFuKick2	Bun-Fu Kick 2
+Rabbit	BunFuKick3	Bun-Fu Kick 3
+Rabbit	BunFuKick4	Bun-Fu Kick 4
+Rabbit	BunFuKick5	Bun-Fu Kick 5
+Rabbit	BunFuKick6	Bun-Fu Kick 6
+Rabbit	BunFuKick7	Bun-Fu Kick 7
+Rabbit	BunFuKick8	Bun-Fu Kick 8
+Rabbit	BunFuKick9	Bun-Fu Kick 9
+Rabbit	BunFuStrike1	Bun-Fu Strike
+Rabbit	BunFuStrike2	Bun-Fu Strike 2
+Rabbit	BunFuStrike3	Bun-Fu Strike 3
+Rabbit	BunFuStrike4	Bun-Fu Strike 4
+Rabbit	BunFuStrike5	Bun-Fu Strike 5
+Rabbit	BunFuStrike6	Bun-Fu Strike 6
+Rabbit	BunFuStrike7	Bun-Fu Strike 7
+Rabbit	BunFuStrike8	Bun-Fu Strike 8
+Rabbit	CarrotPower1	Carrot Power
+Rabbit	CarrotPower2	Carrot Power 2
+Rabbit	CarrotPower3	Carrot Power 3
+Rabbit	CarrotPower4	Carrot Power 4
+Rabbit	CarrotPower5	Carrot Power 5
+Rabbit	CarrotPower6	Carrot Power 6
+Rabbit	CarrotPower7	Carrot Power 7
+Rabbit	CarrotPower8	Carrot Power 8
+Rabbit	CarrotPower9	Carrot Power 9
+Rabbit	HareDash1	Hare Dash
+Rabbit	HareDash10	Hare Dash 10
+Rabbit	HareDash11	Hare Dash 11
+Rabbit	HareDash12	Hare Dash 12
+Rabbit	HareDash2	Hare Dash 2
+Rabbit	HareDash3	Hare Dash 3
+Rabbit	HareDash4	Hare Dash 4
+Rabbit	HareDash5	Hare Dash 5
+Rabbit	HareDash6	Hare Dash 6
+Rabbit	HareDash7	Hare Dash 7
+Rabbit	HareDash8	Hare Dash 8
+Rabbit	HareDash9	Hare Dash 9
+Rabbit	LongEar1	Long Ear
+Rabbit	LongEar2	Long Ear 2
+Rabbit	LongEar3	Long Ear 3
+Rabbit	LongEar4	Long Ear 4
+Rabbit	LongEar5	Long Ear 5
+Rabbit	LongEar6	Long Ear 6
+Rabbit	LongEar7	Long Ear 7
+Rabbit	LongEar8	Long Ear 8
+Rabbit	LoveTap1	Love Tap
+Rabbit	LoveTap2	Love Tap 2
+Rabbit	LoveTap3	Love Tap 3
+Rabbit	LoveTap4	Love Tap 4
+Rabbit	LoveTap5	Love Tap 5
+Rabbit	LoveTap6	Love Tap 6
+Rabbit	LoveTap7	Love Tap 7
+Rabbit	LoveTap8	Love Tap 8
+Rabbit	LoveTap9	Love Tap 9
+Rabbit	PlayDead1	Play Dead
+Rabbit	PlayDead2	Play Dead 2
+Rabbit	PlayDead3	Play Dead 3
+Rabbit	PlayDead4	Play Dead 4
+Rabbit	PlayDead5	Play Dead 5
+Rabbit	PlayDead6	Play Dead 6
+Rabbit	PlayDead7	Play Dead 7
+Rabbit	PlayDead8	Play Dead 8
+Rabbit	PlayDead9	Play Dead 9
+Rabbit	RabbitScratch1	Rabbit Scratch
+Rabbit	RabbitScratch10	Rabbit Scratch 10
+Rabbit	RabbitScratch11	Rabbit Scratch 11
+Rabbit	RabbitScratch12	Rabbit Scratch 12
+Rabbit	RabbitScratch13	Rabbit Scratch 13
+Rabbit	RabbitScratch2	Rabbit Scratch 2
+Rabbit	RabbitScratch3	Rabbit Scratch 3
+Rabbit	RabbitScratch4	Rabbit Scratch 4
+Rabbit	RabbitScratch5	Rabbit Scratch 5
+Rabbit	RabbitScratch6	Rabbit Scratch 6
+Rabbit	RabbitScratch7	Rabbit Scratch 7
+Rabbit	RabbitScratch8	Rabbit Scratch 8
+Rabbit	RabbitScratch9	Rabbit Scratch 9
+Rabbit	RabbitsFoot1	Rabbit's Foot
+Rabbit	RabbitsFoot2	Rabbit's Foot 2
+Rabbit	RabbitsFoot3	Rabbit's Foot 3
+Rabbit	RabbitsFoot4	Rabbit's Foot 4
+Rabbit	RabbitsFoot5	Rabbit's Foot 5
+Rabbit	RabbitsFoot6	Rabbit's Foot 6
+Rabbit	RabbitsFoot7	Rabbit's Foot 7
+Rabbit	RabbitsFoot8	Rabbit's Foot 8
+Rabbit	RabbitsFoot9	Rabbit's Foot 9
+Rabbit	SnowHare1	Snow Hare Mode
+Rabbit	SnowHare10	Snow Hare Mode 10
+Rabbit	SnowHare11	Snow Hare Mode 11
+Rabbit	SnowHare12	Snow Hare Mode 12
+Rabbit	SnowHare13	Snow Hare Mode 13
+Rabbit	SnowHare2	Snow Hare Mode 2
+Rabbit	SnowHare3	Snow Hare Mode 3
+Rabbit	SnowHare4	Snow Hare Mode 4
+Rabbit	SnowHare5	Snow Hare Mode 5
+Rabbit	SnowHare6	Snow Hare Mode 6
+Rabbit	SnowHare7	Snow Hare Mode 7
+Rabbit	SnowHare8	Snow Hare Mode 8
+Rabbit	SnowHare9	Snow Hare Mode 9
+Rabbit	Thump1	Thump
+Rabbit	Thump10	Thump 10
+Rabbit	Thump11	Thump 11
+Rabbit	Thump12	Thump 12
+Rabbit	Thump13	Thump 13
+Rabbit	Thump2	Thump 2
+Rabbit	Thump3	Thump 3
+Rabbit	Thump4	Thump 4
+Rabbit	Thump5	Thump 5
+Rabbit	Thump6	Thump 6
+Rabbit	Thump7	Thump 7
+Rabbit	Thump8	Thump 8
+Rabbit	Thump9	Thump 9
+Shield	BulwarkMode1	Bulwark Mode
+Shield	BulwarkMode2	Bulwark Mode 2
+Shield	BulwarkMode3	Bulwark Mode 3
+Shield	BulwarkMode4	Bulwark Mode 4
+Shield	BulwarkMode5	Bulwark Mode 5
+Shield	DisruptingBash1	Disrupting Bash
+Shield	DisruptingBash10	Disrupting Bash 10
+Shield	DisruptingBash11	Disrupting Bash 11
+Shield	DisruptingBash12	Disrupting Bash 12
+Shield	DisruptingBash2	Disrupting Bash 2
+Shield	DisruptingBash3	Disrupting Bash 3
+Shield	DisruptingBash4	Disrupting Bash 4
+Shield	DisruptingBash5	Disrupting Bash 5
+Shield	DisruptingBash6	Disrupting Bash 6
+Shield	DisruptingBash7	Disrupting Bash 7
+Shield	DisruptingBash8	Disrupting Bash 8
+Shield	DisruptingBash9	Disrupting Bash 9
+Shield	ElementalWard1	Elemental Ward
+Shield	ElementalWard2	Elemental Ward 2
+Shield	ElementalWard3	Elemental Ward 3
+Shield	ElementalWard4	Elemental Ward 4
+Shield	ElementalWard5	Elemental Ward 5
+Shield	ElementalWard6	Elemental Ward 6
+Shield	EmergencyBash1	Emergency Bash
+Shield	EmergencyBash10	Emergency Bash 10
+Shield	EmergencyBash11	Emergency Bash 11
+Shield	EmergencyBash12	Emergency Bash 12
+Shield	EmergencyBash2	Emergency Bash 2
+Shield	EmergencyBash3	Emergency Bash 3
+Shield	EmergencyBash4	Emergency Bash 4
+Shield	EmergencyBash5	Emergency Bash 5
+Shield	EmergencyBash6	Emergency Bash 6
+Shield	EmergencyBash7	Emergency Bash 7
+Shield	EmergencyBash8	Emergency Bash 8
+Shield	EmergencyBash9	Emergency Bash 9
+Shield	FightMeYouFools1	Fight Me You Fools
+Shield	FightMeYouFools10	Fight Me You Fools 10
+Shield	FightMeYouFools11	Fight Me You Fools 11
+Shield	FightMeYouFools12	Fight Me You Fools 12
+Shield	FightMeYouFools2	Fight Me You Fools 2
+Shield	FightMeYouFools3	Fight Me You Fools 3
+Shield	FightMeYouFools4	Fight Me You Fools 4
+Shield	FightMeYouFools5	Fight Me You Fools 5
+Shield	FightMeYouFools6	Fight Me You Fools 6
+Shield	FightMeYouFools7	Fight Me You Fools 7
+Shield	FightMeYouFools8	Fight Me You Fools 8
+Shield	FightMeYouFools9	Fight Me You Fools 9
+Shield	FinishIt1	Finish It
+Shield	FinishIt10	Finish It 10
+Shield	FinishIt11	Finish It 11
+Shield	FinishIt12	Finish It 12
+Shield	FinishIt2	Finish It 2
+Shield	FinishIt3	Finish It 3
+Shield	FinishIt4	Finish It 4
+Shield	FinishIt5	Finish It 5
+Shield	FinishIt6	Finish It 6
+Shield	FinishIt7	Finish It 7
+Shield	FinishIt8	Finish It 8
+Shield	FinishIt9	Finish It 9
+Shield	FireShield1	Fire Shield
+Shield	FireShield10	Fire Shield 10
+Shield	FireShield2	Fire Shield 2
+Shield	FireShield3	Fire Shield 3
+Shield	FireShield4	Fire Shield 4
+Shield	FireShield5	Fire Shield 5
+Shield	FireShield6	Fire Shield 6
+Shield	FireShield7	Fire Shield 7
+Shield	FireShield8	Fire Shield 8
+Shield	FireShield9	Fire Shield 9
+Shield	InfuriatingBash1	Infuriating Bash
+Shield	InfuriatingBash10	Infuriating Bash 10
+Shield	InfuriatingBash11	Infuriating Bash 11
+Shield	InfuriatingBash12	Infuriating Bash 12
+Shield	InfuriatingBash2	Infuriating Bash 2
+Shield	InfuriatingBash3	Infuriating Bash 3
+Shield	InfuriatingBash4	Infuriating Bash 4
+Shield	InfuriatingBash5	Infuriating Bash 5
+Shield	InfuriatingBash6	Infuriating Bash 6
+Shield	InfuriatingBash7	Infuriating Bash 7
+Shield	InfuriatingBash8	Infuriating Bash 8
+Shield	InfuriatingBash9	Infuriating Bash 9
+Shield	QuickBash1	Quick Bash
+Shield	QuickBash10	Quick Bash 10
+Shield	QuickBash11	Quick Bash 11
+Shield	QuickBash12	Quick Bash 12
+Shield	QuickBash2	Quick Bash 2
+Shield	QuickBash3	Quick Bash 3
+Shield	QuickBash4	Quick Bash 4
+Shield	QuickBash5	Quick Bash 5
+Shield	QuickBash6	Quick Bash 6
+Shield	QuickBash7	Quick Bash 7
+Shield	QuickBash8	Quick Bash 8
+Shield	QuickBash9	Quick Bash 9
+Shield	RapidRecovery1	Rapid Recovery
+Shield	RapidRecovery10	Rapid Recovery 10
+Shield	RapidRecovery11	Rapid Recovery 11
+Shield	RapidRecovery12	Rapid Recovery 12
+Shield	RapidRecovery2	Rapid Recovery 2
+Shield	RapidRecovery3	Rapid Recovery 3
+Shield	RapidRecovery4	Rapid Recovery 4
+Shield	RapidRecovery5	Rapid Recovery 5
+Shield	RapidRecovery6	Rapid Recovery 6
+Shield	RapidRecovery7	Rapid Recovery 7
+Shield	RapidRecovery8	Rapid Recovery 8
+Shield	RapidRecovery9	Rapid Recovery 9
+Shield	Reinforce1	Reinforce
+Shield	Reinforce10	Reinforce 10
+Shield	Reinforce11	Reinforce 11
+Shield	Reinforce12	Reinforce 12
+Shield	Reinforce2	Reinforce 2
+Shield	Reinforce3	Reinforce 3
+Shield	Reinforce4	Reinforce 4
+Shield	Reinforce5	Reinforce 5
+Shield	Reinforce6	Reinforce 6
+Shield	Reinforce7	Reinforce 7
+Shield	Reinforce8	Reinforce 8
+Shield	Reinforce9	Reinforce 9
+Shield	ShieldTeam1	Shield Team
+Shield	ShieldTeam10	Shield Team 10
+Shield	ShieldTeam2	Shield Team 2
+Shield	ShieldTeam3	Shield Team 3
+Shield	ShieldTeam4	Shield Team 4
+Shield	ShieldTeam5	Shield Team 5
+Shield	ShieldTeam6	Shield Team 6
+Shield	ShieldTeam7	Shield Team 7
+Shield	ShieldTeam8	Shield Team 8
+Shield	ShieldTeam9	Shield Team 9
+Shield	StrategicPreparation1	Strategic Preparation
+Shield	StrategicPreparation2	Strategic Preparation 2
+Shield	StrategicPreparation3	Strategic Preparation 3
+Shield	StrategicPreparation4	Strategic Preparation 4
+Shield	StrategicPreparation5	Strategic Preparation 5
+Shield	StrategicPreparation6	Strategic Preparation 6
+Shield	StrategicPreparation7	Strategic Preparation 7
+Shield	StrategicPreparation8	Strategic Preparation 8
+Shield	StunningBash1	Stunning Bash
+Shield	StunningBash10	Stunning Bash 10
+Shield	StunningBash11	Stunning Bash 11
+Shield	StunningBash12	Stunning Bash 12
+Shield	StunningBash13	Stunning Bash 13
+Shield	StunningBash2	Stunning Bash 2
+Shield	StunningBash3	Stunning Bash 3
+Shield	StunningBash4	Stunning Bash 4
+Shield	StunningBash5	Stunning Bash 5
+Shield	StunningBash6	Stunning Bash 6
+Shield	StunningBash7	Stunning Bash 7
+Shield	StunningBash8	Stunning Bash 8
+Shield	StunningBash9	Stunning Bash 9
+Shield	TakeTheLead1	Take The Lead
+Shield	TakeTheLead10	Take The Lead 10
+Shield	TakeTheLead2	Take The Lead 2
+Shield	TakeTheLead3	Take The Lead 3
+Shield	TakeTheLead4	Take The Lead 4
+Shield	TakeTheLead5	Take The Lead 5
+Shield	TakeTheLead6	Take The Lead 6
+Shield	TakeTheLead7	Take The Lead 7
+Shield	TakeTheLead8	Take The Lead 8
+Shield	TakeTheLead9	Take The Lead 9
+Sigil Scripting	AcidSigil1	Acid Sigil
+Sigil Scripting	AcidSigil2	Acid Sigil 2
+Sigil Scripting	AcidSigil3	Acid Sigil 3
+Sigil Scripting	AcidSigil4	Acid Sigil 4
+Sigil Scripting	AcidSigil5	Acid Sigil 5
+Sigil Scripting	AcidSigil6	Acid Sigil 6
+Sigil Scripting	AcidSigil7	Acid Sigil 7
+Sigil Scripting	AcidSigil8	Acid Sigil 8
+Sigil Scripting	AcidSigil9	Acid Sigil 9
+Sigil Scripting	ElectricitySigil1	Electricity Sigil
+Sigil Scripting	ElectricitySigil2	Electricity Sigil 2
+Sigil Scripting	ElectricitySigil3	Electricity Sigil 3
+Sigil Scripting	ElectricitySigil4	Electricity Sigil 4
+Sigil Scripting	ElectricitySigil5	Electricity Sigil 5
+Sigil Scripting	ElectricitySigil6	Electricity Sigil 6
+Sigil Scripting	ElectricitySigil7	Electricity Sigil 7
+Sigil Scripting	ElectricitySigil8	Electricity Sigil 8
+Sigil Scripting	ElectricitySigil9	Electricity Sigil 9
+Sigil Scripting	ExplosionSigil1	Explosion Sigil
+Sigil Scripting	ExplosionSigil10	Explosion Sigil 10
+Sigil Scripting	ExplosionSigil11	Explosion Sigil 11
+Sigil Scripting	ExplosionSigil2	Explosion Sigil 2
+Sigil Scripting	ExplosionSigil3	Explosion Sigil 3
+Sigil Scripting	ExplosionSigil4	Explosion Sigil 4
+Sigil Scripting	ExplosionSigil5	Explosion Sigil 5
+Sigil Scripting	ExplosionSigil6	Explosion Sigil 6
+Sigil Scripting	ExplosionSigil7	Explosion Sigil 7
+Sigil Scripting	ExplosionSigil8	Explosion Sigil 8
+Sigil Scripting	ExplosionSigil9	Explosion Sigil 9
+Sigil Scripting	HealthBurstGlyph1	Health Burst Glyph
+Sigil Scripting	HealthGlyph1	Health Glyph
+Sigil Scripting	RepulsionBarrier	Repulsion Barrier
+Sigil Scripting	RestorativeSigil1	Restorative Sigil
+Sigil Scripting	RestorativeSigil2	Restorative Sigil 2
+Sigil Scripting	RestorativeSigil3	Restorative Sigil 3
+Sigil Scripting	RestorativeSigil4	Restorative Sigil 4
+Sigil Scripting	RestorativeSigil5	Restorative Sigil 5
+Sigil Scripting	RestorativeSigil6	Restorative Sigil 6
+Sigil Scripting	RestorativeSigil7	Restorative Sigil 7
+Sigil Scripting	RestorativeSigil8	Restorative Sigil 8
+Sigil Scripting	TeleportationSigil	Teleportation Sigil
+Spider	Gripjaw1	Gripjaw
+Spider	Gripjaw10	Gripjaw 10
+Spider	Gripjaw2	Gripjaw 2
+Spider	Gripjaw3	Gripjaw 3
+Spider	Gripjaw4	Gripjaw 4
+Spider	Gripjaw5	Gripjaw 5
+Spider	Gripjaw6	Gripjaw 6
+Spider	Gripjaw7	Gripjaw 7
+Spider	Gripjaw8	Gripjaw 8
+Spider	Gripjaw9	Gripjaw 9
+Spider	InfiniteLegs1	Infinite Legs
+Spider	InfiniteLegs10	Infinite Legs 10
+Spider	InfiniteLegs11	Infinite Legs 11
+Spider	InfiniteLegs12	Infinite Legs 12
+Spider	InfiniteLegs13	Infinite Legs 13
+Spider	InfiniteLegs2	Infinite Legs 2
+Spider	InfiniteLegs3	Infinite Legs 3
+Spider	InfiniteLegs4	Infinite Legs 4
+Spider	InfiniteLegs5	Infinite Legs 5
+Spider	InfiniteLegs6	Infinite Legs 6
+Spider	InfiniteLegs7	Infinite Legs 7
+Spider	InfiniteLegs8	Infinite Legs 8
+Spider	InfiniteLegs9	Infinite Legs 9
+Spider	InjectVenom1	Inject Venom
+Spider	InjectVenom2	Inject Venom 2
+Spider	InjectVenom3	Inject Venom 3
+Spider	InjectVenom4	Inject Venom 4
+Spider	InjectVenom5	Inject Venom 5
+Spider	InjectVenom6	Inject Venom 6
+Spider	InjectVenom7	Inject Venom 7
+Spider	InjectVenom8	Inject Venom 8
+Spider	InjectVenom9	Inject Venom 9
+Spider	PlayerSpiderAcid1	Spit Acid
+Spider	PlayerSpiderAcid10	Spit Acid 10
+Spider	PlayerSpiderAcid11	Spit Acid 11
+Spider	PlayerSpiderAcid2	Spit Acid 2
+Spider	PlayerSpiderAcid3	Spit Acid 3
+Spider	PlayerSpiderAcid4	Spit Acid 4
+Spider	PlayerSpiderAcid5	Spit Acid 5
+Spider	PlayerSpiderAcid6	Spit Acid 6
+Spider	PlayerSpiderAcid7	Spit Acid 7
+Spider	PlayerSpiderAcid8	Spit Acid 8
+Spider	PlayerSpiderAcid9	Spit Acid 9
+Spider	PlayerSpiderBite1	Spider Bite
+Spider	PlayerSpiderBite10	Spider Bite 10
+Spider	PlayerSpiderBite11	Spider Bite 11
+Spider	PlayerSpiderBite12	Spider Bite 12
+Spider	PlayerSpiderBite13	Spider Bite 13
+Spider	PlayerSpiderBite2	Spider Bite 2
+Spider	PlayerSpiderBite3	Spider Bite 3
+Spider	PlayerSpiderBite4	Spider Bite 4
+Spider	PlayerSpiderBite5	Spider Bite 5
+Spider	PlayerSpiderBite6	Spider Bite 6
+Spider	PlayerSpiderBite7	Spider Bite 7
+Spider	PlayerSpiderBite8	Spider Bite 8
+Spider	PlayerSpiderBite9	Spider Bite 9
+Spider	PlayerSpiderEgg1	Incubate
+Spider	PlayerSpiderEgg10	Incubate 10
+Spider	PlayerSpiderEgg2	Incubate 2
+Spider	PlayerSpiderEgg3	Incubate 3
+Spider	PlayerSpiderEgg4	Incubate 4
+Spider	PlayerSpiderEgg5	Incubate 5
+Spider	PlayerSpiderEgg6	Incubate 6
+Spider	PlayerSpiderEgg7	Incubate 7
+Spider	PlayerSpiderEgg8	Incubate 8
+Spider	PlayerSpiderEgg9	Incubate 9
+Spider	PremeditatedDoom1	Premeditated Doom
+Spider	PremeditatedDoom10	Premeditated Doom 10
+Spider	PremeditatedDoom2	Premeditated Doom 2
+Spider	PremeditatedDoom3	Premeditated Doom 3
+Spider	PremeditatedDoom4	Premeditated Doom 4
+Spider	PremeditatedDoom5	Premeditated Doom 5
+Spider	PremeditatedDoom6	Premeditated Doom 6
+Spider	PremeditatedDoom7	Premeditated Doom 7
+Spider	PremeditatedDoom8	Premeditated Doom 8
+Spider	PremeditatedDoom9	Premeditated Doom 9
+Spider	SpiderFear1	Terrifying Bite
+Spider	SpiderFear10	Terrifying Bite 10
+Spider	SpiderFear11	Terrifying Bite 11
+Spider	SpiderFear2	Terrifying Bite 2
+Spider	SpiderFear3	Terrifying Bite 3
+Spider	SpiderFear4	Terrifying Bite 4
+Spider	SpiderFear5	Terrifying Bite 5
+Spider	SpiderFear6	Terrifying Bite 6
+Spider	SpiderFear7	Terrifying Bite 7
+Spider	SpiderFear8	Terrifying Bite 8
+Spider	SpiderFear9	Terrifying Bite 9
+Spider	SpiderGrapple1	Grappling Web
+Spider	SpiderGrapple10	Grappling Web 10
+Spider	SpiderGrapple2	Grappling Web 2
+Spider	SpiderGrapple3	Grappling Web 3
+Spider	SpiderGrapple4	Grappling Web 4
+Spider	SpiderGrapple5	Grappling Web 5
+Spider	SpiderGrapple6	Grappling Web 6
+Spider	SpiderGrapple7	Grappling Web 7
+Spider	SpiderGrapple8	Grappling Web 8
+Spider	SpiderGrapple9	Grappling Web 9
+Spider	SpiderIllusion1	Insidious Illusion
+Spider	SpiderIllusion2	Insidious Illusion 2
+Spider	SpiderIllusion3	Insidious Illusion 3
+Spider	Webspin	Webspin
+Spider	WebTrap1	Web Trap
+Spider	WebTrap2	Web Trap 2
+Spirit Fox	BlurStep1	Blur Step
+Spirit Fox	BlurStep10	Blur Step 10
+Spirit Fox	BlurStep11	Blur Step 11
+Spirit Fox	BlurStep12	Blur Step 12
+Spirit Fox	BlurStep2	Blur Step 2
+Spirit Fox	BlurStep3	Blur Step 3
+Spirit Fox	BlurStep4	Blur Step 4
+Spirit Fox	BlurStep5	Blur Step 5
+Spirit Fox	BlurStep6	Blur Step 6
+Spirit Fox	BlurStep7	Blur Step 7
+Spirit Fox	BlurStep8	Blur Step 8
+Spirit Fox	BlurStep9	Blur Step 9
+Spirit Fox	Cinderstorm1	Cinderstorm
+Spirit Fox	Cinderstorm10	Cinderstorm 10
+Spirit Fox	Cinderstorm11	Cinderstorm 11
+Spirit Fox	Cinderstorm2	Cinderstorm 2
+Spirit Fox	Cinderstorm3	Cinderstorm 3
+Spirit Fox	Cinderstorm4	Cinderstorm 4
+Spirit Fox	Cinderstorm5	Cinderstorm 5
+Spirit Fox	Cinderstorm6	Cinderstorm 6
+Spirit Fox	Cinderstorm7	Cinderstorm 7
+Spirit Fox	Cinderstorm8	Cinderstorm 8
+Spirit Fox	Cinderstorm9	Cinderstorm 9
+Spirit Fox	DimensionalSnare1	Dimensional Snare
+Spirit Fox	DimensionalSnare10	Dimensional Snare 10
+Spirit Fox	DimensionalSnare11	Dimensional Snare 11
+Spirit Fox	DimensionalSnare12	Dimensional Snare 12
+Spirit Fox	DimensionalSnare13	Dimensional Snare 13
+Spirit Fox	DimensionalSnare2	Dimensional Snare 2
+Spirit Fox	DimensionalSnare3	Dimensional Snare 3
+Spirit Fox	DimensionalSnare4	Dimensional Snare 4
+Spirit Fox	DimensionalSnare5	Dimensional Snare 5
+Spirit Fox	DimensionalSnare6	Dimensional Snare 6
+Spirit Fox	DimensionalSnare7	Dimensional Snare 7
+Spirit Fox	DimensionalSnare8	Dimensional Snare 8
+Spirit Fox	DimensionalSnare9	Dimensional Snare 9
+Spirit Fox	FoxIllusion1	Illusive Guise
+Spirit Fox	FoxIllusion2	Illusive Guise 2
+Spirit Fox	FoxIllusion3	Illusive Guise 3
+Spirit Fox	FoxNip1	Nip
+Spirit Fox	FoxNip10	Nip 10
+Spirit Fox	FoxNip11	Nip 11
+Spirit Fox	FoxNip12	Nip 12
+Spirit Fox	FoxNip13	Nip 13
+Spirit Fox	FoxNip2	Nip 2
+Spirit Fox	FoxNip3	Nip 3
+Spirit Fox	FoxNip4	Nip 4
+Spirit Fox	FoxNip5	Nip 5
+Spirit Fox	FoxNip6	Nip 6
+Spirit Fox	FoxNip7	Nip 7
+Spirit Fox	FoxNip8	Nip 8
+Spirit Fox	FoxNip9	Nip 9
+Spirit Fox	Galvanize1	Galvanize
+Spirit Fox	Galvanize10	Galvanize 10
+Spirit Fox	Galvanize11	Galvanize 11
+Spirit Fox	Galvanize12	Galvanize 12
+Spirit Fox	Galvanize13	Galvanize 13
+Spirit Fox	Galvanize2	Galvanize 2
+Spirit Fox	Galvanize3	Galvanize 3
+Spirit Fox	Galvanize4	Galvanize 4
+Spirit Fox	Galvanize5	Galvanize 5
+Spirit Fox	Galvanize6	Galvanize 6
+Spirit Fox	Galvanize7	Galvanize 7
+Spirit Fox	Galvanize8	Galvanize 8
+Spirit Fox	Galvanize9	Galvanize 9
+Spirit Fox	InfectiousInstincts1	Infectious Instincts
+Spirit Fox	InfectiousInstincts2	Infectious Instincts 2
+Spirit Fox	InfectiousInstincts3	Infectious Instincts 3
+Spirit Fox	InfectiousInstincts4	Infectious Instincts 4
+Spirit Fox	InfectiousInstincts5	Infectious Instincts 5
+Spirit Fox	InfectiousInstincts6	Infectious Instincts 6
+Spirit Fox	InfectiousInstincts7	Infectious Instincts 7
+Spirit Fox	InfectiousInstincts8	Infectious Instincts 8
+Spirit Fox	ParadoxTrot1	Paradox Trot
+Spirit Fox	ParadoxTrot10	Paradox Trot 10
+Spirit Fox	ParadoxTrot2	Paradox Trot 2
+Spirit Fox	ParadoxTrot3	Paradox Trot 3
+Spirit Fox	ParadoxTrot4	Paradox Trot 4
+Spirit Fox	ParadoxTrot5	Paradox Trot 5
+Spirit Fox	ParadoxTrot6	Paradox Trot 6
+Spirit Fox	ParadoxTrot7	Paradox Trot 7
+Spirit Fox	ParadoxTrot8	Paradox Trot 8
+Spirit Fox	ParadoxTrot9	Paradox Trot 9
+Spirit Fox	PowerGlyph1	Power Glyph
+Spirit Fox	PowerGlyph10	Power Glyph 10
+Spirit Fox	PowerGlyph11	Power Glyph 11
+Spirit Fox	PowerGlyph12	Power Glyph 12
+Spirit Fox	PowerGlyph2	Power Glyph 2
+Spirit Fox	PowerGlyph3	Power Glyph 3
+Spirit Fox	PowerGlyph4	Power Glyph 4
+Spirit Fox	PowerGlyph5	Power Glyph 5
+Spirit Fox	PowerGlyph6	Power Glyph 6
+Spirit Fox	PowerGlyph7	Power Glyph 7
+Spirit Fox	PowerGlyph8	Power Glyph 8
+Spirit Fox	PowerGlyph9	Power Glyph 9
+Spirit Fox	SoulBite1	Soul Bite
+Spirit Fox	SoulBite10	Soul Bite 10
+Spirit Fox	SoulBite11	Soul Bite 11
+Spirit Fox	SoulBite12	Soul Bite 12
+Spirit Fox	SoulBite13	Soul Bite 13
+Spirit Fox	SoulBite2	Soul Bite 2
+Spirit Fox	SoulBite3	Soul Bite 3
+Spirit Fox	SoulBite4	Soul Bite 4
+Spirit Fox	SoulBite5	Soul Bite 5
+Spirit Fox	SoulBite6	Soul Bite 6
+Spirit Fox	SoulBite7	Soul Bite 7
+Spirit Fox	SoulBite8	Soul Bite 8
+Spirit Fox	SoulBite9	Soul Bite 9
+Spirit Fox	SpiritBolt1	Spirit Bolt
+Spirit Fox	SpiritBolt10	Spirit Bolt 10
+Spirit Fox	SpiritBolt11	Spirit Bolt 11
+Spirit Fox	SpiritBolt2	Spirit Bolt 2
+Spirit Fox	SpiritBolt3	Spirit Bolt 3
+Spirit Fox	SpiritBolt4	Spirit Bolt 4
+Spirit Fox	SpiritBolt5	Spirit Bolt 5
+Spirit Fox	SpiritBolt6	Spirit Bolt 6
+Spirit Fox	SpiritBolt7	Spirit Bolt 7
+Spirit Fox	SpiritBolt8	Spirit Bolt 8
+Spirit Fox	SpiritBolt9	Spirit Bolt 9
+Spirit Fox	SpiritPounce1	Spirit Pounce 1
+Spirit Fox	SpiritPounce10	Spirit Pounce 10
+Spirit Fox	SpiritPounce11	Spirit Pounce 11
+Spirit Fox	SpiritPounce12	Spirit Pounce 12
+Spirit Fox	SpiritPounce2	Spirit Pounce 2
+Spirit Fox	SpiritPounce3	Spirit Pounce 3
+Spirit Fox	SpiritPounce4	Spirit Pounce 4
+Spirit Fox	SpiritPounce5	Spirit Pounce 5
+Spirit Fox	SpiritPounce6	Spirit Pounce 6
+Spirit Fox	SpiritPounce7	Spirit Pounce 7
+Spirit Fox	SpiritPounce8	Spirit Pounce 8
+Spirit Fox	SpiritPounce9	Spirit Pounce 9
+Spirit Fox	TrickFox1	Trick Fox
+Spirit Fox	TrickFox2	Trick Fox 2
+Spirit Fox	TrickFox3	Trick Fox 3
+Spirit Fox	TrickFox4	Trick Fox 4
+Spirit Fox	TrickFox5	Trick Fox 5
+Spirit Fox	TrickFox6	Trick Fox 6
+Spirit Fox	TrickFox7	Trick Fox 7
+Spirit Fox	TrickFox8	Trick Fox 8
+Staff	BlockingStance	Blocking Stance
+Staff	BlockingStance2	Blocking Stance 2
+Staff	BlockingStance3	Blocking Stance 3
+Staff	BlockingStance4	Blocking Stance 4
+Staff	BlockingStance5	Blocking Stance 5
+Staff	BlockingStance6	Blocking Stance 6
+Staff	BlockingStance7	Blocking Stance 7
+Staff	BlockingStance8	Blocking Stance 8
+Staff	BlockingStance9	Blocking Stance 9
+Staff	DeflectiveSpin	Deflective Spin
+Staff	DeflectiveSpin2	Deflective Spin 2
+Staff	DeflectiveSpin3	Deflective Spin 3
+Staff	DeflectiveSpin4	Deflective Spin 4
+Staff	DeflectiveSpin5	Deflective Spin 5
+Staff	DeflectiveSpin6	Deflective Spin 6
+Staff	DeflectiveSpin7	Deflective Spin 7
+Staff	Headcracker	Headcracker
+Staff	Headcracker2	Headcracker 2
+Staff	Headcracker3	Headcracker 3
+Staff	Headcracker4	Headcracker 4
+Staff	Headcracker5	Headcracker 5
+Staff	Headcracker6	Headcracker 6
+Staff	Headcracker7	Headcracker 7
+Staff	Headcracker8	Headcracker 8
+Staff	Headcracker9	Headcracker 9
+Staff	HeedTheStick	Heed The Stick
+Staff	HeedTheStick10	Heed The Stick 10
+Staff	HeedTheStick2	Heed The Stick 2
+Staff	HeedTheStick3	Heed The Stick 3
+Staff	HeedTheStick4	Heed The Stick 4
+Staff	HeedTheStick5	Heed The Stick 5
+Staff	HeedTheStick6	Heed The Stick 6
+Staff	HeedTheStick7	Heed The Stick 7
+Staff	HeedTheStick8	Heed The Stick 8
+Staff	HeedTheStick9	Heed The Stick 9
+Staff	PhoenixStrike	Phoenix Strike
+Staff	PhoenixStrike10	Phoenix Strike 10
+Staff	PhoenixStrike2	Phoenix Strike 2
+Staff	PhoenixStrike3	Phoenix Strike 3
+Staff	PhoenixStrike4	Phoenix Strike 4
+Staff	PhoenixStrike5	Phoenix Strike 5
+Staff	PhoenixStrike6	Phoenix Strike 6
+Staff	PhoenixStrike7	Phoenix Strike 7
+Staff	PhoenixStrike8	Phoenix Strike 8
+Staff	PhoenixStrike9	Phoenix Strike 9
+Staff	Pin	Pin
+Staff	Pin2	Pin 2
+Staff	Pin3	Pin 3
+Staff	Pin4	Pin 4
+Staff	Pin5	Pin 5
+Staff	Pin6	Pin 6
+Staff	Pin7	Pin 7
+Staff	Pin8	Pin 8
+Staff	Pin9	Pin 9
+Staff	PinningSlash	Pinning Slash
+Staff	PinningSlash2	Pinning Slash 2
+Staff	PinningSlash3	Pinning Slash 3
+Staff	PinningSlash4	Pinning Slash 4
+Staff	PinningSlash5	Pinning Slash 5
+Staff	PinningSlash6	Pinning Slash 6
+Staff	PinningSlash7	Pinning Slash 7
+Staff	PinningSlash8	Pinning Slash 8
+Staff	Redirect	Redirect
+Staff	Redirect2	Redirect 2
+Staff	Redirect3	Redirect 3
+Staff	Redirect4	Redirect 4
+Staff	Redirect5	Redirect 5
+Staff	Redirect6	Redirect 6
+Staff	Redirect7	Redirect 7
+Staff	SafeFall	Safe Fall
+Staff	SafeFall2	Safe Fall 2
+Staff	SafeFall3	Safe Fall 3
+Staff	StaffDoubleHit	Double Hit
+Staff	StaffDoubleHit10	Double Hit 10
+Staff	StaffDoubleHit2	Double Hit 2
+Staff	StaffDoubleHit3	Double Hit 3
+Staff	StaffDoubleHit4	Double Hit 4
+Staff	StaffDoubleHit5	Double Hit 5
+Staff	StaffDoubleHit6	Double Hit 6
+Staff	StaffDoubleHit7	Double Hit 7
+Staff	StaffDoubleHit8	Double Hit 8
+Staff	StaffDoubleHit9	Double Hit 9
+Staff	StaffLunge	Lunge
+Staff	StaffLunge10	Lunge 10
+Staff	StaffLunge11	Lunge 11
+Staff	StaffLunge2	Lunge 2
+Staff	StaffLunge3	Lunge 3
+Staff	StaffLunge4	Lunge 4
+Staff	StaffLunge5	Lunge 5
+Staff	StaffLunge6	Lunge 6
+Staff	StaffLunge7	Lunge 7
+Staff	StaffLunge8	Lunge 8
+Staff	StaffLunge9	Lunge 9
+Staff	StaffSmash	Smash
+Staff	StaffSmash10	Smash 10
+Staff	StaffSmash11	Smash 11
+Staff	StaffSmash2	Smash 2
+Staff	StaffSmash3	Smash 3
+Staff	StaffSmash4	Smash 4
+Staff	StaffSmash5	Smash 5
+Staff	StaffSmash6	Smash 6
+Staff	StaffSmash7	Smash 7
+Staff	StaffSmash8	Smash 8
+Staff	StaffSmash9	Smash 9
+Staff	StrategicThrust	Strategic Thrust
+Staff	StrategicThrust10	Strategic Thrust 10
+Staff	StrategicThrust11	Strategic Thrust 11
+Staff	StrategicThrust2	Strategic Thrust 2
+Staff	StrategicThrust3	Strategic Thrust 3
+Staff	StrategicThrust4	Strategic Thrust 4
+Staff	StrategicThrust5	Strategic Thrust 5
+Staff	StrategicThrust6	Strategic Thrust 6
+Staff	StrategicThrust7	Strategic Thrust 7
+Staff	StrategicThrust8	Strategic Thrust 8
+Staff	StrategicThrust9	Strategic Thrust 9
+Staff	Suppress	Suppress
+Staff	Suppress2	Suppress 2
+Staff	Suppress3	Suppress 3
+Staff	Suppress4	Suppress 4
+Staff	Suppress5	Suppress 5
+Staff	Suppress6	Suppress 6
+Staff	Suppress7	Suppress 7
+Staff	Suppress8	Suppress 8
+Survival Instincts	LendGrace1	Lend Grace
+Survival Instincts	LendGrace2	Lend Grace 2
+Survival Instincts	LendGrace3	Lend Grace 3
+Survival Instincts	LendGrace4	Lend Grace 4
+Survival Instincts	LendGrace5	Lend Grace 5
+Survival Instincts	LendGrace6	Lend Grace 6
+Survival Instincts	LendGrace7	Lend Grace 7
+Survival Instincts	ToughenUp1	Toughen Up
+Survival Instincts	ToughenUp10	Toughen Up 10
+Survival Instincts	ToughenUp11	Toughen Up 11
+Survival Instincts	ToughenUp12	Toughen Up 12
+Survival Instincts	ToughenUp13	Toughen Up 13
+Survival Instincts	ToughenUp2	Toughen Up 2
+Survival Instincts	ToughenUp3	Toughen Up 3
+Survival Instincts	ToughenUp4	Toughen Up 4
+Survival Instincts	ToughenUp5	Toughen Up 5
+Survival Instincts	ToughenUp6	Toughen Up 6
+Survival Instincts	ToughenUp7	Toughen Up 7
+Survival Instincts	ToughenUp8	Toughen Up 8
+Survival Instincts	ToughenUp9	Toughen Up 9
+Survival Instincts	ToxicFlesh1	Toxic Flesh
+Survival Instincts	ToxicFlesh10	Toxic Flesh 10
+Survival Instincts	ToxicFlesh11	Toxic Flesh 11
+Survival Instincts	ToxicFlesh12	Toxic Flesh 12
+Survival Instincts	ToxicFlesh13	Toxic Flesh 13
+Survival Instincts	ToxicFlesh2	Toxic Flesh 2
+Survival Instincts	ToxicFlesh3	Toxic Flesh 3
+Survival Instincts	ToxicFlesh4	Toxic Flesh 4
+Survival Instincts	ToxicFlesh5	Toxic Flesh 5
+Survival Instincts	ToxicFlesh6	Toxic Flesh 6
+Survival Instincts	ToxicFlesh7	Toxic Flesh 7
+Survival Instincts	ToxicFlesh8	Toxic Flesh 8
+Survival Instincts	ToxicFlesh9	Toxic Flesh 9
+Sword	DebilitatingBlow1	Debilitating Blow
+Sword	DebilitatingBlow2	Debilitating Blow 2
+Sword	DebilitatingBlow3	Debilitating Blow 3
+Sword	DebilitatingBlow4	Debilitating Blow 4
+Sword	DebilitatingBlow5	Debilitating Blow 5
+Sword	DebilitatingBlow6	Debilitating Blow 6
+Sword	DebilitatingBlow7	Debilitating Blow 7
+Sword	DebilitatingBlow8	Debilitating Blow 8
+Sword	Decapitate1	Decapitate
+Sword	Decapitate10	Decapitate 10
+Sword	Decapitate2	Decapitate 2
+Sword	Decapitate3	Decapitate 3
+Sword	Decapitate4	Decapitate 4
+Sword	Decapitate5	Decapitate 5
+Sword	Decapitate6	Decapitate 6
+Sword	Decapitate7	Decapitate 7
+Sword	Decapitate8	Decapitate 8
+Sword	Decapitate9	Decapitate 9
+Sword	FinishingBlow	Finishing Blow
+Sword	FinishingBlow2	Finishing Blow 2
+Sword	FinishingBlow3	Finishing Blow 3
+Sword	FinishingBlow4	Finishing Blow 4
+Sword	FinishingBlow5	Finishing Blow 5
+Sword	FinishingBlow6	Finishing Blow 6
+Sword	FinishingBlow7	Finishing Blow 7
+Sword	FinishingBlow8	Finishing Blow 8
+Sword	FinishingBlow9	Finishing Blow 9
+Sword	FlashingStrike1	Flashing Strike
+Sword	FlashingStrike10	Flashing Strike 10
+Sword	FlashingStrike11	Flashing Strike 11
+Sword	FlashingStrike2	Flashing Strike 2
+Sword	FlashingStrike3	Flashing Strike 3
+Sword	FlashingStrike4	Flashing Strike 4
+Sword	FlashingStrike5	Flashing Strike 5
+Sword	FlashingStrike6	Flashing Strike 6
+Sword	FlashingStrike7	Flashing Strike 7
+Sword	FlashingStrike8	Flashing Strike 8
+Sword	FlashingStrike9	Flashing Strike 9
+Sword	HackingBlade1	Hacking Blade
+Sword	HackingBlade2	Hacking Blade 2
+Sword	HackingBlade3	Hacking Blade 3
+Sword	HackingBlade4	Hacking Blade 4
+Sword	HackingBlade5	Hacking Blade 5
+Sword	HackingBlade6	Hacking Blade 6
+Sword	HackingBlade7	Hacking Blade 7
+Sword	HackingBlade8	Hacking Blade 8
+Sword	HeartPiercer1	Heart Piercer
+Sword	HeartPiercer10	Heart Piercer 10
+Sword	HeartPiercer11	Heart Piercer 11
+Sword	HeartPiercer2	Heart Piercer 2
+Sword	HeartPiercer3	Heart Piercer 3
+Sword	HeartPiercer4	Heart Piercer 4
+Sword	HeartPiercer5	Heart Piercer 5
+Sword	HeartPiercer6	Heart Piercer 6
+Sword	HeartPiercer7	Heart Piercer 7
+Sword	HeartPiercer8	Heart Piercer 8
+Sword	HeartPiercer9	Heart Piercer 9
+Sword	ManyCuts	Many Cuts
+Sword	ManyCuts10	Many Cuts 10
+Sword	ManyCuts11	Many Cuts 11
+Sword	ManyCuts2	Many Cuts 2
+Sword	ManyCuts3	Many Cuts 3
+Sword	ManyCuts4	Many Cuts 4
+Sword	ManyCuts5	Many Cuts 5
+Sword	ManyCuts6	Many Cuts 6
+Sword	ManyCuts7	Many Cuts 7
+Sword	ManyCuts8	Many Cuts 8
+Sword	ManyCuts9	Many Cuts 9
+Sword	PrecisionPierce	Precision Pierce
+Sword	PrecisionPierce10	Precision Pierce 10
+Sword	PrecisionPierce11	Precision Pierce 11
+Sword	PrecisionPierce2	Precision Pierce 2
+Sword	PrecisionPierce3	Precision Pierce 3
+Sword	PrecisionPierce4	Precision Pierce 4
+Sword	PrecisionPierce5	Precision Pierce 5
+Sword	PrecisionPierce6	Precision Pierce 6
+Sword	PrecisionPierce7	Precision Pierce 7
+Sword	PrecisionPierce8	Precision Pierce 8
+Sword	PrecisionPierce9	Precision Pierce 9
+Sword	Riposte	Riposte
+Sword	Riposte10	Riposte 10
+Sword	Riposte11	Riposte 11
+Sword	Riposte2	Riposte 2
+Sword	Riposte3	Riposte 3
+Sword	Riposte4	Riposte 4
+Sword	Riposte5	Riposte 5
+Sword	Riposte6	Riposte 6
+Sword	Riposte7	Riposte 7
+Sword	Riposte8	Riposte 8
+Sword	Riposte9	Riposte 9
+Sword	SwordParry	Parry
+Sword	SwordParry10	Parry 10
+Sword	SwordParry2	Parry 2
+Sword	SwordParry3	Parry 3
+Sword	SwordParry4	Parry 4
+Sword	SwordParry5	Parry 5
+Sword	SwordParry6	Parry 6
+Sword	SwordParry7	Parry 7
+Sword	SwordParry8	Parry 8
+Sword	SwordParry9	Parry 9
+Sword	SwordSlash	Sword Slash
+Sword	SwordSlash10	Sword Slash 10
+Sword	SwordSlash2	Sword Slash 2
+Sword	SwordSlash3	Sword Slash 3
+Sword	SwordSlash4	Sword Slash 4
+Sword	SwordSlash5	Sword Slash 5
+Sword	SwordSlash6	Sword Slash 6
+Sword	SwordSlash7	Sword Slash 7
+Sword	SwordSlash8	Sword Slash 8
+Sword	SwordSlash9	Sword Slash 9
+Sword	ThrustingBlade1	Thrusting Blade
+Sword	ThrustingBlade2	Thrusting Blade 2
+Sword	ThrustingBlade3	Thrusting Blade 3
+Sword	ThrustingBlade4	Thrusting Blade 4
+Sword	ThrustingBlade5	Thrusting Blade 5
+Sword	ThrustingBlade6	Thrusting Blade 6
+Sword	ThrustingBlade7	Thrusting Blade 7
+Sword	ThrustingBlade8	Thrusting Blade 8
+Sword	WindStrike	Wind Strike
+Sword	WindStrike10	Wind Strike 10
+Sword	WindStrike11	Wind Strike 11
+Sword	WindStrike2	Wind Strike 2
+Sword	WindStrike3	Wind Strike 3
+Sword	WindStrike4	Wind Strike 4
+Sword	WindStrike5	Wind Strike 5
+Sword	WindStrike6	Wind Strike 6
+Sword	WindStrike7	Wind Strike 7
+Sword	WindStrike8	Wind Strike 8
+Sword	WindStrike9	Wind Strike 9
+Unarmed	Barrage	Barrage
+Unarmed	Barrage10	Barrage 10
+Unarmed	Barrage2	Barrage 2
+Unarmed	Barrage3	Barrage 3
+Unarmed	Barrage4	Barrage 4
+Unarmed	Barrage5	Barrage 5
+Unarmed	Barrage6	Barrage 6
+Unarmed	Barrage7	Barrage 7
+Unarmed	Barrage8	Barrage 8
+Unarmed	Barrage9	Barrage 9
+Unarmed	Bodyslam	Bodyslam
+Unarmed	Bodyslam10	Bodyslam 10
+Unarmed	Bodyslam2	Bodyslam 2
+Unarmed	Bodyslam3	Bodyslam 3
+Unarmed	Bodyslam4	Bodyslam 4
+Unarmed	Bodyslam5	Bodyslam 5
+Unarmed	Bodyslam6	Bodyslam 6
+Unarmed	Bodyslam7	Bodyslam 7
+Unarmed	Bodyslam8	Bodyslam 8
+Unarmed	Bodyslam9	Bodyslam 9
+Unarmed	BruisingBlow	Bruising Blow
+Unarmed	BruisingBlow10	Bruising Blow 10
+Unarmed	BruisingBlow2	Bruising Blow 2
+Unarmed	BruisingBlow3	Bruising Blow 3
+Unarmed	BruisingBlow4	Bruising Blow 4
+Unarmed	BruisingBlow5	Bruising Blow 5
+Unarmed	BruisingBlow6	Bruising Blow 6
+Unarmed	BruisingBlow7	Bruising Blow 7
+Unarmed	BruisingBlow8	Bruising Blow 8
+Unarmed	BruisingBlow9	Bruising Blow 9
+Unarmed	ClawBarrage	Claw Barrage
+Unarmed	ClawBarrage2	Claw Barrage 2
+Unarmed	ClawBarrage3	Claw Barrage 3
+Unarmed	ClawBarrage4	Claw Barrage 4
+Unarmed	ClawBarrage5	Claw Barrage 5
+Unarmed	ClawBarrage6	Claw Barrage 6
+Unarmed	ClawBarrage7	Claw Barrage 7
+Unarmed	CobraStrike	Cobra Strike
+Unarmed	CobraStrike10	Cobra Strike 10
+Unarmed	CobraStrike2	Cobra Strike 2
+Unarmed	CobraStrike3	Cobra Strike 3
+Unarmed	CobraStrike4	Cobra Strike 4
+Unarmed	CobraStrike5	Cobra Strike 5
+Unarmed	CobraStrike6	Cobra Strike 6
+Unarmed	CobraStrike7	Cobra Strike 7
+Unarmed	CobraStrike8	Cobra Strike 8
+Unarmed	CobraStrike9	Cobra Strike 9
+Unarmed	FrontKick	Front Kick
+Unarmed	FrontKick10	Front Kick 10
+Unarmed	FrontKick11	Front Kick 11
+Unarmed	FrontKick2	Front Kick 2
+Unarmed	FrontKick3	Front Kick 3
+Unarmed	FrontKick4	Front Kick 4
+Unarmed	FrontKick5	Front Kick 5
+Unarmed	FrontKick6	Front Kick 6
+Unarmed	FrontKick7	Front Kick 7
+Unarmed	FrontKick8	Front Kick 8
+Unarmed	FrontKick9	Front Kick 9
+Unarmed	Headbutt	Headbutt
+Unarmed	Headbutt10	Headbutt 10
+Unarmed	Headbutt11	Headbutt 11
+Unarmed	Headbutt12	Headbutt 12
+Unarmed	Headbutt2	Headbutt 2
+Unarmed	Headbutt3	Headbutt 3
+Unarmed	Headbutt4	Headbutt 4
+Unarmed	Headbutt5	Headbutt 5
+Unarmed	Headbutt6	Headbutt 6
+Unarmed	Headbutt7	Headbutt 7
+Unarmed	Headbutt8	Headbutt 8
+Unarmed	Headbutt9	Headbutt 9
+Unarmed	HipThrow	Hip Throw
+Unarmed	HipThrow10	Hip Throw 10
+Unarmed	HipThrow2	Hip Throw 2
+Unarmed	HipThrow3	Hip Throw 3
+Unarmed	HipThrow4	Hip Throw 4
+Unarmed	HipThrow5	Hip Throw 5
+Unarmed	HipThrow6	Hip Throw 6
+Unarmed	HipThrow7	Hip Throw 7
+Unarmed	HipThrow8	Hip Throw 8
+Unarmed	HipThrow9	Hip Throw 9
+Unarmed	InfuriatingFist	Infuriating Fist
+Unarmed	InfuriatingFist2	Infuriating Fist 2
+Unarmed	InfuriatingFist3	Infuriating Fist 3
+Unarmed	InfuriatingFist4	Infuriating Fist 4
+Unarmed	InfuriatingFist5	Infuriating Fist 5
+Unarmed	InfuriatingFist6	Infuriating Fist 6
+Unarmed	InfuriatingFist7	Infuriating Fist 7
+Unarmed	InfuriatingFist8	Infuriating Fist 8
+Unarmed	InfuriatingFist9	Infuriating Fist 9
+Unarmed	Jab	Jab
+Unarmed	Jab10	Jab 10
+Unarmed	Jab11	Jab 11
+Unarmed	Jab12	Jab 12
+Unarmed	Jab2	Jab 2
+Unarmed	Jab3	Jab 3
+Unarmed	Jab4	Jab 4
+Unarmed	Jab5	Jab 5
+Unarmed	Jab6	Jab 6
+Unarmed	Jab7	Jab 7
+Unarmed	Jab8	Jab 8
+Unarmed	Jab9	Jab 9
+Unarmed	KneeKick	Knee Kick
+Unarmed	KneeKick10	Knee Kick 10
+Unarmed	KneeKick11	Knee Kick 11
+Unarmed	KneeKick2	Knee Kick 2
+Unarmed	KneeKick3	Knee Kick 3
+Unarmed	KneeKick4	Knee Kick 4
+Unarmed	KneeKick5	Knee Kick 5
+Unarmed	KneeKick6	Knee Kick 6
+Unarmed	KneeKick7	Knee Kick 7
+Unarmed	KneeKick8	Knee Kick 8
+Unarmed	KneeKick9	Knee Kick 9
+Unarmed	MambaStrike	Mamba Strike
+Unarmed	MambaStrike10	Mamba Strike 10
+Unarmed	MambaStrike2	Mamba Strike 2
+Unarmed	MambaStrike3	Mamba Strike 3
+Unarmed	MambaStrike4	Mamba Strike 4
+Unarmed	MambaStrike5	Mamba Strike 5
+Unarmed	MambaStrike6	Mamba Strike 6
+Unarmed	MambaStrike7	Mamba Strike 7
+Unarmed	MambaStrike8	Mamba Strike 8
+Unarmed	MambaStrike9	Mamba Strike 9
+Unarmed	Punch	Punch
+Unarmed	Punch10	Punch 10
+Unarmed	Punch11	Punch 11
+Unarmed	Punch12	Punch 12
+Unarmed	Punch2	Punch 2
+Unarmed	Punch3	Punch 3
+Unarmed	Punch4	Punch 4
+Unarmed	Punch5	Punch 5
+Unarmed	Punch6	Punch 6
+Unarmed	Punch7	Punch 7
+Unarmed	Punch8	Punch 8
+Unarmed	Punch9	Punch 9
+Unarmed	SlashingStrike	Slashing Strike
+Unarmed	SlashingStrike2	Slashing Strike 2
+Unarmed	SlashingStrike3	Slashing Strike 3
+Unarmed	SlashingStrike4	Slashing Strike 4
+Unarmed	SlashingStrike5	Slashing Strike 5
+Unarmed	SlashingStrike6	Slashing Strike 6
+Unarmed	SlashingStrike7	Slashing Strike 7
+Unarmed	SlashingStrike8	Slashing Strike 8
+Vampirism	BloodMist1	Blood Mist
+Vampirism	BloodMist2	Blood Mist 2
+Vampirism	BloodMist3	Blood Mist 3
+Vampirism	BloodMist4	Blood Mist 4
+Vampirism	BloodMist5	Blood Mist 5
+Vampirism	BloodMist6	Blood Mist 6
+Vampirism	BloodMist7	Blood Mist 7
+Vampirism	BloodMist8	Blood Mist 8
+Vampirism	BloodMist9	Blood Mist 9
+Vampirism	BloodMistTSysBurst1	Blood Mist Burst
+Vampirism	BloodMistTSysBurst2	Blood Mist 2 Burst
+Vampirism	BloodMistTSysBurst3	Blood Mist 3 Burst
+Vampirism	BloodMistTSysBurst4	Blood Mist 4 Burst
+Vampirism	BloodMistTSysBurst5	Blood Mist 5 Burst
+Vampirism	BloodMistTSysBurst6	Blood Mist 6 Burst
+Vampirism	BloodMistTSysBurst7	Blood Mist 7 Burst
+Vampirism	BloodMistTSysBurst8	Blood Mist 8 Burst
+Vampirism	BloodMistTSysBurst9	Blood Mist 9 Burst
+Vampirism	BloodMistTSysBurstB1	Blood Mist Burst
+Vampirism	BloodMistTSysBurstB2	Blood Mist 2 Burst
+Vampirism	BloodMistTSysBurstB3	Blood Mist 3 Burst
+Vampirism	BloodMistTSysBurstB4	Blood Mist 4 Burst
+Vampirism	BloodMistTSysBurstB5	Blood Mist 5 Burst
+Vampirism	BloodMistTSysBurstB6	Blood Mist 6 Burst
+Vampirism	BloodMistTSysBurstB7	Blood Mist 7 Burst
+Vampirism	BloodMistTSysBurstB8	Blood Mist 8 Burst
+Vampirism	BloodMistTSysBurstC1	Blood Mist Burst
+Vampirism	BloodMistTSysBurstC2	Blood Mist 2 Burst
+Vampirism	BloodMistTSysBurstC3	Blood Mist 3 Burst
+Vampirism	BloodMistTSysBurstC4	Blood Mist 4 Burst
+Vampirism	BloodMistTSysBurstC5	Blood Mist 5 Burst
+Vampirism	BloodMistTSysBurstC6	Blood Mist 6 Burst
+Vampirism	BloodMistTSysBurstC7	Blood Mist 7 Burst
+Vampirism	BloodMistTSysBurstC8	Blood Mist 8 Burst
+Vampirism	Dominate1	Dominate
+Vampirism	Dominate2	Dominate 2
+Vampirism	Dominate3	Dominate 3
+Vampirism	Dominate4	Dominate 4
+Vampirism	Dominate5	Dominate 5
+Vampirism	Dominate6	Dominate 6
+Vampirism	Dominate7	Dominate 7
+Vampirism	EclipseOfShadows1	Eclipse of Shadows
+Vampirism	EclipseOfShadows10	Eclipse of Shadows 10
+Vampirism	EclipseOfShadows11	Eclipse of Shadows 11
+Vampirism	EclipseOfShadows12	Eclipse of Shadows 12
+Vampirism	EclipseOfShadows2	Eclipse of Shadows 2
+Vampirism	EclipseOfShadows3	Eclipse of Shadows 3
+Vampirism	EclipseOfShadows4	Eclipse of Shadows 4
+Vampirism	EclipseOfShadows5	Eclipse of Shadows 5
+Vampirism	EclipseOfShadows6	Eclipse of Shadows 6
+Vampirism	EclipseOfShadows7	Eclipse of Shadows 7
+Vampirism	EclipseOfShadows8	Eclipse of Shadows 8
+Vampirism	EclipseOfShadows9	Eclipse of Shadows 9
+Vampirism	EmbraceOfDespair1	Embrace of Despair
+Vampirism	EmbraceOfDespair10	Embrace of Despair 10
+Vampirism	EmbraceOfDespair11	Embrace of Despair 11
+Vampirism	EmbraceOfDespair12	Embrace of Despair 12
+Vampirism	EmbraceOfDespair13	Embrace of Despair 13
+Vampirism	EmbraceOfDespair2	Embrace of Despair 2
+Vampirism	EmbraceOfDespair3	Embrace of Despair 3
+Vampirism	EmbraceOfDespair4	Embrace of Despair 4
+Vampirism	EmbraceOfDespair5	Embrace of Despair 5
+Vampirism	EmbraceOfDespair6	Embrace of Despair 6
+Vampirism	EmbraceOfDespair7	Embrace of Despair 7
+Vampirism	EmbraceOfDespair8	Embrace of Despair 8
+Vampirism	EmbraceOfDespair9	Embrace of Despair 9
+Vampirism	Enthrall1	Enthrall
+Vampirism	Enthrall2	Enthrall 2
+Vampirism	Enthrall3	Enthrall 3
+Vampirism	Enthrall4	Enthrall 4
+Vampirism	Enthrall5	Enthrall 5
+Vampirism	Enthrall6	Enthrall 6
+Vampirism	Enthrall7	Enthrall 7
+Vampirism	Exsanguinate1	Exsanguinate
+Vampirism	Exsanguinate10	Exsanguinate 10
+Vampirism	Exsanguinate11	Exsanguinate 11
+Vampirism	Exsanguinate12	Exsanguinate 12
+Vampirism	Exsanguinate2	Exsanguinate 2
+Vampirism	Exsanguinate3	Exsanguinate 3
+Vampirism	Exsanguinate4	Exsanguinate 4
+Vampirism	Exsanguinate5	Exsanguinate 5
+Vampirism	Exsanguinate6	Exsanguinate 6
+Vampirism	Exsanguinate7	Exsanguinate 7
+Vampirism	Exsanguinate8	Exsanguinate 8
+Vampirism	Exsanguinate9	Exsanguinate 9
+Vampirism	Lifedrain1	Lifedrain
+Vampirism	Lifedrain10	Lifedrain 10
+Vampirism	Lifedrain11	Lifedrain 11
+Vampirism	Lifedrain12	Lifedrain 12
+Vampirism	Lifedrain2	Lifedrain 2
+Vampirism	Lifedrain3	Lifedrain 3
+Vampirism	Lifedrain4	Lifedrain 4
+Vampirism	Lifedrain5	Lifedrain 5
+Vampirism	Lifedrain6	Lifedrain 6
+Vampirism	Lifedrain7	Lifedrain 7
+Vampirism	Lifedrain8	Lifedrain 8
+Vampirism	Lifedrain9	Lifedrain 9
+Vampirism	NecroticGrasp1	Necrotic Grasp
+Vampirism	NecroticGrasp10	Necrotic Grasp 10
+Vampirism	NecroticGrasp11	Necrotic Grasp 11
+Vampirism	NecroticGrasp12	Necrotic Grasp 12
+Vampirism	NecroticGrasp2	Necrotic Grasp 2
+Vampirism	NecroticGrasp3	Necrotic Grasp 3
+Vampirism	NecroticGrasp4	Necrotic Grasp 4
+Vampirism	NecroticGrasp5	Necrotic Grasp 5
+Vampirism	NecroticGrasp6	Necrotic Grasp 6
+Vampirism	NecroticGrasp7	Necrotic Grasp 7
+Vampirism	NecroticGrasp8	Necrotic Grasp 8
+Vampirism	NecroticGrasp9	Necrotic Grasp 9
+Vampirism	OverwhelmingBite1	Overwhelming Bite
+Vampirism	OverwhelmingBite10	Overwhelming Bite 10
+Vampirism	OverwhelmingBite11	Overwhelming Bite 11
+Vampirism	OverwhelmingBite12	Overwhelming Bite 12
+Vampirism	OverwhelmingBite13	Overwhelming Bite 13
+Vampirism	OverwhelmingBite2	Overwhelming Bite 2
+Vampirism	OverwhelmingBite3	Overwhelming Bite 3
+Vampirism	OverwhelmingBite4	Overwhelming Bite 4
+Vampirism	OverwhelmingBite5	Overwhelming Bite 5
+Vampirism	OverwhelmingBite6	Overwhelming Bite 6
+Vampirism	OverwhelmingBite7	Overwhelming Bite 7
+Vampirism	OverwhelmingBite8	Overwhelming Bite 8
+Vampirism	OverwhelmingBite9	Overwhelming Bite 9
+Vampirism	RippleOfAmnesia1	Ripple of Amnesia
+Vampirism	RippleOfAmnesia2	Ripple of Amnesia 2
+Vampirism	RippleOfAmnesia3	Ripple of Amnesia 3
+Vampirism	RippleOfAmnesia4	Ripple of Amnesia 4
+Vampirism	RippleOfAmnesia5	Ripple of Amnesia 5
+Vampirism	RippleOfAmnesia6	Ripple of Amnesia 6
+Vampirism	RippleOfAmnesia7	Ripple of Amnesia 7
+Vampirism	Willbreaker1	Willbreaker 1
+Vampirism	Willbreaker10	Willbreaker 10
+Vampirism	Willbreaker11	Willbreaker 11
+Vampirism	Willbreaker12	Willbreaker 12
+Vampirism	Willbreaker2	Willbreaker 2
+Vampirism	Willbreaker3	Willbreaker 3
+Vampirism	Willbreaker4	Willbreaker 4
+Vampirism	Willbreaker5	Willbreaker 5
+Vampirism	Willbreaker6	Willbreaker 6
+Vampirism	Willbreaker7	Willbreaker 7
+Vampirism	Willbreaker8	Willbreaker 8
+Vampirism	Willbreaker9	Willbreaker 9
+Vampirism	WitheringShroud1	Withering Shroud 1
+Vampirism	WitheringShroud10	Withering Shroud 10
+Vampirism	WitheringShroud11	Withering Shroud 11
+Vampirism	WitheringShroud12	Withering Shroud 12
+Vampirism	WitheringShroud13	Withering Shroud 13
+Vampirism	WitheringShroud2	Withering Shroud 2
+Vampirism	WitheringShroud3	Withering Shroud 3
+Vampirism	WitheringShroud4	Withering Shroud 4
+Vampirism	WitheringShroud5	Withering Shroud 5
+Vampirism	WitheringShroud6	Withering Shroud 6
+Vampirism	WitheringShroud7	Withering Shroud 7
+Vampirism	WitheringShroud8	Withering Shroud 8
+Vampirism	WitheringShroud9	Withering Shroud 9
+Warden	AggressionDeterrent1	Aggression Deterrent
+Warden	AggressionDeterrent2	Aggression Deterrent 2
+Warden	AggressionDeterrent3	Aggression Deterrent 3
+Warden	AggressionDeterrent4	Aggression Deterrent 4
+Warden	AggressionDeterrent5	Aggression Deterrent 5
+Warden	AggressionDeterrent6	Aggression Deterrent 6
+Warden	AggressionDeterrent7	Aggression Deterrent 7
+Warden	AggressionDeterrent8	Aggression Deterrent 8
+Warden	AggressionDeterrent9	Aggression Deterrent 9
+Warden	Apprehend1	Apprehend
+Warden	Apprehend10	Apprehend 10
+Warden	Apprehend2	Apprehend 2
+Warden	Apprehend3	Apprehend 3
+Warden	Apprehend4	Apprehend 4
+Warden	Apprehend5	Apprehend 5
+Warden	Apprehend6	Apprehend 6
+Warden	Apprehend7	Apprehend 7
+Warden	Apprehend8	Apprehend 8
+Warden	Apprehend9	Apprehend 9
+Warden	CallForBackup1	Call For Backup
+Warden	CallForBackup2	Call For Backup 2
+Warden	CallForBackup3	Call For Backup 3
+Warden	CallForBackup4	Call For Backup 4
+Warden	CallForBackup5	Call For Backup 5
+Warden	CallForBackup6	Call For Backup 6
+Warden	CallForBackup7	Call For Backup 7
+Warden	CallForBackup8	Call For Backup 8
+Warden	CallForBackup9	Call For Backup 9
+Warden	ConditioningShock1	Conditioning Shock
+Warden	ConditioningShock10	Conditioning Shock 10
+Warden	ConditioningShock2	Conditioning Shock 2
+Warden	ConditioningShock3	Conditioning Shock 3
+Warden	ConditioningShock4	Conditioning Shock 4
+Warden	ConditioningShock5	Conditioning Shock 5
+Warden	ConditioningShock6	Conditioning Shock 6
+Warden	ConditioningShock7	Conditioning Shock 7
+Warden	ConditioningShock8	Conditioning Shock 8
+Warden	ConditioningShock9	Conditioning Shock 9
+Warden	ControlledBurn1	Controlled Burn
+Warden	ControlledBurn10	Controlled Burn 10
+Warden	ControlledBurn2	Controlled Burn 2
+Warden	ControlledBurn3	Controlled Burn 3
+Warden	ControlledBurn4	Controlled Burn 4
+Warden	ControlledBurn5	Controlled Burn 5
+Warden	ControlledBurn6	Controlled Burn 6
+Warden	ControlledBurn7	Controlled Burn 7
+Warden	ControlledBurn8	Controlled Burn 8
+Warden	ControlledBurn9	Controlled Burn 9
+Warden	CoordinatedAssault1	Coordinated Assault
+Warden	CoordinatedAssault2	Coordinated Assault 2
+Warden	CoordinatedAssault3	Coordinated Assault 3
+Warden	CoordinatedAssault4	Coordinated Assault 4
+Warden	CoordinatedAssault5	Coordinated Assault 5
+Warden	CoordinatedAssault6	Coordinated Assault 6
+Warden	CoordinatedAssault7	Coordinated Assault 7
+Warden	LethalForce1	Lethal Force
+Warden	LethalForce10	Lethal Force 10
+Warden	LethalForce2	Lethal Force 2
+Warden	LethalForce3	Lethal Force 3
+Warden	LethalForce4	Lethal Force 4
+Warden	LethalForce5	Lethal Force 5
+Warden	LethalForce6	Lethal Force 6
+Warden	LethalForce7	Lethal Force 7
+Warden	LethalForce8	Lethal Force 8
+Warden	LethalForce9	Lethal Force 9
+Warden	PrivacyField1	Privacy Field
+Warden	PrivacyField10	Privacy Field 10
+Warden	PrivacyField2	Privacy Field 2
+Warden	PrivacyField3	Privacy Field 3
+Warden	PrivacyField4	Privacy Field 4
+Warden	PrivacyField5	Privacy Field 5
+Warden	PrivacyField6	Privacy Field 6
+Warden	PrivacyField7	Privacy Field 7
+Warden	PrivacyField8	Privacy Field 8
+Warden	PrivacyField9	Privacy Field 9
+Warden	PursuitMode1	Pursuit Mode
+Warden	PursuitMode2	Pursuit Mode 2
+Warden	PursuitMode3	Pursuit Mode 3
+Warden	PursuitMode4	Pursuit Mode 4
+Warden	PursuitMode5	Pursuit Mode 5
+Warden	StunTrap1	Stun Trap
+Warden	StunTrap2	Stun Trap 2
+Warden	StunTrap3	Stun Trap 3
+Warden	StunTrap4	Stun Trap 4
+Warden	StunTrap5	Stun Trap 5
+Warden	StunTrap6	Stun Trap 6
+Warden	StunTrap7	Stun Trap 7
+Warden	StunTrap8	Stun Trap 8
+Warden	StunTrap9	Stun Trap 9
+Warden	SubmersibleMode1	Submersible Mode
+Warden	SubmersibleMode2	Submersible Mode 2
+Warden	SubmersibleMode3	Submersible Mode 3
+Warden	SubmersibleMode4	Submersible Mode 4
+Warden	WarningJolt1	Warning Jolt
+Warden	WarningJolt10	Warning Jolt 10
+Warden	WarningJolt2	Warning Jolt 2
+Warden	WarningJolt3	Warning Jolt 3
+Warden	WarningJolt4	Warning Jolt 4
+Warden	WarningJolt5	Warning Jolt 5
+Warden	WarningJolt6	Warning Jolt 6
+Warden	WarningJolt7	Warning Jolt 7
+Warden	WarningJolt8	Warning Jolt 8
+Warden	WarningJolt9	Warning Jolt 9
+Weather Witching	CalmSeas1	Calm Seas 1
+Weather Witching	CalmSeas2	Calm Seas 2
+Weather Witching	CalmSeas3	Calm Seas 3
+Weather Witching	CalmSeas4	Calm Seas 4
+Weather Witching	CalmSkies1	Calm Skies 1
+Weather Witching	CalmSkies10	Calm Skies 10
+Weather Witching	CalmSkies2	Calm Skies 2
+Weather Witching	CalmSkies3	Calm Skies 3
+Weather Witching	CalmSkies4	Calm Skies 4
+Weather Witching	CalmSkies5	Calm Skies 5
+Weather Witching	CalmSkies6	Calm Skies 6
+Weather Witching	CalmSkies7	Calm Skies 7
+Weather Witching	CalmSkies8	Calm Skies 8
+Weather Witching	CalmSkies9	Calm Skies 9
+Weather Witching	CloudTrick1	Cloud Trick
+Weather Witching	CloudTrick2	Cloud Trick 2
+Weather Witching	CloudTrick3	Cloud Trick 3
+Weather Witching	CloudTrick4	Cloud Trick 4
+Weather Witching	CloudTrick5	Cloud Trick 5
+Weather Witching	CloudTrickInternal	(Internal)
+Weather Witching	Dampen1	Dampen
+Weather Witching	Dampen10	Dampen 10
+Weather Witching	Dampen11	Dampen 11
+Weather Witching	Dampen12	Dampen 12
+Weather Witching	Dampen13	Dampen 13
+Weather Witching	Dampen2	Dampen 2
+Weather Witching	Dampen3	Dampen 3
+Weather Witching	Dampen4	Dampen 4
+Weather Witching	Dampen5	Dampen 5
+Weather Witching	Dampen6	Dampen 6
+Weather Witching	Dampen7	Dampen 7
+Weather Witching	Dampen8	Dampen 8
+Weather Witching	Dampen9	Dampen 9
+Weather Witching	Deluge1	Deluge
+Weather Witching	Deluge10	Deluge 10
+Weather Witching	Deluge11	Deluge 11
+Weather Witching	Deluge12	Deluge 12
+Weather Witching	Deluge2	Deluge 2
+Weather Witching	Deluge3	Deluge 3
+Weather Witching	Deluge4	Deluge 4
+Weather Witching	Deluge5	Deluge 5
+Weather Witching	Deluge6	Deluge 6
+Weather Witching	Deluge7	Deluge 7
+Weather Witching	Deluge8	Deluge 8
+Weather Witching	Deluge9	Deluge 9
+Weather Witching	Hailstorm1	Hailstorm
+Weather Witching	Hailstorm10	Hailstorm 10
+Weather Witching	Hailstorm2	Hailstorm 2
+Weather Witching	Hailstorm3	Hailstorm 3
+Weather Witching	Hailstorm4	Hailstorm 4
+Weather Witching	Hailstorm5	Hailstorm 5
+Weather Witching	Hailstorm6	Hailstorm 6
+Weather Witching	Hailstorm7	Hailstorm 7
+Weather Witching	Hailstorm8	Hailstorm 8
+Weather Witching	Hailstorm9	Hailstorm 9
+Weather Witching	LightningBolt1	Lightning Bolt
+Weather Witching	LightningBolt10	Lightning Bolt 10
+Weather Witching	LightningBolt11	Lightning Bolt 11
+Weather Witching	LightningBolt12	Lightning Bolt 12
+Weather Witching	LightningBolt13	Lightning Bolt 13
+Weather Witching	LightningBolt2	Lightning Bolt 2
+Weather Witching	LightningBolt3	Lightning Bolt 3
+Weather Witching	LightningBolt4	Lightning Bolt 4
+Weather Witching	LightningBolt5	Lightning Bolt 5
+Weather Witching	LightningBolt6	Lightning Bolt 6
+Weather Witching	LightningBolt7	Lightning Bolt 7
+Weather Witching	LightningBolt8	Lightning Bolt 8
+Weather Witching	LightningBolt9	Lightning Bolt 9
+Weather Witching	ShockingGrasp1	Shocking Grasp
+Weather Witching	ShockingGrasp10	Shocking Grasp 10
+Weather Witching	ShockingGrasp2	Shocking Grasp 2
+Weather Witching	ShockingGrasp3	Shocking Grasp 3
+Weather Witching	ShockingGrasp4	Shocking Grasp 4
+Weather Witching	ShockingGrasp5	Shocking Grasp 5
+Weather Witching	ShockingGrasp6	Shocking Grasp 6
+Weather Witching	ShockingGrasp7	Shocking Grasp 7
+Weather Witching	ShockingGrasp8	Shocking Grasp 8
+Weather Witching	ShockingGrasp9	Shocking Grasp 9
+Weather Witching	StormShield1	Storm Shield
+Weather Witching	StormShield2	Storm Shield 2
+Weather Witching	StormShield3	Storm Shield 3
+Weather Witching	StormShield4	Storm Shield 4
+Weather Witching	StormShield5	Storm Shield 5
+Weather Witching	StormShield6	Storm Shield 6
+Weather Witching	SummonDoomstorm1	Summon Doomstorm
+Weather Witching	SummonDoomstorm2	Summon Doomstorm 2
+Weather Witching	SummonDoomstorm3	Summon Doomstorm 3
+Weather Witching	SummonDoomstorm4	Summon Doomstorm 4
+Weather Witching	SummonDoomstorm5	Summon Doomstorm 5
+Weather Witching	SummonDoomstorm6	Summon Doomstorm 6
+Weather Witching	SummonDoomstorm7	Summon Doomstorm 7
+Weather Witching	SummonDoomstorm8	Summon Doomstorm 8
+Weather Witching	SummonSandstorm1	Summon Sandstorm
+Weather Witching	SummonSandstorm2	Summon Sandstorm 2
+Weather Witching	SummonSandstorm3	Summon Sandstorm 3
+Weather Witching	SummonSandstorm4	Summon Sandstorm 4
+Weather Witching	SummonSandstorm5	Summon Sandstorm 5
+Weather Witching	SummonSandstorm6	Summon Sandstorm 6
+Weather Witching	SummonSandstorm7	Summon Sandstorm 7
+Weather Witching	SummonSandstorm8	Summon Sandstorm 8
+Weather Witching	SummonTornado1	Summon Tornado
+Weather Witching	SummonTornado2	Summon Tornado 2
+Weather Witching	SummonTornado3	Summon Tornado 3
+Weather Witching	SummonTornado4	Summon Tornado 4
+Weather Witching	SummonTornado5	Summon Tornado 5
+Weather Witching	SummonTornado6	Summon Tornado 6
+Weather Witching	SummonTornado7	Summon Tornado 7
+Weather Witching	SummonTornado8	Summon Tornado 8
+Weather Witching	TempestFlight1	Tempest Flight
+Weather Witching	TempestFlight2	Tempest Flight 2
+Weather Witching	TempestFlight3	Tempest Flight 3
+Weather Witching	TempestFlight4	Tempest Flight 4
+Weather Witching	TempestFlight5	Tempest Flight 5
+Weather Witching	Tsunami1	Tsunami 1
+Weather Witching	Tsunami2	Tsunami 2
+Weather Witching	Tsunami3	Tsunami 3
+Weather Witching	Tsunami4	Tsunami 4
+Weather Witching	Tsunami5	Tsunami 5
+Weather Witching	Tsunami6	Tsunami 6
+Weather Witching	Tsunami7	Tsunami 7
+Weather Witching	Tsunami8	Tsunami 8
+Weather Witching	WindWard1	Wind Ward
+Weather Witching	WindWard10	Wind Ward 10
+Weather Witching	WindWard11	Wind Ward 11
+Weather Witching	WindWard12	Wind Ward 12
+Weather Witching	WindWard2	Wind Ward 2
+Weather Witching	WindWard3	Wind Ward 3
+Weather Witching	WindWard4	Wind Ward 4
+Weather Witching	WindWard5	Wind Ward 5
+Weather Witching	WindWard6	Wind Ward 6
+Weather Witching	WindWard7	Wind Ward 7
+Weather Witching	WindWard8	Wind Ward 8
+Weather Witching	WindWard9	Wind Ward 9
+Lycanthropy	BloodOfThePack1	Blood of the Pack
+Lycanthropy	BloodOfThePack10	Blood of the Pack 10
+Lycanthropy	BloodOfThePack2	Blood of the Pack 2
+Lycanthropy	BloodOfThePack3	Blood of the Pack 3
+Lycanthropy	BloodOfThePack4	Blood of the Pack 4
+Lycanthropy	BloodOfThePack5	Blood of the Pack 5
+Lycanthropy	BloodOfThePack6	Blood of the Pack 6
+Lycanthropy	BloodOfThePack7	Blood of the Pack 7
+Lycanthropy	BloodOfThePack8	Blood of the Pack 8
+Lycanthropy	BloodOfThePack9	Blood of the Pack 9
+Lycanthropy	PackAttack1	Pack Attack
+Lycanthropy	PackAttack2	Pack Attack 2
+Lycanthropy	PackAttack3	Pack Attack 3
+Lycanthropy	PackAttack4	Pack Attack 4
+Lycanthropy	PackAttack5	Pack Attack 5
+Lycanthropy	PackAttack6	Pack Attack 6
+Lycanthropy	PackAttack7	Pack Attack 7
+Lycanthropy	PackAttack8	Pack Attack 8
+Lycanthropy	PackAttack9	Pack Attack 9
+Lycanthropy	SeeRed1	See Red
+Lycanthropy	SeeRed10	See Red 10
+Lycanthropy	SeeRed11	See Red 11
+Lycanthropy	SeeRed12	See Red 12
+Lycanthropy	SeeRed2	See Red 2
+Lycanthropy	SeeRed3	See Red 3
+Lycanthropy	SeeRed4	See Red 4
+Lycanthropy	SeeRed5	See Red 5
+Lycanthropy	SeeRed6	See Red 6
+Lycanthropy	SeeRed7	See Red 7
+Lycanthropy	SeeRed8	See Red 8
+Lycanthropy	SeeRed9	See Red 9
+Lycanthropy	ShadowFeint1	Shadow Feint
+Lycanthropy	ShadowFeint2	Shadow Feint 2
+Lycanthropy	ShadowFeint3	Shadow Feint 3
+Lycanthropy	ShadowFeint4	Shadow Feint 4
+Lycanthropy	ShadowFeint5	Shadow Feint 5
+Lycanthropy	ShadowFeint6	Shadow Feint 6
+Lycanthropy	ShadowFeint7	Shadow Feint 7
+Lycanthropy	ShadowFeint8	Shadow Feint 8
+Lycanthropy	ShadowFeintInternal	(Internal)
+Lycanthropy	UnquenchableFury	Unquenchable Fury
+Lycanthropy	WerewolfBite	Bite
+Lycanthropy	WerewolfBite10	Bite 10
+Lycanthropy	WerewolfBite11	Bite 11
+Lycanthropy	WerewolfBite2	Bite 2
+Lycanthropy	WerewolfBite3	Bite 3
+Lycanthropy	WerewolfBite4	Bite 4
+Lycanthropy	WerewolfBite5	Bite 5
+Lycanthropy	WerewolfBite6	Bite 6
+Lycanthropy	WerewolfBite7	Bite 7
+Lycanthropy	WerewolfBite8	Bite 8
+Lycanthropy	WerewolfBite9	Bite 9
+Lycanthropy	WerewolfClaw	Claw
+Lycanthropy	WerewolfClaw10	Claw 10
+Lycanthropy	WerewolfClaw11	Claw 11
+Lycanthropy	WerewolfClaw2	Claw 2
+Lycanthropy	WerewolfClaw3	Claw 3
+Lycanthropy	WerewolfClaw4	Claw 4
+Lycanthropy	WerewolfClaw5	Claw 5
+Lycanthropy	WerewolfClaw6	Claw 6
+Lycanthropy	WerewolfClaw7	Claw 7
+Lycanthropy	WerewolfClaw8	Claw 8
+Lycanthropy	WerewolfClaw9	Claw 9
+Lycanthropy	WerewolfDoubleClaw1	Double Claw
+Lycanthropy	WerewolfDoubleClaw10	Double Claw 10
+Lycanthropy	WerewolfDoubleClaw11	Double Claw 11
+Lycanthropy	WerewolfDoubleClaw2	Double Claw 2
+Lycanthropy	WerewolfDoubleClaw3	Double Claw 3
+Lycanthropy	WerewolfDoubleClaw4	Double Claw 4
+Lycanthropy	WerewolfDoubleClaw5	Double Claw 5
+Lycanthropy	WerewolfDoubleClaw6	Double Claw 6
+Lycanthropy	WerewolfDoubleClaw7	Double Claw 7
+Lycanthropy	WerewolfDoubleClaw8	Double Claw 8
+Lycanthropy	WerewolfDoubleClaw9	Double Claw 9
+Lycanthropy	WerewolfHowlMode	Howl Mode
+Lycanthropy	WerewolfPounce1	Pouncing Rake
+Lycanthropy	WerewolfPounce10B	Pouncing Rend 10
+Lycanthropy	WerewolfPounce11B	Pouncing Rend 11
+Lycanthropy	WerewolfPounce1B	Pouncing Rend
+Lycanthropy	WerewolfPounce2	Pouncing Rake 2
+Lycanthropy	WerewolfPounce2B	Pouncing Rend 2
+Lycanthropy	WerewolfPounce3	Pouncing Rake 3
+Lycanthropy	WerewolfPounce3B	Pouncing Rend 3
+Lycanthropy	WerewolfPounce3BB	Pouncing Rend 3+
+Lycanthropy	WerewolfPounce4	Pouncing Rake 4
+Lycanthropy	WerewolfPounce4B	Pouncing Rend 4
+Lycanthropy	WerewolfPounce5	Pouncing Rake 5
+Lycanthropy	WerewolfPounce5B	Pouncing Rend 5
+Lycanthropy	WerewolfPounce6	Pouncing Rake 6
+Lycanthropy	WerewolfPounce6B	Pouncing Rend 6
+Lycanthropy	WerewolfPounce7	Pouncing Rake 7
+Lycanthropy	WerewolfPounce7B	Pouncing Rend 7
+Lycanthropy	WerewolfPounce8	Pouncing Rake 8
+Lycanthropy	WerewolfPounce8B	Pouncing Rend 8
+Lycanthropy	WerewolfPounce9B	Pouncing Rend 9
+Lycanthropy	WerewolfSanguineFangs1	Sanguine Fangs
+Lycanthropy	WerewolfSanguineFangs10	Sanguine Fangs 10
+Lycanthropy	WerewolfSanguineFangs11	Sanguine Fangs 11
+Lycanthropy	WerewolfSanguineFangs2	Sanguine Fangs 2
+Lycanthropy	WerewolfSanguineFangs3	Sanguine Fangs 3
+Lycanthropy	WerewolfSanguineFangs4	Sanguine Fangs 4
+Lycanthropy	WerewolfSanguineFangs5	Sanguine Fangs 5
+Lycanthropy	WerewolfSanguineFangs6	Sanguine Fangs 6
+Lycanthropy	WerewolfSanguineFangs7	Sanguine Fangs 7
+Lycanthropy	WerewolfSanguineFangs8	Sanguine Fangs 8
+Lycanthropy	WerewolfSanguineFangs9	Sanguine Fangs 9
+Lycanthropy	WerewolfSkulk1	Skulk
+Lycanthropy	WerewolfSkulk10	Skulk 10
+Lycanthropy	WerewolfSkulk2	Skulk 2
+Lycanthropy	WerewolfSkulk3	Skulk 3
+Lycanthropy	WerewolfSkulk4	Skulk 4
+Lycanthropy	WerewolfSkulk5	Skulk 5
+Lycanthropy	WerewolfSkulk6	Skulk 6
+Lycanthropy	WerewolfSkulk7	Skulk 7
+Lycanthropy	WerewolfSkulk8	Skulk 8
+Lycanthropy	WerewolfSkulk9	Skulk 9
+Lycanthropy	WerewolfSmellFear1	Smell Fear
+Lycanthropy	WerewolfSmellFear10	Smell Fear 10
+Lycanthropy	WerewolfSmellFear2	Smell Fear 2
+Lycanthropy	WerewolfSmellFear3	Smell Fear 3
+Lycanthropy	WerewolfSmellFear4	Smell Fear 4
+Lycanthropy	WerewolfSmellFear5	Smell Fear 5
+Lycanthropy	WerewolfSmellFear6	Smell Fear 6
+Lycanthropy	WerewolfSmellFear7	Smell Fear 7
+Lycanthropy	WerewolfSmellFear8	Smell Fear 8
+Lycanthropy	WerewolfSmellFear9	Smell Fear 9

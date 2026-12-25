@@ -1,12 +1,21 @@
-# Gorgon Prodigy 1.7
+# Gorgon Prodigy 1.8
 
-Run **GorgonProdigy-v1.7.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.8.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.7. Your saved XP, stars, rate window and overlay preferences carry over.
+Close the older tracker before launching v1.8. Your saved XP, stars, rate window and overlay preferences carry over.
+
+## Combat XP window
+
+The small **Combat XP** window opens automatically. Drag its title to move it. The tracker remembers its position separately from the main window. **×** hides just this window. To bring it back, choose **Settings → Show floating Combat XP window → Save settings**. **Ctrl + Alt + P** locks or unlocks both windows together. If you want only the timers on screen, minimize the main tracker.
+
+- Each skill gets **60 seconds** from its last recognized ability use. Another ability from that skill resets its countdown. The bar and seconds turn red for the last 10 seconds. The skill disappears at zero. No pin, XP threshold or sync is required.
+- **XP · 60s** shows the regular and Prodigy XP logged for that skill over the last minute, from any source. A dash means no XP has been recorded in that interval. Hover over a row for the last ability, time and exact amount. XP awards alone never start or extend a timer.
+- The timers estimate combat XP eligibility from your own English combat messages and recent ability records in the game's local `Player.log` next to `ChatLogs`. These records help catch support abilities and casts with no damage. A client-accepted attempt may still be canceled. Missing records, delayed hits and ambiguous ability names can affect timing. If `Player.log` is unavailable, recognized actions in the daily combat log still work.
+- Reopening the tracker restores unexpired timers from recent log entries. Logging out or switching characters clears them. Buff scanning and target reading can stay off.
 
 ## Skill levels
 
-**Priest 110 [47]** means skill level 110 including bonus levels and Prodigy level 47. Only the Prodigy level is in brackets. The label appears beside the skill in all tracker tabs, compact view and both sections of the floating target display.
+**Priest 110 [47]** means skill level 110 including bonus levels and Prodigy level 47. Only the Prodigy level is in brackets. The label appears beside the skill in all tracker tabs, compact view, the Combat XP window and both sections of the floating target display.
 
 The regular level comes from the latest matching character sheet or a newer regular XP record. The tracker reads Prodigy levels from detailed XP log records for that character and server. It uses the reported level even when the log starts partway through your progress. A reported zero displays as **[0]**. A dash means the corresponding level is unknown.
 
@@ -101,7 +110,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Double-click the title or use the chevron | Switch between compact and detailed bars |
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
 | Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
-| Gear | Configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
+| Gear | Show the Combat XP window or configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Escape or back arrow | Leave settings or skill details without applying edits |
 

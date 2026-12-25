@@ -12,6 +12,8 @@ try {
     $ui=@("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Runtime.WindowsRuntime.dll',"/r:$rt","/r:$meta\Windows.Foundation.winmd","/r:$meta\Windows.Graphics.winmd","/r:$meta\Windows.Media.winmd","/r:$meta\Windows.Globalization.winmd","/r:$meta\Windows.Storage.winmd",'/resource:Overlay.xaml,Overlay.xaml','Bars.cs','App.cs','TargetDisplay.cs','TargetVision.cs')
     $core+='Effects.cs'
     $core+='TargetSignals.cs'
+    $core+=@('/resource:CombatSkills.tsv,CombatSkills.tsv','CombatClock.cs')
+    $ui+='CombatDisplay.cs'
     $ui+=@('/resource:Effects.tsv,Effects.tsv','EffectReader.cs','BuffDisplay.cs')
     $extra=@()
     if($LocalLogs){$extra+=('--local')}

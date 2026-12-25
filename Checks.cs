@@ -9,6 +9,70 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
+        static void CombatTests(string root){
+            var opt=new Settings();
+            var ledger=new Ledger(opt);
+            var clock=ledger.Clock;
+            ledger.Parse(Header,1,"26-12-05 23:59:20");
+            long start=Skill.TimeCode("26-12-05 23:59:25");
+            ledger.Parse("[Combat] Friend: First Aid 7 on Tester!",2,"26-12-05 23:59:23");
+            ledger.Parse("[Status] You earned 246 Prodigy XP in Endurance.",3,"26-12-05 23:59:24");
+            ledger.Parse("[Combat] Tester: Front Kick 2 on Wolf #32! Dmg: 15 health",4,"26-12-05 23:59:24");
+            Verify(clock.Active(start).Count==0,"incoming heals, passive XP and ambiguous action labels cannot start a skill");
+            ledger.Parse("[Combat] Tester: First Aid 7 on Tester!",5,"26-12-05 23:59:25");
+            ledger.Parse("[Combat] Tester: Corrupt Hate 11 on Wolf #32! Dmg: 10 health",6,"26-12-05 23:59:28");
+            ledger.Parse("[Combat] Tester: Admonish 11 on Wolf #32! Dmg: 15 health",7,"26-12-05 23:59:35");
+            ledger.Parse("[JSON:ParagonXP] {\"Skill\":\"FirstAid\",\"XP\":125,\"NewLevel\":7}",8,"26-12-05 23:59:40");
+            ledger.Parse("[Status] You earned 125 Prodigy XP in First Aid.",9,"26-12-05 23:59:40");
+            ledger.Parse("[Status] You earned 8 XP in Priest.",10,"26-12-05 23:59:41");
+            var rows=clock.Active(start+10);
+            Verify(rows.Count==2 && rows[0].Remaining(start+10)==50 && rows[1].Remaining(start+10)==60 &&
+                rows[1].Ability=="Admonish 11","a different ability of the same skill resets only its own one-minute timer");
+            rows=clock.Active(start+59);
+            Verify(rows.Count==2 && rows[0].XP==125 && rows[1].XP==8 && rows[0].Remaining(start+59)==1,
+                "last-minute XP counts both types once, independently of ability timestamps");
+            Verify(clock.Active(start+60).Single().Skill=="Priest" && clock.Active(start+70).Count==0,
+                "expiry at exactly 60 seconds across midnight, even after an XP award");
+            clock.Use(CombatAbility.FromId("FirstAid7"),start+71,true);
+            Verify(clock.Active(start+74).Single().XP==125 && clock.Active(start+75).Single().XP==0,
+                "older XP falls out of the rolling minute without expiring a new cast");
+            ledger.Parse("***** Logged Out",11,"26-12-06 00:00:44");
+            Verify(clock.Active(start+80).Count==0,"logout clears ability windows");
+            Verify(CombatAbility.FromId("CowKick2").Skill=="Cow" && CombatAbility.FromId("FrontKick2").Skill=="Unarmed",
+                "internal IDs distinguish skills sharing an action name");
+
+            string folder=Path.Combine(root,"ChatLogs");Directory.CreateDirectory(folder);
+            string daily=Path.Combine(folder,"Chat-26-12-05.log"),player=Path.Combine(root,"Player.log");
+            var utc=DateTime.UtcNow.AddSeconds(-5);
+            Func<int,string> stamp=sec=>utc.AddSeconds(sec).ToLocalTime().ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
+            Func<int,string,string,string> use=(sec,id,tail)=>"["+utc.AddSeconds(sec).ToString("HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture)+"] UseAbility(Ability("+id+",1234)): "+tail;
+            string ok="unusableCode = Usable, target = Selectable(Tester, ID33)\n",accept="looksOkayToUse = True\n";
+            File.WriteAllText(daily,stamp(-100)+"\t"+Header+"\r\n"+
+                stamp(-2)+"\t[Combat] Tester: Toughen Up 10 on Tester!\r\n"+
+                stamp(-1)+"\t[Status] You earned 17 Prodigy XP in Survival Instincts.\r\n"+
+                stamp(-1)+"\t[Combat] Other: First Aid 7 on Tester!\r\n");
+            File.WriteAllText(player,use(-69,"FrontKick2",ok)+use(-69,"FrontKick2",accept)+
+                use(-4,"CowKick2","unusableCode = TooFarAway, target = Selectable(Rat, ID42)\n")+use(-4,"CowKick2",accept)+
+                use(-3,"ToughenUp10",ok)+use(-3,"ToughenUp10",accept)+
+                use(-2,"FirstAid7","unusableCode = Cooldown, target = Selectable(Tester, ID33)\n")+use(-2,"FirstAid7","looksOkayToUse = False\n")+
+                use(-2,"CorruptHate11",ok)+use(-2,"CorruptHate11","looksOkayToUse = False\n")+
+                use(-1,"RippleOfAmnesia6",ok)+use(-1,"RippleOfAmnesia6",accept.TrimEnd()));
+            var reader=new Reader(new Settings{Folder=folder});reader.Load();
+            long now=Skill.TimeCode(stamp(0));clock=reader.Data.Clock;
+            var only=clock.Active(now).Single();
+            Verify(only.Skill=="Survival Instincts" && only.Used==now-3 && only.XP==17 && only.FromClient,
+                "startup restores a self cast at its use time and ignores stale, failed, partial and out-of-range attempts");
+            File.AppendAllText(player,"\n");reader.Poll(false);reader.Poll(false);
+            Verify(clock.Active(now).Count==2 && clock.Active(now).Last().Skill=="Vampirism" && clock.Active(now).First().XP==17,
+                "tailing a split client line adds a nondamaging cast exactly once");
+            File.AppendAllText(daily,stamp(0)+"\t[Combat] Tester: First Aid 7 on Tester!\r\n");reader.Poll(false);
+            Verify(clock.Active(now).Last().Skill=="First Aid" && clock.Active(now).Count==3,"live daily log accepts support actions without an enemy ID");
+            File.AppendAllText(daily,stamp(1)+"\t***** Logged In As Another. Server Local.\r\n");reader.Poll(false);
+            Verify(clock.Active(now+1).Count==0,"switching characters discards previous timers and ignores earlier client records");
+            opt.CombatLeft=-224.5;opt.CombatTop=400;opt.ShowCombatClock=false;
+            var xml=Path.Combine(root,"test.xml");opt.Save(xml);var read=Settings.Read(xml);
+            Verify(!read.ShowCombatClock && read.CombatLeft==-224.5 && read.CombatTop==400,"combat window preference and multi-monitor position survive a restart");
+        }
         static void LevelTests(string root){
             string folder=Path.Combine(root,"LevelLogs");Directory.CreateDirectory(folder);
             string file=Path.Combine(folder,"Chat-26-12-05.log");
@@ -351,6 +415,7 @@ namespace GorgonProdigy {
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
         public static void Main(string[] args) {
+            CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

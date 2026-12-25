@@ -25,6 +25,8 @@ namespace GorgonProdigy {
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
+        public bool ShowCombatClock=true;
+        public double CombatLeft=double.NaN,CombatTop=double.NaN;
         public bool AutoShow=true;
         public bool TargetEnabled;
         public bool KeepTargetVisible=true;
@@ -323,6 +325,14 @@ namespace GorgonProdigy {
         public int Version, Session, Awards;
         public long LoginSecond;
         public byte[] CombatPrefix,Recipient;
+        internal readonly CombatClock Clock=new CombatClock();
+        internal string ClockSince;
+        internal bool Recent(string stamp){return ClockSince==null || String.CompareOrdinal(stamp,ClockSince)>=0;}
+        internal void SelfCombat(string attack,string stamp){
+            if(Recent(stamp))Clock.Action(attack,stamp);
+            if(attack.IndexOf('#')>=0)Player.Hunt.Combat(attack,stamp);
+            else Player.Hunt.Break();
+        }
         public readonly Settings Options;
         static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
         static readonly Regex Award=new Regex(@"^\[Status\] You earned ([0-9,]+) Prodigy XP (?:and reached (?:Prodigy )?level (?<rank>[\d,]+) )?in (.+?)( and gained a Prodigy Token)?[.!]$",RegexOptions.Compiled);
@@ -345,7 +355,7 @@ namespace GorgonProdigy {
             if(body[0]=='*') {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
                     if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
-                    Online=false;Version++;return;
+                    Clock.Clear();Online=false;Version++;return;
                 }
                 const string area="Entering Area: ";
                 int idx=body.IndexOf(area,StringComparison.Ordinal);
@@ -360,6 +370,7 @@ namespace GorgonProdigy {
                 }
                 Player.Hunt.Reset("");
                 Player.Effects.Clear();
+                Clock.Clear();
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
@@ -372,12 +383,12 @@ namespace GorgonProdigy {
             if(body.StartsWith("[Combat] ",StringComparison.Ordinal)) {
                 if(body.EndsWith(" on "+Player.Name+"!",StringComparison.Ordinal))Player.Effects.Read(body,Player.Name,stamp);
                 string prefix="[Combat] "+Player.Name+": ";
-                if(body.StartsWith(prefix,StringComparison.Ordinal))Player.Hunt.Combat(body.Substring(prefix.Length),stamp);
+                if(body.StartsWith(prefix,StringComparison.Ordinal))SelfCombat(body.Substring(prefix.Length),stamp);
                 else Player.Hunt.Break();
                 return;
             }
             if(body.IndexOf(" Prodigy XP ",StringComparison.Ordinal)<0) {
-                Player.Hunt.OrdinaryAward(body,stamp);
+                Player.Hunt.OrdinaryAward(body,stamp,Recent(stamp)?Clock:null);
                 return;
             }
             var m=Award.Match(body);
@@ -395,6 +406,7 @@ namespace GorgonProdigy {
                 if(Player.Report!=null && Player.Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Player.Report.At);
             }
             skill.Add(id,stamp,xp,m.Groups[3].Success,Session);
+            if(Recent(stamp))Clock.Award(name,xp,Skill.TimeCode(stamp));
             Awards++;Version++;
         }
     }
@@ -406,6 +418,7 @@ namespace GorgonProdigy {
         public string Issue,FilePath;
         public bool NeedReload;
         public volatile int Progress;
+        readonly CombatUseReader uses=new CombatUseReader();
         long position, day;
         byte[] tail=new byte[0];
         readonly byte[] buffer=new byte[131072];
@@ -421,6 +434,7 @@ namespace GorgonProdigy {
         }
         public void Load() {
             try {
+                Data.ClockSince=DateTime.Now.AddMinutes(-2).ToString("yy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture);
                 var files=Paths();
                 if(files.Length==0){Issue="Waiting for a daily log";return;}
                 for(int i=0;i<files.Length;i++) {
@@ -428,8 +442,10 @@ namespace GorgonProdigy {
                     Progress=(i+1)*100/files.Length;
                 }
                 CheckSheet(true);
+                uses.Poll(Data,Folder,DateTime.UtcNow);
                 discover=DateTime.UtcNow.AddSeconds(1);
             } catch(Exception ex){Error(ex);NeedReload=true;}
+            finally {Data.ClockSince=null;}
         }
         void Error(Exception ex) {
             Issue=ex is DirectoryNotFoundException?"Choose the ChatLogs folder in settings":
@@ -460,6 +476,7 @@ namespace GorgonProdigy {
                     foreach(var p in files)if(StringComparer.OrdinalIgnoreCase.Compare(p,FilePath)>0)StartFile(p);
                 }
                 CheckSheet(force);
+                uses.Poll(Data,Folder,DateTime.UtcNow);
             } catch(Exception ex){Error(ex);NeedReload=true;}
         }
         void Line(byte[] src,int offset,int count,long end) {
@@ -488,9 +505,11 @@ namespace GorgonProdigy {
                 }
                 var prefix=Data.CombatPrefix;
                 int body=p+prefix.Length;
-                if(body>=last || Array.IndexOf(src,(byte)'#',body,last-body)<0) {hunt.Break();return;}
+                if(body>=last) {hunt.Break();return;}
                 for(int j=0;j<prefix.Length;j++)if(src[p+j]!=prefix[j]){hunt.Break();return;}
-                hunt.Combat(Encoding.UTF8.GetString(src,body,last-body),Encoding.ASCII.GetString(src,offset,17));
+                string stamp=Encoding.ASCII.GetString(src,offset,17);
+                if(!Data.Recent(stamp) && Array.IndexOf(src,(byte)'#',body,last-body)<0){hunt.Break();return;}
+                Data.SelfCombat(Encoding.UTF8.GetString(src,body,last-body),stamp);
                 return;
             }
             if(src[p]!='*') {

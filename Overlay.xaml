@@ -285,6 +285,7 @@
               </DockPanel>
             </StackPanel>
             <StackPanel Name="Options">
+              <CheckBox Name="ShowCombat" Content="Show floating Combat XP window" Foreground="#F1F3F9" FontWeight="SemiBold" Margin="0,1,0,7" ToolTip="Each skill counts down for 60 seconds from its last ability use. Drag the title to move the window."/>
               <Button Name="SettingsBuffs" Content="Buffs &amp; effects    →" HorizontalAlignment="Left" Foreground="{StaticResource Accent}" Padding="0,3" Margin="0,0,0,7"/>
               <DockPanel Margin="0,0,0,4">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">

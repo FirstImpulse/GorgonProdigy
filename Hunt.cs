@@ -97,12 +97,13 @@ namespace GorgonProdigy {
             Area=area??"";LastHit=null;LastKill=null;Break();
         }
         public void Break() {pending.Clear();pendingStamp=null;ambiguous=false;}
-        public void OrdinaryAward(string body,string stamp) {
+        internal void OrdinaryAward(string body,string stamp,CombatClock clock) {
             var m=Ordinary.Match(body);
             long xp;
-            if(m.Success && Eligible.Contains(m.Groups[2].Value) && long.TryParse(m.Groups[1].Value.Replace(",",""),out xp) && xp>0)
+            if(m.Success && Eligible.Contains(m.Groups[2].Value) && long.TryParse(m.Groups[1].Value.Replace(",",""),out xp) && xp>0){
                 Collect(m.Groups[2].Value,xp,false,stamp);
-            else Break();
+                if(clock!=null)clock.Award(m.Groups[2].Value,xp,Skill.TimeCode(stamp));
+            }else Break();
         }
         public void Collect(string skill,long xp,bool prodigy,string stamp) {
             if(stamp!=pendingStamp){Break();pendingStamp=stamp;}

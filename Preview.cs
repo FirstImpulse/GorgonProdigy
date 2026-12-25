@@ -70,6 +70,18 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            EnsureCombat();
+            var clock=new CombatClock();
+            long t=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
+            clock.Use(CombatAbility.FromId("CorruptHate11"),t-56,true);
+            clock.Use(CombatAbility.FromId("RippleOfAmnesia6"),t-52,true);
+            clock.Use(CombatAbility.FromId("ToughenUp10"),t-31,true);
+            clock.Use(CombatAbility.FromId("FirstAid7"),t-19,true);
+            clock.Use(CombatAbility.FromId("CorruptHate11"),t-4,true);
+            foreach(var s in new[]{"Priest","First Aid","Vampirism","Survival Instincts"})
+                clock.Award(s,s=="Priest"?4623741:s=="First Aid"?1274853:2257209,t-3);
+            DrawCombat(clock.Active(t),t,"");SaveUI(combatFrame,dir,"CombatXP");
+            DrawCombat(clock.Active(t+61),t+61,"Use a combat ability to start a timer");SaveUI(combatFrame,dir,"CombatIdle");
             if(mode==1){Compact();Shot(dir,"CompactPinned");Compact();}
             OpenTargets();Shot(dir,"TargetSetup");Back();
             OpenBuffs();Shot(dir,"BuffSetup");Back();

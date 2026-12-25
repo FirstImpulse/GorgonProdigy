@@ -1,0 +1,303 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Serialization;
+
+namespace GorgonProdigy {
+    public class SkillSetting {
+        public string Player,Name;
+        public bool Pinned;
+        public long Target, Anchor, AnchorXP, AnchorGain;
+        public long SyncTicks;
+        public string Stamp;
+    }
+
+    public class Settings {
+        public int Recent=4, Alpha=97, Rows=6, Scale=100;
+        public double X=double.NaN,Y=double.NaN,Width=422;
+        public bool Compact, OnTop=true;
+        public string Folder=Reader.DefaultFolder;
+        public List<SkillSetting> Skills = new List<SkillSetting>();
+        public List<string> ShowPins = new List<string>();
+        public static string FileName {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GorgonProdigy","settings.xml"); }
+        }
+        public static int Clip(int n,int a,int b) {return Math.Max(a,Math.Min(b,n));}
+        public static Settings Read(string file) {
+            try {
+                using(var stream=File.OpenRead(file)) {
+                    var x=(Settings)new XmlSerializer(typeof(Settings)).Deserialize(stream);
+                    x.Alpha=Clip(x.Alpha,50,100);
+                    x.Width=Math.Max(326,Math.Min(860,x.Width));
+                    x.Recent=Clip(x.Recent,2,20);
+                    x.Rows=Clip(x.Rows,1,30);
+                    x.Scale=Clip(x.Scale,80,150);
+                    return x;
+                }
+            } catch {return new Settings();}
+        }
+        public bool Save(string file) {
+            try {
+                Directory.CreateDirectory(Path.GetDirectoryName(file));
+                string temp=file+".tmp";
+                using (var stream=File.Create(temp)) new XmlSerializer(typeof(Settings)).Serialize(stream,this);
+                if(File.Exists(file)) File.Replace(temp,file,null); else File.Move(temp,file);
+                return true;
+            } catch {return false;}
+        }
+    }
+
+    public struct Gain {
+        public long Id,XP,When;
+        public bool Token;
+        public Gain(long id, long xp, bool token,long when) {Id=id;XP=xp;Token=token;When=when;}
+    }
+
+    public sealed class Skill {
+        public readonly string Name,Player;
+        public SkillSetting Pref;
+        public long Target,Low,High,LastId,LastXP,Total,LoginXP;
+        public int Tokens,LoginTokens,Session=-1;
+        public string LastStamp="";
+        public bool Synced, Conflict,FromSheet;
+        public SheetSkill SheetData;
+        public DateTime SheetAt;
+        bool startPossible;
+        readonly List<Gain> history=new List<Gain>();
+        public Skill(string name, string player,Settings settings) {
+            Name=name;Player=player;
+            Pref=settings.Skills.FirstOrDefault(s=>s.Player==player && s.Name==name) ?? new SkillSetting {Name=name,Player=player};
+            Initialize();
+            if(Pref.SyncTicks>0 && Pref.Anchor==0 && Pref.AnchorXP>=0 && Pref.AnchorXP<Target) {
+                Low=High=Pref.AnchorXP;Synced=true;
+            }
+        }
+        public long DefaultTarget {get{return Name=="Endurance"?250000L:250000000L;}}
+        void Initialize() {
+            Target=Pref.Target>0?Pref.Target:DefaultTarget;
+            Low=0;High=Target-1;Synced=false;FromSheet=false;Conflict=false;startPossible=true;
+        }
+        public void SaveSetting(Settings settings) {
+            if(!settings.Skills.Contains(Pref))settings.Skills.Add(Pref);
+        }
+        // A token means the pre-award balance plus this grant crossed the threshold.
+        // Intersect the possible balances with this fact, retaining any excess XP.
+        void Step(Gain g) {
+            Low+=g.XP; High+=g.XP;
+            if(g.Token) {
+                if(Low<Target) startPossible=false;
+                Low=Math.Max(0,Low-Target);High=Math.Min(Target-1,High-Target);
+            } else High=Math.Min(High,Target-1);
+            if(Low>High) {
+                // A log gap or an incorrect manual reading. Re-anchor at the newest evidence.
+                if(Synced) Conflict=true;
+                Synced=false;FromSheet=false;startPossible=false;
+                Low=g.Token?0:(g.XP%Target);
+                High=g.Token?Math.Min(Target-1,g.XP-1):Target-1;
+            }
+        }
+        public void Add(long id,string stamp,long amount,bool token,int session) {
+            if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;}
+            LastStamp=stamp; LastId=id;LastXP=amount;
+            Total+=amount;LoginXP+=amount;
+            if(token){Tokens++;LoginTokens++;}
+            long when=TimeCode(stamp);
+            Gain g=new Gain(id,amount,token,when);
+            history.Add(g);
+            if(FromSheet && when<=TimeCode(SheetAt.ToString("yy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture)))return;
+            Step(g);
+            if(Pref.Anchor==id && Pref.Stamp==stamp && Pref.AnchorGain==amount && Pref.AnchorXP>=0 && Pref.AnchorXP<Target) {
+                Low=High=Pref.AnchorXP; Synced=true; Conflict=false;
+            }
+        }
+        static long TimeCode(string stamp) {
+            long value=0;
+            foreach(char c in stamp) if(c>='0' && c<='9')value=value*10+c-'0';
+            return value;
+        }
+        public void ApplySheet(SheetSkill info, DateTime at) {
+            SheetData=info;SheetAt=at;
+            if(info.Current<0 || (Synced && !FromSheet && Pref.SyncTicks>=at.Ticks))return;
+            Target=info.Target;Low=High=info.Current;Synced=true;FromSheet=true;Conflict=false;
+            long cut=TimeCode(at.ToString("yy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture));
+            foreach(var g in history)if(g.When>cut)Step(g);
+        }
+        public void Calibrate(Settings settings,long now,long target) {
+            Pref.Target=target;
+            Pref.SyncTicks=DateTime.Now.Ticks;
+            Pref.Anchor=LastId;Pref.AnchorXP=now;Pref.Stamp=LastStamp;Pref.AnchorGain=LastXP;
+            SaveSetting(settings);
+            Target=target;Low=High=now;Synced=true;Conflict=false;FromSheet=false;
+        }
+        public void Clear(Settings settings) {
+            Pref.Target=Pref.Anchor=Pref.AnchorXP=Pref.AnchorGain=Pref.SyncTicks=0;Pref.Stamp=null;
+            Initialize();
+            foreach(var g in history)Step(g);
+            if(SheetData!=null)ApplySheet(SheetData,SheetAt);
+            SaveSetting(settings);
+        }
+        public bool Exact {get{return Synced || Low==High;}}
+        public bool Minimum {get{return !Exact && (Tokens==0 || (High-Low)>Target/10);}}
+        public long Current {get{return Exact || Minimum || startPossible ? Low : Low+(High-Low)/2;}}
+        public string Prefix {get{return Exact?"":Minimum?"≥":"≈";}}
+    }
+
+    public sealed class Character {
+        public string Name,Server,Key;
+        public Sheet Report;
+        public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
+        public Character(string player,string server) {Name=player;Server=server;Key=player+" @ "+server;}
+        public List<Skill> Select(int mode,int count) {
+            var rows=Skills.Values.AsEnumerable();
+            if(mode==0) rows=rows.OrderByDescending(x=>x.LastId).Take(count);
+            if(mode==1) rows=rows.Where(x=>x.Pref.Pinned);
+            return rows.OrderBy(x=>x.Name,StringComparer.OrdinalIgnoreCase).ToList();
+        }
+    }
+
+    public sealed class Ledger {
+        public Dictionary<string,Character> Players=new Dictionary<string,Character>(StringComparer.OrdinalIgnoreCase);
+        public Character Player;
+        public bool Online;
+        public int Version, Session, Awards;
+        public readonly Settings Options;
+        static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
+        static readonly Regex Award=new Regex(@"^\[Status\] You earned ([0-9,]+) Prodigy XP (?:and reached (?:Prodigy )?level [\d,]+ )?in (.+?)( and gained a Prodigy Token)?[.!]$",RegexOptions.Compiled);
+        public Ledger(Settings options) {Options=options;}
+        public void Parse(string body, long id,string stamp) {
+            if(body[0]=='*') {
+                if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {Online=false;Version++;return;}
+                var l=Login.Match(body);
+                if(!l.Success)return;
+                var ch=new Character(l.Groups[1].Value,l.Groups[2].Value);
+                if(!Players.TryGetValue(ch.Key,out Player)) {
+                    Players[ch.Key]=Player=ch;
+                    foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && s.Anchor==0 && s.SyncTicks>0))
+                        ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
+                }
+                Session++;Online=true;Version++;return;
+            }
+            if(!Online || Player==null)return;
+            var m=Award.Match(body);
+            long xp;
+            if(!m.Success || !long.TryParse(m.Groups[1].Value.Replace(",",""),out xp) || xp<=0 || xp>10000000000L)return;
+            string name=m.Groups[2].Value;
+            Skill skill;
+            if(!Player.Skills.TryGetValue(name,out skill)) {
+                Player.Skills[name]=skill=new Skill(name,Player.Key,Options);
+                SheetSkill meta;
+                if(Player.Report!=null && Player.Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Player.Report.At);
+            }
+            skill.Add(id,stamp,xp,m.Groups[3].Success,Session);
+            Awards++;Version++;
+        }
+    }
+
+    public sealed partial class Reader {
+        public static string DefaultFolder {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"AppData","LocalLow","Elder Game","Project Gorgon","ChatLogs");}}
+        public readonly string Folder;
+        public Ledger Data;
+        public string Issue,FilePath;
+        public bool NeedReload;
+        public volatile int Progress;
+        long position, day;
+        byte[] tail=new byte[0];
+        readonly byte[] buffer=new byte[131072];
+        readonly MemoryStream partial=new MemoryStream();
+        static readonly byte[] Start=Encoding.ASCII.GetBytes("[Status] You earned ");
+        DateTime discover;
+        public Reader(Settings prefs){Data=new Ledger(prefs);Folder=prefs.Folder;}
+        static FileStream Open(string path){return new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete,65536,FileOptions.SequentialScan);}
+        string[] Paths() {
+            return Directory.GetFiles(Folder,"Chat-??-??-??.log")
+              .Where(p=>Regex.IsMatch(Path.GetFileName(p),@"^Chat-\d\d-\d\d-\d\d\.log$",RegexOptions.IgnoreCase))
+              .OrderBy(p=>p,StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+        public void Load() {
+            try {
+                var files=Paths();
+                if(files.Length==0){Issue="Waiting for a daily log";return;}
+                for(int i=0;i<files.Length;i++) {
+                    StartFile(files[i]);
+                    Progress=(i+1)*100/files.Length;
+                }
+                CheckSheet(true);
+                discover=DateTime.UtcNow.AddSeconds(1);
+            } catch(Exception ex){Error(ex);NeedReload=true;}
+        }
+        void Error(Exception ex) {
+            Issue=ex is DirectoryNotFoundException?"Choose the ChatLogs folder in settings":
+                ex is UnauthorizedAccessException?"Log access denied. Check settings":"Cannot read log. Retrying…";
+        }
+        void StartFile(string path) {
+            FilePath=path;
+            day=long.Parse(Path.GetFileName(path).Substring(5,8).Replace("-",""),CultureInfo.InvariantCulture)*10000000000L;
+            tail=new byte[0];partial.SetLength(0);position=0;
+            using(var s=Open(path)) Read(s);
+        }
+        public void Poll(bool force) {
+            if(NeedReload)return;
+            try {
+                if(FilePath!=null) {
+                    using(var stream=Open(FilePath)) {
+                        if(stream.Length<position){NeedReload=true;return;}
+                        stream.Position=position-tail.Length;
+                        for(int i=0;i<tail.Length;i++) if(stream.ReadByte()!=tail[i]){NeedReload=true;return;}
+                        if(stream.Length>position)Read(stream);
+                    }
+                    Issue=null;
+                }
+                if(force||DateTime.UtcNow>=discover) {
+                    discover=DateTime.UtcNow.AddSeconds(2);
+                    var files=Paths();
+                    if(FilePath==null && files.Length>0){NeedReload=true;return;}
+                    foreach(var p in files)if(StringComparer.OrdinalIgnoreCase.Compare(p,FilePath)>0)StartFile(p);
+                }
+                CheckSheet(force);
+            } catch(Exception ex){Error(ex);NeedReload=true;}
+        }
+        void Line(byte[] src,int offset,int count,long end) {
+            if(count<30)return;
+            if(src[offset]==0xef && src[offset+1]==0xbb && src[offset+2]==0xbf){offset+=3;count-=3;}
+            if(src[offset+2]!='-' || src[offset+5]!='-' || src[offset+11]!=':' || src[offset+14]!=':' || (src[offset+17]!=9 && src[offset+17]!=32)) return;
+            int last=offset+count;
+            if(src[last-1]==13)last--;
+            int p=offset+18;
+            while(p<last && (src[p]==9||src[p]==32))p++;
+            if(p==last)return;
+            if(src[p]!='*') {
+                if(last-p<Start.Length+16)return;
+                for(int j=0;j<Start.Length;j++) if(src[p+j]!=Start[j])return;
+                if(Array.IndexOf(src,(byte)'P',p+Start.Length,last-p-Start.Length)<0)return;
+            }
+            Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
+        }
+        void Read(FileStream s) {
+            long limit=s.Length;
+            while(s.Position<limit) {
+                long at=s.Position;
+                int n=s.Read(buffer,0,(int)Math.Min(buffer.Length,limit-at));
+                if(n<=0)break;
+                int begin=0;
+                while(begin<n) {
+                    int nl=Array.IndexOf(buffer,(byte)10,begin,n-begin);
+                    if(nl<0){partial.Write(buffer,begin,n-begin);break;}
+                    if(partial.Length>0) {
+                        partial.Write(buffer,begin,nl-begin);
+                        Line(partial.GetBuffer(),0,(int)partial.Length,at+nl+1);partial.SetLength(0);
+                    } else Line(buffer,begin,nl-begin,at+nl+1);
+                    begin=nl+1;
+                }
+                if(partial.Length>1024*1024)partial.SetLength(0);
+            }
+            position=s.Position;
+            tail=new byte[(int)Math.Min(80,position)];
+            s.Position=position-tail.Length;
+            for(int i=0;i<tail.Length;i++)tail[i]=(byte)s.ReadByte();
+        }
+    }
+}

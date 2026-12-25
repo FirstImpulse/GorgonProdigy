@@ -1,0 +1,32 @@
+param([string]$OutDir='build',[switch]$Test,[switch]$LocalLogs,[switch]$Smoke)
+$ErrorActionPreference='Stop'
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+    $csc=Join-Path $fx 'csc.exe'
+    New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+    $dest=(Resolve-Path -LiteralPath $OutDir).Path
+    $core=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll','Model.cs','Sheet.cs')
+    $ui=@("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/resource:Overlay.xaml,Overlay.xaml','Bars.cs','App.cs')
+    $extra=@()
+    if($LocalLogs){$extra+=('--local')}
+    if($Test){
+        & $csc /target:exe "/out:$dest\Checks.exe" @core Checks.cs
+        if($LASTEXITCODE){throw 'Check compilation failed'}
+        & "$dest\Checks.exe" $dest @extra
+        if($LASTEXITCODE){throw 'Checks failed'}
+    }
+    & $csc /target:exe /main:GorgonProdigy.Preview "/out:$dest\Preview.exe" @core @ui Preview.cs
+    if($LASTEXITCODE){throw 'Preview compilation failed'}
+    & "$dest\Preview.exe" $dest @extra
+    if($LASTEXITCODE){throw 'Preview failed'}
+    if($Smoke) {
+        & $csc /target:exe /main:GorgonProdigy.Smoke "/out:$dest\Smoke.exe" @core @ui Smoke.cs
+        if($LASTEXITCODE){throw 'Smoke compilation failed'}
+        & "$dest\Smoke.exe" $dest
+        if($LASTEXITCODE){throw 'Smoke test failed'}
+    }
+    & $csc /target:winexe "/out:$dest\GorgonProdigy.exe" "/win32icon:$dest\Prodigy.ico" /win32manifest:app.manifest @core @ui
+    if($LASTEXITCODE){throw 'Application compilation failed'}
+    Write-Output "Built $dest\GorgonProdigy.exe"
+} finally {Pop-Location}

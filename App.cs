@@ -1,0 +1,338 @@
+using System;
+using System.Linq;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
+using System.Threading.Tasks;
+using Forms=System.Windows.Forms;
+
+[assembly:AssemblyTitle("Gorgon Prodigy")]
+[assembly:AssemblyProduct("Gorgon Prodigy")]
+[assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
+[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyFileVersion("1.0.0.0")]
+namespace GorgonProdigy {
+    public sealed partial class Overlay {
+        readonly Window win;
+        readonly Settings prefs;
+        Reader feed,building;
+        DispatcherTimer ticker=new DispatcherTimer();
+        bool loading,locked,hotkey,saveError,testing,closed;
+        int version=-1,page,loadId;
+        DateTime retry;
+        Skill editing;
+        long editId;
+        IntPtr handle;
+        const int keyId=8735;
+        [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd,int id,uint mods,uint key);
+        [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd,int id);
+        [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int GetStyle(IntPtr hwnd,int n);
+        [DllImport("user32.dll",EntryPoint="SetWindowLongW")] static extern int PutStyle(IntPtr hwnd,int n,int style);
+        T F<T>(string name) where T:class{return (T)win.FindName(name);}
+        FrameworkElement El(string name){return F<FrameworkElement>(name);}
+        TextBlock Tx(string name){return F<TextBlock>(name);}
+        TextBox Box(string name){return F<TextBox>(name);}
+        Button Btn(string name){return F<Button>(name);}
+        void On(string name,Action a){Btn(name).Click+=delegate{a();};}
+        void Vis(string name,bool yes){El(name).Visibility=yes?Visibility.Visible:Visibility.Collapsed;}
+        public Overlay(Settings settings,bool test) {
+            prefs=settings;testing=test;
+            using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Overlay.xaml"))win=(Window)XamlReader.Load(stream);
+            win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
+            On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
+            On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
+            On("Compact",Compact);On("Lock",ToggleLock);
+            On("Gear",()=>{if(page==2)Back();else OpenOptions();});
+            On("Back",Back);On("Cancel",Back);On("Save",SaveOptions);
+            On("FromSheet",OpenSheet);
+            On("Sync",Sync);On("Reset",()=>{
+                if(editing==null || !ValidEdit())return;
+                editing.Clear(prefs);
+                if(editing.LastId==0 && !editing.FromSheet) {
+                    active.Skills.Remove(editing.Name);prefs.Skills.Remove(editing.Pref);
+                }
+                Remember();Back();
+            });
+            On("Browse",Browse);On("Default",()=>Box("PathBox").Text=Reader.DefaultFolder);
+            foreach(string id in new[]{"Scale","Alpha","Limit","Rows"}) {
+                string copy=id;
+                F<Slider>(id).ValueChanged+=delegate{
+                    Tx(copy+"Val").Text=(int)F<Slider>(copy).Value+((copy=="Alpha"||copy=="Scale")?"%":"");
+                    if(copy=="Alpha" && page==2)win.Opacity=F<Slider>("Alpha").Value/100.0;
+                };
+            }
+            El("Drag").MouseLeftButtonDown+=(o,e)=>{
+                if(locked)return;
+                if(e.ClickCount>1)Compact();
+                else if(e.LeftButton==MouseButtonState.Pressed){win.DragMove();Remember();}
+            };
+            win.PreviewKeyDown+=(o,e)=>{
+                if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
+                else if(e.Key==Key.Enter && page==1){Sync();e.Handled=true;}
+            };
+            win.SourceInitialized+=delegate{
+                handle=new WindowInteropHelper(win).Handle;
+                HwndSource.FromHwnd(handle).AddHook(Hook);
+                hotkey=RegisterHotKey(handle,keyId,0x4003,0x50);
+                Refresh();
+            };
+            win.Closed+=delegate{closed=true;ticker.Stop();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
+            win.SizeChanged+=delegate{KeepOnScreen();};
+            AddHandles();
+            Layout();
+            var area=SystemParameters.WorkArea;
+            win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
+            win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
+            ticker.Interval=TimeSpan.FromMilliseconds(320);
+            ticker.Tick+=delegate{Tick();};
+        }
+        void Compact() {
+            if(page!=0||locked)return;
+            prefs.Compact=!prefs.Compact;Refresh();Remember();
+        }
+        void KeepOnScreen() {
+            if(!win.IsLoaded || win.WindowState!=WindowState.Normal || testing)return;
+            var src=PresentationSource.FromVisual(win);
+            if(src==null)return;
+            var scale=src.CompositionTarget.TransformToDevice;
+            var rect=new System.Drawing.Rectangle((int)(win.Left*scale.M11),(int)(win.Top*scale.M22),Math.Max(1,(int)(win.ActualWidth*scale.M11)),Math.Max(1,(int)(win.ActualHeight*scale.M22)));
+            var bounds=Forms.Screen.FromRectangle(rect).WorkingArea;
+            win.Left=Math.Max(bounds.Left/scale.M11,Math.Min(win.Left,bounds.Right/scale.M11-win.ActualWidth));
+            win.Top=Math.Max(bounds.Top/scale.M22,Math.Min(win.Top,bounds.Bottom/scale.M22-win.ActualHeight));
+        }
+        void AddHandles() {
+            var handles=F<Grid>("Handles");
+            foreach(int side in new[]{-1,1}) {
+                int direction=side;
+                var thumb=new Thumb{Width=6,HorizontalAlignment=side>0?HorizontalAlignment.Right:HorizontalAlignment.Left,Cursor=Cursors.SizeWE,Margin=new Thickness(0,7,0,7),Opacity=0};
+                double start=0,initial=0,x=0;
+                thumb.DragStarted+=delegate{start=Forms.Cursor.Position.X;initial=prefs.Width;x=win.Left;};
+                thumb.DragDelta+=delegate{
+                    double dp=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice.M11;
+                    double scale=prefs.Scale/100.0;
+                    double delta=(Forms.Cursor.Position.X-start)/dp/scale;
+                    prefs.Width=Math.Max(326,Math.Min(860,initial+delta*direction));
+                    if(direction<0)win.Left=x+(initial-prefs.Width)*scale;
+                    Layout();
+                };
+                thumb.DragCompleted+=delegate{Remember();};
+                handles.Children.Add(thumb);
+            }
+        }
+        void Layout() {
+            double scale=prefs.Scale/100.0;
+            var frame=El("Frame");frame.Width=prefs.Width;
+            frame.LayoutTransform=new ScaleTransform(scale,scale);
+            double available=SystemParameters.WorkArea.Height/scale;
+            El("Secondary").MaxHeight=Math.Max(160,available-65);
+            double row=prefs.Compact?45:79;
+            El("Scroll").MaxHeight=row*Math.Max(1,Math.Min(prefs.Rows,Math.Floor((available-130)/row)));
+            El("Drag").Height=prefs.Compact && page==0?38:46;
+            El("Tabs").Height=prefs.Compact?31:37;
+        }
+        void Remember() {
+            if(testing)return;
+            if(win.WindowState==WindowState.Normal && !Double.IsNaN(win.Left)) {prefs.X=win.Left;prefs.Y=win.Top;}
+            saveError=!prefs.Save(Settings.FileName);
+        }
+        IntPtr Hook(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled) {
+            if(msg==0x312 && wp.ToInt32()==keyId){ToggleLock();handled=true;}
+            return IntPtr.Zero;
+        }
+        void ToggleLock() {
+            if(!hotkey || page!=0)return;
+            locked=!locked;
+            int flags=GetStyle(handle,-20);
+            const int mask=0x08000020;
+            PutStyle(handle,-20,locked?flags|mask:flags&~mask);
+            El("Frame").IsHitTestVisible=!locked;
+            Refresh();
+        }
+        void Panel(int index){
+            page=index;
+            Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
+            Vis("Compact",index==0);Vis("Lock",index==0);
+            if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
+            win.Opacity=index==0?prefs.Alpha/100.0:1;
+            Layout();
+        }
+        void Back(){editing=null;Panel(0);Refresh();}
+        void OpenOptions() {
+            editing=null;
+            Tx("Subtitle").Text="Settings";
+            F<CheckBox>("Always").IsChecked=prefs.OnTop;
+            F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
+            F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
+            foreach(string k in new[]{"Scale","Alpha","Limit","Rows"})Tx(k+"Val").Text=(int)F<Slider>(k).Value+((k=="Alpha"||k=="Scale")?"%":"");
+            Box("PathBox").Text=prefs.Folder;
+            Vis("FolderError",false);
+            var sheet=active==null?null:active.Report;
+            string status=feed==null?"Reading log history…":feed.SheetIssue??"Waiting for a character report.";
+            if(sheet!=null) {
+                int usable=sheet.Skills.Values.Count(x=>x.Current>=0);
+                status=sheet.Player+"  ·  "+sheet.Area+"  ·  "+sheet.At.ToString("MMM d, HH:mm",US)+"\n"+
+                    (usable==0?"The sheet contains no Prodigy balances. Using log estimates and your synced values.":usable+" Prodigy balances from the character sheet.");
+            }
+            Tx("SheetStatus").Text=status;
+            Tx("Shortcut").Text=hotkey?"Ctrl + Alt + P toggles click-through. Drag either side to change the width.":"Ctrl + Alt + P is unavailable. Click-through is disabled.";
+            Panel(2);
+        }
+        void Browse(){
+            using(var d=new Forms.FolderBrowserDialog {Description="Choose the Project Gorgon ChatLogs folder",ShowNewFolderButton=false,SelectedPath=Box("PathBox").Text}) {
+                if(d.ShowDialog(new Owner(handle))==Forms.DialogResult.OK)Box("PathBox").Text=d.SelectedPath;
+            }
+        }
+        class Owner:Forms.IWin32Window {public IntPtr Handle{get;private set;}public Owner(IntPtr h){Handle=h;}}
+        void SaveOptions() {
+            string folder=Box("PathBox").Text.Trim().Trim('"');
+            bool change=!String.Equals(folder,prefs.Folder,StringComparison.OrdinalIgnoreCase);
+            if(change && !Directory.Exists(folder)){
+                Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);return;
+            }
+            prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
+            prefs.Folder=folder;prefs.Scale=(int)F<Slider>("Scale").Value;prefs.Alpha=(int)F<Slider>("Alpha").Value;
+            prefs.Recent=(int)F<Slider>("Limit").Value;prefs.Rows=(int)F<Slider>("Rows").Value;
+            win.Topmost=prefs.OnTop;
+            Remember();Back();if(change)Load();
+        }
+        void OpenSheet() {
+            if(!CanAdd()){Back();return;}
+            var report=active.Report;
+            Tx("Subtitle").Text="Add from character sheet";
+            Tx("ReportInfo").Text=active.Name+"   ·   "+report.Area+"   ·   "+report.At.ToString("MMM d, HH:mm",US)+
+                "\nThese capped skills have no logged Prodigy XP. Choose one with Prodigy unlocked, then enter its current XP to pin it.";
+            var list=F<StackPanel>("Candidates");
+            list.Children.Clear();
+            foreach(var entry in report.Skills.Values.Where(x=>x.Capped && !active.Skills.ContainsKey(x.Name)).OrderBy(x=>x.Name)) {
+                var info=entry;
+                var row=new Button {Content=info.Name+"    ·    Lv "+info.Level,Background=Ink("222C3C"),Margin=new Thickness(0,2,0,2),Padding=new Thickness(7)};
+                row.Click+=delegate{
+                    Skill skill;
+                    if(!active.Skills.TryGetValue(info.Name,out skill)){
+                        skill=new Skill(info.Name,active.Key,prefs);
+                        skill.ApplySheet(info,report.At);
+                    }
+                    OpenSkill(skill);
+                };
+                list.Children.Add(row);
+            }
+            Panel(3);
+        }
+        void OpenSkill(Skill s) {
+            editing=s;editId=s.LastId;
+            Tx("Subtitle").Text=s.Name;
+            long gained=s.Session==feed.Data.Session?s.LoginXP:0;int tokens=s.Session==feed.Data.Session?s.LoginTokens:0;
+            string source=s.FromSheet?"Character sheet":s.Synced?"Manually synced":s.Exact?"Log balance":s.Minimum?"Minimum logged XP":"Log estimate";
+            string level=s.SheetData==null?"":("   ·   Skill level "+s.SheetData.Level);
+            Tx("Stats").Text=source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens");
+            Box("Balance").Text=s.Exact?Num(s.Current):"";
+            Box("Threshold").Text=Num(s.Target);
+            Tx("Explain").Text=s.Exact?"Tracked from the last known value.":s.Minimum?"Earlier XP is unknown. The bar shows the minimum logged amount.":"Possible range from the logs   "+Num(s.Low)+" – "+Num(s.High);
+            bool adding=!active.Skills.ContainsKey(s.Name);
+            Btn("Sync").Content=adding?"Sync and pin":"Sync XP";
+            if(adding) {
+                Tx("Stats").Text=active.Name+"   ·   Skill level "+s.SheetData.Level+"\nNo Prodigy balance in this sheet.";
+                Tx("Explain").Text="Enter 0 only if you are starting a new bar.";
+            }
+            Tx("Validation").Text=s.Conflict?"A token award disagreed with the synced amount. Check the current in-game value.":"";
+            Vis("Validation",s.Conflict);Vis("Reset",s.Pref.SyncTicks!=0 || s.Pref.Target>0);
+            Panel(1);Box("Balance").Focus();Box("Balance").SelectAll();
+        }
+        bool ValidEdit(){
+            if(editing==null || active==null || editing.Player!=active.Key || feed.NeedReload || feed.Issue!=null)return false;
+            Skill current;
+            if(active.Skills.TryGetValue(editing.Name,out current) && current!=editing) {
+                OpenSkill(current);
+                Tx("Validation").Text="A new balance arrived. Check the current XP before syncing.";
+                Vis("Validation",true);
+                return false;
+            }
+            if(editId==editing.LastId)return true;
+            editId=editing.LastId;
+            Tx("Validation").Text="XP changed while editing. Check the new in-game value and try again.";
+            Vis("Validation",true);Box("Balance").SelectAll();return false;
+        }
+        bool Number(string name,out long value) {
+            string text=Box(name).Text.Trim().Replace(",","").Replace(" ","");
+            return long.TryParse(text,System.Globalization.NumberStyles.None,US,out value);
+        }
+        void Sync(){
+            Tick();
+            if(page!=1 || !ValidEdit())return;
+            long now,target;
+            if(!Number("Threshold",out target) || target<=0 || target>10000000000L) {
+                Tx("Validation").Text="Enter a positive XP target up to 10,000,000,000.";Vis("Validation",true);return;
+            }
+            if(!Number("Balance",out now) || now>=target) {
+                Tx("Validation").Text="Enter XP from 0 to "+Num(target-1)+".";Vis("Validation",true);return;
+            }
+            editing.Calibrate(prefs,now,target);
+            if(!active.Skills.ContainsKey(editing.Name)) {
+                editing.Pref.Pinned=true;
+                active.Skills.Add(editing.Name,editing);
+                Choose(1);
+            }
+            Remember();Back();
+        }
+        async void Load(){
+            int id=++loadId;
+            loading=true;feed=null;version=-1;
+            if(page==1 || page==3)Back();
+            building=new Reader(prefs);
+            var next=building;
+            Refresh();
+            await Task.Run(()=>next.Load());
+            if(closed || id!=loadId)return;
+            feed=next;loading=false;building=null;
+            version=feed.Data.Version;
+            retry=DateTime.UtcNow.AddSeconds(5);
+            Refresh();
+        }
+        void Tick(){
+            if(loading){
+                if(building!=null)Tx("Empty").Text="Reading Prodigy history…   "+building.Progress+"%";
+                return;
+            }
+            if(feed==null)return;
+            if(feed.NeedReload){
+                if(DateTime.UtcNow>=retry)Load();
+                return;
+            }
+            var issue=feed.Issue;
+            feed.Poll(false);
+            if(feed.NeedReload && feed.Issue==null){Load();return;}
+            if(issue!=feed.Issue || version!=feed.Data.Version) {
+                version=feed.Data.Version;
+                if((editing!=null || page==3) && (active!=feed.Data.Player || feed.Issue!=null))Back();
+                if(page==3)OpenSheet();
+                Refresh();
+            }
+        }
+        public Window Start(){
+            ticker.Start();
+            win.Loaded+=delegate{Load();KeepOnScreen();};
+            return win;
+        }
+    }
+    public static class Program {
+        [STAThread] public static void Main() {
+            bool first;
+            using(var mutex=new System.Threading.Mutex(true,@"Local\GorgonProdigy_1",out first)){
+                if(!first){MessageBox.Show("Gorgon Prodigy is already running. Use the taskbar to restore it or Ctrl + Alt + P to unlock it.","Gorgon Prodigy");return;}
+                try {
+                    var app=new Application();
+                    var ui=new Overlay(Settings.Read(Settings.FileName),false);
+                    app.Run(ui.Start());
+                } catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"Gorgon Prodigy",MessageBoxButton.OK,MessageBoxImage.Error);}
+            }
+        }
+    }
+}

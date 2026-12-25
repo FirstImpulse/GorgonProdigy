@@ -1,0 +1,45 @@
+# Gorgon Prodigy
+
+Run **GorgonProdigy.exe** on 64-bit Windows with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode if the game covers the overlay.
+
+## Set up your bars
+
+1. **Recent** shows the four skills that earned Prodigy XP most recently. Their names stay in alphabetical order so the bars hold still while you fight.
+2. Open **All** and click the star beside each skill you want. Switch to **Pinned** to keep just those bars visible. Pins and synced XP are saved separately for each character and server.
+3. If a skill has no recorded gains yet, open **All → + From sheet**. Choose a capped skill with Prodigy unlocked, enter its current XP and select **Sync and pin**. The sheet can list capped skills that do not support Prodigy. The button appears when a matching sheet has additional capped skills.
+4. Each row shows current progress toward the next token. Select a row to see XP and tokens earned during this login, the regular skill level if available, and the source of the balance. Hover for a quick breakdown.
+
+## Get an accurate starting balance
+
+The app rechecks the character report when it changes, including on zone changes. If a skill supplies a usable Prodigy balance, the app starts there and adds awards with later log timestamps. The game records whole seconds. A gain in the same second as the report is treated as included.
+
+The current character report can show **0 / -1** for ordinary skill XP at the cap. This gives no Prodigy balance. In that case the tracker reconstructs progress from the available award and token history.
+
+- **≈** means the value is an estimate. Click the row to see the possible range based on the available logs.
+- **≥** marks a minimum. Earlier gains are unknown. The amount left is an upper bound.
+- For an exact start, pause between fights until gains stop appearing, select a skill, enter the in-game **current Prodigy XP** toward the next token, and select **Sync XP**. Enter the current bar amount, excluding previous tokens. Repeat for each desired skill. The tracker adds subsequent awards automatically and carries extra XP into the next bar.
+- **Use automatic tracking** removes that skill’s manual starting point and custom target. A manually added skill with no other data will disappear until it earns XP.
+
+The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential) describes the usual 250,000,000 XP per token. Endurance defaults to 250,000 based on the token intervals observed in local logs. You can change the target when syncing a skill. The tracker counts earned tokens in the current login, regardless of spending.
+
+## Overlay controls
+
+| Control | What it does |
+| --- | --- |
+| Drag the title bar | Move the window |
+| Drag its left or right edge | Change the width |
+| Double-click the title or use the chevron | Switch between compact and detailed bars |
+| Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
+| Gear | Set opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
+| Scroll wheel | Browse skills beyond the visible rows |
+| Escape or back arrow | Leave settings or skill details without applying edits |
+
+If another app has the shortcut, click-through stays disabled. Minimize sends the window to the taskbar. Closing exits. The tracker starts unlocked.
+
+## Files and troubleshooting
+
+The app reads the game’s English daily Chat-YY-MM-DD.log files under `%USERPROFILE%\AppData\LocalLow\Elder Game\Project Gorgon\ChatLogs`. It reads the matching Character sheet in the adjacent Reports folder. Settings and manual balances are saved under `%LOCALAPPDATA%\GorgonProdigy\settings.xml`. The app works locally and never modifies game files or sends chat anywhere.
+
+If the tracker is empty, enable chat logging and XP status messages, check the log folder in Settings and log in again. For sheet updates, enable automatic character reports on area changes in the game's VIP settings. The app reads complete lines after the game writes them to disk. The green dot indicates that a login was found without a later logout. It can remain green after a game crash.
+
+Keep your daily logs for automatic catch-up after restarting. If you delete or replace logs, play on another computer, or miss awards while logging is disabled, check each bar in the game and sync again. If a token conflicts with a synced balance, the tracker returns to an estimate for that skill.

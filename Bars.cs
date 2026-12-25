@@ -1,0 +1,179 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace GorgonProdigy {
+    public sealed partial class Overlay {
+        static readonly CultureInfo US=CultureInfo.GetCultureInfo("en-US");
+        static string Num(long value){return value.ToString("N0",US);}
+        static string Short(long value){
+            if(value>=1000000)return (value/1000000.0).ToString("0.#",US)+"M";
+            if(value>=10000)return (value/1000.0).ToString("0.#",US)+"K";
+            return Num(value);
+        }
+        static SolidColorBrush Ink(string hex) {
+            var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+hex));b.Freeze();return b;
+        }
+        static readonly Brush gold=Ink("F2CB85"),dim=Ink("A5B2C6"),faint=Ink("8392A9"),green=Ink("62D9AD");
+        static string Symbol(string name,out string color) {
+            switch(name) {
+              case "Endurance": color="FC9386";return "M12,21 C10,19 2,14 2,8.2 C2,2.6 9,1.2 12,6 C15,1.2 22,2.6 22,8.2 C22,14 14,19 12,21 Z M3,11 L8,11 10,8 13,15 15,11 21,11";
+              case "First Aid":color="62DEC1";return "M9,2.8 H15 V9 H21.2 V15 H15 V21.2 H9 V15 H2.8 V9 H9 Z";
+              case "Priest":color="F6C575";return "M12,1 V4 M12,20 V23 M1,12 H4 M20,12 H23 M4,4 L6,6 M18,18 L20,20 M4,20 L6,18 M18,6 L20,4 M12,5 L14,10 19,12 14,14 12,19 10,14 5,12 10,10 Z";
+              case "Survival Instincts":color="B49BFF";return "M1.5,12 Q12,-2 22.5,12 Q12,26 1.5,12 Z M15.5,12 A3.5,3.5 0 1 1 8.5,12 A3.5,3.5 0 1 1 15.5,12 M12,1 V3 M12,21 V23";
+              case "Animal Handling":color="E7B27C";return "M6,16 Q12,6 18,16 Q21,22 13,20 L11,20 Q3,22 6,16Z M4,8 A1.6,2.3 0 1 0 4.1,8 M9,3 A1.6,2.4 0 1 0 9.1,3 M15,3 A1.6,2.4 0 1 0 15.1,3 M20,8 A1.6,2.3 0 1 0 20.1,8";
+              case "Bard":color="DB9AF0";return "M8,17 V6 L20,3 V15 M8,10 L20,7 M8,17 A3,2.6 0 1 0 8,17.1 M20,15 A3,2.6 0 1 0 20,15.1";
+              case "Weather Witching":color="89C9FE";return "M13,1 L4,14 H11 L10,23 L20,9 H13 Z";
+              case "Battle Chemistry":color="98D98C";return "M8,3 H16 M10,3 V10 L4,19 Q3,21 6,21 H18 Q21,21 20,19 L14,10 V3 M7,15 H17 M10,18 L11,18";
+              case "Mentalism":case "Psychology":color="AD9CF3";return "M7,21 V17 Q-1,9 7,4 Q15,-1 19,9 L22,14 H19 V18 H14 V21 M13,12 C7,15 5,8 10,7 C14,6 15,10 11,10";
+              case "Armor Patching":color="85C2F2";return "M8,3 Q12,9 16,3 L21,6 18,12 V20 Q12,23 6,20 V12 L3,6 Z M8,13 H16 M12,9 V17";
+              case "Shield":color="8CB7FD";return "M12,2 Q17,5 21,5 Q21,17 12,22 Q3,17 3,5 Q7,5 12,2 Z M12,6 V18";
+              case "Staff":color="F5B285";return "M4,21 L15,10 M13,8 L17,12 M14,3 L21,3 21,10 17,11 13,7 Z M17,7 L18,6";
+              case "Lycanthropy":color="8BB4F8";return "M18,3 A9.5,9.5 0 1 0 21,17 A10,10 0 0 1 18,3 Z M16,7 L20,11 M20,7 L16,11";
+              case "Necromancy":color="B6A0E8";return "M8,21 V17 C0,15 1,3 12,3 C23,3 24,15 16,17 V21 Z M7,10 L10,12 7,13 Z M17,10 L14,12 17,13 Z M12,19 V21";
+              case "Sigil Scripting":color="77CDE0";return "M12,2 L21,18 H3 Z M12,22 L3,6 H21 Z";
+              case "Pig":color="F5A0B4";return "M5,9 L4,3 10,6 Q12,5 14,6 L20,3 19,9 C29,25 -5,25 5,9 Z M7,11 H8 M16,11 H17 M9,14 H15 Q19,17 15,18 H9 Q5,17 9,14Z";
+              case "Vampirism":color="F5869D";return "M12,2 C12,5 5,10 5,15 A7,7 0 1 0 19,15 C19,10 12,5 12,2 Z M9,15 Q9,18 12,18";
+              case "Warden":color="89D8A0";return "M4,19 C1,7 10,5 21,3 C21,14 16,22 4,19 Z M3,21 L16,8 M11,13 H16 M9,15 V10";
+              default:color=new[]{"81C4FF","72D8BA","EFA685","C0A2FE"}[name.Length%4];return "M12,2 L21,12 12,22 3,12 Z M12,7 L16,12 12,17 8,12 Z";
+            }
+        }
+        class Bar {
+            public Border Row;
+            public Skill Skill;
+            Button pin;
+            Border fill;
+            Grid track;
+            TextBlock name,percent,left;
+            Run count,goal;
+            Overlay host;
+            T Part<T>(string name) where T:class{return (T)Row.FindName(name);}
+            public Bar(Overlay app,Skill skill) {
+                Skill=skill;host=app;
+                Row=(Border)((DataTemplate)host.win.FindResource("SkillRow")).LoadContent();
+                pin=Part<Button>("Pin");name=Part<TextBlock>("SkillName");
+                percent=Part<TextBlock>("Percent");left=Part<TextBlock>("Left");track=Part<Grid>("Track");fill=Part<Border>("Fill");
+                count=Part<Run>("Count");goal=Part<Run>("Goal");
+                string rgb;
+                Path mark=Part<Path>("Mark");
+                mark.Data=Geometry.Parse(Symbol(skill.Name,out rgb));
+                var ink=Ink(rgb);var c=ink.Color;
+                var shade=Color.FromRgb((byte)(c.R*.73),(byte)(c.G*.73),(byte)(c.B*.82));
+                fill.Background=new LinearGradientBrush(shade,c,0);
+                var badge=Part<Border>("Badge");
+                badge.Background=Ink("13"+rgb);badge.BorderBrush=Ink("32"+rgb);
+                mark.Stroke=ink;percent.Foreground=ink;
+                name.Text=skill.Name;
+                pin.Click+=delegate{
+                    Skill.Pref.Pinned=!Skill.Pref.Pinned;
+                    Skill.SaveSetting(host.prefs);
+                    host.Remember();host.Refresh();
+                };
+                Row.MouseLeftButtonUp+=(o,e)=>{
+                    if(!pin.IsMouseOver && !host.locked)host.OpenSkill(Skill);
+                };
+                track.SizeChanged+=delegate{SizeBar();};
+                Update();
+            }
+            void SizeBar(){
+                double w=track.ActualWidth;
+                fill.Width=Math.Min(w,Skill.Current==0?0:Math.Max(1,w*Skill.Current/Skill.Target));
+                left.Visibility=w<266?Visibility.Collapsed:Visibility.Visible;
+                name.MaxWidth=Math.Max(72,w-98);
+            }
+            public void Update(){
+                var s=Skill;bool compact=host.prefs.Compact;
+                Row.Height=compact?45:79;
+                Part<DockPanel>("Numbers").Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+                var badge=Part<Border>("Badge");
+                badge.Width=badge.Height=compact?27:35;
+                badge.Margin=new Thickness(0,0,compact?9:12,0);
+                Part<Viewbox>("Symbol").Height=Part<Viewbox>("Symbol").Width=compact?17:22;
+                Part<Grid>("Inside").Margin=new Thickness(compact?12:15,0,compact?12:15,0);
+                track.Height=compact?5:7;track.Margin=new Thickness(0,compact?3:6,0,0);
+                name.FontSize=compact?13:14.5;percent.FontSize=compact?13:15;
+                pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:faint;
+                pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
+                percent.Text=s.Prefix+Math.Min(99.9,Math.Round(100.0*s.Current/s.Target,1)).ToString("0.0",US)+"%";
+                count.Text=Num(s.Current);goal.Text=" / "+Num(s.Target)+" XP";
+                left.Text=(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
+                string tooltip=s.Name+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
+                if(!s.Exact)tooltip+="Log range    "+Num(s.Low)+" – "+Num(s.High)+"\n";
+                tooltip+="This login    +"+Num(s.Session==host.feed.Data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==host.feed.Data.Session?s.LoginTokens:0)+" tokens";
+                Row.ToolTip=tooltip+"\nSelect to view details or sync XP.";
+                SizeBar();
+            }
+        }
+        readonly List<Bar> bars=new List<Bar>();
+        Character active;
+        bool CanAdd() {
+            return active!=null && active.Report!=null && active.Report.Skills.Values.Any(s=>s.Capped && !active.Skills.ContainsKey(s.Name));
+        }
+        int mode;
+        void Choose(int index){
+            mode=index;
+            if(active!=null){
+                if(index==1 && !prefs.ShowPins.Contains(active.Key))prefs.ShowPins.Add(active.Key);
+                if(index==0)prefs.ShowPins.Remove(active.Key);
+            }
+            F<ScrollViewer>("Scroll").ScrollToTop();Remember();Refresh();
+        }
+        void Refresh() {
+            var data=feed==null?null:feed.Data;
+            var ch=data==null?null:data.Player;
+            if(active!=ch) {
+                active=ch;
+                mode=ch!=null && prefs.ShowPins.Contains(ch.Key)?1:0;
+                F<ScrollViewer>("Scroll").ScrollToTop();
+            }
+            int n=ch==null?0:ch.Skills.Count;
+            string issue=feed==null?null:feed.Issue;
+            Tx("Player").Text=ch!=null?ch.Name:loading?"Reading logs":"Waiting";
+            El("Identity").ToolTip=ch==null?"Waiting for login":ch.Key+"  ·  "+(data.Online?"Login detected":"Logged out")+
+                (ch.Report==null?"":"\n"+ch.Report.Area+"  ·  Sheet "+ch.Report.At.ToString("MMM d, HH:mm",US));
+            F<Ellipse>("Light").Fill=issue!=null?gold:ch!=null && data.Online?green:faint;
+            Btn("All").Content="All"+(n>0?"  "+n:"");
+            var names=new[]{"Recent","Pinned","All"};
+            for(int i=0;i<3;i++){
+                Btn(names[i]).Foreground=mode==i?gold:dim;
+                F<Border>("T"+i).BorderBrush=mode==i?gold:Brushes.Transparent;
+            }
+            var list=ch==null?new List<Skill>():ch.Select(mode,prefs.Recent);
+            bool empty=list.Count==0;
+            Vis("Empty",empty);Vis("Scroll",!empty);
+            Tx("Empty").Text=loading?"Reading Prodigy history…":issue??(ch==null?"Waiting for a Project Gorgon login.\nEnable chat logging in the game.":n==0?"No Prodigy gains found for "+ch.Name+".\nNew skills appear when they earn Prodigy XP.":"Star skills in Recent or All to keep them here.");
+            if(!list.SequenceEqual(bars.Select(x=>x.Skill))) {
+                var container=F<StackPanel>("List");container.Children.Clear();bars.Clear();
+                foreach(var s in list){var bar=new Bar(this,s);bars.Add(bar);container.Children.Add(bar.Row);}
+            } else foreach(var row in bars)row.Update();
+            Btn("Compact").Content=prefs.Compact?"\uE70D":"\uE70E";
+            Btn("Compact").ToolTip=prefs.Compact?"Show full XP values":"Compact bars";
+            Btn("Lock").Content=locked?"\uE72E":"\uE785";
+            Btn("Lock").Foreground=locked?gold:dim;
+            Btn("Lock").ToolTip=hotkey?"Click through to game  ·  Ctrl + Alt + P":"Ctrl + Alt + P is in use. Click-through unavailable.";
+            bool approx=list.Any(x=>!x.Exact && !x.Minimum),min=list.Any(x=>x.Minimum);
+            string msg=(approx?"≈ Estimated   ":"")+(min?"≥ Minimum   ":"")+((approx||min)?"·   Click a skill to sync XP":"Click a skill for details   ·   Star to pin");
+            if(list.Any(x=>x.Conflict))msg="XP mismatch   ·   Click a skill to resync";
+            if(empty)msg="Tracking Prodigy XP from local game files";
+            bool fromSheet=mode==2 && CanAdd() && !locked;
+            Vis("FromSheet",fromSheet);
+            if(fromSheet)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();
+            if(fromSheet && msg.Length==0)msg="Choose a skill to sync XP";
+            if(locked)msg="Click-through on   ·   Ctrl + Alt + P to unlock";
+            if(issue!=null)msg=issue;
+            if(saveError)msg="Settings could not be saved";
+            Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
+            Tx("Hint").Foreground=saveError||issue!=null||locked?gold:dim;
+            Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||fromSheet);
+            Layout();
+        }
+    }
+}
+

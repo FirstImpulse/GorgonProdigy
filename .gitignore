@@ -1,0 +1,33 @@
+# Compiled files and generated previews
+/build/
+/bin/
+/obj/
+/artifacts/
+/TestResults/
+*.exe
+*.pdb
+*.dll
+*.zip
+*.bundle
+*.ico
+*.png
+!docs/screenshots/*.png
+
+# Local game history, character reports and tracker preferences
+ChatLogs/
+Reports/
+*.log
+*.log.*
+Character_*.json
+settings.xml*
+*.tmp
+.env
+.env.*
+
+# Editor and OS state
+.vs/
+.idea/
+*.suo
+*.user
+Thumbs.db
+.DS_Store

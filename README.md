@@ -1,6 +1,6 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.12 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.12/GorgonProdigy-v1.12.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.12)
+[**Download Gorgon Prodigy v1.14 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.14/GorgonProdigy-v1.14.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.14)
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several skills at once, see how close each one is to a Prodigy token, and check when to use another combat ability.
 
@@ -13,7 +13,7 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several s
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.12.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.14.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. If a skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
@@ -21,11 +21,11 @@ You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a
 
 In **v1.10.1 or later**, open **Settings → Updates → Check now** and choose **Download & restart**. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. Starting with the update to v1.12.1, the file takes the new version number, for example **GorgonProdigy-v1.12.1.exe**. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.14. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.12 once to enable one-click updates.
+If you have v1.9 or earlier, download and run v1.14 once to enable one-click updates.
 
 ## While playing
 
@@ -37,7 +37,7 @@ If you have v1.9 or earlier, download and run v1.12 once to enable one-click upd
 
 The title follows your active character. Under [**Settings → Display**](docs/screenshots/Display.png), adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
 
-## Tracking without VIP in the v1.14 source build
+## Tracking without VIP
 
 Turn on **Chat Log** under **GUI** in Project Gorgon and log in again. Keep English XP status messages enabled. Check **Settings → Logs** in the tracker after earning Prodigy XP. The message count should increase.
 
@@ -51,7 +51,7 @@ Choose **Gorgon** for bronze borders and gold progress bars or [**Classic**](doc
 
 Open [**Settings → Display → Hotkeys**](docs/screenshots/Hotkeys.png) to change shortcuts for the tracker, session panel, combat timer, target window and click-through. See the [full shortcut list](Quick-start.md#theme-and-hotkeys).
 
-## Session tools in v1.12
+## Session tools
 
 Choose **New session** to start fresh without logging out. Use the pencil to name a run. The main window asks before closing.
 

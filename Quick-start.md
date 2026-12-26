@@ -81,7 +81,7 @@ Under **Settings → Session**, choose which options to enable. They start off.
 Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
 
 1. Choose **Download & restart** to install the update. The tracker verifies the downloaded file against GitHub’s checksum and checks the app name and version.
-2. The tracker saves your preferences and reopens in the same folder. Once the old process closes, the EXE takes the new version number, such as **GorgonProdigy-v1.12.1.exe**. This also replaces custom filenames. Check **Settings → Updates** for the installed version and filename. Hover over the filename for the full path.
+2. The tracker saves your preferences and reopens in the same folder. Upgrading from v1.12 keeps the old filename. Updates installed by v1.12.1 or later rename the EXE to match the new version, such as **GorgonProdigy-v1.14.exe**. This also replaces custom filenames. Check **Settings → Updates** for the installed version and filename. Hover over the filename for the full path.
 3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
 
 If another file already uses that name, it stays untouched and the tracker adds a number, for example **GorgonProdigy-v1.12.1 (2).exe**. If Windows blocks the rename, the updated tracker still opens with its previous filename and shows a notice in **Settings → Updates**. Shortcuts pointing to an old filename may need to be updated or pinned again. Simply launching a file manually leaves its name alone.

@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.10
+# Gorgon Prodigy 1.10.1
 
-Run **GorgonProdigy-v1.10.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.10.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.10. Your saved XP, stars, rate window and overlay preferences carry over. Choose a folder where you can save files. You can rename the EXE to **GorgonProdigy.exe** before creating a shortcut.
+Close the older tracker before launching v1.10.1. Your saved XP, stars, rate window and overlay preferences carry over. Choose a folder where you can save files. You can rename the EXE to **GorgonProdigy.exe** before creating a shortcut.
 
 ## Getting updates
 
@@ -14,13 +14,25 @@ Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/Firs
 
 If the new copy fails to initialize, the tracker tries to restore the previous EXE and stays open. Use **Retry update** after fixing a connection or file access problem. If automatic installation is unavailable, use **View release** or **Release notes** to download the new file manually, close the old tracker and run the new EXE.
 
-**Settings → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
+**Settings → Updates → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
 
 The check requests public release information from GitHub and identifies the app by name and version. Game logs, screenshots, character details and settings stay on your PC. The tracker only installs an update when you choose to do so.
 
+## Settings
+
+The title shows the character detected in the game logs, followed by **- Prodigy XP**. Narrow windows show the name above **Prodigy XP**. Hover over the title to see the full name.
+
+Use the gear to open **Display**, **Tracking**, **Logs** or **Updates**. You can change tabs before choosing **Save settings** or **Cancel**. The separate Target XP and Buffs & effects setup screens apply changes immediately.
+
+### Window opacity
+
+Open **Settings → Display → Window opacity** to adjust **Main tracker**, **Target XP** and **Combat timer** independently. Both floating windows start at 100% and can go as low as 10%. The main tracker keeps its 50% minimum.
+
+The sliders preview changes as you move them. When Target XP is enabled and the game window is available, adjusting **Target XP** shows a five-second preview. Choose **Save settings** to keep your changes or **Cancel** to restore your saved values.
+
 ## Combat XP window
 
-The small **Combat XP** window opens automatically. Drag its title to move it. The tracker remembers its position separately from the main window. **×** hides just this window. To bring it back, choose **Settings → Show floating Combat XP window → Save settings**. **Ctrl + Alt + P** locks or unlocks both windows together. If you want only the timers on screen, minimize the main tracker.
+The small **Combat XP** window opens automatically. Drag its title to move it. The tracker remembers its position separately from the main window. **×** hides just this window. To bring it back, choose **Settings → Display → Show floating Combat XP timer → Save settings**. **Ctrl + Alt + P** locks or unlocks both windows together. If you want only the timers on screen, minimize the main tracker.
 
 - Each skill gets **60 seconds** from its last recognized ability use. Another ability from that skill resets its countdown. The bar and seconds turn red for the last 10 seconds. The skill disappears at zero. No pin, XP threshold or sync is required.
 - **XP · 60s** shows the regular and Prodigy XP logged for that skill over the last minute, from any source. A dash means no XP has been recorded in that interval. Hover over a row for the last ability, time and exact amount. XP awards alone never start or extend a timer.
@@ -37,7 +49,7 @@ For **[—]**, select the skill, enter your in-game Prodigy level and choose **S
 
 ## Track buffs from combat messages
 
-Open **Settings → Buffs & effects** and enable **Show combat log timers**. Leave the icon area empty, or uncheck **Use saved icon area**. The green **Combat log only** message means the tracker is not reading your buff icons. The target-name reader has independent settings.
+Open **Settings → Tracking → Buffs & effects** and enable **Show combat log timers**. Leave the icon area empty, or uncheck **Use saved icon area**. The green **Combat log only** message means the tracker is not reading your buff icons. The target-name reader has independent settings.
 
 A timer starts when a supported cast in the English combat log names your character as its recipient. The tracker applies the base duration for that ability and refreshes it on a recast. It can reconstruct recent casts when you open the app. It cannot verify that a buff is still active or list everything on your character.
 
@@ -77,7 +89,7 @@ The tracker checks the marked rectangle locally while the game is in front. It k
 
 ## Automatically show skills near a token
 
-**Auto-show starts at 90%.** Open **Settings → Auto-show skills at** to enter a value from 0.1 to 99.9 percent, then select **Save settings**. Uncheck the option to return to the previous views. The percentage applies to all skills and characters.
+**Auto-show starts at 90%.** Open **Settings → Tracking → Auto-show skills at** to enter a value from 0.1 to 99.9 percent, then select **Save settings**. Uncheck the option to return to the previous views. The percentage applies to all skills and characters.
 
 - **Pinned** gets a separate column for every skill that meets the threshold. It appears automatically to the right and scrolls independently. Qualifying skills leave the main Pinned list, including starred ones. When the bar drops below the cutoff, starred skills return to Pinned. Your stars stay intact.
 - **A red dot** beside a percentage means a new alert. Click the dot to acknowledge that skill. **Acknowledge all** in the column clears all current dots. The skill stays in the column with a gold diamond as long as it qualifies. Unlock click-through with **Ctrl + Alt + P** to use the buttons.
@@ -89,7 +101,7 @@ The tracker checks the marked rectangle locally while the game is in front. It k
 
 Each bar shows the skill’s Prodigy XP per hour and its estimated time to the next token. Both numbers stay visible in compact mode. In a narrow window, **ETA** means time until the next token. Hover over the row or click the skill for the full hourly rate.
 
-Open **Settings → XP per hour and token ETA** to choose **5 min**, **15 min** (default), **60 min**, or **Login**. Save settings to apply your selection to all skills. A shorter window responds faster to changes in your group or hunting spot. Login averages all time since the current login, including breaks.
+Open **Settings → Tracking → XP per hour and token ETA** to choose **5 min**, **15 min** (default), **60 min**, or **Login**. Save settings to apply your selection to all skills. A shorter window responds faster to changes in your group or hunting spot. Login averages all time since the current login, including breaks.
 
 The tracker counts the Prodigy XP awarded to that skill in the selected time window. If you logged in more recently, it uses elapsed time since login. It can reconstruct the rate from the game log even when the tracker was closed. A manual XP sync or a new character sheet affects the remaining balance without counting as earned XP.
 
@@ -134,7 +146,7 @@ If another app has the shortcut, click-through stays disabled. Minimize sends th
 
 The app reads the game’s English daily Chat-YY-MM-DD.log files under `%USERPROFILE%\AppData\LocalLow\Elder Game\Project Gorgon\ChatLogs`. It reads the matching Character sheet in the adjacent Reports folder. Settings and manual balances are saved under `%LOCALAPPDATA%\GorgonProdigy\settings.xml`. The app works locally and never modifies game files or sends chat anywhere.
 
-If the tracker is empty, enable chat logging and XP status messages, check the log folder in Settings and log in again. For sheet updates, enable automatic character reports on area changes in the game's VIP settings. The app reads complete lines after the game writes them to disk. The green dot indicates that a login was found without a later logout. It can remain green after a game crash.
+If the tracker is empty, enable chat logging and XP status messages, check the folder under **Settings → Logs** and log in again. For sheet updates, enable automatic character reports on area changes in the game's VIP settings. The app reads complete lines after the game writes them to disk. The green dot indicates that a login was found without a later logout. It can remain green after a game crash.
 
 Keep your daily logs for automatic catch-up after restarting. If you delete or replace logs, play on another computer, or miss awards while logging is disabled, check each bar in the game and sync again. If a token conflicts with a synced balance, the tracker returns to an estimate for that skill.
 

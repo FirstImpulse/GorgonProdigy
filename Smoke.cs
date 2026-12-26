@@ -11,12 +11,19 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
         void Press(string name){Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();}
+        void SelectSettings(string tab){
+            SettingsTab(tab);win.UpdateLayout();
+            Pass(F<TabItem>(tab+"Tab").IsSelected && El("Save").IsVisible && El("Cancel").IsVisible,
+                tab+" tab has shared Save and Cancel controls");
+        }
         void VerifyCombat(){
             var clock=feed.Data.Clock;
             long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
             clock.Use(CombatAbility.FromId("FirstAid7"),now-14,true);
             clock.Use(CombatAbility.FromId("CorruptHate11"),now-6,true);
-            EnsureCombat();combatWin.Opacity=0;combatWin.Left=-12000;combatWin.Top=-12000;
+            EnsureCombat();
+            Pass(combatWin.Opacity==prefs.CombatAlpha/100.0,"combat timer uses its own saved opacity on creation");
+            combatWin.Opacity=0;combatWin.Left=-12000;combatWin.Top=-12000;
             TickCombat();combatWin.UpdateLayout();
             var hwnd=new WindowInteropHelper(combatWin).Handle;
             Console.WriteLine("Combat {0} {1}x{2} focused {3} active label '{4}' rows {5} idle {6}",
@@ -48,9 +55,11 @@ namespace GorgonProdigy {
             Press("TargetButton");win.Opacity=0;
             Pass(page==4 && !prefs.TargetEnabled && !prefs.HasNameArea && El("TargetOptions").IsVisible,"opt-in target setup from crosshair");
             Press("TargetDone");win.Opacity=0;
-            Press("Gear");Press("SettingsBuffs");win.Opacity=0;
+            Press("Gear");SelectSettings("Tracking");Press("SettingsBuffs");win.Opacity=0;
             Pass(page==5 && !prefs.BuffEnabled && El("BuffOptions").IsVisible,"buff controls start off and appear in Settings");
             Press("BuffDone");win.Opacity=0;
+            Pass(page==2 && El("SettingsBuffs").IsVisible,"return from buffs to the open Tracking tab");
+            Press("Cancel");win.Opacity=0;
             var blank=new EffectReader();
             var shared=new IconMatch{Id=3667,Score=.98,Names=new[]{"Moment of Resolve","Unfettered"},Box=new System.Drawing.Rectangle(4,4,40,40)};
             using(var empty=new System.Drawing.Bitmap(108,48)){
@@ -107,6 +116,7 @@ namespace GorgonProdigy {
             Recognized(book,new string[0]);Recognized(book,new string[0]);
             Pass(sight.At(elapsed.ElapsedMilliseconds)=="Grimalkin" && sight.At(elapsed.ElapsedMilliseconds+3000)==null,"brief gaps hold the last good read then expire");
             EnsureCard();DrawCard(book.Estimate("City Slime"),"SELECTED TARGET",book.LastKill);
+            Pass(floatWin.Opacity==prefs.TargetAlpha/100.0,"target window uses its own saved opacity on creation");
             Pass(killLabels.Count==2,"live kills-left labels for current and awarded skills");
             floatWin.Left=-12000;floatWin.Top=-12000;floatWin.Opacity=0;
             floatWin.Show();floatWin.UpdateLayout();
@@ -124,6 +134,51 @@ namespace GorgonProdigy {
             Pass(!region.IntersectsWith(frame) && !GameHud.BuffArea(prefs,rect).IntersectsWith(frame) && rect.Contains(frame),"display avoids the marked buff area");
             prefs.BuffEnabled=false;
             floatWin.Hide();ResetSight();
+        }
+        void VerifyOpacity(){
+            Press("Gear");win.Opacity=0;
+            var target=F<Slider>("TargetAlpha");
+            var combat=F<Slider>("CombatAlpha");
+            var main=F<Slider>("Alpha");
+            Pass(target.Value==64 && combat.Value==78 && main.Value==97 &&
+                Tx("TargetAlphaVal").Text=="64%" && Tx("CombatAlphaVal").Text=="78%","settings show independent window percentages");
+            target.Value=25;
+            Pass(floatWin.Opacity==.25 && combatWin.Opacity==.78 && win.Opacity==0 &&
+                prefs.TargetAlpha==64 && !prefs.TargetEnabled && !floatWin.IsVisible,"target preview is independent and leaves a disabled display off");
+            combat.Value=52;
+            Pass(floatWin.Opacity==.25 && combatWin.Opacity==.52 && win.Opacity==0 && prefs.CombatAlpha==78,
+                "combat timer preview leaves the other windows alone");
+            Press("Cancel");win.Opacity=0;
+            Pass(floatWin.Opacity==.64 && combatWin.Opacity==.78,"Cancel restores both floating windows");
+            Press("Gear");win.Opacity=0;
+            target.Value=10;combat.Value=100;
+            Press("Save");win.Opacity=0;
+            Pass(prefs.TargetAlpha==10 && prefs.CombatAlpha==100 && prefs.Alpha==97 && floatWin.Opacity==.1 && combatWin.Opacity==1,
+                "Save applies both endpoints without changing the main tracker");
+            TickCombat();floatWin.Show();
+            Pass(combatWin.IsVisible && floatWin.IsVisible && combatWin.Opacity==1 && floatWin.Opacity==.1,
+                "reopened windows keep independent opacity values");
+            floatWin.Hide();combatWin.Hide();
+            Press("Gear");win.Opacity=0;
+            Pass(target.Value==10 && combat.Value==100 && Tx("TargetAlphaVal").Text=="10%" &&
+                Tx("CombatAlphaVal").Text=="100%","saved values appear when settings reopen");
+            target.Value=80;combat.Value=35;
+            SelectSettings("Tracking");
+            Pass(floatWin.Opacity==.8 && combatWin.Opacity==.35 && !target.IsVisible && El("Rows").IsVisible,
+                "tab switches retain pending opacity edits");
+            Press("SettingsTarget");win.Opacity=0;
+            Pass(floatWin.Opacity==.1 && combatWin.Opacity==1 && page==4,"target setup temporarily uses saved opacity");
+            Press("TargetDone");win.Opacity=0;
+            Pass(page==2 && El("SettingsTarget").IsVisible && floatWin.Opacity==.8 && combatWin.Opacity==.35,
+                "return from target setup preserves pending edits");
+            SelectSettings("Logs");
+            Pass(El("PathBox").IsVisible && !El("AutoShow").IsVisible,"Logs isolates the folder and sheet");
+            Box("PathBox").Text=Path.Combine(prefs.Folder,"missing-folder");
+            SelectSettings("Display");Press("Save");
+            Pass(El("FolderError").IsVisible && El("PathBox").IsVisible && prefs.TargetAlpha==10,
+                "invalid folder returns to Logs without committing any edits");
+            Press("Cancel");win.Opacity=0;
+            Pass(floatWin.Opacity==.1 && combatWin.Opacity==1,"cancel across tabs restores opacity");
         }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
@@ -152,6 +207,7 @@ namespace GorgonProdigy {
                     win.UpdateLayout();
                     if(phase==0) {
                         Pass(feed.Data.Awards==2 && bars.Count==2 && win.ActualWidth>320 && win.ActualHeight>185,"native window and initial multi-skill load");
+                        Pass(Tx("TitleText").Text=="Test - Prodigy XP","title displays the active character");
                         Pass(((TextBlock)bars[1].Row.FindName("Levels")).Text=="110 [46]","standard row shows current level and bracketed Prodigy level");
                         OpenSkill(active.Skills["Endurance"]);win.Opacity=0;win.UpdateLayout();
                         Console.WriteLine("Endurance "+active.Levels("Endurance").Text+" / "+El("MissingRank").Visibility+" in "+El("Edit").Visibility);
@@ -194,31 +250,39 @@ namespace GorgonProdigy {
                         Pass(bars.Count==1 && bars[0].Skill.Current==10 && bars[0].Skill.Synced,"live tail and token rollover");
                         Pass(((TextBlock)bars[0].Row.FindName("Levels")).Text=="110 [47]","live token changes the bracketed number once");
                         Press("Gear");win.Opacity=0;
+                        Pass(Tx("TitleText").Text=="Test - Prodigy XP" && El("TargetAlpha").IsVisible &&
+                            !El("CheckNow").IsVisible && !El("PathBox").IsVisible,"Settings opens on Display under the character name");
+                        SelectSettings("Tracking");
                         Press("Rate60");Press("Cancel");win.Opacity=0;
                         Pass(prefs.RateMinutes==15,"cancel leaves rate window unchanged");
-                        Press("Gear");win.Opacity=0;Press("Rate5");
+                        Press("Gear");win.Opacity=0;SelectSettings("Tracking");Press("Rate5");
                         F<Slider>("Scale").Value=110;F<Slider>("Rows").Value=5;F<Slider>("Limit").Value=6;
                         Press("Save");win.Opacity=0;
                         Pass(prefs.Scale==110 && prefs.Rows==5 && prefs.Recent==6 && prefs.RateMinutes==5 && page==0,"settings and rate window apply");
+                        Press("Gear");win.Opacity=0;SelectSettings("Logs");
                         File.AppendAllText(file,line("******** Logged In As Alt. Server Local.")+line("[Status] You earned 100 Prodigy XP in Bard."));
                         phase++;return;
                     }
                     if(phase==2){
                         if(feed.Data.Awards<4)return;
                         Pass(bars.Count==1 && bars[0].Skill.Name=="Bard" && active.Name=="Alt" && mode==0,"automatic character switch");
+                        Pass(Tx("TitleText").Text=="Alt - Prodigy XP" && El("PathBox").IsVisible &&
+                            !Tx("SheetStatus").Text.Contains("Test  ·"),"title and sheet follow a character switch with Logs open");
+                        Press("Cancel");win.Opacity=0;
                         File.AppendAllText(file,line("******** Logged In As Test. Server Local.")+line("[Status] You earned 119 Prodigy XP in Priest."));
                         phase++;return;
                     }
                     if(phase==3) {
                         if(feed.Data.Awards<5)return;
                         Pass(bars.Count==1 && mode==1 && bars[0].Skill.Current==129,"restore previous pinned character");
+                        Pass(Tx("TitleText").Text=="Test - Prodigy XP","title returns to the first character");
                         Press("All");Press("FromSheet");
                         Pass(page==3 && F<StackPanel>("Candidates").Children.Count==1,"zone sheet offers capped skills");
                         ((Button)F<StackPanel>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Box("Balance").Text="1,321";Press("Sync");win.Opacity=0;
                         Pass(mode==1 && bars.Count==2 && active.Skills["Fire Magic"].Current==1321,"sync and pin before gaining XP");
                         Press("Gear");win.Opacity=0;Box("ShowPercent").Text="100";Press("Save");
-                        Pass(page==2 && prefs.ShowAtTenths==900,"reject unreachable 100% threshold");
+                        Pass(page==2 && El("ShowPercent").IsVisible && prefs.ShowAtTenths==900,"invalid threshold returns to Tracking");
                         Box("ShowPercent").Text="90.5";Press("Cancel");win.Opacity=0;
                         Pass(prefs.ShowAtTenths==900,"cancel keeps auto-show unchanged");
                         Press("Gear");win.Opacity=0;Box("ShowPercent").Text="90.5";F<Slider>("Rows").Value=1;Press("Save");win.Opacity=0;
@@ -267,10 +331,11 @@ namespace GorgonProdigy {
                         Pass(mode==1 && bars.Count==3 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
                         VerifyCombat();
                         VerifyFloatingTarget();
-                        Press("Gear");win.Opacity=0;F<CheckBox>("AutoUpdateCheck").IsChecked=false;Press("Save");win.Opacity=0;
+                        VerifyOpacity();
+                        Press("Gear");win.Opacity=0;SelectSettings("Updates");F<CheckBox>("AutoUpdateCheck").IsChecked=false;Press("Save");win.Opacity=0;
                         CheckOnStartup();
                         Pass(!checking && checks==0 && !prefs.CheckUpdatesAtStartup,"opt-out prevents startup checks");
-                        Press("Gear");win.Opacity=0;F<CheckBox>("AutoUpdateCheck").IsChecked=true;Press("Save");win.Opacity=0;
+                        Press("Gear");win.Opacity=0;SelectSettings("Updates");F<CheckBox>("AutoUpdateCheck").IsChecked=true;Press("Save");win.Opacity=0;
                         CheckOnStartup();CheckOnStartup();
                         Pass(checking && !Btn("CheckNow").IsEnabled && opened==null,"startup returns while the request runs without opening a browser");
                         phase++;return;
@@ -282,6 +347,8 @@ namespace GorgonProdigy {
                         Press("UpdateLater");Refresh();CheckOnStartup();
                         Pass(!El("UpdateBanner").IsVisible && !checking && opened==null,"Later dismisses the notice for this launch");
                         Press("Gear");win.Opacity=0;
+                        Pass(El("UpdateDot").IsVisible,"Updates tab flags a pending release");
+                        SelectSettings("Updates");
                         Pass(El("GetRelease").IsVisible && Tx("InstalledVersion").Text=="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed),
                             "settings retain the installed version and dismissed download");
                         Press("ReleasePage");Pass(opened==testRelease.Page,"release notes target the matching GitHub tag");
@@ -317,7 +384,7 @@ namespace GorgonProdigy {
                         DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.0\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
                         Pass(!El("UpdateBanner").IsVisible && El("GetRelease").Visibility==Visibility.Collapsed,"older releases never show a download");
                         queryRelease=()=>{throw new IOException("offline");};
-                        Press("Gear");win.Opacity=0;Press("CheckNow");phase++;return;
+                        Press("Gear");win.Opacity=0;SelectSettings("Updates");Press("CheckNow");phase++;return;
                     }
                     if(phase==11){
                         if(checking)return;
@@ -337,7 +404,7 @@ namespace GorgonProdigy {
             string path=Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs");
             Directory.CreateDirectory(path);
             var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-            var v=new Overlay(new Settings{Folder=path,OnTop=false},true);
+            var v=new Overlay(new Settings{Folder=path,OnTop=false,TargetAlpha=64,CombatAlpha=78},true);
             v.SmokeTest(app,Path.Combine(path,"Chat-26-12-25.log"));
         }
     }

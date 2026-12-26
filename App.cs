@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.10.0.0")]
-[assembly:AssemblyFileVersion("1.10.0.0")]
+[assembly:AssemblyVersion("1.10.1.0")]
+[assembly:AssemblyFileVersion("1.10.1.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -26,6 +26,7 @@ namespace GorgonProdigy {
         Reader feed,building;
         DispatcherTimer ticker=new DispatcherTimer();
         bool loading,locked,hotkey,saveError,testing,closed;
+        bool returnToSettings;
         int version=-1,page,loadId;
         int chosenPeriod;
         static readonly int[] Periods={5,15,60,0};
@@ -48,6 +49,7 @@ namespace GorgonProdigy {
         public Overlay(Settings settings,bool test) {
             prefs=settings;testing=test;
             using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Overlay.xaml"))win=(Window)XamlReader.Load(stream);
+            Tx("TitleText").SizeChanged+=(sender,e)=>{if(e.WidthChanged)FitTitle();};
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
             SetupTargets();
             SetupBuffs();
@@ -61,7 +63,12 @@ namespace GorgonProdigy {
             Box("ShowPercent").TextChanged+=delegate{ShowThresholdHelp();};
             Box("ShowPercent").GotKeyboardFocus+=delegate{Box("ShowPercent").SelectAll();};
             On("Compact",Compact);On("Lock",ToggleLock);
-            On("Gear",()=>{if(page==2)Back();else OpenOptions();});
+            On("Gear",()=>{if(page==2 || returnToSettings)Back();else OpenOptions();});
+            On("SettingsTarget",OpenTargets);
+            F<TabControl>("SettingsTabs").SelectionChanged+=delegate{
+                if(page==2)F<ScrollViewer>("Secondary").ScrollToTop();
+            };
+            Box("PathBox").TextChanged+=delegate{Vis("FolderError",false);};
             On("Back",Back);On("Cancel",Back);On("Save",SaveOptions);
             On("FromSheet",OpenSheet);
             On("SaveRank",SaveRank);
@@ -78,13 +85,17 @@ namespace GorgonProdigy {
                 int value=minutes;
                 On("Rate"+value,()=>SelectPeriod(value));
             }
-            foreach(string id in new[]{"Scale","Alpha","Limit","Rows"}) {
-                string copy=id;
-                F<Slider>(id).ValueChanged+=delegate{
-                    Tx(copy+"Val").Text=(int)F<Slider>(copy).Value+((copy=="Alpha"||copy=="Scale")?"%":"");
-                    if(copy=="Alpha" && page==2)win.Opacity=F<Slider>("Alpha").Value/100.0;
-                };
-            }
+            SetupSlider("Scale","%");
+            SetupSlider("Limit","");
+            SetupSlider("Rows","");
+            SetupSlider("Alpha","%",()=>win.Opacity=F<Slider>("Alpha").Value/100.0);
+            SetupSlider("TargetAlpha","%",()=>{
+                if(floatWin!=null)floatWin.Opacity=TargetOpacity;
+                if(prefs.TargetEnabled && !testing)opacityPreviewUntil=DateTime.UtcNow.AddSeconds(5);
+            });
+            SetupSlider("CombatAlpha","%",()=>{
+                if(combatWin!=null)combatWin.Opacity=CombatOpacity;
+            });
             El("Drag").MouseLeftButtonDown+=(o,e)=>{
                 if(locked)return;
                 if(e.ClickCount>1)Compact();
@@ -150,7 +161,6 @@ namespace GorgonProdigy {
             double extra=page==0 && sideBars.Count>0?El("ThresholdColumn").Width:0;
             frame.Width=extra>0?Math.Min(prefs.Width+extra,Math.Max(326+extra,SystemParameters.WorkArea.Width/scale)):prefs.Width;
             El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
-            Tx("TitleText").FontSize=prefs.Width<352?15:17;
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
@@ -187,8 +197,28 @@ namespace GorgonProdigy {
             CombatLock();
             Refresh();
         }
+        void SetupSlider(string name,string suffix,Action preview=null){
+            var slider=F<Slider>(name);
+            var label=Tx(name+"Val");
+            label.Text=(int)slider.Value+suffix;
+            slider.ValueChanged+=delegate{
+                label.Text=(int)slider.Value+suffix;
+                if(page==2 && preview!=null)preview();
+            };
+        }
+        double TargetOpacity {get{return (page==2?F<Slider>("TargetAlpha").Value:prefs.TargetAlpha)/100.0;}}
+        double CombatOpacity {get{return (page==2?F<Slider>("CombatAlpha").Value:prefs.CombatAlpha)/100.0;}}
         void Panel(int index){
+            bool leavingSettings=page==2 && index!=2;
+            if(index!=4 && index!=5)returnToSettings=false;
+            else if(page==2)returnToSettings=true;
+            Btn("Back").ToolTip=returnToSettings?"Back to settings":"Back to tracker";
             page=index;
+            if(leavingSettings){
+                opacityPreviewUntil=DateTime.MinValue;
+                if(floatWin!=null)floatWin.Opacity=TargetOpacity;
+                if(combatWin!=null)combatWin.Opacity=CombatOpacity;
+            }
             Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
             Vis("TargetOptions",index==4);
             Vis("BuffOptions",index==5);
@@ -197,7 +227,20 @@ namespace GorgonProdigy {
             win.Opacity=index==0?prefs.Alpha/100.0:1;
             Layout();
         }
-        void Back(){editing=null;Panel(0);Refresh();}
+        void Back(){
+            editing=null;
+            if(returnToSettings){
+                Tx("Subtitle").Text="Settings";
+                Panel(2);
+                if(floatWin!=null)floatWin.Opacity=TargetOpacity;
+                if(combatWin!=null)combatWin.Opacity=CombatOpacity;
+                return;
+            }
+            Panel(0);Refresh();
+        }
+        void SettingsTab(string name){
+            F<TabItem>(name+"Tab").IsSelected=true;
+        }
         void ShowThresholdHelp() {
             bool enabled=F<CheckBox>("AutoShow").IsChecked==true;
             Box("ShowPercent").IsEnabled=enabled;
@@ -205,9 +248,9 @@ namespace GorgonProdigy {
             int value;
             bool valid=Settings.TryThreshold(Box("ShowPercent").Text,out value);
             Tx("ShowHelp").Foreground=enabled && !valid?Ink("FFBB91"):dim;
-            Tx("ShowHelp").Text=!enabled?"Enable alerts and a separate column beside Pinned.":
+            Tx("ShowHelp").Text=!enabled?"Show a separate column beside Pinned.":
                 !valid?"Enter 0.1 to 99.9 with up to one decimal place.":
-                "At "+(value/10m).ToString("0.#",US)+"%, skills move to a separate column beside Pinned. Click a red dot to acknowledge it.";
+                "Skills at "+(value/10m).ToString("0.#",US)+"% move beside Pinned. Click a red dot to clear it.";
         }
         void SelectPeriod(int minutes) {
             chosenPeriod=minutes;
@@ -221,6 +264,7 @@ namespace GorgonProdigy {
         }
         void OpenOptions() {
             editing=null;
+            SettingsTab("Display");
             Tx("Subtitle").Text="Settings";
             SelectPeriod(prefs.RateMinutes);
             Box("ShowPercent").Text=prefs.ShowAtText;
@@ -230,10 +274,15 @@ namespace GorgonProdigy {
             F<CheckBox>("ShowCombat").IsChecked=prefs.ShowCombatClock;
             F<CheckBox>("AutoUpdateCheck").IsChecked=prefs.CheckUpdatesAtStartup;
             F<Slider>("Scale").Value=prefs.Scale;F<Slider>("Alpha").Value=prefs.Alpha;
+            F<Slider>("TargetAlpha").Value=prefs.TargetAlpha;F<Slider>("CombatAlpha").Value=prefs.CombatAlpha;
             F<Slider>("Limit").Value=prefs.Recent;F<Slider>("Rows").Value=prefs.Rows;
-            foreach(string k in new[]{"Scale","Alpha","Limit","Rows"})Tx(k+"Val").Text=(int)F<Slider>(k).Value+((k=="Alpha"||k=="Scale")?"%":"");
             Box("PathBox").Text=prefs.Folder;
             Vis("FolderError",false);
+            RefreshSheetStatus();
+            Tx("Shortcut").Text=hotkey?"Ctrl + Alt + P toggles click-through.":"Ctrl + Alt + P is unavailable. Click-through is disabled.";
+            Panel(2);
+        }
+        void RefreshSheetStatus(){
             var sheet=active==null?null:active.Report;
             string status=feed==null?"Reading log history…":feed.SheetIssue??"Waiting for a character report.";
             if(sheet!=null) {
@@ -242,8 +291,6 @@ namespace GorgonProdigy {
                     (usable==0?"The sheet contains no Prodigy balances. Using log estimates and your synced values.":usable+" Prodigy balances from the character sheet.");
             }
             Tx("SheetStatus").Text=status;
-            Tx("Shortcut").Text=hotkey?"Ctrl + Alt + P toggles click-through. Drag either side to change the width.":"Ctrl + Alt + P is unavailable. Click-through is disabled.";
-            Panel(2);
         }
         void Browse(){
             using(var d=new Forms.FolderBrowserDialog {Description="Choose the Project Gorgon ChatLogs folder",ShowNewFolderButton=false,SelectedPath=Box("PathBox").Text}) {
@@ -256,8 +303,9 @@ namespace GorgonProdigy {
             int threshold;
             if(!Settings.TryThreshold(Box("ShowPercent").Text,out threshold)) {
                 if(auto) {
+                    SettingsTab("Tracking");
                     ShowThresholdHelp();
-                    F<ScrollViewer>("Secondary").ScrollToTop();
+                    El("SettingsTabs").UpdateLayout();
                     Box("ShowPercent").Focus();Box("ShowPercent").SelectAll();return;
                 }
                 threshold=prefs.ShowAtTenths;
@@ -265,7 +313,9 @@ namespace GorgonProdigy {
             string folder=Box("PathBox").Text.Trim().Trim('"');
             bool change=!String.Equals(folder,prefs.Folder,StringComparison.OrdinalIgnoreCase);
             if(change && !Directory.Exists(folder)){
-                Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);return;
+                SettingsTab("Logs");
+                Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);
+                El("SettingsTabs").UpdateLayout();Box("PathBox").Focus();return;
             }
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
             prefs.ShowCombatClock=F<CheckBox>("ShowCombat").IsChecked==true;
@@ -274,6 +324,7 @@ namespace GorgonProdigy {
             if(!auto)prefs.ThresholdViews.Clear();
             prefs.RateMinutes=chosenPeriod;
             prefs.Folder=folder;prefs.Scale=(int)F<Slider>("Scale").Value;prefs.Alpha=(int)F<Slider>("Alpha").Value;
+            prefs.TargetAlpha=(int)F<Slider>("TargetAlpha").Value;prefs.CombatAlpha=(int)F<Slider>("CombatAlpha").Value;
             prefs.Recent=(int)F<Slider>("Limit").Value;prefs.Rows=(int)F<Slider>("Rows").Value;
             win.Topmost=prefs.OnTop;
             Remember();Back();if(change)Load();

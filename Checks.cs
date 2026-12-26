@@ -407,6 +407,15 @@ namespace GorgonProdigy {
             File.WriteAllText(file,"<Settings><Recent>7</Recent><Skills><SkillSetting><Name>Priest</Name><Player>Tester @ Local</Player><Pinned>true</Pinned><AnchorXP>47000</AnchorXP></SkillSetting></Skills></Settings>");
             var loaded=Settings.Read(file);
             Verify(loaded.RateMinutes==15 && loaded.Recent==7 && loaded.Skills[0].Pinned && loaded.Skills[0].AnchorXP==47000,"version 1 settings and pins survive upgrade");
+            Verify(loaded.TargetAlpha==100 && loaded.CombatAlpha==100,"legacy preferences preserve full opacity on both floating windows");
+            loaded.TargetAlpha=37;loaded.CombatAlpha=82;loaded.Alpha=74;
+            Verify(loaded.Save(file),"save separate window opacities");
+            var restored=Settings.Read(file);
+            Verify(restored.TargetAlpha==37 && restored.CombatAlpha==82 && restored.Alpha==74 &&
+                restored.Skills[0].Pinned && restored.Skills[0].AnchorXP==47000,"three opacity settings and synced XP survive restart");
+            loaded.TargetAlpha=-1;loaded.CombatAlpha=300;
+            Verify(loaded.Save(file) && Settings.Read(file).TargetAlpha==10 && Settings.Read(file).CombatAlpha==100,
+                "out-of-range overlay settings stay visible");
             loaded.RateMinutes=0;
             Verify(loaded.Save(file) && Settings.Read(file).RateMinutes==0,"full login preference survives restart");
         }

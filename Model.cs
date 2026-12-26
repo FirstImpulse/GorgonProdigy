@@ -23,6 +23,7 @@ namespace GorgonProdigy {
 
     public class Settings {
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
+        public int TargetAlpha=100, CombatAlpha=100;
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
         public bool ShowCombatClock=true;
@@ -64,6 +65,8 @@ namespace GorgonProdigy {
                 using(var stream=File.OpenRead(file)) {
                     var x=(Settings)new XmlSerializer(typeof(Settings)).Deserialize(stream);
                     x.Alpha=Clip(x.Alpha,50,100);
+                    x.TargetAlpha=Clip(x.TargetAlpha,10,100);
+                    x.CombatAlpha=Clip(x.CombatAlpha,10,100);
                     x.Width=Math.Max(326,Math.Min(860,x.Width));
                     x.Recent=Clip(x.Recent,2,20);
                     x.Rows=Clip(x.Rows,1,30);

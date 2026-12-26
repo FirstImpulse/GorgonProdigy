@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.10
+# Build Gorgon Prodigy 1.10.1
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 

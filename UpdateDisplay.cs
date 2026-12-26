@@ -19,7 +19,7 @@ namespace GorgonProdigy {
         };
         void SetupUpdates(){
             Tx("InstalledVersion").Text="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed);
-            Tx("UpdateStatus").Text="You choose when to download and restart.";
+            Tx("UpdateStatus").Text="Check for a newer version on GitHub.";
             win.Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e){
                 if(installing)e.Cancel=true;
                 else if(downloading!=null)downloading.Cancel();
@@ -68,6 +68,7 @@ namespace GorgonProdigy {
             }
             latest=result;
             bool offer=result.Newer, direct=result.CanInstall;
+            Vis("UpdateDot",offer);
             string caption=result.Tag+" available";
             Tx("UpdateTitle").Text=caption;
             Tx("UpdateTitle").ToolTip=caption;
@@ -89,6 +90,7 @@ namespace GorgonProdigy {
                 launchBrowser(url);
             }catch(Exception){
                 if(page!=2)OpenOptions();
+                SettingsTab("Updates");
                 Tx("UpdateStatus").Foreground=gold;
                 Tx("UpdateStatus").Text="Couldn’t open a browser. Visit github.com/FirstImpulse/GorgonProdigy/releases";
             }
@@ -153,6 +155,7 @@ namespace GorgonProdigy {
             if(closed)return;
             if(restart){win.Close();return;}
             if(page!=2)OpenOptions();
+            SettingsTab("Updates");
             Btn("UpdateNow").Content=Btn("GetRelease").Content="Retry update";
             ProgressText("Update failed",problem);
             ShowNotice(true);

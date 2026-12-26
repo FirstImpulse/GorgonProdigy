@@ -132,7 +132,7 @@ namespace GorgonProdigy {
                 SnapsToDevicePixels=true,CornerRadius=new CornerRadius(10),Background=Ink("F3181E2A"),
                 BorderBrush=Ink("566377"),BorderThickness=new Thickness(1)};
             TextOptions.SetTextFormattingMode(combatFrame,TextFormattingMode.Display);
-            combatWin=new Window{Title="Gorgon Combat XP",Content=combatFrame,WindowStyle=WindowStyle.None,AllowsTransparency=true,
+            combatWin=new Window{Title="Gorgon Combat XP",Content=combatFrame,Opacity=CombatOpacity,WindowStyle=WindowStyle.None,AllowsTransparency=true,
                 Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.Manual,
                 SizeToContent=SizeToContent.WidthAndHeight,Topmost=prefs.OnTop,ShowInTaskbar=false,ShowActivated=false,FontFamily=new FontFamily("Segoe UI")};
             combatWin.SourceInitialized+=delegate{CombatLock();};

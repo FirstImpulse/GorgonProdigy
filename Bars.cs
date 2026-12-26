@@ -234,15 +234,36 @@ namespace GorgonProdigy {
             }
             F<ScrollViewer>("Scroll").ScrollToTop();Remember();Refresh();
         }
+        void FitTitle(){
+            var title=Tx("TitleText");
+            string name=active==null?null:active.Name;
+            string caption=String.IsNullOrWhiteSpace(name)?"Prodigy XP":name+" - Prodigy XP";
+            title.ToolTip=caption;
+            title.Text=caption;
+            title.FontSize=17;
+            if(title.ActualWidth<=0)return;
+            var probe=new TextBlock{Text=caption,FontFamily=title.FontFamily,FontWeight=title.FontWeight};
+            TextOptions.SetTextFormattingMode(probe,TextFormattingMode.Display);
+            for(int size=17;size>=14;size--){
+                probe.FontSize=size;
+                probe.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                if(probe.DesiredSize.Width<=title.ActualWidth){title.FontSize=size;return;}
+            }
+            // Keep the controls reachable at minimum width. Long names retain a full tooltip.
+            title.FontSize=13;
+            if(!String.IsNullOrWhiteSpace(name))title.Text=name+"\nProdigy XP";
+        }
         void Refresh() {
             rateTime=DateTime.Now;
             var data=feed==null?null:feed.Data;
             var ch=data==null?null:data.Player;
             if(active!=ch) {
                 active=ch;
+                FitTitle();
                 mode=SavedView(ch);
                 F<ScrollViewer>("Scroll").ScrollToTop();
             }
+            if(page==2 || returnToSettings)RefreshSheetStatus();
             if(mode==3 && !prefs.AutoShow)mode=SavedView(ch);
             if(priority.Update(ch,prefs.ActiveThreshold)){
                 if(mode==1)F<ScrollViewer>("ThresholdScroll").ScrollToTop();
@@ -250,7 +271,7 @@ namespace GorgonProdigy {
             }
             int n=ch==null?0:ch.Skills.Count;
             string issue=feed==null?null:feed.Issue;
-            Tx("Player").Text=ch!=null?ch.Name:loading?"Reading logs":"Waiting";
+            Tx("Player").Text=ch==null?(loading?"Reading logs":"Waiting"):data.Online?"Online":"Offline";
             El("Identity").ToolTip=ch==null?"Waiting for login":ch.Key+"  ·  "+(data.Online?"Login detected":"Logged out")+
                 (ch.Report==null?"":"\n"+ch.Report.Area+"  ·  Sheet "+ch.Report.At.ToString("MMM d, HH:mm",US));
             F<Ellipse>("Light").Fill=issue!=null?gold:ch!=null && data.Online?green:faint;

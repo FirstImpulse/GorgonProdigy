@@ -34,6 +34,7 @@ namespace GorgonProdigy {
         bool alternate;
         bool choosing,editingOptions;
         DateTime previewUntil=DateTime.MinValue,readRetry=DateTime.MinValue;
+        DateTime opacityPreviewUntil=DateTime.MinValue;
         string lastArea;
         const int AwardSeconds=7;
         void SetupTargets(){
@@ -264,7 +265,8 @@ namespace GorgonProdigy {
             }
         }
         void RenderTarget(){
-            bool demo=DateTime.UtcNow<previewUntil;
+            bool demo=DateTime.UtcNow<previewUntil ||
+                (page==2 && prefs.TargetEnabled && DateTime.UtcNow<opacityPreviewUntil);
             if(!prefs.TargetEnabled && !demo) {
                 if(floatWin!=null && floatWin.IsVisible)floatWin.Hide();
                 return;
@@ -375,7 +377,7 @@ namespace GorgonProdigy {
             floatBody=new StackPanel();
             floatFrame=new Border {Background=Ink("F3181E2A"),BorderBrush=Ink("566377"),BorderThickness=new Thickness(1),
                 Padding=new Thickness(14,10,14,11),CornerRadius=new CornerRadius(10),Width=CardWidth,Child=floatBody,UseLayoutRounding=true};
-            floatWin=new Window {Title="Gorgon Target XP",Content=floatFrame,WindowStyle=WindowStyle.None,AllowsTransparency=true,
+            floatWin=new Window {Title="Gorgon Target XP",Content=floatFrame,Opacity=TargetOpacity,WindowStyle=WindowStyle.None,AllowsTransparency=true,
                 Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.Manual,
                 SizeToContent=SizeToContent.WidthAndHeight,Topmost=true,ShowInTaskbar=false,ShowActivated=false,IsHitTestVisible=false,FontFamily=new FontFamily("Segoe UI")};
             TextOptions.SetTextFormattingMode(floatFrame,TextFormattingMode.Display);

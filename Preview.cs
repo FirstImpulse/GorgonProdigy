@@ -58,7 +58,7 @@ namespace GorgonProdigy {
                 Func<int,string> stamp=offset=>now.AddMinutes(offset).ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
                 data.Parse("*** Logged In As Scout. Server Sample.",1,stamp(-40));
                 var names=new[]{"Endurance","First Aid","Priest","Survival Instincts"};
-                data.Player.Report=new Sheet{At=now};
+                data.Player.Report=new Sheet{At=now,Player="Scout",Area="Serbule"};
                 for(int j=0;j<names.Length;j++) {
                     data.Player.Report.Skills[names[j]]=new SheetSkill{Name=names[j],Level=new[]{113,110,110,108}[j]};
                     data.Player.RecordLevel(names[j],true,new[]{13,18,47,10}[j],stamp(-3));
@@ -74,7 +74,7 @@ namespace GorgonProdigy {
                 'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.11/GorgonProdigy-v1.11.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
-            OpenOptions();Shot(dir,"UpdateSettings");Back();
+            OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();
             DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.10\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
             EnsureCombat();
             var clock=new CombatClock();
@@ -112,11 +112,15 @@ namespace GorgonProdigy {
             DrawCard(estimate,"SELECTED TARGET",latest);SaveUI(floatFrame,dir,"TargetXP");
             Choose(3);Shot(dir,"threshold");Choose(0);
             OpenSkill(active.Skills.Values.First(s=>s.Name=="Priest"));Shot(dir,"edit");Back();
-            OpenOptions();Shot(dir,"settings");Back();
+            OpenOptions();Shot(dir,"settings");
+            SettingsTab("Tracking");Shot(dir,"Tracking");SettingsTab("Logs");Shot(dir,"Logs");
+            SettingsTab("Updates");Shot(dir,"Updates");Back();
             Compact();Shot(dir,"small");Compact();
             Choose(2);Shot(dir,"all");
             if(CanAdd()){OpenSheet();Shot(dir,"sheet");Back();}
             prefs.Width=326;Refresh();Shot(dir,"narrow");
+            OpenOptions();F<Slider>("TargetAlpha").Value=65;F<Slider>("CombatAlpha").Value=80;Shot(dir,"OpacityNarrow");
+            SettingsTab("Tracking");Shot(dir,"TrackingNarrow");Back();
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;
             Choose(1);Shot(dir,"pinned");
             prefs.Width=422;Choose(0);Refresh();

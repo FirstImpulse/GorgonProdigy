@@ -5,6 +5,84 @@
     <SolidColorBrush x:Key="Muted" Color="#A3ADBF"/>
     <SolidColorBrush x:Key="Accent" Color="#F2CB85"/>
     <SolidColorBrush x:Key="Edge" Color="#2B3342"/>
+    <Style x:Key="SliderTrack" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+        <Grid Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/></Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="SettingSlider" TargetType="Slider">
+      <Setter Property="IsSnapToTickEnabled" Value="True"/>
+      <Setter Property="TickFrequency" Value="1"/>
+      <Setter Property="Margin" Value="12,0,4,0"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+        <Grid Background="Transparent">
+          <Border Height="4" Background="#39465D" CornerRadius="2"/>
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Background="#E8BA70" Style="{StaticResource SliderTrack}"/></Track.DecreaseRepeatButton>
+            <Track.Thumb><Thumb Width="14" Height="14">
+              <Thumb.Template><ControlTemplate TargetType="Thumb">
+                <Ellipse Fill="#FFE0A1" Stroke="#1B2230" StrokeThickness="1"/>
+              </ControlTemplate></Thumb.Template>
+            </Thumb></Track.Thumb>
+            <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Background="Transparent" Style="{StaticResource SliderTrack}"/></Track.IncreaseRepeatButton>
+          </Track>
+        </Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="SettingsTab" TargetType="TabItem">
+      <Setter Property="Foreground" Value="#B7C3D5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+        <Border x:Name="tab" Cursor="Hand" BorderThickness="0,0,0,2" BorderBrush="Transparent" Background="Transparent" CornerRadius="5,5,0,0">
+          <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="Background" Value="#222C3D"/></Trigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter TargetName="tab" Property="BorderBrush" Value="{StaticResource Accent}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="SettingsTabs" TargetType="TabControl">
+      <Setter Property="Foreground" Value="#F1F3F9"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource SettingsTab}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl">
+        <StackPanel>
+          <Grid Height="35" Margin="0,0,0,16">
+            <Border BorderBrush="#364257" BorderThickness="0,0,0,1"/>
+            <UniformGrid Columns="4" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+          </Grid>
+          <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" MinHeight="218"/>
+        </StackPanel>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="OptionHeading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="SettingsBody" TargetType="StackPanel">
+      <Setter Property="TextElement.Foreground" Value="#F1F3F9"/>
+      <Setter Property="TextElement.FontWeight" Value="Normal"/>
+      <Setter Property="TextElement.FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="OptionHint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#A7B4C8"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="17"/>
+    </Style>
+    <Style x:Key="OptionRule" TargetType="Border">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="{StaticResource Edge}"/>
+      <Setter Property="Margin" Value="0,13"/>
+    </Style>
     <Style TargetType="Button">
       <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#CDD6E5"/>
       <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="6,4"/>
@@ -125,7 +203,7 @@
               <Button Name="Mini" Style="{StaticResource Icon}" ToolTip="Minimize" Content="&#xE921;" FontSize="12"/>
               <Button Name="Exit" Style="{StaticResource Icon}" ToolTip="Close tracker" Content="&#xE8BB;" FontSize="12"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal">
+            <DockPanel Margin="0,0,5,0">
               <Viewbox Name="Logo" Width="25" Height="28" Margin="0,0,10,0"><Canvas Width="28" Height="30">
                 <Path Data="M14 1 L26 11 L14 29 L2 11 Z" Stroke="#F2CD88" StrokeThickness="1.4" Fill="#745335" StrokeLineJoin="Round"/>
                 <Path Data="M14 1 L20 11 L14 26 L8 11 Z" Fill="#F7CF85"/>
@@ -133,8 +211,8 @@
                 <Path Data="M8 11 L20 11 L14 26 Z" Fill="#BD8137"/>
                 <Path Data="M14 4 L16 10 L22 11 L16 13 L14 20 L12 13 L6 11 L12 10 Z" Fill="#FFF5D7"/>
               </Canvas></Viewbox>
-              <TextBlock Name="TitleText" Text="Prodigy XP" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </StackPanel>
+              <TextBlock Name="TitleText" Text="Prodigy XP" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
           </DockPanel>
         </Border>
         <StackPanel Name="Dashboard">
@@ -293,56 +371,114 @@
               </DockPanel>
             </StackPanel>
             <StackPanel Name="Options">
-              <Border Background="#202938" BorderBrush="#354257" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
-                <StackPanel>
-                  <DockPanel>
-                    <Button Name="CheckNow" Content="Check now" DockPanel.Dock="Right" Background="#303D50" Padding="9,5" Margin="5,0,0,0" ToolTip="Check GitHub for a newer release"/>
-                    <TextBlock Name="InstalledVersion" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="13.5"/>
-                  </DockPanel>
-                  <CheckBox Name="AutoUpdateCheck" Content="Check GitHub at startup" Foreground="#DBE2EE" Margin="0,8,0,0" ToolTip="Only release information is requested. Your logs and settings stay on this PC."/>
-                  <TextBlock Name="UpdateStatus" TextWrapping="Wrap" Foreground="#A7B4C8" FontSize="12" Margin="0,6,0,0"/>
-                  <WrapPanel Margin="0,4,0,0">
-                    <Button Name="GetRelease" Visibility="Collapsed" Style="{StaticResource Action}" Content="Download" Padding="10,4" Margin="0,2,9,0"/>
-                    <Button Name="ReleasePage" Content="View releases" Foreground="{StaticResource Accent}" Padding="0,4" Margin="0,2,0,0"/>
-                  </WrapPanel>
-                </StackPanel>
-              </Border>
-              <CheckBox Name="ShowCombat" Content="Show floating Combat XP window" Foreground="#F1F3F9" FontWeight="SemiBold" Margin="0,1,0,7" ToolTip="Each skill counts down for 60 seconds from its last ability use. Drag the title to move the window."/>
-              <Button Name="SettingsBuffs" Content="Buffs &amp; effects    →" HorizontalAlignment="Left" Foreground="{StaticResource Accent}" Padding="0,3" Margin="0,0,0,7"/>
-              <DockPanel Margin="0,0,0,4">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                  <TextBox Name="ShowPercent" Width="60" MaxLength="6" Padding="4,4" TextAlignment="Center" ToolTip="Enter a percentage from 0.1 to 99.9"/>
-                  <TextBlock Text="%" VerticalAlignment="Center" FontSize="14" Margin="5,0,0,0"/>
-                </StackPanel>
-                <CheckBox Name="AutoShow" Content="Auto-show skills at" Foreground="#F1F3F9" VerticalAlignment="Center" FontWeight="SemiBold"/>
-              </DockPanel>
-              <TextBlock Name="ShowHelp" TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#A7B4C8"/>
-              <Border Height="1" Background="{StaticResource Edge}" Margin="0,10"/>
-              <CheckBox Name="Always" Foreground="#F1F3F9" Content="Always on top" Margin="0,2,0,12"/>
-              <TextBlock Text="XP per hour and token ETA" FontWeight="SemiBold"/>
-              <UniformGrid Columns="4" Margin="0,7,0,5" Height="29">
-                <Button Name="Rate5" Content="5 min" Margin="0,0,3,0"/>
-                <Button Name="Rate15" Content="15 min" Margin="0,0,3,0"/>
-                <Button Name="Rate60" Content="60 min" Margin="0,0,3,0"/>
-                <Button Name="Rate0" Content="Login"/>
-              </UniformGrid>
-              <TextBlock Name="RateInfo" FontSize="12" Foreground="#A7B4C8" TextWrapping="Wrap" Margin="0,0,0,9"/>
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
-                <TextBlock Text="Opacity" VerticalAlignment="Center"/><Slider Name="Alpha" Minimum="50" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center"/><TextBlock Name="AlphaVal" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                <TextBlock Text="UI scale" Grid.Row="1" VerticalAlignment="Center"/><Slider Name="Scale" Grid.Row="1" Minimum="80" Maximum="150" IsSnapToTickEnabled="True" TickFrequency="5" Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center"/><TextBlock Name="ScaleVal" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                <TextBlock Text="Recent skills" Grid.Row="2" VerticalAlignment="Center"/><Slider Name="Limit" Grid.Row="2" Minimum="2" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1" Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center"/><TextBlock Name="LimitVal" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                <TextBlock Text="Visible rows" Grid.Row="3" VerticalAlignment="Center"/><Slider Name="Rows" Grid.Row="3" Minimum="1" Maximum="30" IsSnapToTickEnabled="True" TickFrequency="1" Grid.Column="1" Margin="12,0,4,0" VerticalAlignment="Center"/><TextBlock Name="RowsVal" Grid.Row="3" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-              </Grid>
-              <Border Height="1" Background="{StaticResource Edge}" Margin="0,11"/>
-              <TextBlock Text="ChatLogs folder" FontWeight="SemiBold"/>
-              <TextBox Name="PathBox" Margin="0,7,0,4" FontSize="12" Padding="6,5" TextWrapping="Wrap"/>
-              <StackPanel Orientation="Horizontal"><Button Name="Browse" Content="Browse…" Foreground="{StaticResource Accent}"/><Button Name="Default" Margin="5,0" Content="Restore default"/></StackPanel>
-              <TextBlock Name="SheetStatus" Margin="0,9,0,0" FontSize="12" TextWrapping="Wrap" LineHeight="18" Foreground="#B5C2D4"/>
-              <TextBlock Name="Shortcut" Margin="0,8,0,12" FontSize="12" TextWrapping="Wrap" Foreground="#B5C2D4"/>
-              <TextBlock Name="FolderError" Foreground="#FFBB91" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,8"/>
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Name="Cancel" Content="Cancel" Margin="0,0,12,0"/><Button Name="Save" Style="{StaticResource Action}" Content="Save settings"/></StackPanel>
+              <TabControl Name="SettingsTabs" Style="{StaticResource SettingsTabs}">
+                <TabItem Name="DisplayTab" Header="Display">
+                  <StackPanel Style="{StaticResource SettingsBody}">
+                    <TextBlock Text="Window opacity" Style="{StaticResource OptionHeading}"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="30"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                      <TextBlock Grid.Row="0" Text="Main tracker" VerticalAlignment="Center"/>
+                      <Slider Name="Alpha" Grid.Row="0" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="50" Maximum="100" AutomationProperties.Name="Main tracker opacity"/>
+                      <TextBlock Name="AlphaVal" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                      <TextBlock Grid.Row="1" Text="Target XP" VerticalAlignment="Center"/>
+                      <Slider Name="TargetAlpha" Grid.Row="1" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" AutomationProperties.Name="Target XP opacity" ToolTip="Shows a preview in the game when Target XP is enabled."/>
+                      <TextBlock Name="TargetAlphaVal" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                      <TextBlock Grid.Row="2" Text="Combat timer" VerticalAlignment="Center"/>
+                      <Slider Name="CombatAlpha" Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="10" Maximum="100" AutomationProperties.Name="Combat timer opacity"/>
+                      <TextBlock Name="CombatAlphaVal" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Border Style="{StaticResource OptionRule}" Margin="0,9"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="30"/></Grid.RowDefinitions>
+                      <TextBlock Grid.Row="0" Text="UI scale" VerticalAlignment="Center"/>
+                      <Slider Name="Scale" Grid.Row="0" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="80" Maximum="150" TickFrequency="5" AutomationProperties.Name="UI scale"/>
+                      <TextBlock Name="ScaleVal" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <CheckBox Name="Always" Foreground="#F1F3F9" Content="Always on top" Margin="0,10,0,0"/>
+                    <CheckBox Name="ShowCombat" Content="Show floating Combat XP timer" Foreground="#F1F3F9" Margin="0,11,0,0" ToolTip="Each skill counts down for 60 seconds from its last ability use. Drag the title to move the window."/>
+                    <TextBlock Name="Shortcut" Style="{StaticResource OptionHint}" Margin="0,12,0,0"/>
+                  </StackPanel>
+                </TabItem>
+                <TabItem Name="TrackingTab" Header="Tracking">
+                  <StackPanel Style="{StaticResource SettingsBody}">
+                    <TextBlock Text="XP per hour and token ETA" Style="{StaticResource OptionHeading}"/>
+                    <UniformGrid Columns="4" Height="29" Margin="0,2,0,6">
+                      <Button Name="Rate5" Content="5 min" Margin="0,0,3,0"/>
+                      <Button Name="Rate15" Content="15 min" Margin="0,0,3,0"/>
+                      <Button Name="Rate60" Content="60 min" Margin="0,0,3,0"/>
+                      <Button Name="Rate0" Content="Login"/>
+                    </UniformGrid>
+                    <TextBlock Name="RateInfo" Style="{StaticResource OptionHint}"/>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <DockPanel Margin="0,0,0,4">
+                      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <TextBox Name="ShowPercent" Width="60" MaxLength="6" Padding="4,4" TextAlignment="Center" ToolTip="Enter a percentage from 0.1 to 99.9"/>
+                        <TextBlock Text="%" VerticalAlignment="Center" FontSize="14" Margin="5,0,0,0"/>
+                      </StackPanel>
+                      <CheckBox Name="AutoShow" Content="Auto-show skills at" Foreground="#F1F3F9" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <TextBlock Name="ShowHelp" Style="{StaticResource OptionHint}"/>
+                    <Border Height="7"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                      <TextBlock Grid.Row="0" Text="Recent skills" VerticalAlignment="Center"/>
+                      <Slider Name="Limit" Grid.Row="0" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="20" AutomationProperties.Name="Recent skills"/>
+                      <TextBlock Name="LimitVal" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                      <TextBlock Grid.Row="1" Text="Visible rows" VerticalAlignment="Center"/>
+                      <Slider Name="Rows" Grid.Row="1" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="1" Maximum="30" AutomationProperties.Name="Visible rows"/>
+                      <TextBlock Name="RowsVal" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <UniformGrid Columns="2" Margin="0,10,0,0">
+                      <Button Name="SettingsTarget" Content="Target XP    →" Background="#242F42" Foreground="{StaticResource Accent}" Padding="3,6" Margin="0,0,4,0"/>
+                      <Button Name="SettingsBuffs" Content="Buffs &amp; effects    →" Background="#242F42" Foreground="{StaticResource Accent}" Padding="3,6" Margin="4,0,0,0"/>
+                    </UniformGrid>
+                  </StackPanel>
+                </TabItem>
+                <TabItem Name="LogsTab" Header="Logs">
+                  <StackPanel Style="{StaticResource SettingsBody}">
+                    <TextBlock Text="ChatLogs folder" Style="{StaticResource OptionHeading}"/>
+                    <TextBox Name="PathBox" FontSize="12" Padding="7,6" TextWrapping="Wrap" MaxHeight="84" VerticalScrollBarVisibility="Auto"/>
+                    <TextBlock Name="FolderError" Style="{StaticResource OptionHint}" Foreground="#FFBB91" Visibility="Collapsed" Margin="0,6,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                      <Button Name="Browse" Content="Browse…" Background="#2D394D" Padding="10,5"/>
+                      <Button Name="Default" Margin="7,0,0,0" Content="Restore default"/>
+                    </StackPanel>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <TextBlock Text="Character sheet" Style="{StaticResource OptionHeading}"/>
+                    <TextBlock Name="SheetStatus" Style="{StaticResource OptionHint}"/>
+                  </StackPanel>
+                </TabItem>
+                <TabItem Name="UpdatesTab">
+                  <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Updates"/>
+                      <Ellipse Name="UpdateDot" Width="6" Height="6" Fill="{StaticResource Accent}" Margin="5,1,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                  </TabItem.Header>
+                  <StackPanel Style="{StaticResource SettingsBody}">
+                    <DockPanel>
+                      <Button Name="CheckNow" Content="Check now" DockPanel.Dock="Right" Background="#303D50" Padding="9,5" Margin="5,0,0,0" ToolTip="Check GitHub for a newer release"/>
+                      <TextBlock Name="InstalledVersion" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Name="UpdateStatus" Style="{StaticResource OptionHint}" Margin="0,10,0,0"/>
+                    <WrapPanel Margin="0,9,0,0">
+                      <Button Name="GetRelease" Visibility="Collapsed" Style="{StaticResource Action}" Content="Download" Padding="10,5" Margin="0,2,9,0"/>
+                      <Button Name="ReleasePage" Content="View releases" Foreground="{StaticResource Accent}" Padding="0,5" Margin="0,2,0,0"/>
+                    </WrapPanel>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <CheckBox Name="AutoUpdateCheck" Content="Check GitHub at startup" Foreground="#F1F3F9" ToolTip="Only release information is requested. Your logs and settings stay on this PC."/>
+                    <TextBlock Style="{StaticResource OptionHint}" Margin="0,8,0,0" Text="You decide when to download and restart."/>
+                  </StackPanel>
+                </TabItem>
+              </TabControl>
+              <Border Style="{StaticResource OptionRule}" Margin="0,15,0,12"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Name="Cancel" Content="Cancel" Margin="0,0,12,0"/>
+                <Button Name="Save" Style="{StaticResource Action}" Content="Save settings"/>
+              </StackPanel>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>

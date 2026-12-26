@@ -518,7 +518,62 @@ namespace GorgonProdigy {
             Verify(sessions.Count==LoginSummary.HistoryLimit && sessions.Last().XP==3 &&
                 sessions.First().XP==LoginSummary.HistoryLimit+2,"bound recent login history even at identical timestamps");
         }
+        static void ManualSessionTests(string dir){
+            Directory.CreateDirectory(dir);
+            var file=Path.Combine(dir,"Chat-26-12-05.log");
+            var settings=Path.Combine(dir,"session-settings.xml");
+            var prefs=new Settings{Folder=dir};
+            File.WriteAllText(file,L(Header)+X("Priest",800,true,10)+X("Endurance",200,false,10));
+            var reader=new Reader(prefs);reader.Load();
+            var data=reader.Data;
+            var history=data.Player.Sessions;
+            var original=history.Single();
+            var instant=new DateTime(2026,12,5,17,1,10);
+            var priest=data.Player.Skills["Priest"];
+            priest.Pref.Pinned=true;priest.Calibrate(prefs,2345,250000000);
+            var sessionId=data.Session;
+            var loginTime=data.LoginSecond;
+            var beforeRevision=data.Clock.Revision;
+            Verify(!data.NewSession(instant,()=>false) && original.Live && history.Count==1 &&
+                prefs.SessionStarts.Count==0 && original.XP==1000,"preserve totals and history on a failed settings write");
+            Verify(data.NewSession(instant,()=>prefs.Save(settings)) && history.Count==2 && history[0].Live &&
+                history[0].XP==0 && history[0].Tokens==0 && history[0].Count==0 && history[0].Seconds(instant)==0 &&
+                original.Seconds(instant.AddHours(2))==10 && original.Tokens==1,"end the old session and reset the new one in place");
+            Verify(data.Session==sessionId && data.LoginSecond==loginTime && data.Online && data.Clock.Revision==beforeRevision &&
+                priest.Current==2345 && priest.Pref.Pinned && priest.LoginTokens==1 && priest.Measure(data,instant,0).XP==800,
+                "manual reset preserves login rates, pins, synced balances and combat clock");
+            File.AppendAllText(file,X("Priest",25,false,10)+X("Priest",12,false,10)+X("Endurance",92,true,10));
+            reader.Poll(true);
+            Verify(history[0].XP==129 && history[0].Rows(SessionSort.Name)[1].XP==37 && history[0].Tokens==1 &&
+                history[1].XP==1000 && priest.LoginXP==837 && priest.Current==2382,
+                "separate same-second awards by log position without carrying old token counts forward");
+            Verify(data.NewSession(instant.AddSeconds(5),()=>prefs.Save(settings)) &&
+                data.NewSession(instant.AddSeconds(8),()=>prefs.Save(settings)) &&
+                history.Count==3 && prefs.SessionStarts.Count==2 && history[1].Seconds(instant)==5,
+                "restarting an empty timer avoids empty history and keeps the previous finish time");
+            var fresh=new Reader(Settings.Read(settings));fresh.Load();
+            history=fresh.Data.Player.Sessions;
+            Verify(history.Count==3 && history[0].Manual && history[0].Count==0 && history[0].Seconds(instant.AddSeconds(10))==2 &&
+                history[1].XP==129 && history[1].Seconds(instant)==5 && history[2].XP==1000,
+                "multiple saved boundaries replay even before the next gain");
+            File.AppendAllText(file,X("Bard",51,false,19)+L("*** Logged Out",20));
+            fresh=new Reader(Settings.Read(settings));fresh.Load();
+            history=fresh.Data.Player.Sessions;
+            Verify(history.Count==3 && history[0].XP==51 && history[0].Seconds(instant.AddHours(1))==2 &&
+                history[0].Rows(SessionSort.XP)[0].Name=="Bard" && !fresh.Data.NewSession(instant,()=>true),
+                "replay awards earned while closed and reject resets after logout");
+            File.AppendAllText(file,L(Header,21));fresh.Poll(true);
+            Verify(fresh.Data.NewSession(instant.AddSeconds(14),()=>fresh.Data.Options.Save(settings)),
+                "start before the first award of a new login");
+            File.AppendAllText(file,X("Priest",1,false,24)+L("*** Logged In As Tester. Server Other.",25)+X("Priest",3,false,26));
+            fresh=new Reader(Settings.Read(settings));fresh.Load();
+            history=fresh.Data.Players["Tester @ Local"].Sessions;
+            Verify(history.Count==4 && history[0].XP==1 && history[0].Manual && history[1].XP==51 &&
+                fresh.Data.Player.Sessions.Single().XP==3 && !fresh.Data.Player.Sessions[0].Manual,
+                "a reset before the first gain is isolated to its character, server and login");
+        }
         public static void Main(string[] args) {
+            ManualSessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             SessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

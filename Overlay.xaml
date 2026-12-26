@@ -252,7 +252,7 @@
             <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1"/>
             <DockPanel Margin="11,0,10,0">
               <Button Name="OpenSession" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,0,0,0"
-                      Padding="5,4" ToolTip="View session totals and previous logins" AutomationProperties.Name="Session totals">
+                      Padding="5,4" ToolTip="View session totals and history" AutomationProperties.Name="Session totals">
                 <StackPanel Orientation="Horizontal">
                   <Path Name="SessionIcon" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                         Data="M1,12 V7 M6,12 V2 M11,12 V5" VerticalAlignment="Center" Margin="0,0,6,1"/>
@@ -323,16 +323,18 @@
             <DockPanel Margin="0,0,0,10">
               <Button Name="Back" Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="Back to tracker" Margin="-5,0,6,0"/>
               <StackPanel Name="SessionHeader" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
-                <Button Name="LatestSession" Foreground="{StaticResource Accent}" Content="Latest" ToolTip="Jump to the most recent login" Margin="0,0,6,0"/>
+                <Button Name="LatestSession" Foreground="{StaticResource Accent}" Content="Latest" ToolTip="Jump to the most recent session" Margin="0,0,6,0"/>
                 <Ellipse Name="SessionDot" Width="7" Height="7" Margin="0,0,6,0"/>
                 <TextBlock Name="SessionState" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                <Button Name="NewSession" Content="New session" Background="#383229" Foreground="{StaticResource Accent}" Padding="7,5" Margin="9,0,0,0" Visibility="Collapsed"
+                        ToolTip="Start the timer and session totals at zero. Keep the previous results in history."/>
               </StackPanel>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
             </DockPanel>
             <StackPanel Name="SessionPanel" Visibility="Collapsed">
               <DockPanel Margin="0,0,0,12">
-                <Button Name="OlderSession" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76B;" FontSize="12" ToolTip="Previous login" AutomationProperties.Name="Previous login"/>
-                <Button Name="NewerSession" DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76C;" FontSize="12" ToolTip="Next login" AutomationProperties.Name="Next login"/>
+                <Button Name="OlderSession" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76B;" FontSize="12" ToolTip="Previous session" AutomationProperties.Name="Previous session"/>
+                <Button Name="NewerSession" DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76C;" FontSize="12" ToolTip="Next session" AutomationProperties.Name="Next session"/>
                 <TextBlock Name="SessionDate" Foreground="#CBD5E5" TextAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontSize="12.5"/>
               </DockPanel>
               <Border Name="SessionOverview" Background="#1D2635" BorderBrush="#313F55" BorderThickness="1" CornerRadius="10" Padding="11,10">
@@ -355,7 +357,7 @@
                     </Viewbox>
                     <DockPanel Height="23">
                       <Path Data="M8,1 A7,7 0 1 1 7.99,1 M8,4 V8 L11,10" Stroke="#B3C2DA" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                      <TextBlock Name="SessionElapsed" Foreground="#D2DCEC" VerticalAlignment="Center" ToolTip="Time since login, including breaks"/>
+                      <TextBlock Name="SessionElapsed" Foreground="#D2DCEC" VerticalAlignment="Center" ToolTip="Time since this session started, including breaks"/>
                     </DockPanel>
                     <DockPanel Height="23">
                       <Path Data="M1,13 L6,8 L9,11 L15,4 M10,4 H15 V9" Stroke="#62D9AD" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>

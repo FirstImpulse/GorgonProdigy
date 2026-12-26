@@ -12,6 +12,7 @@ namespace GorgonProdigy {
         int historyIndex;
         SessionSort sessionSort;
         long drawnSessionXP=-1;
+        string sessionWarning;
         readonly List<SessionLine> sessionLines=new List<SessionLine>();
 
         void SetupSessions(){
@@ -19,6 +20,7 @@ namespace GorgonProdigy {
             On("OlderSession",()=>SelectLogin(historyIndex+1));
             On("NewerSession",()=>SelectLogin(historyIndex-1));
             On("LatestSession",()=>SelectLogin(0));
+            On("NewSession",StartNewSession);
             On("OrderXP",()=>SortSession(SessionSort.XP));
             On("OrderTokens",()=>SortSession(SessionSort.Tokens));
             On("OrderName",()=>SortSession(SessionSort.Name));
@@ -28,6 +30,24 @@ namespace GorgonProdigy {
             Tx("Subtitle").Text="Session totals";
             Panel(6);
             SelectLogin(0);
+        }
+        void StartNewSession(){
+            if(page!=6 || historyIndex!=0 || displayedLogin==null || !displayedLogin.Live ||
+                loading || feed==null || feed.NeedReload)return;
+            // Attribute every complete line already written to the session being closed.
+            // A character switch or logout during the poll cancels the click.
+            var expected=displayedLogin;
+            feed.Poll(true);
+            var player=feed.Data.Player;
+            if(feed.Issue==null && !feed.NeedReload && player!=null && player.Sessions.FirstOrDefault()==expected && expected.Live){
+                bool saved=feed.Data.NewSession(DateTime.Now,()=>{
+                    Remember();
+                    return !saveError;
+                });
+                sessionWarning=saved?null:"Couldn’t save the new session. Your current totals are unchanged.";
+            }
+            version=feed.Data.Version;
+            Refresh();
         }
         void SelectLogin(int index){
             historyIndex=index;
@@ -59,6 +79,7 @@ namespace GorgonProdigy {
             var newest=history==null?null:history.FirstOrDefault();
             if(latestLogin!=newest){
                 latestLogin=newest;historyIndex=0;
+                sessionWarning=null;
                 F<ScrollViewer>("SessionScroll").ScrollToTop();
             }
             int count=history==null?0:history.Count;
@@ -71,12 +92,14 @@ namespace GorgonProdigy {
             SessionArrow("OlderSession",historyIndex<count-1);
             SessionArrow("NewerSession",historyIndex>0);
             Vis("LatestSession",historyIndex>0);
+            Vis("NewSession",live && historyIndex==0 && feed!=null && feed.Issue==null && !feed.NeedReload);
             Vis("SessionHeader",login!=null);
             Vis("SessionOverview",login!=null);
             Vis("SessionScroll",hasSkills);Vis("SessionOrder",hasSkills);
             Vis("SessionEmpty",!hasSkills);
             Tx("SessionEmpty").Text=login==null?(loading?"Reading login history…":"Waiting for a Project Gorgon login."):
-                live?"No Prodigy XP yet. Your first gain will appear here.":"No Prodigy XP was earned during this login.";
+                !live?"No Prodigy XP was earned during this session.":
+                login.Manual?"New session started. Your next Prodigy XP gain will appear here.":"No Prodigy XP yet. Your first gain will appear here.";
             var state=Tx("SessionState");
             state.Text=live?"Live":"Ended";
             F<Ellipse>("SessionDot").Fill=state.Foreground=live?green:dim;
@@ -84,13 +107,17 @@ namespace GorgonProdigy {
             var date=Tx("SessionDate");
             date.Text="No session";date.ToolTip=null;
             string notice=feed==null?null:feed.Issue;
+            if(live && notice==null)notice=sessionWarning;
             if(login!=null){
                 var start=new DateTime(login.Start*TimeSpan.TicksPerSecond);
                 var end=new DateTime(login.End.GetValueOrDefault()*TimeSpan.TicksPerSecond);
-                string from=login.Start>0?start.ToString("MMM d  ·  h:mm tt",US):"Unknown login time";
+                string from=login.Start>0?start.ToString(login.Manual && live?"MMM d  ·  h:mm:ss tt":"MMM d  ·  h:mm tt",US):"Unknown start time";
                 string to=live?"now":login.End==0?"unknown":end.ToString(end.Date==start.Date?"h:mm tt":"MMM d, h:mm tt",US);
                 date.Text=from+" – "+to;
-                date.ToolTip=active.Key+"\n"+date.Text+"\nLogin "+(historyIndex+1)+" of "+count+"  ·  Newest first";
+                date.ToolTip=active.Key+"\n"+(login.Manual?"Started manually":"Started at login")+
+                    (login.Start>0?"  ·  "+start.ToString("MMM d, h:mm:ss tt",US):"")+
+                    (login.End>0?"\nEnded  ·  "+end.ToString("MMM d, h:mm:ss tt",US):"")+
+                    "\nSession "+(historyIndex+1)+" of "+count+"  ·  Newest first";
                 Tx("SessionTotal").Text=Num(login.XP);
                 Tx("SessionTokens").Text=TokenCount(login.Tokens);
                 if(notice==null && login.End==0)notice="No logout was recorded. Duration and hourly rates are unavailable.";

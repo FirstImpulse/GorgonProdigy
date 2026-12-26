@@ -218,6 +218,23 @@ namespace GorgonProdigy {
             Press("LatestSession");
             Pass(Tx("SessionTotal").Text=="200" && sessionLines.Count==1 && Tx("SessionState").Text=="Live",
                 "Latest includes rewards earned while reviewing history");
+            Pass(El("NewSession").IsVisible,"live session offers a new session button");
+            int login=data.Session;
+            Press("NewSession");
+            Pass(Tx("SessionTotal").Text=="0" && Tx("SessionTokens").Text=="0 tokens" && sessionLines.Count==0 &&
+                El("SessionEmpty").IsVisible && displayedLogin.Manual && data.Online && data.Session==login,
+                "New session clears chart and counters without logging out");
+            Press("NewSession");
+            Pass(active.Sessions.Count==3,"a repeated click resets the empty timer without filling history");
+            Press("OlderSession");
+            Pass(!El("NewSession").IsVisible && Tx("SessionTotal").Text=="200" && Tx("SessionState").Text=="Ended",
+                "previous session is retained and cannot be reset");
+            Press("LatestSession");
+            parse("[Status] You earned 23 Prodigy XP in Archery and gained a Prodigy Token.",45);
+            Refresh();win.UpdateLayout();
+            Pass(Tx("SessionTotal").Text=="23" && Tx("SessionTokens").Text=="1 token" &&
+                sessionLines.Single().Gain.XP==23 && active.Skills["Archery"].LoginXP==223,
+                "only new gains appear in the new chart and the login balance stays intact");
         }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";

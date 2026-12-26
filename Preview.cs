@@ -148,6 +148,13 @@ namespace GorgonProdigy {
             Refresh();OpenSession();Shot(dir,"Session");
             var width=prefs.Width;prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
             if(active!=null && active.Sessions.Count>1){SelectLogin(1);Shot(dir,"SessionPrevious");}
+            if(!real){
+                feed.Data.NewSession(DateTime.Now,()=>true);
+                Refresh();Shot(dir,"SessionReset");
+                feed.Data.Parse("[Status] You earned 2,702,451 Prodigy XP in First Aid.",200,
+                    DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
+                Refresh();Shot(dir,"SessionAfter");
+            }
             prefs.Width=width;feed=original;Back();
         }
     }

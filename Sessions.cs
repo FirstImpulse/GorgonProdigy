@@ -3,6 +3,81 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace GorgonProdigy {
+    // A manual session begins after a specific complete log record, even if the
+    // next award has the same timestamp. Only these boundaries go in settings.
+    public sealed class SessionStart {
+        public string Player;
+        public long LoginId,LoginSecond,AfterId,ClosedAt,StartedAt;
+    }
+
+    public sealed partial class Ledger {
+        LoginSummary currentSession;
+        long loginId,afterId;
+        readonly Dictionary<long,SessionStart> replayStarts=new Dictionary<long,SessionStart>();
+
+        void BeginSummary(long start,bool manual){
+            currentSession=new LoginSummary(start,manual);
+            Player.Sessions.Insert(0,currentSession);
+            if(Player.Sessions.Count>LoginSummary.HistoryLimit)Player.Sessions.RemoveAt(LoginSummary.HistoryLimit);
+        }
+        void BeginLogin(long id){
+            loginId=id;
+            replayStarts.Clear();
+            foreach(var mark in Options.SessionStarts){
+                if(mark!=null && mark.LoginId==id && mark.LoginSecond==LoginSecond &&
+                    String.Equals(mark.Player,Player.Key,StringComparison.OrdinalIgnoreCase) &&
+                    mark.ClosedAt>=LoginSecond && mark.StartedAt>=mark.ClosedAt &&
+                    mark.StartedAt<=DateTime.MaxValue.Ticks/TimeSpan.TicksPerSecond)
+                    replayStarts[mark.AfterId]=mark;
+            }
+            BeginSummary(LoginSecond,false);
+            CheckSessionStart(id);
+        }
+        void CheckSessionStart(long id){
+            afterId=id;
+            SessionStart mark;
+            if(replayStarts.TryGetValue(id,out mark)){
+                replayStarts.Remove(id);
+                SplitSession(mark);
+            }
+        }
+        void SplitSession(SessionStart mark){
+            // Resetting an empty timer should not fill history with empty sessions.
+            if(currentSession.Count==0)Player.Sessions.RemoveAt(0);
+            else currentSession.Finish(mark.ClosedAt);
+            BeginSummary(mark.StartedAt,true);
+        }
+        internal bool NewSession(DateTime now,Func<bool> save){
+            if(!Online || currentSession==null || !currentSession.Live)return false;
+            long second=Math.Max(currentSession.Start,now.Ticks/TimeSpan.TicksPerSecond);
+            var mark=new SessionStart{Player=Player.Key,LoginId=loginId,LoginSecond=LoginSecond,
+                AfterId=afterId,ClosedAt=second,StartedAt=second};
+            var original=Options.SessionStarts;
+            var updated=new List<SessionStart>{mark};
+            int kept=1;
+            foreach(var prior in original){
+                if(prior==null)continue;
+                if(String.Equals(prior.Player,Player.Key,StringComparison.OrdinalIgnoreCase)){
+                    if(prior.LoginId==loginId && prior.LoginSecond==LoginSecond && prior.AfterId==afterId){
+                        mark.ClosedAt=prior.ClosedAt;
+                        continue;
+                    }
+                    if(kept>=LoginSummary.HistoryLimit)continue;
+                    kept++;
+                }
+                updated.Add(prior);
+            }
+            Options.SessionStarts=updated;
+            bool saved=false;
+            try{saved=save();}
+            finally{if(!saved)Options.SessionStarts=original;}
+            if(!saved)return false;
+            SplitSession(mark);
+            Version++;
+            return true;
+        }
+    }
+
     // Store the counters, never a reference to a mutable skill from a later login.
     internal sealed class SessionGain {
         internal readonly string Name;
@@ -16,6 +91,7 @@ namespace GorgonProdigy {
     internal sealed class LoginSummary {
         internal const int HistoryLimit=20;
         internal readonly long Start;
+        internal readonly bool Manual;
         internal long? End {get;private set;}
         internal bool Live {get{return !End.HasValue;}}
         readonly Dictionary<string,SessionGain> gains=new Dictionary<string,SessionGain>(StringComparer.OrdinalIgnoreCase);
@@ -23,15 +99,13 @@ namespace GorgonProdigy {
         internal int Tokens {get;private set;}
         internal int Count {get{return gains.Count;}}
 
-        internal LoginSummary(long start){Start=start;}
-        internal void Record(Skill skill){
+        internal LoginSummary(long start,bool manual){Start=start;Manual=manual;}
+        internal void Record(string name,long amount,bool token){
             SessionGain row;
-            if(!gains.TryGetValue(skill.Name,out row))
-                gains[skill.Name]=row=new SessionGain(skill.Name);
-            XP+=skill.LoginXP-row.XP;
-            Tokens+=skill.LoginTokens-row.Tokens;
-            row.XP=skill.LoginXP;
-            row.Tokens=skill.LoginTokens;
+            if(!gains.TryGetValue(name,out row))gains[name]=row=new SessionGain(name);
+            XP+=amount;
+            row.XP+=amount;
+            if(token){Tokens++;row.Tokens++;}
         }
         internal void Finish(long end){
             // A second login without a logout gives no reliable end time.

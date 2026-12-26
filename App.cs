@@ -165,7 +165,8 @@ namespace GorgonProdigy {
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
-            El("SessionScroll").MaxHeight=Math.Max(124,Math.Min(6*62,available-360));
+            // Leave room for each row to round up to a physical pixel at fractional DPI.
+            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-360));
             Vis("Player",prefs.Width>=414);
             Vis("SessionIcon",prefs.Width>=368);
             double row=BarHeight;

@@ -189,10 +189,13 @@ namespace GorgonProdigy {
             Refresh();win.UpdateLayout();
             Pass(El("SessionEmpty").IsVisible && Tx("SessionTotal").Text=="0" && historyIndex==0 && sessionLines.Count==0 &&
                 !Btn("OlderSession").IsEnabled,"switching characters clears the graph and history");
-            for(int i=1;i<=15;i++)parse("[Status] You earned "+(16-i)+" Prodigy XP in Skill "+i+".",1);
+            for(int i=1;i<=6;i++)parse("[Status] You earned "+(16-i)+" Prodigy XP in Skill "+i+".",1);
+            Refresh();win.UpdateLayout();
+            var scroll=F<ScrollViewer>("SessionScroll");
+            Pass(scroll.MaxHeight<378 || scroll.ScrollableHeight==0,"six skill rows fit without a rounding scrollbar");
+            for(int i=7;i<=15;i++)parse("[Status] You earned "+(16-i)+" Prodigy XP in Skill "+i+".",1);
             Refresh();win.UpdateLayout();
             var last=sessionLines.Last();
-            var scroll=F<ScrollViewer>("SessionScroll");
             Pass(sessionLines.Count==15 && scroll.ScrollableHeight>0 && Tx("SessionTotal").Text=="120",
                 "large session keeps the chart and scrolls the skill list");
             last.Slice.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0,

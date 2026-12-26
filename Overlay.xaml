@@ -136,7 +136,7 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <DataTemplate x:Key="SessionSkill">
-      <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Background="Transparent" Padding="3,8" Height="62">
+      <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Background="Transparent" Padding="3,8,7,8" Height="62">
         <DockPanel>
           <Border Name="Badge" Width="31" Height="31" BorderThickness="1" CornerRadius="9" VerticalAlignment="Center" Margin="0,0,10,0">
             <Path Name="Mark" Width="17" Height="17" Stretch="Uniform" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>

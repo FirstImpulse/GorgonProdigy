@@ -70,6 +70,7 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            AskToClose();Shot(dir,"ExitPrompt");CancelExit();
             var example=ReleaseInfo.Parse(@"{'tag_name':'v1.12','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.12.exe','state':'uploaded','size':530000,
                 'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.12/GorgonProdigy-v1.12.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
@@ -120,6 +121,7 @@ namespace GorgonProdigy {
             Choose(2);Shot(dir,"all");
             if(CanAdd()){OpenSheet();Shot(dir,"sheet");Back();}
             prefs.Width=326;Refresh();Shot(dir,"narrow");
+            AskToClose();Shot(dir,"ExitNarrow");CancelExit();
             OpenOptions();F<Slider>("TargetAlpha").Value=65;F<Slider>("CombatAlpha").Value=80;Shot(dir,"OpacityNarrow");
             SettingsTab("Tracking");Shot(dir,"TrackingNarrow");Back();
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;

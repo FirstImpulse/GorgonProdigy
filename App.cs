@@ -27,6 +27,8 @@ namespace GorgonProdigy {
         DispatcherTimer ticker=new DispatcherTimer();
         bool loading,locked,hotkey,saveError,testing,closed;
         bool returnToSettings;
+        bool confirmingExit;
+        double beforeExitOpacity;
         int version=-1,page,loadId;
         int chosenPeriod;
         static readonly int[] Periods={5,15,60,0};
@@ -55,7 +57,10 @@ namespace GorgonProdigy {
             SetupBuffs();
             SetupUpdates();
             SetupSessions();
-            On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
+            On("Exit",AskToClose);
+            On("CancelExit",CancelExit);
+            On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
+            On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
             On("ReadAll",()=>Acknowledge(false));On("ReadColumn",()=>Acknowledge(true));
@@ -103,6 +108,10 @@ namespace GorgonProdigy {
                 else if(e.LeftButton==MouseButtonState.Pressed){win.DragMove();Remember();}
             };
             win.PreviewKeyDown+=(o,e)=>{
+                if(confirmingExit){
+                    if(e.Key==Key.Escape){CancelExit();e.Handled=true;}
+                    return;
+                }
                 if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==1){if(Box("ManualRank").IsKeyboardFocused)SaveRank();else Sync();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==2 && Box("ShowPercent").IsKeyboardFocused){SaveOptions();e.Handled=true;}
@@ -122,6 +131,27 @@ namespace GorgonProdigy {
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
             ticker.Tick+=delegate{Tick();TickTarget();TickBuffs();if(!testing)TickCombat();};
+        }
+        // The main X asks first. Automatic restarts use the normal close path.
+        void AskToClose(){
+            if(confirmingExit || installing || closed || locked)return;
+            confirmingExit=true;
+            beforeExitOpacity=win.Opacity;
+            Tx("ExitMessage").Text=downloading!=null?"Closing will cancel the update download.":
+                page==2 || page==1?"Changes you haven’t saved will be lost.":
+                "The tracker and its floating windows will close.";
+            win.Opacity=1;
+            El("TrackerBody").IsEnabled=false;
+            Vis("ExitPrompt",true);
+            Btn("CancelExit").Focus();
+        }
+        void CancelExit(){
+            if(!confirmingExit)return;
+            confirmingExit=false;
+            Vis("ExitPrompt",false);
+            El("TrackerBody").IsEnabled=true;
+            win.Opacity=beforeExitOpacity;
+            Btn("Exit").Focus();
         }
         void Compact() {
             if(page!=0||locked)return;
@@ -193,7 +223,7 @@ namespace GorgonProdigy {
             return IntPtr.Zero;
         }
         void ToggleLock() {
-            if(!hotkey || page!=0)return;
+            if(!hotkey || page!=0 || confirmingExit)return;
             locked=!locked;
             int flags=GetStyle(handle,-20);
             const int mask=0x08000020;

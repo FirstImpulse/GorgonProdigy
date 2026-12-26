@@ -148,6 +148,17 @@ namespace GorgonProdigy {
             combat.Value=52;
             Pass(floatWin.Opacity==.25 && combatWin.Opacity==.52 && win.Opacity==0 && prefs.CombatAlpha==78,
                 "combat timer preview leaves the other windows alone");
+            Press("Exit");
+            Pass(confirmingExit && !closed && win.IsVisible && El("ExitPrompt").IsVisible &&
+                !El("TrackerBody").IsEnabled && Btn("CancelExit").IsEnabled && Btn("ConfirmExit").IsEnabled,
+                "main X prompts before closing and blocks the controls underneath");
+            var escape=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(win),0,System.Windows.Input.Key.Escape){
+                RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent};
+            Btn("CancelExit").RaiseEvent(escape);
+            Pass(escape.Handled && !confirmingExit && !El("ExitPrompt").IsVisible && El("TrackerBody").IsEnabled &&
+                page==2 && win.Opacity==0 && target.Value==25 && combat.Value==52 && prefs.TargetAlpha==64,
+                "Escape returns to the same settings with edits and opacity intact");
             Press("Cancel");win.Opacity=0;
             Pass(floatWin.Opacity==.64 && combatWin.Opacity==.78,"Cancel restores both floating windows");
             Press("Gear");win.Opacity=0;
@@ -235,6 +246,9 @@ namespace GorgonProdigy {
             Pass(Tx("SessionTotal").Text=="23" && Tx("SessionTokens").Text=="1 token" &&
                 sessionLines.Single().Gain.XP==23 && active.Skills["Archery"].LoginXP==223,
                 "only new gains appear in the new chart and the login balance stays intact");
+            Press("Exit");Press("CancelExit");
+            Pass(!closed && !confirmingExit && win.IsVisible && page==6 && Tx("SessionTotal").Text=="23" && ticker.IsEnabled,
+                "canceling exit keeps the session panel open and tracking active");
         }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
@@ -249,6 +263,7 @@ namespace GorgonProdigy {
             var time=Stopwatch.StartNew();
             int phase=0;
             int checks=0,fetched=0,attempted=0;
+            Overlay updateCopy=null;
             string opened=null;
             var testRelease=ReleaseInfo.Parse(@"{'tag_name':'v2.5','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v2.5.exe',
                 'size':1024,'state':'uploaded','digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
@@ -475,10 +490,29 @@ namespace GorgonProdigy {
                         Press("Cancel");win.Opacity=0;
                         Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
                         VerifySessionHistory();
-                        Console.WriteLine("All window checks passed.");
-                        timer.Stop();win.Close();app.Shutdown(0);
+                        updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
+                        updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
+                        updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;
+                        updateCopy.win.Show();
+                        updateCopy.fetchUpdate=(release,token)=>Task.FromResult(new byte[]{1});
+                        updateCopy.installUpdate=(release,data)=>{attempted++;};
+                        updateCopy.DisplayRelease(testRelease);
+                        updateCopy.Press("UpdateNow");
+                        phase++;return;
                     }
-                }catch(Exception ex){Console.Error.WriteLine(ex);timer.Stop();win.Close();app.Shutdown(1);}
+                    if(phase==12){
+                        if(updateCopy.downloading!=null)return;
+                        Pass(attempted==2 && updateCopy.closed && !updateCopy.confirmingExit,
+                            "successful update closes the old tracker without a confirmation");
+                        Press("Exit");
+                        Pass(!closed && confirmingExit && win.IsVisible,"second X asks again");
+                        Btn("ConfirmExit").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Pass(closed && !win.IsVisible && !ticker.IsEnabled && !floatWin.IsVisible && !combatWin.IsVisible,
+                            "Close tracker shuts down tracking and its floating windows");
+                        Console.WriteLine("All window checks passed.");
+                        timer.Stop();app.Shutdown(0);
+                    }
+                }catch(Exception ex){Console.Error.WriteLine(ex);timer.Stop();if(!closed)win.Close();app.Shutdown(1);}
             };
             timer.Start();Environment.ExitCode=app.Run(Start());
         }

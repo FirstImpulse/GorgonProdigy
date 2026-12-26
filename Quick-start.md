@@ -152,7 +152,8 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
 | Gear | Check for updates, show the Combat XP window or configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
-| Escape or back arrow | Leave settings or skill details without applying edits |
+| Main window × | Choose **Close tracker** to exit, or **Cancel** to keep tracking. The × on the Combat XP timer only hides that timer. |
+| Escape or back arrow | Leave settings or skill details without applying edits. When the exit prompt is open, Escape dismisses just the prompt. |
 
 If another app has the shortcut, click-through stays disabled. Minimize sends the window to the taskbar. Closing exits. The tracker starts unlocked.
 

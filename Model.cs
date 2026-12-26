@@ -287,6 +287,7 @@ namespace GorgonProdigy {
         }
         public string Name,Server,Key;
         public readonly Hunt Hunt=new Hunt();
+        internal readonly List<LoginSummary> Sessions=new List<LoginSummary>();
         public readonly Effects Effects=new Effects();
         public Sheet Report;
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
@@ -328,6 +329,7 @@ namespace GorgonProdigy {
         public bool Online;
         public int Version, Session, Awards;
         public long LoginSecond;
+        LoginSummary currentLogin;
         public byte[] CombatPrefix,Recipient;
         internal readonly CombatClock Clock=new CombatClock();
         internal string ClockSince;
@@ -358,6 +360,7 @@ namespace GorgonProdigy {
         public void Parse(string body, long id,string stamp) {
             if(body[0]=='*') {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
+                    if(currentLogin!=null && Online)currentLogin.Finish(Skill.TimeCode(stamp));
                     if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
                     Clock.Clear();Online=false;Version++;return;
                 }
@@ -366,6 +369,7 @@ namespace GorgonProdigy {
                 if(idx>=0 && Player!=null && Online) {Player.Hunt.Reset(body.Substring(idx+area.Length).Trim());return;}
                 var l=Login.Match(body);
                 if(!l.Success)return;
+                if(currentLogin!=null && Online)currentLogin.Finish(0);
                 var ch=new Character(l.Groups[1].Value,l.Groups[2].Value);
                 if(!Players.TryGetValue(ch.Key,out Player)) {
                     Players[ch.Key]=Player=ch;
@@ -378,6 +382,9 @@ namespace GorgonProdigy {
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
+                currentLogin=new LoginSummary(LoginSecond);
+                Player.Sessions.Insert(0,currentLogin);
+                if(Player.Sessions.Count>LoginSummary.HistoryLimit)Player.Sessions.RemoveAt(LoginSummary.HistoryLimit);
                 Session++;Online=true;Version++;return;
             }
             if(!Online || Player==null)return;
@@ -410,6 +417,7 @@ namespace GorgonProdigy {
                 if(Player.Report!=null && Player.Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Player.Report.At);
             }
             skill.Add(id,stamp,xp,m.Groups[3].Success,Session);
+            currentLogin.Record(skill);
             if(Recent(stamp))Clock.Award(name,xp,Skill.TimeCode(stamp));
             Awards++;Version++;
         }

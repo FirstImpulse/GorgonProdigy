@@ -135,6 +135,27 @@
         </Track>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <DataTemplate x:Key="SessionSkill">
+      <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Background="Transparent" Padding="3,8" Height="62">
+        <DockPanel>
+          <Border Name="Badge" Width="31" Height="31" BorderThickness="1" CornerRadius="9" VerticalAlignment="Center" Margin="0,0,10,0">
+            <Path Name="Mark" Width="17" Height="17" Stretch="Uniform" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <DockPanel>
+              <TextBlock Name="Earned" DockPanel.Dock="Right" FontWeight="SemiBold" Margin="6,0,0,0"/>
+              <TextBlock Name="SkillName" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <DockPanel Margin="0,4,0,0" TextElement.FontSize="12">
+              <TextBlock Name="Share" DockPanel.Dock="Right" Margin="5,0,0,0" FontWeight="SemiBold"/>
+              <TextBlock Name="Hourly" Foreground="#B9C7D9"/>
+              <TextBlock Text="·" Foreground="#71849F" Margin="7,0"/>
+              <TextBlock Name="Tokens" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
     <DataTemplate x:Key="SkillRow">
       <Border Name="Row" BorderBrush="#282F3D" BorderThickness="0,0,0,1" Cursor="Hand" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="15000">
         <Border.Style><Style TargetType="Border">
@@ -229,7 +250,15 @@
           <StackPanel>
           <Grid Name="Tabs" Height="37" Background="#191F2B">
             <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1"/>
-            <DockPanel Margin="11,0,15,0">
+            <DockPanel Margin="11,0,10,0">
+              <Button Name="OpenSession" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,0,0,0"
+                      Padding="5,4" ToolTip="View session totals and previous logins" AutomationProperties.Name="Session totals">
+                <StackPanel Orientation="Horizontal">
+                  <Path Name="SessionIcon" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                        Data="M1,12 V7 M6,12 V2 M11,12 V5" VerticalAlignment="Center" Margin="0,0,6,1"/>
+                  <TextBlock Text="Session" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                </StackPanel>
+              </Button>
               <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                 <Border Name="T0" BorderThickness="0,0,0,2"><Button Name="Recent" Content="Recent" ToolTip="Most recently active skills" Padding="6,0"/></Border>
                 <Border Name="T1" BorderThickness="0,0,0,2" Margin="7,0"><Button Name="Pinned" Content="Pinned" ToolTip="Skills you starred" Padding="6,0"/></Border>
@@ -241,9 +270,9 @@
                 </Border>
                 <Border Name="T2" BorderThickness="0,0,0,2"><Button Name="All" Content="All" ToolTip="All skills with recorded Prodigy XP" Padding="6,0"/></Border>
               </StackPanel>
-              <DockPanel Name="Identity" HorizontalAlignment="Right" Margin="6,0,0,0">
-                <Ellipse Name="Light" Width="7" Height="7" Fill="#71DCB1" VerticalAlignment="Center" Margin="0,1,7,0"/>
-                <TextBlock Name="Player" Text="Reading logs" FontWeight="SemiBold" Foreground="#BDC8D9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12"/>
+              <DockPanel Name="Identity" HorizontalAlignment="Right" Margin="1,0,0,0">
+                <Ellipse Name="Light" Width="7" Height="7" Fill="#71DCB1" VerticalAlignment="Center" Margin="0,1,0,0"/>
+                <TextBlock Name="Player" Text="Reading logs" Margin="6,0,3,0" FontWeight="SemiBold" Foreground="#BDC8D9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12"/>
               </DockPanel>
             </DockPanel>
           </Grid>
@@ -293,8 +322,66 @@
           <StackPanel Margin="18,13,18,17">
             <DockPanel Margin="0,0,0,10">
               <Button Name="Back" Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="Back to tracker" Margin="-5,0,6,0"/>
+              <StackPanel Name="SessionHeader" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                <Button Name="LatestSession" Foreground="{StaticResource Accent}" Content="Latest" ToolTip="Jump to the most recent login" Margin="0,0,6,0"/>
+                <Ellipse Name="SessionDot" Width="7" Height="7" Margin="0,0,6,0"/>
+                <TextBlock Name="SessionState" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+              </StackPanel>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
             </DockPanel>
+            <StackPanel Name="SessionPanel" Visibility="Collapsed">
+              <DockPanel Margin="0,0,0,12">
+                <Button Name="OlderSession" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76B;" FontSize="12" ToolTip="Previous login" AutomationProperties.Name="Previous login"/>
+                <Button Name="NewerSession" DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76C;" FontSize="12" ToolTip="Next login" AutomationProperties.Name="Next login"/>
+                <TextBlock Name="SessionDate" Foreground="#CBD5E5" TextAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontSize="12.5"/>
+              </DockPanel>
+              <Border Name="SessionOverview" Background="#1D2635" BorderBrush="#313F55" BorderThickness="1" CornerRadius="10" Padding="11,10">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="46*"/><ColumnDefinition Width="54*"/></Grid.ColumnDefinitions>
+                  <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,0,10,0" MaxHeight="144">
+                    <Grid Width="144" Height="144">
+                      <Ellipse Width="117" Height="117" StrokeThickness="19" Stroke="#323F53"/>
+                      <Canvas Name="SessionChart" Width="144" Height="144" AutomationProperties.Name="Share of session Prodigy XP by skill"/>
+                      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False" Width="93">
+                        <TextBlock Name="SessionCenter" FontWeight="SemiBold" Foreground="White" FontSize="24" TextAlignment="Center"/>
+                        <TextBlock Name="SessionCenterNote" FontSize="11" Foreground="{StaticResource Muted}" FontWeight="SemiBold" TextAlignment="Center"/>
+                      </StackPanel>
+                    </Grid>
+                  </Viewbox>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,1,0,1">
+                    <TextBlock Text="PRODIGY XP" FontSize="11.5" Foreground="#AEBFD6" FontWeight="SemiBold"/>
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="30" Margin="0,0,0,7">
+                      <TextBlock Name="SessionTotal" FontSize="23" FontWeight="SemiBold"/>
+                    </Viewbox>
+                    <DockPanel Height="23">
+                      <Path Data="M8,1 A7,7 0 1 1 7.99,1 M8,4 V8 L11,10" Stroke="#B3C2DA" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Name="SessionElapsed" Foreground="#D2DCEC" VerticalAlignment="Center" ToolTip="Time since login, including breaks"/>
+                    </DockPanel>
+                    <DockPanel Height="23">
+                      <Path Data="M1,13 L6,8 L9,11 L15,4 M10,4 H15 V9" Stroke="#62D9AD" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Name="SessionRate" Foreground="#62D9AD" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <DockPanel Height="23">
+                      <Path Data="M8,1 L15,7 L8,16 L1,7 Z M1,7 H15 M8,1 L5,7 L8,16 L11,7 Z" Stroke="{StaticResource Accent}" Fill="#594831" StrokeThickness="1.25" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                      <TextBlock Name="SessionTokens" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <TextBlock Name="SessionNotice" Style="{StaticResource OptionHint}" Margin="0,10,0,0"/>
+              <DockPanel Name="SessionOrder" Margin="0,14,0,4">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                  <Button Name="OrderXP" Content="XP ↓" Padding="9,4" ToolTip="Most XP earned first"/>
+                  <Button Name="OrderTokens" Content="Tokens ↓" Padding="9,4" Margin="3,0" ToolTip="Most tokens earned first"/>
+                  <Button Name="OrderName" Content="A–Z" Padding="9,4" ToolTip="Sort by skill name"/>
+                </StackPanel>
+                <TextBlock Text="By skill" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
+              </DockPanel>
+              <ScrollViewer Name="SessionScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Name="SessionRows"/>
+              </ScrollViewer>
+              <TextBlock Name="SessionEmpty" Style="{StaticResource OptionHint}" Margin="8,20" TextAlignment="Center"/>
+            </StackPanel>
             <StackPanel Name="TargetOptions">
               <Button Name="ConfigureBuffs" Content="Buffs &amp; effects    →" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" Margin="0,-4,0,10" Padding="4,2"/>
               <CheckBox Name="TargetOn" Foreground="#EEF1F7" Content="Show floating target XP" FontWeight="SemiBold" Margin="0,0,0,8"/>

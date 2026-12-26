@@ -1,8 +1,18 @@
-# Gorgon Prodigy 1.10.1
+# Gorgon Prodigy 1.11
 
-Run **GorgonProdigy-v1.10.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.11.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-If you have v1.10, choose **Settings → Check now → Download & restart**. For a manual upgrade, close the older tracker and launch v1.10.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+For a manual upgrade, close the older tracker and launch v1.11. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+
+## Session totals
+
+Choose **Session** on the right of the skill tabs. Each game login starts a new session. Changing zones, crossing midnight or restarting the tracker keeps that session together. The panel includes all skills that earned Prodigy XP, even when your current view only shows pinned skills.
+
+- The ring shows each skill’s share of all Prodigy XP earned during the login. Hover over a slice or skill row to highlight its match. Click a slice to scroll to that skill.
+- The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to change the order.
+- Use the arrows beside the date to review up to 20 recent logins for this character and server. **Latest** jumps back. The back arrow returns to your previous skill view.
+
+Session rates include breaks and always use the whole login. They stop at logout. If a new login appears without a recorded logout, the earlier session retains its XP and tokens but shows dashes for duration and rates. Keep your ChatLogs to see past sessions after restarting. Only logged Prodigy awards contribute to totals. XP corrections, character reports, ordinary XP and token spending have no effect.
 
 ## Getting updates
 

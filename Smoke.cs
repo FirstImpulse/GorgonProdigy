@@ -180,6 +180,42 @@ namespace GorgonProdigy {
             Press("Cancel");win.Opacity=0;
             Pass(floatWin.Opacity==.1 && combatWin.Opacity==1,"cancel across tabs restores opacity");
         }
+        void VerifySessionHistory(){
+            Press("OpenSession");win.Opacity=0;
+            var data=feed.Data;
+            long id=9000;
+            Action<string,int> parse=(body,second)=>data.Parse(body,++id,"26-12-25 15:02:"+second.ToString("00"));
+            parse("*** Logged In As Scout. Server Sample.",0);
+            Refresh();win.UpdateLayout();
+            Pass(El("SessionEmpty").IsVisible && Tx("SessionTotal").Text=="0" && historyIndex==0 && sessionLines.Count==0 &&
+                !Btn("OlderSession").IsEnabled,"switching characters clears the graph and history");
+            for(int i=1;i<=15;i++)parse("[Status] You earned "+(16-i)+" Prodigy XP in Skill "+i+".",1);
+            Refresh();win.UpdateLayout();
+            var last=sessionLines.Last();
+            var scroll=F<ScrollViewer>("SessionScroll");
+            Pass(sessionLines.Count==15 && scroll.ScrollableHeight>0 && Tx("SessionTotal").Text=="120",
+                "large session keeps the chart and scrolls the skill list");
+            last.Slice.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0,
+                System.Windows.Input.MouseButton.Left){RoutedEvent=UIElement.MouseLeftButtonDownEvent});
+            win.UpdateLayout();
+            Pass(scroll.VerticalOffset>0,"clicking a slice brings its offscreen row into view");
+            parse("[Status] You earned 400 Prodigy XP in Skill 15.",10);
+            Refresh();win.UpdateLayout();
+            Pass(sessionLines.First()==last && last.Gain.XP==401 && F<Canvas>("SessionChart").Children.Count==15 &&
+                Tx("SessionTotal").Text=="520","new awards reorder the existing visuals and update the total");
+            parse("*** Logged Out",30);Refresh();win.UpdateLayout();
+            UpdateSessionTime(DateTime.Now.AddHours(2));
+            Pass(Tx("SessionElapsed").Text=="00:00:30" && Tx("SessionRate").Text=="62.4K XP/h" &&
+                Tx("SessionState").Text=="Ended","completed session rates and duration freeze at logout");
+            parse("*** Logged In As Scout. Server Sample.",31);Refresh();win.UpdateLayout();
+            Pass(El("SessionEmpty").IsVisible && Btn("OlderSession").IsEnabled,"new login starts fresh with history available");
+            Press("OlderSession");
+            parse("[Status] You earned 200 Prodigy XP in Archery.",40);Refresh();win.UpdateLayout();
+            Pass(Tx("SessionTotal").Text=="520" && historyIndex==1,"reviewing an earlier session stays stable during live gains");
+            Press("LatestSession");
+            Pass(Tx("SessionTotal").Text=="200" && sessionLines.Count==1 && Tx("SessionState").Text=="Live",
+                "Latest includes rewards earned while reviewing history");
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
@@ -241,12 +277,29 @@ namespace GorgonProdigy {
                         Pass(page==1 && El("Validation").Visibility==Visibility.Visible,"reject out-of-range sync");
                         Box("Balance").Text="249,999,986";Press("Sync");win.Opacity=0;
                         Pass(s.Synced && s.Current==249999986 && page==0,"accept current XP");
+                        Press("OpenSession");win.Opacity=0;
+                        Pass(page==6 && El("SessionPanel").IsVisible && Tx("SessionTotal").Text=="200,302" &&
+                            sessionLines.Count==2 && !Btn("OlderSession").IsEnabled && !Btn("NewerSession").IsEnabled,
+                            "session includes unpinned skills and excludes manual XP");
+                        Pass(F<Canvas>("SessionChart").Children.Count==2 && sessionLines[0].Gain.Name=="Priest" &&
+                            sessionLines.All(r=>r.Slice.Data.GetArea()>0),"doughnut has a visible slice per earning skill");
+                        var firstGain=sessionLines[0];
+                        firstGain.Slice.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0){
+                            RoutedEvent=System.Windows.Input.Mouse.MouseEnterEvent});
+                        Pass(Tx("SessionCenterNote").Text=="OF XP" && firstGain.Slice.Opacity==1 && sessionLines[1].Slice.Opacity<1,
+                            "chart hover links a skill with its share of XP");
+                        Press("OrderName");
+                        Pass(sessionLines[0].Gain.Name=="Endurance" && Tx("SessionTotal").Text=="200,302","sort by name preserves session XP");
                         File.AppendAllText(file,line("[JSON:ParagonXP] {\"Skill\":\"Priest\", \"XP\":24, \"OldLevel\":46, \"NewLevel\":47}")+
                             line("[Status] You earned 24 Prodigy XP in Priest and gained a Prodigy Token."));
                         phase++;return;
                     }
                     if(phase==1){
                         if(feed.Data.Awards<3)return;
+                        Press("OrderTokens");
+                        Pass(sessionLines[0].Gain.Name=="Priest" && Tx("SessionTotal").Text=="200,326" &&
+                            Tx("SessionTokens").Text=="1 token","live panel updates XP and tokens through a rollover");
+                        Press("OrderXP");Press("Back");win.Opacity=0;
                         Pass(bars.Count==1 && bars[0].Skill.Current==10 && bars[0].Skill.Synced,"live tail and token rollover");
                         Pass(((TextBlock)bars[0].Row.FindName("Levels")).Text=="110 [47]","live token changes the bracketed number once");
                         Press("Gear");win.Opacity=0;
@@ -276,6 +329,16 @@ namespace GorgonProdigy {
                         if(feed.Data.Awards<5)return;
                         Pass(bars.Count==1 && mode==1 && bars[0].Skill.Current==129,"restore previous pinned character");
                         Pass(Tx("TitleText").Text=="Test - Prodigy XP","title returns to the first character");
+                        Press("OpenSession");win.Opacity=0;
+                        Pass(Tx("SessionTotal").Text=="119" && sessionLines.Count==1 && sessionLines[0].Slice.Data.GetArea()>6000,
+                            "one skill draws a full ring for this login");
+                        Press("OlderSession");
+                        Pass(Tx("SessionTotal").Text=="200,326" && Tx("SessionElapsed").Text=="—" &&
+                            El("LatestSession").IsVisible && El("SessionNotice").IsVisible,"previous login keeps XP without inventing an end time");
+                        Press("NewerSession");Press("OlderSession");Press("LatestSession");
+                        Pass(historyIndex==0 && Tx("SessionTotal").Text=="119","next login and Latest return to this session");
+                        Press("Back");win.Opacity=0;
+                        Pass(mode==1 && bars.Count==1,"session panel returns to the existing skill filter");
                         Press("All");Press("FromSheet");
                         Pass(page==3 && F<StackPanel>("Candidates").Children.Count==1,"zone sheet offers capped skills");
                         ((Button)F<StackPanel>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -391,6 +454,7 @@ namespace GorgonProdigy {
                         Pass(Tx("UpdateStatus").Text.Contains("Couldn’t") && Btn("CheckNow").IsEnabled && opened==null,"offline checks offer retry and never open a browser");
                         Press("Cancel");win.Opacity=0;
                         Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
+                        VerifySessionHistory();
                         Console.WriteLine("All window checks passed.");
                         timer.Stop();win.Close();app.Shutdown(0);
                     }

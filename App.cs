@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.10.1.0")]
-[assembly:AssemblyFileVersion("1.10.1.0")]
+[assembly:AssemblyVersion("1.11.0.0")]
+[assembly:AssemblyFileVersion("1.11.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -54,6 +54,7 @@ namespace GorgonProdigy {
             SetupTargets();
             SetupBuffs();
             SetupUpdates();
+            SetupSessions();
             On("Exit",win.Close);On("Mini",()=>win.WindowState=WindowState.Minimized);
             On("Recent",()=>Choose(0));On("Pinned",()=>Choose(1));On("All",()=>Choose(2));
             On("Matches",()=>Choose(3));
@@ -164,6 +165,9 @@ namespace GorgonProdigy {
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale;
             El("Secondary").MaxHeight=Math.Max(160,available-65);
+            El("SessionScroll").MaxHeight=Math.Max(124,Math.Min(6*62,available-360));
+            Vis("Player",prefs.Width>=414);
+            Vis("SessionIcon",prefs.Width>=368);
             double row=BarHeight;
             double space=available-130-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
@@ -222,6 +226,8 @@ namespace GorgonProdigy {
             Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
             Vis("TargetOptions",index==4);
             Vis("BuffOptions",index==5);
+            Vis("SessionPanel",index==6);
+            Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
             win.Opacity=index==0?prefs.Alpha/100.0:1;

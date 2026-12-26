@@ -10,7 +10,7 @@ try {
     $rt=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Runtime\*\System.Runtime.dll" | Select-Object -First 1).FullName
     $core=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll','Model.cs','Sheet.cs','Hunt.cs')
     $ui=@("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Runtime.WindowsRuntime.dll',"/r:$rt","/r:$meta\Windows.Foundation.winmd","/r:$meta\Windows.Graphics.winmd","/r:$meta\Windows.Media.winmd","/r:$meta\Windows.Globalization.winmd","/r:$meta\Windows.Storage.winmd",'/resource:Overlay.xaml,Overlay.xaml','Bars.cs','App.cs','TargetDisplay.cs','TargetVision.cs')
-    $core+='Effects.cs'
+    $core+=@('Effects.cs','Sessions.cs')
     $core+='TargetSignals.cs'
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName
     $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs")
@@ -39,7 +39,7 @@ try {
         Write-Output 'PASS verified upgrade and restart with the same path, filename and no leftover backup'
     }
     $core+=@('/resource:CombatSkills.tsv,CombatSkills.tsv','CombatClock.cs')
-    $ui+='CombatDisplay.cs'
+    $ui+=@('CombatDisplay.cs','SessionDisplay.cs')
     $ui+=@('/resource:Effects.tsv,Effects.tsv','EffectReader.cs','BuffDisplay.cs')
     $extra=@()
     if($LocalLogs){$extra+=('--local')}

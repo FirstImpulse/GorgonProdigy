@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.10.1
+# Build Gorgon Prodigy 1.11
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 
@@ -9,6 +9,7 @@ Run `.\build.ps1 -Test -RestartTest` to exercise replacement, failed startup, ro
 Use `-LocalLogs` to test the default Project Gorgon directory and render a preview with local data. Those extra checks assume an existing login, Prodigy gains, a matching sheet and Priest history. They read game files without changing them. The source archive contains no user reports or log lines. Do not distribute local preview images if you want to keep your character private.
 
 - Model.cs handles daily files, complete lines, character identities, inferred ranges, manual checkpoints and per-skill rates.
+- Sessions.cs stores up to 20 login summaries per character and server. The ledger copies the per-skill login counters after each Prodigy award. An explicit logout freezes elapsed time. A missing logout makes duration and rates unknown once another login starts. SessionDisplay.cs renders the WPF ring and sortable rows and keeps the chart independent of the dashboard filters.
 - Character.Levels combines the most recent regular level from the character report or EarnedXP with the reported ParagonXP NewLevel. The latter is the bracketed Prodigy level. JSON records contribute metadata only. Status messages supply XP once. Manual levels use a separate log position and do not alter XP checkpoints.
 - Sheet.cs reads the active character’s report and checks for a usable Prodigy balance.
 - Overlay.xaml, Bars.cs and App.cs implement the overlay.

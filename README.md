@@ -28,6 +28,7 @@ If you have v1.9 or earlier, download and run v1.10.1 once to enable one-click u
 ## While playing
 
 - **Prodigy XP** shows the regular level followed by the Prodigy level in brackets. Pin your favorite skills and set a percentage threshold for a separate column with red alerts.
+- **Session** in v1.11 shows a [per-skill chart](docs/screenshots/Session.png) of earned Prodigy XP, hourly rates and tokens. Hover to highlight a skill, click a slice to find its row, or use the arrows to review previous logins.
 - **Combat XP** gives each skill a 60-second timer from its last recognized ability use. The XP column shows gains over the last minute. Missing or canceled casts can affect the countdown.
 - **Target XP** estimates XP per kill and kills to the next token from earlier fights. The optional name reader uses Windows English OCR.
 - **Buffs** can use logged casts and optional icon matching. Shared icons and missing log entries limit recognition.

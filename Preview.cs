@@ -70,12 +70,13 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.11','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.11.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.11/GorgonProdigy-v1.11.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.12','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.12.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.12/GorgonProdigy-v1.12.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
             OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();
-            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.10\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
+            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.11\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
+            SessionSamples(dir,real);
             EnsureCombat();
             var clock=new CombatClock();
             long t=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
@@ -124,6 +125,30 @@ namespace GorgonProdigy {
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;
             Choose(1);Shot(dir,"pinned");
             prefs.Width=422;Choose(0);Refresh();
+        }
+        void SessionSamples(string dir,bool real){
+            var original=feed;
+            if(!real){
+                feed=new Reader(new Settings());
+                var now=DateTime.Now;
+                long id=0;
+                Action<int,string> log=(minutes,text)=>feed.Data.Parse(text,++id,now.AddMinutes(minutes).ToString("yy-MM-dd HH:mm:ss",US));
+                const string login="*** Logged In As Scout. Server Sample.";
+                log(-220,login);
+                log(-201,"[Status] You earned 2,700,003 Prodigy XP in Shield.");
+                log(-180,"*** Logged Out");
+                log(-84,login);
+                Refresh();OpenSession();Shot(dir,"SessionEmpty");Back();
+                log(-61,"[Status] You earned 22,945,380 Prodigy XP in First Aid and gained a Prodigy Token.");
+                log(-52,"[Status] You earned 16,572,600 Prodigy XP in Survival Instincts.");
+                log(-31,"[Status] You earned 9,170,220 Prodigy XP in Priest and gained a Prodigy Token.");
+                log(-18,"[Status] You earned 6,302,410 Prodigy XP in Endurance.");
+                log(-10,"[Status] You earned 4,810,310 Prodigy XP in First Aid.");
+            }
+            Refresh();OpenSession();Shot(dir,"Session");
+            var width=prefs.Width;prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
+            if(active!=null && active.Sessions.Count>1){SelectLogin(1);Shot(dir,"SessionPrevious");}
+            prefs.Width=width;feed=original;Back();
         }
     }
     static class Preview {

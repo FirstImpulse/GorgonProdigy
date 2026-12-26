@@ -44,6 +44,7 @@ namespace GorgonProdigy {
         void RefreshRates(DateTime now) {
             rateTime=now;
             if(page==0)foreach(var bar in bars.Concat(sideBars))bar.ShowPace();
+            if(page==6)UpdateSessionTime(now);
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
         }
         static SolidColorBrush Ink(string hex) {
@@ -318,6 +319,7 @@ namespace GorgonProdigy {
             Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
             Tx("Hint").Foreground=saveError||issue!=null||locked?gold:dim;
             Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||fromSheet);
+            if(page==6)ShowSession();
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
             Layout();
         }

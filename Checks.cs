@@ -467,7 +467,59 @@ namespace GorgonProdigy {
             File.WriteAllText(next,"");r.Poll(true);Verify(r.NeedReload,"detect rewritten log");
             a.Clear(opt);Verify(!a.Synced && a.Low==4025,"revert to inferred balances after inconsistent token");
         }
+        static void SessionTests(string dir){
+            Directory.CreateDirectory(dir);
+            var prefs=new Settings{Folder=dir};
+            var file=Path.Combine(dir,"Chat-26-12-05.log");
+            File.WriteAllText(file,L(Header)+X("Priest",800,false,1)+
+                L("[JSON:ParagonXP] {\"Skill\":\"Priest\",\"XP\":800,\"NewLevel\":10}",2)+
+                L("[Status] You earned 999 XP in Club.",3)+
+                L("*** Entering Area: Serbule",4)+X("Endurance",200,true,5));
+            var reader=new Reader(prefs);reader.Load();
+            var login=reader.Data.Player.Sessions.Single();
+            var at=new DateTime(2026,12,5,17,1,30);
+            Verify(login.Live && login.Count==2 && login.XP==1000 && login.Tokens==1,
+                "count Prodigy rewards once across zones, excluding ordinary XP and JSON metadata");
+            Verify(login.Seconds(at)==30 && LoginSummary.Hourly(login.XP,30)==120000,
+                "session pace uses elapsed login time");
+            var hero=reader.Data.Player;
+            hero.Skills["Priest"].Calibrate(prefs,120000,250000000);
+            hero.Skills["Priest"].ApplySheet(new SheetSkill{Current=300000,Target=250000000},at.AddDays(400));
+            Verify(login.XP==1000 && login.Rows(SessionSort.XP)[0].XP==800,"manual corrections and reports never count as gains");
+            File.AppendAllText(file,X("Priest",200,false,31).TrimEnd());
+            reader.Poll(true);Verify(login.XP==1000,"wait for a complete gain before updating the session");
+            File.AppendAllText(file,"\r\n"+L("*** Logged Out",40));
+            reader.Poll(true);reader.Poll(true);
+            Verify(!login.Live && login.Seconds(at.AddDays(2))==40 && login.XP==1200 && login.Rows(SessionSort.XP)[0].XP==1000,
+                "logout freezes duration and final gains survive repeated polls");
+            Verify(login.Rows(SessionSort.Tokens)[0].Name=="Endurance" && login.Rows(SessionSort.Name)[0].Name=="Endurance",
+                "session sorting by XP, tokens and skill name");
+            File.AppendAllText(file,L(Header,40)+X("Priest",77,false,40));
+            var fresh=new Reader(prefs);fresh.Load();
+            var sessions=fresh.Data.Player.Sessions;
+            Verify(sessions.Count==2 && sessions[0].XP==77 && sessions[0].Tokens==0 && sessions[1].XP==1200 &&
+                sessions[1].Tokens==1 && !sessions[1].Live,"restart rebuilds each login including gains while closed");
+            var next=Path.Combine(dir,"Chat-26-12-06.log");
+            File.WriteAllText(next,X("Bard",23,false,2).Replace("26-12-05 17:01:02","26-12-06 00:00:02"));
+            fresh.Poll(true);
+            Verify(sessions.Count==2 && sessions[0].XP==100 && sessions[0].Count==2,"midnight file rotation preserves the session");
+            var data=fresh.Data;
+            data.Parse("*** Logged In As Tester. Server Other.",91,"26-12-06 00:01:00");
+            data.Parse("[Status] You earned 4,000,000,000 Prodigy XP in Priest.",92,"26-12-06 00:01:10");
+            Verify(data.Player.Sessions.Single().XP==4000000000L && !sessions[0].Live && sessions[0].XP==100 &&
+                !sessions[0].Seconds(at).HasValue,"separate servers, 64-bit XP and missing logout with unknown duration");
+            data.Parse(Header,93,"26-12-06 00:02:00");
+            Verify(data.Player.Sessions==sessions && sessions[0].Count==0 && sessions[0].XP==0 && sessions[1].XP==100,
+                "empty login never borrows old skill totals");
+            for(int i=0;i<LoginSummary.HistoryLimit+2;i++){
+                data.Parse(Header,94+i*2,"26-12-06 00:02:00");
+                data.Parse("[Status] You earned "+(i+1)+" Prodigy XP in Shield.",95+i*2,"26-12-06 00:02:00");
+            }
+            Verify(sessions.Count==LoginSummary.HistoryLimit && sessions.Last().XP==3 &&
+                sessions.First().XP==LoginSummary.HistoryLimit+2,"bound recent login history even at identical timestamps");
+        }
         public static void Main(string[] args) {
+            SessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.12
+# Gorgon Prodigy 1.12.1
 
-Run **GorgonProdigy-v1.12.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.12.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-For a manual upgrade, close the older tracker and launch v1.12. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+For a manual upgrade, close the older tracker and launch v1.12.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
 
 ## Session totals
 
@@ -50,8 +50,10 @@ Under **Settings → Session**, choose which options to enable. They start off.
 Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
 
 1. Choose **Download & restart** to install the update. The tracker verifies the downloaded file against GitHub’s checksum and checks the app name and version.
-2. The tracker saves your preferences, replaces the current EXE and opens the new version. The path and filename stay the same, even if the filename contains an older version number. Check **Settings → Updates** for the installed version.
+2. The tracker saves your preferences and reopens in the same folder. Once the old process closes, the EXE takes the new version number, such as **GorgonProdigy-v1.12.1.exe**. This also replaces custom filenames. Check **Settings → Updates** for the installed version and filename. Hover over the filename for the full path.
 3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
+
+If another file already uses that name, it stays untouched and the tracker adds a number, for example **GorgonProdigy-v1.12.1 (2).exe**. If Windows blocks the rename, the updated tracker still opens with its previous filename and shows a notice in **Settings → Updates**. Shortcuts pointing to an old filename may need to be updated or pinned again. Simply launching a file manually leaves its name alone.
 
 If the new copy fails to initialize, the tracker tries to restore the previous EXE and stays open. Use **Retry update** after fixing a connection or file access problem. If automatic installation is unavailable, use **View release** or **Release notes** to download the new file manually, close the old tracker and run the new EXE.
 
@@ -63,7 +65,7 @@ The check requests public release information from GitHub and identifies the app
 
 The title shows the character detected in the game logs, followed by **- Prodigy XP**. Narrow windows show the name above **Prodigy XP**. Hover over the title to see the full name.
 
-Use the gear to open **Display**, **Tracking**, **Logs** or **Updates**. You can change tabs before choosing **Save settings** or **Cancel**. The separate Target XP and Buffs & effects setup screens apply changes immediately.
+Use the gear to open **Display**, **Tracking**, **Session**, **Logs** or **Updates**. You can change tabs before choosing **Save settings** or **Cancel**. The separate Target XP and Buffs & effects setup screens apply changes immediately.
 
 ### Window opacity
 

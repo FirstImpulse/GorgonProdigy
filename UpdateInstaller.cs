@@ -15,7 +15,51 @@ namespace GorgonProdigy {
         [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
         static extern bool MoveFileEx(string existing,string destination,int flags);
         const int ReplaceExisting=1,WriteThrough=8;
-        static string Executable { get{return Assembly.GetEntryAssembly().Location;} }
+        // Assembly.Location keeps the launch path after a Windows file rename.
+        // Use the new path for another update during this same process.
+        internal static string Executable {get;private set;}
+        internal static bool RenameFailed {get;private set;}
+        static UpdateInstaller(){Executable=Assembly.GetEntryAssembly().Location;}
+        internal static string VersionedName(Version version){
+            return "GorgonProdigy-"+ReleaseInfo.Label(version)+".exe";
+        }
+
+        // Older installers start the new process at the original filename. Move
+        // only after the handoff, when the old process can no longer roll back.
+        static void FinishRename(){
+            string name=VersionedName(ReleaseInfo.Installed);
+            string directory=Path.GetDirectoryName(Executable);
+            for(int attempt=0;attempt<4;attempt++){
+                try{
+                    if((File.GetAttributes(Executable)&FileAttributes.ReparsePoint)!=0 ||
+                       AssemblyName.GetAssemblyName(Executable).FullName!=Assembly.GetEntryAssembly().FullName)break;
+                    for(int copy=1;copy<=100;copy++){
+                        string file=copy==1?name:Path.GetFileNameWithoutExtension(name)+" ("+
+                            copy.ToString(CultureInfo.InvariantCulture)+").exe";
+                        string target=Path.Combine(directory,file);
+                        if(String.Equals(target,Executable,StringComparison.OrdinalIgnoreCase))return;
+                        // Never replace a different download, even if it appeared
+                        // between checking the destination and moving our file.
+                        if(File.Exists(target) || Directory.Exists(target))continue;
+                        try{File.Move(Executable,target);}
+                        catch(IOException){
+                            if(File.Exists(target) || Directory.Exists(target))continue;
+                            throw;
+                        }
+                        Executable=target;
+                        return;
+                    }
+                    break;
+                }
+                catch(UnauthorizedAccessException){}
+                catch(IOException){}
+                catch(BadImageFormatException){break;}
+                catch(System.Security.SecurityException){break;}
+                if(attempt<3)Thread.Sleep(100*(attempt+1));
+            }
+            // A scanner or file lock must not prevent a verified update opening.
+            RenameFailed=true;
+        }
         static string Backup(string exe,string ticket){
             return Path.Combine(Path.GetDirectoryName(exe),"GorgonProdigy-"+ticket+".bak");
         }
@@ -124,6 +168,7 @@ namespace GorgonProdigy {
                     if(!parent.WaitForExit(30000))return false;
                 }
                 RemoveTemporary(backup);
+                FinishRename();
                 return true;
             }catch(Exception){
                 // The previous process monitors readiness and handles rollback.

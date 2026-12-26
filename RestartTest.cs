@@ -7,10 +7,12 @@ using System.Security.Cryptography;
 using System.Threading;
 
 [assembly:AssemblyProduct("Gorgon Prodigy")]
-#if NEXT_BUILD
-[assembly:AssemblyVersion("1.11.0.0")]
+#if FOLLOW_UP
+[assembly:AssemblyVersion("1.13.0.0")]
+#elif NEXT_BUILD
+[assembly:AssemblyVersion("1.12.1.0")]
 #else
-[assembly:AssemblyVersion("1.10.0.0")]
+[assembly:AssemblyVersion("1.12.0.0")]
 #endif
 
 namespace GorgonProdigy {
@@ -38,26 +40,44 @@ namespace GorgonProdigy {
         }
         static int Main(string[] args){
             try{
+#if NEXT_BUILD || FOLLOW_UP
+                FileStream locked=null;
+                try{
+                    if(!UpdateInstaller.AcceptRestart(args,()=>{
+                        if(File.Exists(FileInTest("simulate-failure")))throw new Exception("Simulated startup failure");
+                        if(File.Exists(FileInTest("block-rename")))locked=File.OpenRead(exe);
+                    }))return 4;
+                    if(UpdateInstaller.RenameFailed!=(locked!=null))throw new Exception("Unexpected rename result");
+                }finally{if(locked!=null)locked.Dispose();}
+                exe=UpdateInstaller.Executable;
+                if(!File.Exists(exe) || AssemblyName.GetAssemblyName(exe).Version!=ReleaseInfo.Installed)
+                    throw new Exception("Installed file is missing");
 #if NEXT_BUILD
-                if(!UpdateInstaller.AcceptRestart(args,()=>{
-                    if(File.Exists(FileInTest("simulate-failure")))throw new Exception("Simulated startup failure");
-                }))return 4;
+                if(File.Exists(FileInTest("follow-up.bin"))){
+                    File.WriteAllText(FileInTest("first.txt"),exe);
+                    byte[] more=File.ReadAllBytes(FileInTest("follow-up.bin"));
+                    UpdateInstaller.Apply(Example(more,"1.13"),more);
+                    return 0;
+                }
+#endif
                 File.WriteAllText(FileInTest("restarted.txt"),exe+"|"+ReleaseInfo.Installed);
 #else
                 string next=FileInTest("candidate.bin");
                 if(!File.Exists(next) || !File.Exists(FileInTest("fixture-only")))return 2;
                 byte[] data=File.ReadAllBytes(next);
-                var release=Example(data,"1.11");
+                var release=Example(data,"1.12.1");
+                if(File.Exists(FileInTest("quick"))){UpdateInstaller.Apply(release,data);return 0;}
                 ExpectFailure(()=>UpdateInstaller.Apply(release,data.Take(data.Length-1).ToArray()),"incomplete update rejected");
                 var corrupt=(byte[])data.Clone();corrupt[corrupt.Length-2]^=1;
                 ExpectFailure(()=>UpdateInstaller.Apply(release,corrupt),"checksum mismatch rejected");
-                ExpectFailure(()=>UpdateInstaller.Apply(Example(data,"1.12"),data),"incorrect assembly version rejected");
+                ExpectFailure(()=>UpdateInstaller.Apply(Example(data,"1.13"),data),"incorrect assembly version rejected");
                 ExpectFailure(()=>UpdateInstaller.Apply(Example(data,"1.9"),data),"downgrade rejected");
                 using(var locked=File.Open(exe,FileMode.Open,FileAccess.Read,FileShare.Read)){
                     ExpectFailure(()=>UpdateInstaller.Apply(release,data),"locked EXE left in place");
                 }
                 File.WriteAllText(FileInTest("simulate-failure"),"");
                 ExpectFailure(()=>UpdateInstaller.Apply(release,data),"failed startup restores original and removes temporary files");
+                if(Directory.GetFiles(dir,"*.exe").Length!=1)throw new Exception("Failed startup left an extra EXE");
                 File.Delete(FileInTest("simulate-failure"));
                 UpdateInstaller.Apply(release,data);
                 if(File.Exists(FileInTest("restarted.txt")))throw new Exception("Second instance started early");

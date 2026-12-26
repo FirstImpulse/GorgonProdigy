@@ -73,6 +73,7 @@ namespace GorgonProdigy {
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
             var example=ReleaseInfo.Parse(@"{'tag_name':'v1.13','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.13.exe','state':'uploaded','size':530000,
                 'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.13/GorgonProdigy-v1.13.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
             OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();

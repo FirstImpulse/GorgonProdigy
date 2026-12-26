@@ -21,7 +21,9 @@ You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a
 
 In **v1.10.1 or later**, open **Settings → Updates → Check now** and choose **Download & restart**. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens at the same path. Your shortcuts keep working even if the filename still includes an old version number. Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
+The tracker verifies the EXE, replaces it and reopens in the same folder. Starting with the update to v1.12.1, the file takes the new version number, for example **GorgonProdigy-v1.12.1.exe**. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+
+Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
 If you have v1.9 or earlier, download and run v1.12 once to enable one-click updates.
 

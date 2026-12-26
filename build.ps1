@@ -17,26 +17,60 @@ try {
     $ui+='UpdateDisplay.cs'
     if($RestartTest){
         $fixture=New-Item -ItemType Directory -Path (Join-Path $dest ("Restart test "+[guid]::NewGuid().ToString("N")))
-        $old=Join-Path $fixture.FullName "Tracker with spaces.exe"
+        $source=Join-Path $fixture.FullName "parent.bin"
         $new=Join-Path $fixture.FullName "GorgonProdigy.exe"
         $sources=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll',"/r:$http",'Updates.cs','UpdateInstaller.cs','RestartTest.cs')
         & $csc "/out:$new" @sources
         if($LASTEXITCODE){throw 'Old fixture compilation failed'}
-        Move-Item -LiteralPath $new -Destination $old
+        Move-Item -LiteralPath $new -Destination $source
         & $csc /define:NEXT_BUILD "/out:$new" @sources
         if($LASTEXITCODE){throw 'New fixture compilation failed'}
         $hash=(Get-FileHash -LiteralPath $new).Hash
-        Move-Item -LiteralPath $new -Destination (Join-Path $fixture.FullName 'candidate.bin')
-        New-Item -ItemType File -Path (Join-Path $fixture.FullName 'fixture-only') | Out-Null
-        & $old
-        if($LASTEXITCODE){throw 'Restart fixture failed'}
-        $marker=Join-Path $fixture.FullName 'restarted.txt'
-        for($i=0;$i -lt 100 -and !(Test-Path -LiteralPath $marker);$i++){Start-Sleep -Milliseconds 100}
-        if((Get-Content -Raw -LiteralPath $marker) -ne "$old|1.11.0.0" -or (Get-FileHash -LiteralPath $old).Hash -ne $hash){
-            throw 'Restart changed the location or did not launch the correct version'
+        $candidate=Join-Path $fixture.FullName 'candidate.bin'
+        Move-Item -LiteralPath $new -Destination $candidate
+        & $csc /define:FOLLOW_UP "/out:$new" @sources
+        if($LASTEXITCODE){throw 'Follow-up fixture compilation failed'}
+        foreach($scenario in 'original','collision','locked','already named'){
+            $dir=(New-Item -ItemType Directory -Path (Join-Path $fixture.FullName $scenario)).FullName
+            $old=Join-Path $dir 'GorgonProdigy-v1.12.exe'
+            $installed=Join-Path $dir 'GorgonProdigy-v1.12.1.exe'
+            $expected=$installed
+            $version='1.12.1.0'
+            $digest=$hash
+            New-Item -ItemType File -Path (Join-Path $dir 'fixture-only') | Out-Null
+            if($scenario -eq 'original'){$old=Join-Path $dir 'Tracker with spaces.exe'}
+            else{New-Item -ItemType File -Path (Join-Path $dir 'quick') | Out-Null}
+            if($scenario -eq 'collision'){
+                Set-Content -LiteralPath $installed -Value 'Other download' -NoNewline
+                Copy-Item -LiteralPath $new -Destination (Join-Path $dir 'follow-up.bin')
+                $version='1.13.0.0'
+                $expected=Join-Path $dir 'GorgonProdigy-v1.13.exe'
+                $digest=(Get-FileHash -LiteralPath $new).Hash
+            }
+            if($scenario -eq 'locked'){
+                New-Item -ItemType File -Path (Join-Path $dir 'block-rename') | Out-Null
+                $expected=$old
+            }
+            if($scenario -eq 'already named'){$old=$installed}
+            Copy-Item -LiteralPath $source -Destination $old
+            Copy-Item -LiteralPath $candidate -Destination $dir
+            & $old
+            if($LASTEXITCODE){throw "Restart fixture failed ($scenario)"}
+            $marker=Join-Path $dir 'restarted.txt'
+            for($i=0;$i -lt 100 -and !(Test-Path -LiteralPath $marker);$i++){Start-Sleep -Milliseconds 100}
+            if((Get-Content -Raw -LiteralPath $marker) -ne "$expected|$version" -or (Get-FileHash -LiteralPath $expected).Hash -ne $digest){
+                throw "Unexpected startup version, path or contents ($scenario)"
+            }
+            if($scenario -eq 'collision'){
+                $first=Get-Content -Raw -LiteralPath (Join-Path $dir 'first.txt')
+                if($first -ne (Join-Path $dir 'GorgonProdigy-v1.12.1 (2).exe') -or (Test-Path -LiteralPath $first) -or
+                    (Get-Content -Raw -LiteralPath $installed) -ne 'Other download'){throw 'Collision or second update failed'}
+                Write-Output 'PASS existing download preserved and next update uses the renamed EXE'
+            }
+            if($old -ne $expected -and (Test-Path -LiteralPath $old)){throw 'Old path left behind'}
+            if(Get-ChildItem -LiteralPath $dir -Filter 'GorgonProdigy-*.bak*'){throw 'Temporary update files remain'}
+            Write-Output "PASS verified restart ($scenario) as $(Split-Path -Leaf $expected) without leftover backups"
         }
-        if(Get-ChildItem -LiteralPath $fixture.FullName -Filter 'GorgonProdigy-*.bak*'){throw 'Temporary update files remain'}
-        Write-Output 'PASS verified upgrade and restart with the same path, filename and no leftover backup'
     }
     $core+=@('/resource:CombatSkills.tsv,CombatSkills.tsv','CombatClock.cs')
     $ui+=@('CombatDisplay.cs','SessionDisplay.cs','RunDisplay.cs')

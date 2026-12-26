@@ -532,6 +532,9 @@ namespace GorgonProdigy {
                         SelectSettings("Updates");
                         Pass(El("GetRelease").IsVisible && Tx("InstalledVersion").Text=="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed),
                             "settings retain the installed version and dismissed download");
+                        Pass(Tx("InstalledFile").Text==Path.GetFileName(UpdateInstaller.Executable) &&
+                            Tx("UpdateStatus").Text.Contains("GorgonProdigy-v2.5.exe") && !El("RenameWarning").IsVisible,
+                            "update settings identify the current file and the new versioned name");
                         Press("ReleasePage");Pass(opened==testRelease.Page,"release notes target the matching GitHub tag");
                         opened=null;Press("GetRelease");Press("GetRelease");
                         Pass(downloading!=null && !Btn("GetRelease").IsEnabled && opened==null,"settings start a single in-app download");

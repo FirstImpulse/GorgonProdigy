@@ -17,8 +17,17 @@ namespace GorgonProdigy {
         Action<string> launchBrowser=url=>{
             using(var process=Process.Start(new ProcessStartInfo(url){UseShellExecute=true})){}
         };
+        void ShowInstalledFile(){
+            string path=UpdateInstaller.Executable;
+            Tx("InstalledFile").Text=Path.GetFileName(path);
+            Tx("InstalledFile").ToolTip=path;
+            Vis("RenameWarning",UpdateInstaller.RenameFailed);
+        }
         void SetupUpdates(){
             Tx("InstalledVersion").Text="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed);
+            ShowInstalledFile();
+            // On update, the window is prepared before the old version exits.
+            win.Loaded+=delegate{ShowInstalledFile();};
             Tx("UpdateStatus").Text="Check for a newer version on GitHub.";
             win.Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e){
                 if(installing)e.Cancel=true;
@@ -75,11 +84,12 @@ namespace GorgonProdigy {
             Btn("UpdateNow").Content=direct?"Download & restart":"View release";
             Btn("GetRelease").Content="Download & restart";
             Btn("ReleasePage").Content=offer?"Release notes":"View releases";
-            Btn("UpdateNow").ToolTip=offer && direct?"Verify the download, replace this EXE and restart automatically.":"Open the release on GitHub.";
+            string filename=UpdateInstaller.VersionedName(result.Target);
+            Btn("UpdateNow").ToolTip=offer && direct?"Verify and restart as "+filename+" in this folder.":"Open the release on GitHub.";
             Btn("GetRelease").ToolTip=Btn("UpdateNow").ToolTip;
             status.Foreground=offer?gold:green;
             status.Text=!offer?"You’re up to date.":direct?
-                result.Tag+" is available. The tracker will replace this EXE and restart. Saved settings carry over.":
+                result.Tag+" is available. The tracker will restart as "+filename+" in this folder. Shortcuts may need updating.":
                 result.Tag+" is available. Open the release page for a manual download.";
             Vis("GetRelease",offer && direct);
             ShowNotice(offer);

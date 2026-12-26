@@ -33,6 +33,10 @@ namespace GorgonProdigy {
                 !read(json.Replace("1.10","1.8")).Newer,"equal, padded and older releases trigger no notice");
             Verify(read(json.Replace("1.10","1.9.1")).Newer && read(json.Replace("1.10","1.9.0.1")).Newer &&
                 ReleaseInfo.Label(new Version(1,9,1,0))=="v1.9.1","patch and revision releases are recognized");
+            Verify(UpdateInstaller.VersionedName(new Version(1,13,0,0))=="GorgonProdigy-v1.13.exe" &&
+                UpdateInstaller.VersionedName(new Version(1,12,1,0))=="GorgonProdigy-v1.12.1.exe" &&
+                UpdateInstaller.VersionedName(new Version(1,12,1,2))=="GorgonProdigy-v1.12.1.2.exe",
+                "derive release filenames from numeric assembly versions");
             Verify(read(json.Replace("\"draft\":false","\"draft\":true"))==null &&
                 read(json.Replace("\"prerelease\":false","\"prerelease\":true"))==null &&
                 read(json.Replace("1.10","1.10-beta.1"))==null,"skip drafts, prereleases and beta tags");

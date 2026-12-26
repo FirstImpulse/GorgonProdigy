@@ -2,14 +2,14 @@
 
 Run **GorgonProdigy-v1.10.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.10.1. Your saved XP, stars, rate window and overlay preferences carry over. Choose a folder where you can save files. You can rename the EXE to **GorgonProdigy.exe** before creating a shortcut.
+If you have v1.10, choose **Settings → Check now → Download & restart**. For a manual upgrade, close the older tracker and launch v1.10.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
 
 ## Getting updates
 
 Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
 
 1. Choose **Download & restart** to install the update. The tracker verifies the downloaded file against GitHub’s checksum and checks the app name and version.
-2. The tracker saves your preferences, replaces the current EXE and opens the new version. The path and filename stay the same, even if the filename contains an older version number. Check **Settings** for the installed version.
+2. The tracker saves your preferences, replaces the current EXE and opens the new version. The path and filename stay the same, even if the filename contains an older version number. Check **Settings → Updates** for the installed version.
 3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
 
 If the new copy fails to initialize, the tracker tries to restore the previous EXE and stays open. Use **Retry update** after fixing a connection or file access problem. If automatic installation is unavailable, use **View release** or **Release notes** to download the new file manually, close the old tracker and run the new EXE.

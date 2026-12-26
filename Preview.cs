@@ -71,8 +71,8 @@ namespace GorgonProdigy {
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.12','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.12.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.12/GorgonProdigy-v1.12.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.13','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.13.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.13/GorgonProdigy-v1.13.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
             OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();
@@ -136,19 +136,54 @@ namespace GorgonProdigy {
                 long id=0;
                 Action<int,string> log=(minutes,text)=>feed.Data.Parse(text,++id,now.AddMinutes(minutes).ToString("yy-MM-dd HH:mm:ss",US));
                 const string login="*** Logged In As Scout. Server Sample.";
-                log(-220,login);
-                log(-201,"[Status] You earned 2,700,003 Prodigy XP in Shield.");
+                for(int d=27;d>0;d--){
+                    log(-1440*d,login);
+                    for(int n=0;n<1+(d*5)%7;n++)log(-1440*d+n,"[Status] You earned "+(7212450+d*610050)+
+                        " Prodigy XP in Priest"+(n%2==0?" and gained a Prodigy Token":"")+".");
+                    log(-1440*d+60,"*** Logged Out");
+                }
+                log(-240,login);
+                log(-223,"[Status] You earned 11,310,003 Prodigy XP in First Aid.");
+                log(-213,"[Status] You earned 9,730,003 Prodigy XP in Priest and gained a Prodigy Token.");
+                log(-201,"[Status] You earned 13,840,003 Prodigy XP in Survival Instincts.");
                 log(-180,"*** Logged Out");
                 log(-84,login);
                 Refresh();OpenSession();Shot(dir,"SessionEmpty");Back();
+                log(-83,"*** Entering Area: Serbule");
+                for(int n=0;n<18;n++){
+                    int i=n%4;
+                    var who=new[]{"Forest Sentinel","Ratkin Mugger","Giant Spider","Cave Bat"}[i];
+                    var target="[Combat] Scout: Strike on "+who+" #"+(3200+n)+"! Dmg: 300 health";
+                    var at=now.AddMinutes(-80+n);
+                    if(i!=3)feed.Data.Parse(target,++id,at.AddSeconds(-new[]{27,14,21,0}[i]).ToString("yy-MM-dd HH:mm:ss",US));
+                    log(-80+n,"[Status] You earned "+new[]{523620,382640,415350,180100}[i]+" Prodigy XP in Priest.");
+                    log(-80+n,target+". (FATALITY!)");
+                }
                 log(-61,"[Status] You earned 22,945,380 Prodigy XP in First Aid and gained a Prodigy Token.");
                 log(-52,"[Status] You earned 16,572,600 Prodigy XP in Survival Instincts.");
                 log(-31,"[Status] You earned 9,170,220 Prodigy XP in Priest and gained a Prodigy Token.");
                 log(-18,"[Status] You earned 6,302,410 Prodigy XP in Endurance.");
                 log(-10,"[Status] You earned 4,810,310 Prodigy XP in First Aid.");
+                var hero=feed.Data.Player;
+                hero.Sessions[0].Rename(prefs,hero,"Serbule circuit",()=>true);
+                hero.Sessions[1].Rename(prefs,hero,"Cavern run",()=>true);
             }
             Refresh();OpenSession();Shot(dir,"Session");
-            var width=prefs.Width;prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
+            var width=prefs.Width;
+            if(!real){
+                prefs.DailyGoal=5;prefs.TokenBanner=true;
+                foreach(string tab in new[]{"Compare","Enemies","History"}){
+                    RunTab(tab);Shot(dir,tab);
+                    prefs.Width=326;Layout();Shot(dir,tab+"Narrow");
+                    if(tab=="History"){Graph(28,true);Shot(dir,"MonthNarrow");Graph(7,false);}
+                    prefs.Width=width;Layout();
+                }
+                OpenOptions();SettingsTab("Session");Shot(dir,"RunSettings");Back();
+                TokenArrived(active,"Priest",DateTime.Now.Ticks/TimeSpan.TicksPerSecond);
+                TickNotices(DateTime.Now);Shot(dir,"TokenNotice");ClearNotices();
+                prefs.DailyGoal=0;prefs.TokenBanner=false;OpenSession();
+            }
+            prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
             if(active!=null && active.Sessions.Count>1){SelectLogin(1);Shot(dir,"SessionPrevious");}
             if(!real){
                 feed.Data.NewSession(DateTime.Now,()=>true);

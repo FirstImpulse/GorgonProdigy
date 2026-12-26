@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.11.1
+# Gorgon Prodigy 1.12
 
-Run **GorgonProdigy-v1.11.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.12.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-For a manual upgrade, close the older tracker and launch v1.11.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+For a manual upgrade, close the older tracker and launch v1.12. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
 
 ## Session totals
 
@@ -16,7 +16,34 @@ Your skill balances, pins, combat timers and dashboard rates stay unchanged. The
 - The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to change the order.
 - Use the arrows beside the date to review up to 20 recent sessions for this character and server. **Latest** jumps back. The back arrow returns to your previous skill view.
 
-Session rates include breaks and use the time since the session started. They stop at logout or when you start another session. If a new login appears without a recorded logout, the earlier session retains its XP and tokens but shows dashes for duration and rates. Keep your ChatLogs and tracker settings to restore session history after restarting. Only logged Prodigy awards contribute to totals. XP corrections, character reports, ordinary XP and token spending have no effect.
+Use the **pencil** beside the date to name any run, such as a dungeon or a skill combination. Choose **Save** or press Enter. Save a blank name to clear it. Esc discards an unfinished name.
+
+Session rates include breaks by default. They stop at logout or when you start another session. If a new login appears without a recorded logout, the earlier session retains its XP and tokens but shows dashes for duration and rates. Keep your ChatLogs and tracker settings to restore session history after restarting. Only logged Prodigy awards contribute to totals. XP corrections, character reports, ordinary XP and token spending have no effect.
+
+### Compare two runs
+
+Open **Session → Compare**. The top arrows select the run in green. The second pair chooses an earlier run in blue. The tracker starts with the previous run that earned XP when available. The two columns show XP per hour, total XP, tokens and duration. The percentage shows how much faster or slower the selected run was in XP per hour. Each skill gets the same comparison. **New** means only the selected run earned XP in that skill. A dash means the rate comparison is unavailable.
+
+### Find productive enemies
+
+Open **Session → Enemies**. Choose **XP / kill**, **XP / min** or **Kills** to sort. Enemies are grouped by name and area. The percentage at the top shows the share of all session XP matched to direct finishing blows. Hover over a row to see the exact XP and timed sample.
+
+The tracker matches nearby Prodigy awards to your finishing blow in the same log second. Other players’ finishing blows and ambiguous matches can leave XP unassigned. All logged Prodigy XP still counts on the Skills tab. Target XP and screen reading can stay off.
+
+XP per kill includes one-hit kills. XP per minute estimates combat pace using only matched fights with a distinct earlier hit. It divides those awards by the combined time from first hit to final blow for each enemy. A gap over 60 seconds between hits starts a fresh measurement. Travel, looting and time between fights are excluded. Overlapping fights can share time. Use **Compare** for the actual pace of the whole run.
+
+### Daily goals and history
+
+Open **Session → History** to switch between **7 days** and **28 days**. Choose the XP or token total to change the graph. Select any bar to see both numbers for that day. Dates follow your local game logs. A zero means the tracker found no gains for that day. Daily totals span sessions and use all available daily files, even when the runs have dropped out of the 20-session list.
+
+Choose **Set goal** or **Edit goal** to set a daily token target. The same target applies to each character. Progress is separate by character and server and starts fresh at local midnight. Enter **0** to turn off the goal.
+
+### Pauses and token alerts
+
+Under **Settings → Session**, choose which options to enable. They start off.
+
+- **Pause after 5 minutes of inactivity** freezes session time five minutes after your last logged enemy hit or Prodigy gain. The next hit or gain resumes it. This is an estimate based on log activity. It also recalculates past runs and comparisons. XP keeps counting, and the dashboard and combat clocks keep their usual behavior.
+- **Show a banner** displays a new token on the tracker for six seconds. **Play the Windows notification sound** works independently. The tracker skips startup history and awards over 30 seconds old. Tokens in the same update share an alert.
 
 ## Getting updates
 
@@ -150,7 +177,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Double-click the title or use the chevron | Switch between compact and detailed bars |
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
 | Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
-| Gear | Check for updates, show the Combat XP window or configure buffs, opacity, scale, always-on-top, recent skill count, visible rows, and log folder |
+| Gear | Configure the display, tracking, session timer, daily goal, token alerts, log folder and updates |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Main window × | Choose **Close tracker** to exit, or **Cancel** to keep tracking. The × on the Combat XP timer only hides that timer. |
 | Escape or back arrow | Leave settings or skill details without applying edits. When the exit prompt is open, Escape dismisses just the prompt. |

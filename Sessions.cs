@@ -11,17 +11,21 @@ namespace GorgonProdigy {
     }
 
     public sealed partial class Ledger {
-        LoginSummary currentSession;
+        LoginSummary currentSession,lastAwardSession;
+        int ordinal;
+        internal event Action<Character,string,long> TokenEarned;
         long loginId,afterId;
         readonly Dictionary<long,SessionStart> replayStarts=new Dictionary<long,SessionStart>();
 
         void BeginSummary(long start,bool manual){
-            currentSession=new LoginSummary(start,manual);
+            currentSession=new LoginSummary(start,manual,++ordinal,loginId,manual?afterId:loginId);
+            currentSession.ReadName(Options,Player.Key);
             Player.Sessions.Insert(0,currentSession);
             if(Player.Sessions.Count>LoginSummary.HistoryLimit)Player.Sessions.RemoveAt(LoginSummary.HistoryLimit);
         }
         void BeginLogin(long id){
             loginId=id;
+            lastAwardSession=null;
             replayStarts.Clear();
             foreach(var mark in Options.SessionStarts){
                 if(mark!=null && mark.LoginId==id && mark.LoginSecond==LoginSecond &&
@@ -88,7 +92,7 @@ namespace GorgonProdigy {
 
     internal enum SessionSort { XP, Tokens, Name }
 
-    internal sealed class LoginSummary {
+    internal sealed partial class LoginSummary {
         internal const int HistoryLimit=20;
         internal readonly long Start;
         internal readonly bool Manual;
@@ -99,7 +103,9 @@ namespace GorgonProdigy {
         internal int Tokens {get;private set;}
         internal int Count {get{return gains.Count;}}
 
-        internal LoginSummary(long start,bool manual){Start=start;Manual=manual;}
+        internal LoginSummary(long start,bool manual,int ordinal,long login,long after){
+            Start=lastActivity=start;Manual=manual;Ordinal=ordinal;LoginId=login;AfterId=after;
+        }
         internal void Record(string name,long amount,bool token){
             SessionGain row;
             if(!gains.TryGetValue(name,out row))gains[name]=row=new SessionGain(name);
@@ -111,10 +117,11 @@ namespace GorgonProdigy {
             // A second login without a logout gives no reliable end time.
             if(Live)End=end;
         }
-        internal long? Seconds(DateTime now){
+        internal long? Seconds(DateTime now,bool pauseIdle=false){
             long through=End??(now.Ticks/TimeSpan.TicksPerSecond);
             if(Start<=0 || through<Start)return null;
-            return through-Start;
+            long elapsed=through-Start;
+            return pauseIdle?Math.Max(0,elapsed-idle-Math.Max(0,through-lastActivity-IdleLimit)):elapsed;
         }
         internal static double Hourly(long xp,long seconds){return xp*3600.0/Math.Max(1L,seconds);}
         internal List<SessionGain> Rows(SessionSort order){

@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.11.1.0")]
-[assembly:AssemblyFileVersion("1.11.1.0")]
+[assembly:AssemblyVersion("1.12.0.0")]
+[assembly:AssemblyFileVersion("1.12.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -112,9 +112,13 @@ namespace GorgonProdigy {
                     if(e.Key==Key.Escape){CancelExit();e.Handled=true;}
                     return;
                 }
-                if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
+                if(page==6 && renaming && (e.Key==Key.Enter || e.Key==Key.Escape)){
+                    if(e.Key==Key.Enter)SaveRunName();else EditRunName(false);
+                    e.Handled=true;
+                }
+                else if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==1){if(Box("ManualRank").IsKeyboardFocused)SaveRank();else Sync();e.Handled=true;}
-                else if(e.Key==Key.Enter && page==2 && Box("ShowPercent").IsKeyboardFocused){SaveOptions();e.Handled=true;}
+                else if(e.Key==Key.Enter && page==2 && (Box("ShowPercent").IsKeyboardFocused || Box("GoalBox").IsKeyboardFocused)){SaveOptions();e.Handled=true;}
             };
             win.SourceInitialized+=delegate{
                 handle=new WindowInteropHelper(win).Handle;
@@ -130,7 +134,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickTarget();TickBuffs();if(!testing)TickCombat();};
+            ticker.Tick+=delegate{Tick();TickNotices(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
         }
         // The main X asks first. Automatic restarts use the normal close path.
         void AskToClose(){
@@ -138,7 +142,7 @@ namespace GorgonProdigy {
             confirmingExit=true;
             beforeExitOpacity=win.Opacity;
             Tx("ExitMessage").Text=downloading!=null?"Closing will cancel the update download.":
-                page==2 || page==1?"Changes you haven’t saved will be lost.":
+                page==2 || page==1 || renaming?"Changes you haven’t saved will be lost.":
                 "The tracker and its floating windows will close.";
             win.Opacity=1;
             El("TrackerBody").IsEnabled=false;
@@ -193,10 +197,12 @@ namespace GorgonProdigy {
             frame.Width=extra>0?Math.Min(prefs.Width+extra,Math.Max(326+extra,SystemParameters.WorkArea.Width/scale)):prefs.Width;
             El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
             frame.LayoutTransform=new ScaleTransform(scale,scale);
-            double available=SystemParameters.WorkArea.Height/scale;
+            double available=SystemParameters.WorkArea.Height/scale-(El("TokenToast").Visibility==Visibility.Visible?35:0);
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             // Leave room for each row to round up to a physical pixel at fractional DPI.
-            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-360));
+            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433));
+            El("CompareScroll").MaxHeight=Math.Max(150,Math.Min(400,available-460));
+            El("EnemyScroll").MaxHeight=Math.Max(175,Math.Min(432,available-340));
             Vis("Player",prefs.Width>=414);
             Vis("SessionIcon",prefs.Width>=368);
             double row=BarHeight;
@@ -244,6 +250,7 @@ namespace GorgonProdigy {
         double TargetOpacity {get{return (page==2?F<Slider>("TargetAlpha").Value:prefs.TargetAlpha)/100.0;}}
         double CombatOpacity {get{return (page==2?F<Slider>("CombatAlpha").Value:prefs.CombatAlpha)/100.0;}}
         void Panel(int index){
+            if(index!=6)renaming=false;
             bool leavingSettings=page==2 && index!=2;
             if(index!=4 && index!=5)returnToSettings=false;
             else if(page==2)returnToSettings=true;
@@ -271,6 +278,12 @@ namespace GorgonProdigy {
                 Panel(2);
                 if(floatWin!=null)floatWin.Opacity=TargetOpacity;
                 if(combatWin!=null)combatWin.Opacity=CombatOpacity;
+                return;
+            }
+            if(backToHistory && page==2){
+                backToHistory=false;
+                OpenSession();
+                RunTab("History");
                 return;
             }
             Panel(0);Refresh();
@@ -301,6 +314,8 @@ namespace GorgonProdigy {
         }
         void OpenOptions() {
             editing=null;
+            backToHistory=false;
+            LoadRunOptions();
             SettingsTab("Display");
             Tx("Subtitle").Text="Settings";
             SelectPeriod(prefs.RateMinutes);
@@ -347,6 +362,8 @@ namespace GorgonProdigy {
                 }
                 threshold=prefs.ShowAtTenths;
             }
+            int goal;
+            if(!ReadGoal(out goal))return;
             string folder=Box("PathBox").Text.Trim().Trim('"');
             bool change=!String.Equals(folder,prefs.Folder,StringComparison.OrdinalIgnoreCase);
             if(change && !Directory.Exists(folder)){
@@ -354,6 +371,11 @@ namespace GorgonProdigy {
                 Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);
                 El("SettingsTabs").UpdateLayout();Box("PathBox").Focus();return;
             }
+            prefs.DailyGoal=goal;
+            prefs.PauseIdle=F<CheckBox>("IdleCheck").IsChecked==true;
+            prefs.TokenBanner=F<CheckBox>("BannerCheck").IsChecked==true;
+            prefs.TokenSound=F<CheckBox>("SoundCheck").IsChecked==true;
+            if(!prefs.TokenBanner)Vis("TokenToast",false);
             prefs.OnTop=F<CheckBox>("Always").IsChecked==true;
             prefs.ShowCombatClock=F<CheckBox>("ShowCombat").IsChecked==true;
             prefs.CheckUpdatesAtStartup=F<CheckBox>("AutoUpdateCheck").IsChecked==true;
@@ -471,6 +493,8 @@ namespace GorgonProdigy {
         }
         async void Load(){
             int id=++loadId;
+            if(feed!=null)feed.Data.TokenEarned-=TokenArrived;
+            ClearNotices();
             loading=true;feed=null;version=-1;
             if(page==1 || page==3)Back();
             building=new Reader(prefs);
@@ -479,6 +503,7 @@ namespace GorgonProdigy {
             await Task.Run(()=>next.Load());
             if(closed || id!=loadId)return;
             feed=next;loading=false;building=null;
+            feed.Data.TokenEarned+=TokenArrived;
             version=feed.Data.Version;
             retry=DateTime.UtcNow.AddSeconds(5);
             Refresh();

@@ -56,7 +56,7 @@
         <StackPanel>
           <Grid Height="35" Margin="0,0,0,16">
             <Border BorderBrush="#364257" BorderThickness="0,0,0,1"/>
-            <UniformGrid Columns="4" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
           </Grid>
           <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" MinHeight="218"/>
         </StackPanel>
@@ -135,6 +135,59 @@
         </Track>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="StatsCard" TargetType="Border">
+      <Setter Property="Background" Value="#1D2635"/>
+      <Setter Property="BorderBrush" Value="#313F55"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="12"/>
+    </Style>
+    <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="2,6"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <DataTemplate x:Key="CompareLine">
+      <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Padding="3,9,6,10">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock Name="Change" DockPanel.Dock="Right" FontWeight="SemiBold" Margin="5,0,0,0"/>
+            <TextBlock Name="Label" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+          </DockPanel>
+          <UniformGrid Columns="2" Margin="0,5,0,0">
+            <StackPanel Margin="0,0,6,0">
+              <TextBlock Name="NowRate" Foreground="#62D9AD" FontWeight="SemiBold"/>
+              <TextBlock Name="NowTokens" Style="{StaticResource OptionHint}"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,0,0">
+              <TextBlock Name="ThenRate" Foreground="#9FBDFD" FontWeight="SemiBold"/>
+              <TextBlock Name="ThenTokens" Style="{StaticResource OptionHint}"/>
+            </StackPanel>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="EnemyLine">
+      <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Padding="3,10,6,10">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock Name="Kills" DockPanel.Dock="Right" FontSize="12" VerticalAlignment="Center" Foreground="#F2CB85" Margin="6,0,0,0"/>
+            <TextBlock Name="Rank" Foreground="#94A8C5" FontWeight="SemiBold" Margin="0,0,7,0"/>
+            <TextBlock Name="Enemy" FontSize="13.5" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+          </DockPanel>
+          <TextBlock Name="Zone" FontSize="12" Foreground="#A7B4C8" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+          <Grid Height="5" Margin="0,8,0,6">
+            <Border Background="#2C394E" CornerRadius="2"/>
+            <Grid Name="Track"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Name="Meter" Background="#62D9AD" CornerRadius="2"/>
+            </Grid>
+          </Grid>
+          <DockPanel>
+            <TextBlock Name="Minute" DockPanel.Dock="Right" FontSize="12.5"/>
+            <TextBlock Name="Average" FontSize="12.5"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
     <DataTemplate x:Key="SessionSkill">
       <Border BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Background="Transparent" Padding="3,8,7,8" Height="62">
         <DockPanel>
@@ -236,6 +289,12 @@
             </DockPanel>
           </DockPanel>
         </Border>
+        <Border Name="TokenToast" Visibility="Collapsed" Background="#363028" Padding="14,8" BorderBrush="#5C4931" BorderThickness="0,0,0,1">
+          <DockPanel>
+            <Path Data="M8,1 L15,7 L8,16 L1,7 Z M1,7 H15 M8,1 L5,7 L8,16 L11,7 Z" Stroke="{StaticResource Accent}" Fill="#594831" StrokeThickness="1.25" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
+            <TextBlock Name="TokenText" Foreground="{StaticResource Accent}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Border>
         <StackPanel Name="Dashboard">
           <Border Name="UpdateBanner" Visibility="Collapsed" Background="#2B2B2B" BorderBrush="#574A34" BorderThickness="0,0,0,1" Height="44" Padding="13,6,8,6">
             <DockPanel>
@@ -329,14 +388,36 @@
                 <Button Name="NewSession" Content="New session" Background="#383229" Foreground="{StaticResource Accent}" Padding="7,5" Margin="9,0,0,0" Visibility="Collapsed"
                         ToolTip="Start the timer and session totals at zero. Keep the previous results in history."/>
               </StackPanel>
-              <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <StackPanel Name="SessionPanel" Visibility="Collapsed">
-              <DockPanel Margin="0,0,0,12">
+              <Border Background="#101721" CornerRadius="7" Padding="3" Margin="0,0,0,11">
+                <UniformGrid Columns="4">
+                  <Button Name="RunSkills" Content="Skills" Style="{StaticResource Choice}"/>
+                  <Button Name="RunCompare" Content="Compare" Style="{StaticResource Choice}" ToolTip="Compare two sessions"/>
+                  <Button Name="RunEnemies" Content="Enemies" Style="{StaticResource Choice}" ToolTip="Rank enemies by Prodigy XP"/>
+                  <Button Name="RunHistory" Content="History" Style="{StaticResource Choice}" ToolTip="Daily totals and token progress"/>
+                </UniformGrid>
+              </Border>
+              <DockPanel Name="RunPicker" Margin="0,0,0,12">
                 <Button Name="OlderSession" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76B;" FontSize="12" ToolTip="Previous session" AutomationProperties.Name="Previous session"/>
                 <Button Name="NewerSession" DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76C;" FontSize="12" ToolTip="Next session" AutomationProperties.Name="Next session"/>
-                <TextBlock Name="SessionDate" Foreground="#CBD5E5" TextAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontSize="12.5"/>
+                <Button Name="RenameRun" Style="{StaticResource Icon}" DockPanel.Dock="Right" Content="&#xE70F;" FontSize="13" Foreground="{StaticResource Accent}" ToolTip="Name this session" AutomationProperties.Name="Name this session" Margin="2,0,0,0"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Name="RunName" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontWeight="SemiBold"/>
+                  <TextBlock Name="SessionDate" Foreground="#CBD5E5" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontSize="12"/>
+                </StackPanel>
               </DockPanel>
+              <StackPanel Name="RunEditor" Visibility="Collapsed" Margin="0,0,0,12">
+                <DockPanel>
+                  <Button Name="SaveName" Content="Save" Style="{StaticResource Action}" DockPanel.Dock="Right" Padding="10,6" Margin="4,0,0,0"/>
+                  <Button Name="CancelName" DockPanel.Dock="Right" Content="Cancel" Margin="4,0,0,0"/>
+                  <TextBox Name="NameBox" MaxLength="40" AutomationProperties.Name="Session name" ToolTip="Up to 40 characters. Leave blank to clear."/>
+                </DockPanel>
+                <TextBlock Name="NameHelp" Style="{StaticResource OptionHint}" Margin="0,4,0,0"/>
+              </StackPanel>
+              <TextBlock Name="SessionNotice" Style="{StaticResource OptionHint}" Margin="0,0,0,10"/>
+              <StackPanel Name="SkillsView">
               <Border Name="SessionOverview" Background="#1D2635" BorderBrush="#313F55" BorderThickness="1" CornerRadius="10" Padding="11,10">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="46*"/><ColumnDefinition Width="54*"/></Grid.ColumnDefinitions>
@@ -370,7 +451,6 @@
                   </StackPanel>
                 </Grid>
               </Border>
-              <TextBlock Name="SessionNotice" Style="{StaticResource OptionHint}" Margin="0,10,0,0"/>
               <DockPanel Name="SessionOrder" Margin="0,14,0,4">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                   <Button Name="OrderXP" Content="XP ↓" Padding="9,4" ToolTip="Most XP earned first"/>
@@ -383,6 +463,125 @@
                 <StackPanel Name="SessionRows"/>
               </ScrollViewer>
               <TextBlock Name="SessionEmpty" Style="{StaticResource OptionHint}" Margin="8,20" TextAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Name="CompareView" Visibility="Collapsed">
+                <TextBlock Name="CompareEmpty" Style="{StaticResource OptionHint}" TextAlignment="Center" Margin="8,16"/>
+                <StackPanel Name="Comparison">
+                  <DockPanel Margin="0,0,0,12">
+                    <Button Name="OlderBase" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76B;" FontSize="12" ToolTip="Earlier comparison" AutomationProperties.Name="Earlier comparison"/>
+                    <Button Name="NewerBase" DockPanel.Dock="Right" Style="{StaticResource Icon}" Background="#263144" Content="&#xE76C;" FontSize="12" ToolTip="More recent comparison" AutomationProperties.Name="More recent comparison"/>
+                    <TextBlock Name="BaseName" Foreground="#9FBDFD" VerticalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="5,0" FontSize="12.5"/>
+                  </DockPanel>
+                  <Border Style="{StaticResource StatsCard}">
+                    <StackPanel>
+                      <DockPanel>
+                        <TextBlock Name="OverallChange" DockPanel.Dock="Right" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="XP per hour" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                      </DockPanel>
+                      <UniformGrid Columns="2" Margin="0,11,0,0">
+                        <StackPanel Margin="0,0,6,0">
+                          <TextBlock Name="FirstName" Foreground="#62D9AD" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Name="FirstRate" FontWeight="SemiBold" FontSize="15" Margin="0,3"/>
+                          <Grid Height="5" Margin="0,3,0,7">
+                            <Border Background="#323F53" CornerRadius="2"/>
+                            <Grid Name="FirstMeter"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                              <Border Background="#62D9AD" CornerRadius="2"/>
+                            </Grid>
+                          </Grid>
+                          <TextBlock Name="FirstTotals" Style="{StaticResource OptionHint}"/>
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                          <TextBlock Name="OtherName" Foreground="#9FBDFD" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Name="OtherRate" FontWeight="SemiBold" FontSize="15" Margin="0,3"/>
+                          <Grid Height="5" Margin="0,3,0,7">
+                            <Border Background="#323F53" CornerRadius="2"/>
+                            <Grid Name="OtherMeter"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                              <Border Background="#9FBDFD" CornerRadius="2"/>
+                            </Grid>
+                          </Grid>
+                          <TextBlock Name="OtherTotals" Style="{StaticResource OptionHint}"/>
+                        </StackPanel>
+                      </UniformGrid>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Name="CompareHint" Style="{StaticResource OptionHint}" Margin="2,10,0,4"/>
+                  <ScrollViewer Name="CompareScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Name="CompareRows"/>
+                  </ScrollViewer>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Name="EnemiesView" Visibility="Collapsed">
+                <Border Style="{StaticResource StatsCard}">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock Name="MatchShare" DockPanel.Dock="Right" FontSize="12" Foreground="#62D9AD" FontWeight="SemiBold" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                      <TextBlock Name="MatchTotal" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <TextBlock Name="MatchHint" Style="{StaticResource OptionHint}" Margin="0,4,0,0"/>
+                  </StackPanel>
+                </Border>
+                <UniformGrid Name="EnemyOrder" Columns="3" Margin="0,10,0,2">
+                  <Button Name="ByPerKill" Style="{StaticResource Choice}" Content="XP / kill ↓"/>
+                  <Button Name="ByPerMinute" Style="{StaticResource Choice}" Content="XP / min ↓"/>
+                  <Button Name="ByKills" Style="{StaticResource Choice}" Content="Kills ↓"/>
+                </UniformGrid>
+                <ScrollViewer Name="EnemyScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <StackPanel Name="EnemyRows"/>
+                </ScrollViewer>
+              </StackPanel>
+              <StackPanel Name="HistoryView" Visibility="Collapsed">
+                <Border Style="{StaticResource StatsCard}" Margin="0,2,0,12">
+                  <StackPanel>
+                    <DockPanel>
+                      <Button Name="EditGoal" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Padding="3,2" Content="Set goal" ToolTip="Open session settings"/>
+                      <TextBlock Text="Today’s tokens" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
+                    </DockPanel>
+                    <TextBlock Name="GoalCount" FontSize="21" Margin="0,4,0,0" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                    <Grid Name="GoalTrack" Height="7" Margin="0,8,0,5">
+                      <Border CornerRadius="3" Background="#323F53"/>
+                      <Grid Name="GoalMeter"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Border CornerRadius="3" Background="{StaticResource Accent}"/>
+                      </Grid>
+                    </Grid>
+                    <TextBlock Name="GoalHint" Style="{StaticResource OptionHint}"/>
+                  </StackPanel>
+                </Border>
+                <DockPanel Margin="0,0,0,10">
+                  <Button Name="Days28" DockPanel.Dock="Right" Content="28 days"/>
+                  <Button Name="Days7" DockPanel.Dock="Right" Content="7 days" Margin="0,0,4,0"/>
+                  <TextBlock Text="Daily gains" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Border Style="{StaticResource StatsCard}">
+                  <StackPanel>
+                    <UniformGrid Columns="2">
+                      <Button Name="GraphXP" Style="{StaticResource Choice}"/>
+                      <Button Name="GraphTokens" Style="{StaticResource Choice}"/>
+                    </UniformGrid>
+                    <Grid Margin="0,17,0,5" Height="128">
+                      <UniformGrid Rows="4" IsHitTestVisible="False">
+                        <Border BorderBrush="#364257" BorderThickness="0,1,0,0"/>
+                        <Border BorderBrush="#364257" BorderThickness="0,1,0,0"/>
+                        <Border BorderBrush="#364257" BorderThickness="0,1,0,0"/>
+                        <Border BorderBrush="#364257" BorderThickness="0,1,0,0"/>
+                      </UniformGrid>
+                      <UniformGrid Name="DailyBars" Rows="1"/>
+                    </Grid>
+                    <DockPanel>
+                      <TextBlock Text="Today" DockPanel.Dock="Right" Foreground="#A7B4C8" FontSize="12"/>
+                      <TextBlock Name="GraphStart" Foreground="#A7B4C8" FontSize="12"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <DockPanel>
+                      <TextBlock Name="DayTokens" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                      <StackPanel>
+                        <TextBlock Name="DayLabel" Foreground="#BAC9DF" FontSize="12"/>
+                        <TextBlock Name="DayXP" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                      </StackPanel>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="Select a bar to see that day’s logged gains." Style="{StaticResource OptionHint}" Margin="2,9,0,0"/>
+              </StackPanel>
             </StackPanel>
             <StackPanel Name="TargetOptions">
               <Button Name="ConfigureBuffs" Content="Buffs &amp; effects    →" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" Margin="0,-4,0,10" Padding="4,2"/>
@@ -524,6 +723,23 @@
                       <Button Name="SettingsTarget" Content="Target XP    →" Background="#242F42" Foreground="{StaticResource Accent}" Padding="3,6" Margin="0,0,4,0"/>
                       <Button Name="SettingsBuffs" Content="Buffs &amp; effects    →" Background="#242F42" Foreground="{StaticResource Accent}" Padding="3,6" Margin="4,0,0,0"/>
                     </UniformGrid>
+                  </StackPanel>
+                </TabItem>
+                <TabItem Name="SessionTab" Header="Session">
+                  <StackPanel Style="{StaticResource SettingsBody}">
+                    <TextBlock Text="Session timer" Style="{StaticResource OptionHeading}"/>
+                    <CheckBox Name="IdleCheck" Foreground="#EEF1F7" Content="Pause after 5 minutes of inactivity"/>
+                    <TextBlock Text="Resumes on a logged hit or Prodigy gain. Applies to session history and comparisons only." Style="{StaticResource OptionHint}" Margin="0,6,0,0"/>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <DockPanel>
+                      <TextBox Name="GoalBox" DockPanel.Dock="Right" Width="72" TextAlignment="Center" MaxLength="4" AutomationProperties.Name="Daily token goal"/>
+                      <TextBlock Text="Daily token goal" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Name="GoalHelp" Style="{StaticResource OptionHint}" Margin="0,5,0,0"/>
+                    <Border Style="{StaticResource OptionRule}"/>
+                    <TextBlock Text="When you earn a token" Style="{StaticResource OptionHeading}"/>
+                    <CheckBox Name="BannerCheck" Foreground="#EEF1F7" Content="Show a banner on the tracker"/>
+                    <CheckBox Name="SoundCheck" Foreground="#EEF1F7" Content="Play the Windows notification sound" Margin="0,10,0,0"/>
                   </StackPanel>
                 </TabItem>
                 <TabItem Name="LogsTab" Header="Logs">

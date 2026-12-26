@@ -28,12 +28,22 @@ If you have v1.9 or earlier, download and run v1.11 once to enable one-click upd
 ## While playing
 
 - **Prodigy XP** shows the regular level followed by the Prodigy level in brackets. Pin your favorite skills and set a percentage threshold for a separate column with red alerts.
-- **Session** shows a [per-skill chart](docs/screenshots/Session.png) of earned Prodigy XP, hourly rates and tokens. In v1.11.1, choose **New session** to start fresh without logging out. Use the arrows to review previous sessions.
+- **Session** shows a [per-skill chart](docs/screenshots/Session.png) of earned Prodigy XP, hourly rates and tokens. Use the arrows to review previous sessions.
 - **Combat XP** gives each skill a 60-second timer from its last recognized ability use. The XP column shows gains over the last minute. Missing or canceled casts can affect the countdown.
 - **Target XP** estimates XP per kill and kills to the next token from earlier fights. The optional name reader uses Windows English OCR.
 - **Buffs** can use logged casts and optional icon matching. Shared icons and missing log entries limit recognition.
 
 The title follows your active character. Under [**Settings → Display**](docs/screenshots/Display.png), adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
+
+## Session tools in the v1.12 source build
+
+Choose **New session** to start fresh without logging out. Use the pencil to name a run. The main window asks before closing.
+
+- [Compare](docs/screenshots/Compare.png) shows XP per hour and tokens side by side, including changes for each skill.
+- [Enemies](docs/screenshots/Enemies.png) ranks matched kills by XP per kill, observed combat XP per minute or kill count. The panel shows sample counts and how much of your total XP was matched.
+- [History](docs/screenshots/History.png) charts daily XP and tokens over 7 or 28 days. **Settings → Session** adds a daily goal, an optional five-minute idle cutoff and token alerts.
+
+See the [quick start](Quick-start.md#session-totals) for the timing rules and controls.
 
 ## Data and privacy
 

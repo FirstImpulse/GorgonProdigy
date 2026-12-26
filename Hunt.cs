@@ -9,6 +9,7 @@ namespace GorgonProdigy {
         public string Skill;
         public long XP;
         public bool Prodigy;
+        internal int Run;
         public Reward(string name,long amount,bool prodigy) {Skill=name;XP=amount;Prodigy=prodigy;}
         public long? KillsLeft(Character character){
             Skill skill;
@@ -42,6 +43,7 @@ namespace GorgonProdigy {
     }
     public sealed class Kill {
         public string Enemy,Area,Id,Stamp;
+        internal long At,FirstHit;
         public List<Reward> Gains=new List<Reward>();
     }
     public sealed class Prediction {
@@ -59,6 +61,7 @@ namespace GorgonProdigy {
         readonly Dictionary<string,List<Kill>> samples=new Dictionary<string,List<Kill>>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,string> known=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         readonly List<Reward> pending=new List<Reward>();
+        readonly Dictionary<string,Kill> engaged=new Dictionary<string,Kill>();
         string pendingStamp;
         bool ambiguous;
         public int Recorded,Finishes;
@@ -94,7 +97,7 @@ namespace GorgonProdigy {
             return b==prior?b:a;
         }
         public void Reset(string area) {
-            Area=area??"";LastHit=null;LastKill=null;Break();
+            Area=area??"";LastHit=null;LastKill=null;engaged.Clear();Break();
         }
         public void Break() {pending.Clear();pendingStamp=null;ambiguous=false;}
         internal void OrdinaryAward(string body,string stamp,CombatClock clock) {
@@ -105,18 +108,23 @@ namespace GorgonProdigy {
                 if(clock!=null)clock.Award(m.Groups[2].Value,xp,Skill.TimeCode(stamp));
             }else Break();
         }
-        public void Collect(string skill,long xp,bool prodigy,string stamp) {
+        public void Collect(string skill,long xp,bool prodigy,string stamp,int run=0) {
             if(stamp!=pendingStamp){Break();pendingStamp=stamp;}
             if(pending.Count>=16 || pending.Any(g=>g.Skill==skill)){ambiguous=true;return;}
-            pending.Add(new Reward(skill,xp,prodigy));
+            pending.Add(new Reward(skill,xp,prodigy){Run=run});
         }
-        public void Combat(string attack,string stamp) {
+        public Kill Combat(string attack,string stamp) {
             var m=Hit.Match(attack);
+            Kill hit=null;
             if(m.Success) {
-                var hit=new Kill{Enemy=m.Groups[1].Value,Id=m.Groups[2].Value,Area=Area,Stamp=stamp};
+                hit=new Kill{Enemy=m.Groups[1].Value,Id=m.Groups[2].Value,Area=Area,Stamp=stamp,At=Skill.TimeCode(stamp)};
+                Kill prior;
+                hit.FirstHit=engaged.TryGetValue(hit.Id,out prior) && prior.Enemy==hit.Enemy &&
+                    hit.At>=prior.At && hit.At-prior.At<=60?prior.FirstHit:hit.At;
                 string key=Normalize(hit.Enemy);
                 if(key.Length>0 && !known.ContainsKey(key))known[key]=hit.Enemy;
                 if(attack.EndsWith("(FATALITY!)",StringComparison.Ordinal)){
+                    engaged.Remove(hit.Id);
                     Finishes++;
                     if(pendingStamp==stamp && pending.Count>0 && !ambiguous) {
                         hit.Gains.AddRange(pending);
@@ -126,9 +134,13 @@ namespace GorgonProdigy {
                     }
                     LastKill=hit;
                     if(LastHit!=null && LastHit.Id==hit.Id)LastHit=null;
-                } else LastHit=hit;
+                } else {
+                    if(engaged.Count>=512)engaged.Clear();
+                    engaged[hit.Id]=LastHit=hit;
+                }
             }
             Break();
+            return hit;
         }
         void Remember(string key,Kill k) {
             List<Kill> queue;

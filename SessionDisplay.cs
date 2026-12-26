@@ -16,6 +16,7 @@ namespace GorgonProdigy {
         readonly List<SessionLine> sessionLines=new List<SessionLine>();
 
         void SetupSessions(){
+            SetupRunTabs();
             On("OpenSession",OpenSession);
             On("OlderSession",()=>SelectLogin(historyIndex+1));
             On("NewerSession",()=>SelectLogin(historyIndex-1));
@@ -27,7 +28,9 @@ namespace GorgonProdigy {
         }
         void OpenSession(){
             editing=null;
-            Tx("Subtitle").Text="Session totals";
+            Tx("Subtitle").Text="Session";
+            runTab="Skills";
+            renaming=false;
             Panel(6);
             SelectLogin(0);
         }
@@ -86,6 +89,12 @@ namespace GorgonProdigy {
             historyIndex=Math.Max(0,Math.Min(historyIndex,count-1));
             var login=count==0?null:history[historyIndex];
             bool changed=login!=displayedLogin;
+            if(changed){
+                renaming=false;
+                baseIndex=historyIndex+1;
+                while(baseIndex<count-1 && history[baseIndex].Count==0)baseIndex++;
+                ResetRunScroll();
+            }
             displayedLogin=login;
             bool hasSkills=login!=null && login.Count>0;
             bool live=login!=null && login.Live;
@@ -93,17 +102,13 @@ namespace GorgonProdigy {
             SessionArrow("NewerSession",historyIndex>0);
             Vis("LatestSession",historyIndex>0);
             Vis("NewSession",live && historyIndex==0 && feed!=null && feed.Issue==null && !feed.NeedReload);
-            Vis("SessionHeader",login!=null);
+            Vis("SessionHeader",login!=null && runTab!="History");
             Vis("SessionOverview",login!=null);
             Vis("SessionScroll",hasSkills);Vis("SessionOrder",hasSkills);
             Vis("SessionEmpty",!hasSkills);
             Tx("SessionEmpty").Text=login==null?(loading?"Reading login history…":"Waiting for a Project Gorgon login."):
                 !live?"No Prodigy XP was earned during this session.":
                 login.Manual?"New session started. Your next Prodigy XP gain will appear here.":"No Prodigy XP yet. Your first gain will appear here.";
-            var state=Tx("SessionState");
-            state.Text=live?"Live":"Ended";
-            F<Ellipse>("SessionDot").Fill=state.Foreground=live?green:dim;
-
             var date=Tx("SessionDate");
             date.Text="No session";date.ToolTip=null;
             string notice=feed==null?null:feed.Issue;
@@ -126,15 +131,23 @@ namespace GorgonProdigy {
             Vis("SessionNotice",!String.IsNullOrEmpty(notice));
             Tx("SessionNotice").Text=notice??"";
             if(changed || login==null || drawnSessionXP!=login.XP)DrawSession(login,changed);
+            ShowRunTab(login);
             UpdateSessionTime(DateTime.Now);
         }
         void UpdateSessionTime(DateTime now){
             if(displayedLogin==null)return;
-            long? duration=displayedLogin.Seconds(now);
+            long? duration=displayedLogin.Seconds(now,prefs.PauseIdle);
+            bool paused=prefs.PauseIdle && displayedLogin.Paused(now);
+            Tx("SessionState").Text=paused?"Paused":displayedLogin.Live?"Live":"Ended";
+            F<Ellipse>("SessionDot").Fill=Tx("SessionState").Foreground=paused?gold:displayedLogin.Live?green:dim;
+            El("SessionState").ToolTip=paused?"Waiting for a hit or Prodigy XP. Tracking continues.":null;
             Tx("SessionElapsed").Text=duration.HasValue?SessionDuration(duration.Value):"—";
             Tx("SessionRate").Text=SessionPace(displayedLogin.XP,duration);
-            Tx("SessionRate").ToolTip=duration.HasValue?"Full session average, including breaks":"No reliable session duration";
+            Tx("SessionElapsed").ToolTip=Tx("SessionRate").ToolTip=duration.HasValue?
+                prefs.PauseIdle?"Excludes idle time after 5 minutes without a hit or Prodigy XP.":"Full session average, including breaks":"No reliable session duration";
             foreach(var line in sessionLines)line.Hourly.Text=SessionPace(line.Gain.XP,duration);
+            if(runTab=="Compare")RefreshComparison(now);
+            if(runTab=="History" && graphThrough!=now.Date)DrawHistory(now.Date);
         }
         static string SessionPace(long amount,long? duration){
             return duration.HasValue && duration.Value>0?RateText(LoginSummary.Hourly(amount,duration.Value),false):"— XP/h";

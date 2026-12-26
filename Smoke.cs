@@ -250,6 +250,89 @@ namespace GorgonProdigy {
             Pass(!closed && !confirmingExit && win.IsVisible && page==6 && Tx("SessionTotal").Text=="23" && ticker.IsEnabled,
                 "canceling exit keeps the session panel open and tracking active");
         }
+        void VerifyRunPanels(){
+            var data=feed.Data;
+            var now=DateTime.Now;
+            long id=10000;
+            Action<string,int> log=(body,seconds)=>data.Parse(body,++id,now.AddSeconds(seconds).ToString("yy-MM-dd HH:mm:ss",US));
+            const string login="*** Logged In As Explorer. Server Sample.";
+            log(login,-1000);log("[Status] You earned 50 Prodigy XP in First Aid.",-950);
+            log("*** Logged Out",-900);Refresh();
+            Press("RunCompare");
+            Pass(El("CompareEmpty").IsVisible && !El("Comparison").IsVisible,"first run explains how to compare");
+            log(login,-500);log("[Status] You earned 400 Prodigy XP in Sword.",-460);
+            log("*** Logged Out",-300);
+            log(login,-100);Refresh();Press("RunSkills");Press("RenameRun");
+            Box("NameBox").Text="Forest loop";
+            log("*** Entering Area: Forest",-90);
+            const string hit="[Combat] Explorer: Strike on Elk #12! Dmg: 50 health";
+            log(hit,-60);
+            log("[Status] You earned 300 Prodigy XP in Sword.",-50);
+            log(hit+". (FATALITY!)",-50);
+            Refresh();
+            Pass(El("RunEditor").IsVisible && Box("NameBox").Text=="Forest loop","live XP leaves a draft name intact");
+            Press("SaveName");Press("RenameRun");Box("NameBox").Text="Unsaved";Press("CancelName");
+            Pass(Tx("RunName").Text=="Forest loop" && !renaming && displayedLogin.Name=="Forest loop",
+                "save and cancel a session name");
+            Press("RunCompare");UpdateSessionTime(now);
+            Pass(El("Comparison").IsVisible && baseline==active.Sessions[1] && Tx("OverallChange").Text=="+50%" &&
+                compareRows.Count==1 && Field(compareRows[0],"Change").Text=="+50%" && Tx("FirstName").Text=="Forest loop",
+                "compare hourly rates rather than unequal session totals");
+            Press("OlderBase");UpdateSessionTime(now);
+            Pass(compareRows.Count==2 && Field(compareRows[0],"Change").Text=="New" &&
+                Field(compareRows[1],"Change").Text=="-100%" && !Btn("OlderBase").IsEnabled,
+                "select another comparison and include skills from both runs");
+            Press("NewerBase");Press("RunEnemies");
+            Pass(enemyRows.Count==1 && Tx("MatchShare").Text=="100% of run" && Field(enemyRows[0],"Minute").Text=="1,800 XP/min" &&
+                Field(enemyRows[0],"Average").Text=="300 XP/kill","display a timed enemy in the active run");
+            log("[Status] You earned 700 Prodigy XP in Sword.",-30);
+            log(hit.Replace("Elk","Wolf")+". (FATALITY!)",-30);Refresh();
+            Pass(enemyRows.Count==2 && Field(enemyRows[0],"Enemy").Text=="Wolf" &&
+                Field(enemyRows[0],"Minute").Text=="— XP/min","new one-hit kill leads XP per kill with no invented time");
+            Press("ByPerMinute");
+            Pass(Field(enemyRows[0],"Enemy").Text=="Elk" && Field(enemyRows[1],"Rank").Text=="—",
+                "rank timed enemies first by XP per minute");
+            Press("OlderSession");
+            Pass(!El("EnemyOrder").IsVisible && enemyRows.Count==0,"changing runs clears stale enemy ranks");
+            Press("LatestSession");Press("RunHistory");
+            var chart=F<System.Windows.Controls.Primitives.UniformGrid>("DailyBars");
+            Pass(chart.Children.Count==7 && !El("SessionHeader").IsVisible && !El("GoalTrack").IsVisible,
+                "daily graph opens on seven days with no goal by default");
+            Press("Days28");Press("GraphTokens");
+            ((Button)chart.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pass(graphTokens && chart.Children.Count==28 && chosenDay==DateTime.Today.AddDays(-27) &&
+                Tx("DayXP").Text=="0 XP","select a day on the four-week token chart");
+            Press("Days7");Press("GraphXP");Press("EditGoal");
+            Pass(page==2 && El("GoalBox").IsVisible,"edit a goal in session settings");
+            Box("GoalBox").Text="-1";Press("Save");
+            Pass(page==2 && prefs.DailyGoal==0 && El("GoalHelp").IsVisible,"invalid goal stays in settings");
+            Box("GoalBox").Text="1";F<CheckBox>("IdleCheck").IsChecked=true;
+            F<CheckBox>("BannerCheck").IsChecked=true;
+            Press("Save");win.Opacity=0;
+            Pass(page==6 && El("HistoryView").IsVisible && Tx("GoalCount").Text=="0 / 1" && prefs.PauseIdle,
+                "saving a goal returns to daily progress");
+            log("[Status] You earned 1 Prodigy XP in Bard and gained a Prodigy Token.",-50);
+            Refresh();TickNotices(now);
+            Pass(!El("TokenToast").IsVisible,"late awards do not show stale alerts");
+            int previous=active.Days.Ending(now,1)[0].Tokens;
+            log("[Status] You earned 9 Prodigy XP in Priest and gained a Prodigy Token.",0);
+            Refresh();TickNotices(now);win.UpdateLayout();
+            Pass(Tx("GoalCount").Text==(previous+1)+" / 1" && Tx("GoalHint").Text.StartsWith("Goal reached") &&
+                Tx("DayTokens").Text==TokenCount(previous+1),"daily goal and selected day refresh on live awards");
+            Pass(El("TokenToast").IsVisible && Tx("TokenText").Text.Contains("Priest") && !Tx("TokenText").Text.Contains("Bard"),
+                "opt-in token banner shows the new skill only");
+            TickNotices(now.AddSeconds(7));Refresh();
+            Pass(!El("TokenToast").IsVisible && tokenSkills.Count==0,"token banner expires without replay");
+            Press("RunSkills");UpdateSessionTime(now.AddSeconds(350));
+            Pass(Tx("SessionState").Text=="Paused" && Tx("SessionElapsed").Text=="00:06:40",
+                "five minutes without an award or hit pauses the session display");
+            Press("RunCompare");UpdateSessionTime(now.AddSeconds(360));
+            Pass(Tx("FirstTotals").Text.EndsWith("00:06:40") && Tx("FirstTotals").Text.Contains("2 tokens"),
+                "use the same active clock and token totals in comparison");
+            Press("RunHistory");Press("EditGoal");Box("GoalBox").Text="2";Press("Cancel");win.Opacity=0;
+            Pass(prefs.DailyGoal==1 && El("HistoryView").IsVisible,"cancel goal edits and return to history");
+            Press("RunSkills");
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
@@ -490,6 +573,7 @@ namespace GorgonProdigy {
                         Press("Cancel");win.Opacity=0;
                         Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
                         VerifySessionHistory();
+                        VerifyRunPanels();
                         updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
                         updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
                         updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;

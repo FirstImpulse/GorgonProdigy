@@ -572,7 +572,89 @@ namespace GorgonProdigy {
                 fresh.Data.Player.Sessions.Single().XP==3 && !fresh.Data.Player.Sessions[0].Manual,
                 "a reset before the first gain is isolated to its character, server and login");
         }
+        static void RunTests(string dir){
+            Directory.CreateDirectory(dir);
+            string file=Path.Combine(dir,"Chat-26-12-05.log"),settings=Path.Combine(dir,"settings.xml");
+            var prefs=new Settings{Folder=dir,DailyGoal=5,PauseIdle=true,TokenSound=true,TokenBanner=true};
+            var start=new DateTime(2026,12,5,17,1,0);
+            const string first="[Combat] Tester: Strike on Red Bat #100! Dmg: 20 health";
+            const string last=first+". (FATALITY!)";
+            const string rat="[Combat] Tester: Strike on Rat #2! Dmg: 30 health";
+            const string dead=rat+". (FATALITY!)";
+            File.WriteAllText(file,L(Header)+L("*** Entering Area: Cave")+L(first,2)+L(rat,5)+
+                X("Priest",100,false,10)+L(dead,10)+X("Bard",100,true,12)+X("Priest",60,false,12)+
+                L("[Status] You earned 750 XP in Archery.",12)+L(last,12)+
+                X("Bard",80,false,13)+L(last,13)+X("Priest",123,false,14)+X("Priest",123,false,14)+L(last,14)+
+                L("[Status] You earned 500 XP in Archery.",16)+L(dead,16));
+            var reader=new Reader(prefs);reader.Load();
+            var hero=reader.Data.Player;var run=hero.Sessions.Single();
+            var enemies=run.Enemies(EnemySort.PerKill);
+            Verify(enemies.Count==2 && enemies[0].Name=="Red Bat" && enemies[0].Kills==2 &&
+                enemies[0].XP==240 && enemies[0].PerKill==120 && enemies[1].XP==100,
+                "rank multi-skill Prodigy kills and reject ordinary or ambiguous batches");
+            var timed=run.Enemies(EnemySort.PerMinute);
+            Verify(timed.First().Name=="Rat" && timed[0].PerMinute==1200 && timed[1].PerMinute==960 &&
+                timed[1].Timed==1 && timed[1].Seconds==10,"overlapping enemies use distinct fight times and skip one-shot timing");
+            File.AppendAllText(file,L("*** Entering Area: Tower",18)+X("Priest",290,true,19)+L(last,19)+
+                L(first,20)+L("*** Entering Area: Beach",21)+X("Priest",100,false,23)+L(last,23));
+            reader.Poll(true);reader.Poll(true);
+            enemies=run.Enemies(EnemySort.PerKill);
+            Verify(enemies.Count==4 && enemies[0].Area=="Tower" && !enemies[0].PerMinute.HasValue &&
+                enemies.Single(x=>x.Area=="Beach").Timed==0 && run.Enemies(EnemySort.Kills)[0].Area=="Cave",
+                "rank by area, reset fight times across zones and count each award once");
+            Verify(run.Rename(prefs,hero,"  Tower & Cave  ",()=>prefs.Save(settings)) && run.Name=="Tower & Cave" &&
+                !run.Rename(prefs,hero,"Bad",()=>false) && run.Name=="Tower & Cave" &&
+                prefs.SessionNames.Single().Name=="Tower & Cave","trim run names and roll back a failed write");
+            Verify(reader.Data.NewSession(start.AddSeconds(23),()=>prefs.Save(settings)) &&
+                hero.Sessions.First().Rename(prefs,hero,"New run",()=>prefs.Save(settings)),"name a manual run at its starting boundary");
+            File.AppendAllText(file,X("Sword",91,true,23)+L(dead,23)+X("Priest",5,false,24));
+            reader.Poll(true);
+            var replay=Settings.Read(settings);
+            Verify(replay.TokenSound && replay.TokenBanner && replay.PauseIdle && replay.DailyGoal==5 &&
+                replay.SessionNames.Count==2,"save session names, goal, timing and token options");
+            var fresh=new Reader(replay);fresh.Load();fresh.Poll(true);
+            var newer=fresh.Data.Player.Sessions[0];var older=fresh.Data.Player.Sessions[1];
+            Verify(newer.Name=="New run" && older.Name=="Tower & Cave" && !older.Live && newer.Live &&
+                older.Enemies(EnemySort.PerKill).Count==4 && newer.Enemies(EnemySort.PerMinute).Single().XP==91 &&
+                newer.Enemies(EnemySort.PerKill).Single().Timed==0,"restore names and credit the right session across a same-second reset and replay");
+            var pairs=newer.Compare(older);
+            Verify(pairs.Count==3 && pairs[0].Name=="Sword" && pairs[0].Earlier.XP==0 && pairs[0].Current.Tokens==1 &&
+                pairs[1].Name=="Priest" && pairs[1].Current.XP==5 && pairs[1].Earlier.Tokens==1 &&
+                pairs[2].Current.XP==0 && pairs[2].Earlier.XP==180,"comparison includes gained, shared and missing skills with their tokens");
+            Verify(newer.Rename(replay,fresh.Data.Player,"",()=>true) && newer.Name=="" && replay.SessionNames.Single().Name==older.Name,
+                "clear one run name without removing the other");
+            var days=fresh.Data.Player.Days.Ending(start,28);
+            Verify(days.Length==28 && days.Take(27).All(d=>d.XP==0) && days.Last().XP==newer.XP+older.XP &&
+                days.Last().Tokens==3,"daily totals combine runs, fill missing dates and exclude ordinary awards");
+            var data=fresh.Data;
+            DateTime idleAt=start.AddSeconds(324);
+            Verify(!newer.Paused(idleAt.AddSeconds(-1)) && newer.Paused(idleAt) &&
+                newer.Seconds(start.AddSeconds(644),true)==301 && newer.Seconds(start.AddSeconds(644))==621,
+                "optional pause caps a quiet interval after five minutes without changing wall time");
+            data.Parse(first,5100,"26-12-05 17:11:44");
+            Verify(!newer.Paused(start.AddSeconds(650)) && newer.Seconds(start.AddSeconds(650),true)==307,
+                "a logged hit resumes the clock without adding back idle time");
+            data.Parse("[Status] You earned 61 Prodigy XP in Sword.",5101,"26-12-05 17:21:44");
+            data.Parse(last,5102,"26-12-05 17:21:44");
+            Verify(newer.Seconds(start.AddSeconds(1248),true)==605 && newer.XP==157 &&
+                newer.Enemies(EnemySort.PerMinute).All(x=>x.Timed==0),"a Prodigy award resumes timing and stale hits cannot inflate fight duration");
+            data.Parse("*** Logged Out",5103,"26-12-05 17:41:44");
+            Verify(newer.Seconds(start.AddDays(1),true)==901 && newer.Seconds(start.AddDays(1))==2421 &&
+                !newer.Paused(start.AddDays(1)),"freeze active and elapsed duration at logout");
+            data.Parse(Header,5104,"26-12-05 23:59:58");
+            data.Parse("[Status] You earned 9 Prodigy XP in Priest and gained a Prodigy Token.",5105,"26-12-05 23:59:59");
+            data.Parse("[Status] You earned 5 Prodigy XP in Priest and gained a Prodigy Token.",5106,"26-12-06 00:00:00");
+            var week=data.Player.Days.Ending(start.AddDays(1),7);
+            Verify(week[5].Tokens==4 && week[6].Tokens==1 && week[6].XP==5 && data.Player.Sessions[0].Tokens==2,
+                "midnight resets daily progress while the session continues");
+            for(int i=0;i<25;i++)data.Parse(Header,5200+i,"26-12-06 00:01:01");
+            Verify(data.Player.Days.Ending(start.AddDays(1),7)[5].Tokens==4,"calendar survives the 20-run navigation limit");
+            data.Parse(Header.Replace("Local","Other"),5300,"26-12-06 00:02:00");
+            Verify(data.Player.Days.Ending(start.AddDays(1),28).All(x=>x.XP==0) && data.Player.Sessions.Single().Name=="",
+                "keep daily data and run names separate across servers");
+        }
         public static void Main(string[] args) {
+            RunTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ManualSessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             SessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
@@ -588,6 +670,12 @@ namespace GorgonProdigy {
             Console.WriteLine("{0} skills for {1} in {2}",ch.Skills.Count,ch.Key,ch.Report==null?"?":ch.Report.Area);
             foreach(var sk in ch.Select(2,1))Console.WriteLine("{0,-20} {1,4} {2,4} {3,13} to {4,-13} {5} {6}",sk.Name,sk.Tokens,sk.SheetData==null?0:sk.SheetData.Level,sk.Low,sk.High,sk.Prefix,sk.Current);
             Verify(r.Issue==null && ch.Report!=null && r.Data.Awards>0,"local history and report recognized");
+            var fights=ch.Sessions.SelectMany(s=>s.Enemies(EnemySort.Kills)).ToList();
+            Console.WriteLine("Enemy totals for {0} sessions / {1} matched kills / {2} timed",ch.Sessions.Count,
+                fights.Sum(x=>x.Kills),fights.Sum(x=>x.Timed));
+            Verify(ch.Sessions.All(s=>s.Enemies(EnemySort.PerMinute).Sum(x=>x.XP)<=s.XP) &&
+                fights.All(x=>x.Timed<=x.Kills && x.TimedXP<=x.XP && x.Seconds>=x.Timed),
+                "local enemy XP and timing reconcile with the session totals");
             DateTime measured=DateTime.Now;
             Console.WriteLine("Rate sample "+measured.ToString("yyyy-MM-dd HH:mm:ss"));
             foreach(var sk in ch.Select(0,4)) {

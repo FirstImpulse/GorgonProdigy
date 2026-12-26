@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.12.1.0")]
-[assembly:AssemblyFileVersion("1.12.1.0")]
+[assembly:AssemblyVersion("1.13.0.0")]
+[assembly:AssemblyFileVersion("1.13.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -51,6 +51,8 @@ namespace GorgonProdigy {
         public Overlay(Settings settings,bool test) {
             prefs=settings;testing=test;
             using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Overlay.xaml"))win=(Window)XamlReader.Load(stream);
+            SetupAppearance();
+            SetupHotkeys();
             Tx("TitleText").SizeChanged+=(sender,e)=>{if(e.WidthChanged)FitTitle();};
             win.Topmost=prefs.OnTop;win.Opacity=prefs.Alpha/100.0;
             SetupTargets();
@@ -75,7 +77,7 @@ namespace GorgonProdigy {
                 if(page==2)F<ScrollViewer>("Secondary").ScrollToTop();
             };
             Box("PathBox").TextChanged+=delegate{Vis("FolderError",false);};
-            On("Back",Back);On("Cancel",Back);On("Save",SaveOptions);
+            On("Back",NavigateBack);On("Cancel",Back);On("Save",SaveOptions);
             On("FromSheet",OpenSheet);
             On("SaveRank",SaveRank);
             On("Sync",Sync);On("Reset",()=>{
@@ -112,21 +114,22 @@ namespace GorgonProdigy {
                     if(e.Key==Key.Escape){CancelExit();e.Handled=true;}
                     return;
                 }
+                if(capturing>=0){CaptureKey(e);return;}
                 if(page==6 && renaming && (e.Key==Key.Enter || e.Key==Key.Escape)){
                     if(e.Key==Key.Enter)SaveRunName();else EditRunName(false);
                     e.Handled=true;
                 }
-                else if(e.Key==Key.Escape && page!=0){Back();e.Handled=true;}
+                else if(e.Key==Key.Escape && page!=0){NavigateBack();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==1){if(Box("ManualRank").IsKeyboardFocused)SaveRank();else Sync();e.Handled=true;}
                 else if(e.Key==Key.Enter && page==2 && (Box("ShowPercent").IsKeyboardFocused || Box("GoalBox").IsKeyboardFocused)){SaveOptions();e.Handled=true;}
             };
             win.SourceInitialized+=delegate{
                 handle=new WindowInteropHelper(win).Handle;
                 HwndSource.FromHwnd(handle).AddHook(Hook);
-                hotkey=RegisterHotKey(handle,keyId,0x4003,0x50);
+                BindHotkeys();
                 Refresh();
             };
-            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();if(hotkey)UnregisterHotKey(handle,keyId);Remember();};
+            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();UnbindHotkeys();Remember();};
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
             Layout();
@@ -139,6 +142,7 @@ namespace GorgonProdigy {
         // The main X asks first. Automatic restarts use the normal close path.
         void AskToClose(){
             if(confirmingExit || installing || closed || locked)return;
+            StopCapture();
             confirmingExit=true;
             beforeExitOpacity=win.Opacity;
             Tx("ExitMessage").Text=downloading!=null?"Closing will cancel the update download.":
@@ -158,7 +162,7 @@ namespace GorgonProdigy {
             Btn("Exit").Focus();
         }
         void Compact() {
-            if(page!=0||locked)return;
+            if(page!=0)return;
             prefs.Compact=!prefs.Compact;Refresh();Remember();
         }
         void KeepOnScreen() {
@@ -225,11 +229,16 @@ namespace GorgonProdigy {
             saveError=!prefs.Save(Settings.FileName);
         }
         IntPtr Hook(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled) {
-            if(msg==0x312 && wp.ToInt32()==keyId){ToggleLock();handled=true;}
+            if(msg==0x312){
+                int command=wp.ToInt32()-keyId;
+                if(command>=0 && command<bindings.Length){
+                    RunHotkey(command);handled=true;
+                }
+            }
             return IntPtr.Zero;
         }
         void ToggleLock() {
-            if(!hotkey || page!=0 || confirmingExit)return;
+            if(!hotkey || (page!=0 && !locked) || confirmingExit)return;
             locked=!locked;
             int flags=GetStyle(handle,-20);
             const int mask=0x08000020;
@@ -272,6 +281,10 @@ namespace GorgonProdigy {
             Layout();
         }
         void Back(){
+            if(page==2){
+                ShowHotkeys(false);
+                ApplyAppearance(prefs.GorgonTheme);
+            }
             editing=null;
             if(returnToSettings){
                 Tx("Subtitle").Text="Settings";
@@ -306,8 +319,8 @@ namespace GorgonProdigy {
             chosenPeriod=minutes;
             foreach(int n in Periods) {
                 var button=Btn("Rate"+n);
-                button.Background=n==minutes?gold:Ink("293244");
-                button.Foreground=n==minutes?Ink("151B25"):Ink("D1DAE8");
+                button.Background=n==minutes?gold:Surface("ButtonBrush");
+                button.Foreground=n==minutes?Ink("151B25"):Surface("SoftInk");
             }
             Tx("RateInfo").Text=minutes==0?"Average all Prodigy gains since login, including breaks.":
                 "Average the last "+minutes+" minutes, or time since login if shorter.";
@@ -316,6 +329,7 @@ namespace GorgonProdigy {
             editing=null;
             backToHistory=false;
             LoadRunOptions();
+            BeginHotkeyEdit();
             SettingsTab("Display");
             Tx("Subtitle").Text="Settings";
             SelectPeriod(prefs.RateMinutes);
@@ -331,7 +345,7 @@ namespace GorgonProdigy {
             Box("PathBox").Text=prefs.Folder;
             Vis("FolderError",false);
             RefreshSheetStatus();
-            Tx("Shortcut").Text=hotkey?"Ctrl + Alt + P toggles click-through.":"Ctrl + Alt + P is unavailable. Click-through is disabled.";
+            ApplyAppearance(prefs.GorgonTheme);
             Panel(2);
         }
         void RefreshSheetStatus(){
@@ -351,6 +365,8 @@ namespace GorgonProdigy {
         }
         class Owner:Forms.IWin32Window {public IntPtr Handle{get;private set;}public Owner(IntPtr h){Handle=h;}}
         void SaveOptions() {
+            if(capturing>=0)StopCapture();
+            ShowHotkeys(false);
             bool auto=F<CheckBox>("AutoShow").IsChecked==true;
             int threshold;
             if(!Settings.TryThreshold(Box("ShowPercent").Text,out threshold)) {
@@ -371,6 +387,8 @@ namespace GorgonProdigy {
                 Tx("FolderError").Text="Choose an existing ChatLogs folder.";Vis("FolderError",true);
                 El("SettingsTabs").UpdateLayout();Box("PathBox").Focus();return;
             }
+            if(!SaveHotkeys())return;
+            prefs.GorgonTheme=gorgon;
             prefs.DailyGoal=goal;
             prefs.PauseIdle=F<CheckBox>("IdleCheck").IsChecked==true;
             prefs.TokenBanner=F<CheckBox>("BannerCheck").IsChecked==true;
@@ -550,7 +568,7 @@ namespace GorgonProdigy {
             if(UpdateInstaller.IsRestart(args) && !UpdateInstaller.AcceptRestart(args,prepare))return;
             bool first;
             using(var mutex=new System.Threading.Mutex(true,@"Local\GorgonProdigy_1",out first)){
-                if(!first){MessageBox.Show("Gorgon Prodigy is already running. Use the taskbar to restore it or Ctrl + Alt + P to unlock it.","Gorgon Prodigy");return;}
+                if(!first){MessageBox.Show("Gorgon Prodigy is already running. Restore it from the taskbar. The footer shows the shortcut for unlocking it.","Gorgon Prodigy");return;}
                 try {
                     if(ui==null)prepare();
                     app.Run(ui.Start());

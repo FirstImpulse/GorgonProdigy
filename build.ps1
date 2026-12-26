@@ -14,7 +14,7 @@ try {
     $core+='TargetSignals.cs'
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName
     $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs")
-    $ui+='UpdateDisplay.cs'
+    $ui+=@('UpdateDisplay.cs','Appearance.cs','Hotkeys.cs')
     if($RestartTest){
         $fixture=New-Item -ItemType Directory -Path (Join-Path $dest ("Restart test "+[guid]::NewGuid().ToString("N")))
         $source=Join-Path $fixture.FullName "parent.bin"

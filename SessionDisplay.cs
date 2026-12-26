@@ -162,7 +162,7 @@ namespace GorgonProdigy {
         }
         readonly Dictionary<SessionGain,SessionLine> linesByGain=new Dictionary<SessionGain,SessionLine>();
         readonly HashSet<string> sessionColors=new HashSet<string>();
-        static readonly Brush sessionHighlight=Ink("273448");
+        Brush sessionHighlight{get{return Surface("HoverBrush");}}
         static Point RingPoint(double angle,double radius){
             return new Point(72+Math.Sin(angle)*radius,72-Math.Cos(angle)*radius);
         }
@@ -235,7 +235,7 @@ namespace GorgonProdigy {
             foreach(SessionSort key in Enum.GetValues(typeof(SessionSort))){
                 var button=Btn("Order"+key);
                 button.Foreground=key==sessionSort?gold:dim;
-                button.Background=key==sessionSort?Ink("2C3748"):Brushes.Transparent;
+                button.Background=key==sessionSort?Surface("ButtonBrush"):Brushes.Transparent;
             }
             if(login==null)return;
             double angle=0;

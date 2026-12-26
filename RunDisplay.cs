@@ -17,7 +17,8 @@ namespace GorgonProdigy {
         readonly List<Border> enemyRows=new List<Border>();
         List<SkillPair> comparing;
         LoginSummary baseline;
-        static readonly Brush blue=Ink("9FBDFD"),loss=Ink("FF998B"),chosen=Ink("2C384C");
+        static readonly Brush blue=Ink("9FBDFD"),loss=Ink("FF998B");
+        Brush chosen{get{return Surface("ButtonBrush");}}
 
         void SetupRunTabs(){
             foreach(string tab in new[]{"Skills","Compare","Enemies","History"}){

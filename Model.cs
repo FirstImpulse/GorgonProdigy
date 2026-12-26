@@ -26,6 +26,8 @@ namespace GorgonProdigy {
         public int TargetAlpha=100, CombatAlpha=100;
         public double X=double.NaN,Y=double.NaN,Width=422;
         public bool Compact, OnTop=true;
+        public bool GorgonTheme=true;
+        public int[] Hotkeys;
         public bool ShowCombatClock=true;
         public bool CheckUpdatesAtStartup=true;
         public double CombatLeft=double.NaN,CombatTop=double.NaN;

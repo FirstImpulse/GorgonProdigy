@@ -135,6 +135,100 @@ namespace GorgonProdigy {
             prefs.BuffEnabled=false;
             floatWin.Hide();ResetSight();
         }
+        void SimulateKey(int command){
+            bool handled=false;
+            Hook(handle,0x312,new IntPtr(keyId+command),IntPtr.Zero,ref handled);
+            if(!handled)throw new Exception("Shortcut was not handled");
+            win.Opacity=0;win.UpdateLayout();
+        }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        void VerifyInactive(){
+            var foreground=GetForegroundWindow();
+            Pass(foreground!=handle && !win.IsActive,"floating tracker starts outside the foreground");
+            SimulateKey(2);SimulateKey(2);
+            Pass(foreground==GetForegroundWindow() && win.WindowState==WindowState.Normal && !win.IsActive,
+                "restore main window without taking focus");
+            SimulateKey(1);SimulateKey(1);
+            Pass(foreground==GetForegroundWindow() && !allHidden && win.WindowState==WindowState.Normal && !win.IsActive,
+                "restore all windows without taking focus");
+        }
+        void VerifyInterface(){
+            Pass(gorgon && El("BronzeTrim").IsVisible && Tx("TitleText").FontFamily==serif &&
+                combatFrame.CornerRadius.TopLeft==2 && floatFrame.CornerRadius.TopLeft==2,
+                "Gorgon appearance covers all three windows");
+            Press("Gear");win.Opacity=0;Press("ThemeClassic");
+            Pass(!gorgon && prefs.GorgonTheme && !El("BronzeTrim").IsVisible && combatFrame.CornerRadius.TopLeft==10 &&
+                floatFrame.CornerRadius.TopLeft==10,"Classic preview styles both floating windows without committing");
+            Press("Cancel");win.Opacity=0;
+            Pass(gorgon && El("BronzeTrim").IsVisible,"cancel rolls back the preview");
+            Press("Gear");win.Opacity=0;Press("ThemeClassic");Press("HotkeyOpen");
+            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==7 &&
+                keyButtons[1].Content.ToString()=="Ctrl + Alt + G","window shortcuts appear on a separate settings page");
+            keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            AssignKey(bindings[1]);
+            Pass(capturing==2 && Tx("KeyHelp").Text.Contains("Already assigned"),"duplicate shortcut cannot replace a binding");
+            AssignKey((int)'V');
+            Pass(capturing==2 && !AllowedKey(0x7B) && !AllowedKey(0x800+'L'),"block bare typing keys, F12 and Windows shortcuts");
+            AssignKey(0x700+'V');
+            Pass(capturing==-1 && pendingKeys[2]!=bindings[2] && KeyLabel(pendingKeys[2])=="Ctrl + Alt + Shift + V",
+                "custom shortcuts remain pending before save");
+            Press("Back");
+            Pass(El("ThemeGorgon").IsVisible && pendingKeys[2]==0x700+'V',"return to Display without losing a pending shortcut");
+            Press("HotkeyOpen");
+            keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));AssignKey(0);
+            Press("Save");win.Opacity=0;
+            Pass(!gorgon && !prefs.GorgonTheme && bindings[2]==0 && !registered[2],"save Classic and disable one global shortcut");
+            string settings=Path.Combine(prefs.Folder,"interface-test.xml");
+            Pass(prefs.Save(settings) && !Settings.Read(settings).GorgonTheme && BindingsFor(Settings.Read(settings)).SequenceEqual(bindings),
+                "appearance and key assignments survive a restart");
+            Press("Gear");win.Opacity=0;Press("ThemeGorgon");Press("HotkeyOpen");Press("HotkeyReset");
+            Press("Save");win.Opacity=0;
+            if(page==2 && editingKeys){
+                // A running tracker may already own one or more defaults on this PC.
+                Pass(Tx("KeyHelp").Text.Contains("unavailable") && bindings[2]==0,"unavailable shortcut leaves previous bindings intact");
+                Press("Cancel");win.Opacity=0;Press("Gear");win.Opacity=0;Press("ThemeGorgon");Press("Save");win.Opacity=0;
+            }
+            Pass(gorgon && page==0 && BindingsFor(new Settings{Hotkeys=new[]{1,1}}).SequenceEqual(defaults),
+                "restore the new theme and handle invalid saved shortcuts");
+            var otherWindow=new WindowInteropHelper(combatWin).Handle;
+            bool reserved=RegisterHotKey(otherWindow,keyId+20,0x4007,'Q');
+            try{
+                var prior=(int[])bindings.Clone();
+                Press("Gear");win.Opacity=0;Press("HotkeyOpen");
+                keyButtons[4].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));AssignKey(0x700+'Q');
+                Press("Save");win.Opacity=0;
+                Pass(page==2 && editingKeys && Tx("KeyHelp").Text.Contains("unavailable") && prior.SequenceEqual(bindings),
+                    "Windows rejects a shortcut reserved by another window and keeps the prior assignments");
+                Press("Cancel");win.Opacity=0;
+            }finally{if(reserved)UnregisterHotKey(otherWindow,keyId+20);}
+            bool compact=prefs.Compact;
+            SimulateKey(6);Pass(prefs.Compact!=compact,"compact shortcut switches row density");SimulateKey(6);
+            SimulateKey(5);Pass(page==6 && El("SessionPanel").IsVisible,"session shortcut opens the breakdown");
+            SimulateKey(5);Pass(page==0,"session shortcut returns to the tracker");
+            bool targetOn=prefs.TargetEnabled;
+            SimulateKey(4);Pass(prefs.TargetEnabled!=targetOn,"toggle target tracking with a shortcut");SimulateKey(4);
+            combatWin.Opacity=0;TickCombat();
+            SimulateKey(3);Pass(!prefs.ShowCombatClock && !combatWin.IsVisible,"toggle combat window off");
+            SimulateKey(3);Pass(prefs.ShowCombatClock && combatWin.IsVisible,"toggle combat window back on");
+            SimulateKey(2);
+            Pass(win.WindowState==WindowState.Minimized && !allHidden && trackerOnlyHidden && combatWin.IsVisible,
+                "main shortcut leaves the floating timer visible");
+            SimulateKey(2);
+            Pass(win.WindowState==WindowState.Normal && !trackerOnlyHidden,"restore main window from minimized state");
+            SimulateKey(1);TickCombat();
+            Pass(allHidden && win.WindowState==WindowState.Minimized && !combatWin.IsVisible && !floatWin.IsVisible &&
+                prefs.ShowCombatClock && ticker.IsEnabled,"all-windows shortcut preserves tracking and display preferences");
+            SimulateKey(1);TickCombat();
+            Pass(!allHidden && win.WindowState==WindowState.Normal && combatWin.IsVisible,
+                "show the previously enabled windows");
+            SimulateKey(1);
+            win.WindowState=WindowState.Normal;win.UpdateLayout();
+            Pass(!allHidden && !trackerOnlyHidden,"taskbar restore clears the hidden state");
+            combatWin.Hide();combatWin.Opacity=CombatOpacity;
+            Press("Exit");SimulateKey(1);SimulateKey(5);
+            Pass(confirmingExit && page==0 && !allHidden,"shortcut cannot bypass exit confirmation");Press("CancelExit");
+            win.Opacity=0;
+        }
         void VerifyOpacity(){
             Press("Gear");win.Opacity=0;
             var target=F<Slider>("TargetAlpha");
@@ -512,6 +606,7 @@ namespace GorgonProdigy {
                         Pass(mode==1 && bars.Count==3 && El("T3").Visibility==Visibility.Collapsed,"turning off auto-show returns to existing pins");
                         VerifyCombat();
                         VerifyFloatingTarget();
+                        VerifyInterface();
                         VerifyOpacity();
                         Press("Gear");win.Opacity=0;SelectSettings("Updates");F<CheckBox>("AutoUpdateCheck").IsChecked=false;Press("Save");win.Opacity=0;
                         CheckOnStartup();
@@ -581,6 +676,7 @@ namespace GorgonProdigy {
                         updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
                         updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;
                         updateCopy.win.Show();
+                        updateCopy.VerifyInactive();
                         updateCopy.fetchUpdate=(release,token)=>Task.FromResult(new byte[]{1});
                         updateCopy.installUpdate=(release,data)=>{attempted++;};
                         updateCopy.DisplayRelease(testRelease);

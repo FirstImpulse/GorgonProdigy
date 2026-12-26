@@ -1,8 +1,30 @@
-# Gorgon Prodigy 1.12.1
+# Gorgon Prodigy 1.13
 
-Run **GorgonProdigy-v1.12.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.13.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-For a manual upgrade, close the older tracker and launch v1.12.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+For a manual upgrade, close the older tracker and launch v1.13. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+
+## Theme and hotkeys
+
+The **Gorgon** theme uses dark brown panels, bronze borders and gold progress bars. For the original blue panels and multicolor bars, choose **Settings → Display → Classic**. Both themes cover the tracker, Combat XP timer and Target XP display. **Cancel** undoes the preview. **Save settings** keeps your choice.
+
+The shortcuts work while the game has focus. They also work in other apps while the tracker is running.
+
+| Default shortcut | Action |
+| --- | --- |
+| **Ctrl + Alt + G** | Hide all tracker windows or restore the previous layout. XP tracking continues. |
+| **Ctrl + Alt + X** | Hide or restore just the main tracker. Keep the enabled floating windows available. |
+| **Ctrl + Alt + C** | Toggle the Combat XP timer. |
+| **Ctrl + Alt + T** | Toggle Target XP. Mark a name area in the crosshair menu for estimates before attacking. |
+| **Ctrl + Alt + S** | Open Session or return to the skill bars. |
+| **Ctrl + Alt + M** | Switch between compact and detailed skill bars. |
+| **Ctrl + Alt + P** | Lock the tracker and combat timer for click-through, or unlock them. |
+
+For a small overlay during combat, press **Ctrl + Alt + M**, then **Ctrl + Alt + P**. To clear the screen for a screenshot, press **Ctrl + Alt + G** twice, once before and once after. You can also restore the hidden tracker from the taskbar.
+
+In **Settings → Display → Hotkeys**, click the shortcut you want to change. Press Ctrl or Alt with a letter or number, optionally with Shift. You can also use F1 through F11. **Backspace** or **Delete** disables a shortcut. **Esc** cancels key entry. Choose **Save settings** to apply changes or **Restore defaults** to return to the bindings above.
+
+If another app has already registered a shortcut, the tracker flags it as unavailable. Change or disable that shortcut. Click-through requires an available unlock key. Close settings or skill editors to use the session, compact and floating window controls. The tracker starts unlocked and visible each time.
 
 ## Session totals
 
@@ -184,7 +206,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Main window × | Choose **Close tracker** to exit, or **Cancel** to keep tracking. The × on the Combat XP timer only hides that timer. |
 | Escape or back arrow | Leave settings or skill details without applying edits. When the exit prompt is open, Escape dismisses just the prompt. |
 
-If another app has the shortcut, click-through stays disabled. Minimize sends the window to the taskbar. Closing exits. The tracker starts unlocked.
+These are the default bindings. **Settings → Display → Hotkeys** shows your current assignments. Minimize sends the window to the taskbar. Closing exits.
 
 ## Files and troubleshooting
 

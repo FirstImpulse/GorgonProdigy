@@ -14,7 +14,8 @@ namespace GorgonProdigy {
         Window combatWin;
         Border combatFrame;
         StackPanel combatBody;
-        TextBlock combatIdle,combatCount,combatXP;
+        TextBlock combatIdle,combatCount,combatXP,combatTitle;
+        Border combatLine;
         Button combatClose;
         readonly List<CombatRow> combatRows=new List<CombatRow>();
         long combatSecond=-1;
@@ -29,6 +30,7 @@ namespace GorgonProdigy {
             readonly TextBlock name=CardLabel("",12.5,Ink("EFF3FA"),true),level=CardLabel("",11,dim,false),
                 xp=CardLabel("",12,green,true),seconds=CardLabel("",13,Brushes.White,true);
             readonly ScaleTransform scale=new ScaleTransform(1,1);
+            readonly Border bed;
             readonly Border fill=new Border{CornerRadius=new CornerRadius(2)};
             readonly Brush urgent=Ink("FF9986");
             Brush color;
@@ -42,8 +44,17 @@ namespace GorgonProdigy {
                 title.Children.Add(level);title.Children.Add(name);
                 line.Children.Add(title);Body.Children.Add(line);
                 fill.RenderTransform=scale;
-                Body.Children.Add(new Border{Height=3,CornerRadius=new CornerRadius(2),Background=Ink("344054"),
-                    Margin=new Thickness(0,4,0,0),Child=fill});
+                bed=new Border{Height=3,CornerRadius=new CornerRadius(2),Background=Ink("344054"),
+                    Margin=new Thickness(0,4,0,0),Child=fill};
+                Body.Children.Add(bed);
+            }
+            public void StyleRow(Overlay host){
+                name.FontFamily=host.gorgon?serif:sans;
+                name.FontWeight=host.gorgon?FontWeights.Normal:FontWeights.SemiBold;
+                name.FontSize=host.gorgon?13:12.5;
+                name.Foreground=host.Surface("TextInk");level.Foreground=host.HintInk;
+                bed.Background=host.Surface("TrackBrush");
+                bed.CornerRadius=fill.CornerRadius=new CornerRadius(host.gorgon?0:2);
             }
             public void Show(CombatActivity row,long now,Character player) {
                 if(name.Text!=row.Skill){
@@ -117,13 +128,14 @@ namespace GorgonProdigy {
             drag.Children.Add(new Path{Data=Geometry.Parse("M1,1 H2 M6,1 H7 M1,6 H2 M6,6 H7 M1,11 H2 M6,11 H7"),Stroke=faint,
                 StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
                 Margin=new Thickness(1,0,11,0),VerticalAlignment=VerticalAlignment.Center});
-            drag.Children.Add(CardLabel("COMBAT XP",11.5,gold,true));
+            combatTitle=CardLabel("COMBAT XP",11.5,gold,true);drag.Children.Add(combatTitle);
             combatCount=CardLabel("",11,dim,true);combatCount.Margin=new Thickness(9,0,0,0);
             drag.Children.Add(combatCount);
             combatXP=CardLabel("XP · 60s",11,dim,true);combatXP.TextAlignment=TextAlignment.Right;
             combatXP.Margin=new Thickness(0,0,16,0);drag.Children.Add(combatXP);
             header.Children.Add(drag);layout.Children.Add(header);
-            layout.Children.Add(new Border{Height=1,Background=Ink("364256"),Margin=new Thickness(0,0,0,2)});
+            combatLine=new Border{Height=1,Margin=new Thickness(0,0,0,2)};
+            layout.Children.Add(combatLine);
             combatIdle=CardLabel("",12,dim,false);combatIdle.Margin=new Thickness(0,4,0,3);layout.Children.Add(combatIdle);
             combatBody=new StackPanel();
             layout.Children.Add(new ScrollViewer{Content=combatBody,MaxHeight=280,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
@@ -132,6 +144,7 @@ namespace GorgonProdigy {
                 SnapsToDevicePixels=true,CornerRadius=new CornerRadius(10),Background=Ink("F3181E2A"),
                 BorderBrush=Ink("566377"),BorderThickness=new Thickness(1)};
             TextOptions.SetTextFormattingMode(combatFrame,TextFormattingMode.Display);
+            ApplyFloatingStyle(combatFrame);StyleCombat();
             combatWin=new Window{Title="Gorgon Combat XP",Content=combatFrame,Opacity=CombatOpacity,WindowStyle=WindowStyle.None,AllowsTransparency=true,
                 Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.Manual,
                 SizeToContent=SizeToContent.WidthAndHeight,Topmost=prefs.OnTop,ShowInTaskbar=false,ShowActivated=false,FontFamily=new FontFamily("Segoe UI")};
@@ -141,13 +154,24 @@ namespace GorgonProdigy {
                 if(!closed){e.Cancel=true;win.Dispatcher.BeginInvoke(new Action(HideCombat));}
             };
         }
+        void StyleCombat(){
+            combatTitle.FontFamily=gorgon?serif:sans;
+            combatTitle.Text=gorgon?"Combat XP":"COMBAT XP";
+            combatTitle.FontSize=gorgon?14:11.5;
+            combatTitle.FontWeight=gorgon?FontWeights.Normal:FontWeights.SemiBold;
+            combatLine.Background=Surface("Separator");
+            combatCount.Foreground=combatXP.Foreground=combatIdle.Foreground=HintInk;
+            combatClose.Foreground=HintInk;
+            foreach(var row in combatRows)row.StyleRow(this);
+            combatSecond=-1;
+        }
         void DrawCombat(List<CombatActivity> rows,long now,string idle){
             combatCount.Text=rows.Count>0?rows.Count+" active":"";
             combatXP.Visibility=rows.Count>0?Visibility.Visible:Visibility.Collapsed;
             combatIdle.Visibility=rows.Count>0?Visibility.Collapsed:Visibility.Visible;
             combatIdle.Text=idle;
             while(combatRows.Count<rows.Count){
-                var view=new CombatRow();combatRows.Add(view);combatBody.Children.Add(view.Body);
+                var view=new CombatRow();view.StyleRow(this);combatRows.Add(view);combatBody.Children.Add(view.Body);
             }
             for(int i=0;i<combatRows.Count;i++){
                 combatRows[i].Body.Visibility=i<rows.Count?Visibility.Visible:Visibility.Collapsed;
@@ -156,7 +180,7 @@ namespace GorgonProdigy {
         }
         void TickCombat(){
             if(closed)return;
-            if(!prefs.ShowCombatClock || choosing){
+            if(allHidden || !prefs.ShowCombatClock || choosing){
                 if(combatWin!=null && combatWin.IsVisible)combatWin.Hide();
                 return;
             }

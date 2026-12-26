@@ -37,6 +37,12 @@ If you have v1.9 or earlier, download and run v1.12 once to enable one-click upd
 
 The title follows your active character. Under [**Settings → Display**](docs/screenshots/Display.png), adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
 
+## Interface controls in the v1.13 source build
+
+Choose **Gorgon** for bronze borders and gold progress bars or [**Classic**](docs/screenshots/Classic.png) for the blue theme. Press **Ctrl + Alt + M** for [compact bars](docs/screenshots/Compact.png). **Ctrl + Alt + G** hides or restores all tracker windows without stopping XP tracking. **Ctrl + Alt + X** hides just the main tracker.
+
+Open [**Settings → Display → Hotkeys**](docs/screenshots/Hotkeys.png) to change shortcuts for the tracker, session panel, combat timer, target window and click-through. See the [full shortcut list](Quick-start.md#theme-and-hotkeys).
+
 ## Session tools in v1.12
 
 Choose **New session** to start fresh without logging out. Use the pencil to name a run. The main window asks before closing.

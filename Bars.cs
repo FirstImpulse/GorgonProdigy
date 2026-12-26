@@ -94,16 +94,7 @@ namespace GorgonProdigy {
                 percent=Part<TextBlock>("Percent");left=Part<TextBlock>("Left");track=Part<Grid>("Track");fill=Part<Border>("Fill");
                 count=Part<Run>("Count");goal=Part<Run>("Goal");
                 hourly=Part<TextBlock>("Hourly");eta=Part<TextBlock>("Eta");label=Part<TextBlock>("TokenLabel");
-                string rgb;
-                Path mark=Part<Path>("Mark");
-                mark.Data=Geometry.Parse(Symbol(skill.Name,out rgb));
-                var ink=Ink(rgb);var c=ink.Color;
-                var shade=Color.FromRgb((byte)(c.R*.73),(byte)(c.G*.73),(byte)(c.B*.82));
-                fill.Background=new LinearGradientBrush(shade,c,0);
-                var badge=Part<Border>("Badge");
-                badge.Background=Ink("13"+rgb);badge.BorderBrush=Ink("32"+rgb);
-                mark.Stroke=ink;percent.Foreground=ink;
-                accent=ink;
+                SetAppearance();
                 name.Text=skill.Name;
                 var ack=Part<Button>("Acknowledge");
                 ack.Click+=delegate{
@@ -121,6 +112,28 @@ namespace GorgonProdigy {
                 track.SizeChanged+=delegate{SizeBar();};
                 Update();
             }
+            public void SetAppearance(){
+                string rgb;var mark=Part<Path>("Mark");
+                mark.Data=Geometry.Parse(Symbol(Skill.Name,out rgb));
+                var ink=Ink(rgb);var c=ink.Color;
+                var shade=Color.FromRgb((byte)(c.R*.73),(byte)(c.G*.73),(byte)(c.B*.82));
+                bool warm=host.gorgon;
+                fill.Background=warm?gilded:new LinearGradientBrush(shade,c,0);
+                var badge=Part<Border>("Badge");
+                badge.Background=warm?gemBed:Ink("13"+rgb);
+                badge.BorderBrush=warm?bronze:Ink("32"+rgb);
+                badge.CornerRadius=new CornerRadius(warm?2:10);
+                var bed=Part<Border>("TrackBed");
+                bed.CornerRadius=fill.CornerRadius=new CornerRadius(warm?1:4);
+                bed.BorderThickness=new Thickness(warm?1:0);
+                bed.BorderBrush=host.Surface("Separator");
+                fill.Margin=new Thickness(0,warm?1:0,0,warm?1:0);
+                name.FontFamily=warm?serif:sans;
+                name.FontWeight=warm?FontWeights.Normal:FontWeights.SemiBold;
+                name.Foreground=warm?Ink("F6DEAC"):host.Surface("TextInk");
+                mark.Stroke=ink;percent.Foreground=warm?gold:ink;
+                accent=warm?Ink("A8D8B2"):ink;
+            }
             void SizeBar(){
                 double w=track.ActualWidth;
                 fill.Width=Math.Min(w,Skill.Current==0?0:Math.Max(1,w*Skill.Current/Skill.Target));
@@ -137,9 +150,9 @@ namespace GorgonProdigy {
                 string time=hasRate?EtaText(pace.EtaSeconds,s.Minimum):"—";
                 if(hourly.Text!=rate)hourly.Text=rate;
                 if(eta.Text!=time)eta.Text=time;
-                hourly.Foreground=hasRate?accent:dim;
+                hourly.Foreground=hasRate?accent:host.HintInk;
                 Part<Path>("Trend").Stroke=hasRate?accent:faint;
-                eta.Foreground=hasRate?host.win.Foreground:dim;
+                eta.Foreground=hasRate?host.win.Foreground:host.HintInk;
                 var rank=host.active.Levels(s.Name);
                 string tooltip=s.Name+"  "+rank.Text+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
                 tooltip+="Skill level [Prodigy level]"+(rank.Manual?"   ·   Manually set":rank.Prodigy<0?"   ·   Select to set missing level":"")+"\n";
@@ -163,12 +176,12 @@ namespace GorgonProdigy {
                 badge.Margin=new Thickness(0,0,compact?9:12,0);
                 Part<Viewbox>("Symbol").Height=Part<Viewbox>("Symbol").Width=compact?17:22;
                 Part<Grid>("Inside").Margin=new Thickness(compact||side?12:15,0,compact||side?12:15,0);
-                track.Height=compact?5:7;track.Margin=new Thickness(0,compact?3:6,0,0);
-                name.FontSize=compact||side?13:14.5;percent.FontSize=compact||side?13:15;
+                track.Height=(compact?5:7)+(host.gorgon?2:0);track.Margin=new Thickness(0,compact?3:6,0,0);
+                name.FontSize=(compact||side?13:14.5)+(host.gorgon?1:0);percent.FontSize=compact||side?13:15;
                 var levels=Part<TextBlock>("Levels");
                 levels.Text=host.active.Levels(s.Name).Text;
                 levels.FontSize=compact||side?12:13;
-                pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:faint;
+                pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:host.gorgon?host.HintInk:faint;
                 pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
                 percent.Text=s.PercentText;
                 bool matched=s.AtThreshold(host.prefs.ActiveThreshold);
@@ -286,7 +299,8 @@ namespace GorgonProdigy {
             Btn("Recent").ToolTip=prefs.AutoShow?"Recently active skills plus "+tag+" skills":"Most recently active skills";
             var names=new[]{"Recent","Pinned","All","Matches"};
             for(int i=0;i<names.Length;i++){
-                Btn(names[i]).Foreground=mode==i?gold:dim;
+                Btn(names[i]).Foreground=mode==i?gold:HintInk;
+                F<Border>("T"+i).Background=gorgon && mode==i?Ink("3B2C21"):Brushes.Transparent;
                 F<Border>("T"+i).BorderBrush=mode==i?gold:Brushes.Transparent;
             }
             var list=priority.Rows(mode,prefs.Recent);
@@ -300,8 +314,9 @@ namespace GorgonProdigy {
             Btn("Compact").Content=prefs.Compact?"\uE70D":"\uE70E";
             Btn("Compact").ToolTip=prefs.Compact?"Show full XP values":"Compact bars";
             Btn("Lock").Content=locked?"\uE72E":"\uE785";
-            Btn("Lock").Foreground=locked?gold:dim;
-            Btn("Lock").ToolTip=hotkey?"Click through to game  ·  Ctrl + Alt + P":"Ctrl + Alt + P is in use. Click-through unavailable.";
+            Btn("Lock").Foreground=locked?gold:HintInk;
+            Btn("Lock").ToolTip=hotkey?"Click through to game  ·  "+KeyLabel(bindings[0]):"Click-through unavailable. Check Settings → Display → Hotkeys.";
+            Btn("Lock").IsEnabled=hotkey;
             bool approx=list.Any(x=>!x.Exact && !x.Minimum),min=list.Any(x=>x.Minimum);
             string msg=(approx?"≈ Estimated   ":"")+(min?"≥ Minimum   ":"")+((approx||min)?"·   ":"")+Period+
                 (prefs.Width>=405 && !min?"   ·   Click a skill to sync":"");
@@ -313,11 +328,11 @@ namespace GorgonProdigy {
             Vis("FromSheet",fromSheet);
             if(fromSheet)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();
             if(fromSheet && msg.Length==0)msg="Choose a skill to sync XP";
-            if(locked)msg="Click-through on   ·   Ctrl + Alt + P to unlock";
+            if(locked)msg="Click-through on   ·   "+KeyLabel(bindings[0])+" to unlock";
             if(issue!=null)msg=issue;
             if(saveError)msg="Settings could not be saved";
             Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
-            Tx("Hint").Foreground=saveError||issue!=null||locked?gold:dim;
+            Tx("Hint").Foreground=saveError||issue!=null||locked?gold:HintInk;
             Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||fromSheet);
             if(page==6)ShowSession();
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);

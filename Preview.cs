@@ -70,9 +70,13 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            Compact();Shot(dir,"HudCompact");Compact();
+            OpenOptions();ShowHotkeys(true);Shot(dir,"Hotkeys");ShowHotkeys(false);
+            ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
+            prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.13','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.13.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.13/GorgonProdigy-v1.13.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.14','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.14.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.14/GorgonProdigy-v1.14.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -124,6 +128,7 @@ namespace GorgonProdigy {
             prefs.Width=326;Refresh();Shot(dir,"narrow");
             AskToClose();Shot(dir,"ExitNarrow");CancelExit();
             OpenOptions();F<Slider>("TargetAlpha").Value=65;F<Slider>("CombatAlpha").Value=80;Shot(dir,"OpacityNarrow");
+            ShowHotkeys(true);Shot(dir,"KeysNarrow");ShowHotkeys(false);
             SettingsTab("Tracking");Shot(dir,"TrackingNarrow");Back();
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;
             Choose(1);Shot(dir,"pinned");

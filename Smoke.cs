@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Diagnostics;
@@ -18,6 +19,7 @@ namespace GorgonProdigy {
         }
         void VerifyCombat(){
             var clock=feed.Data.Clock;
+            clock.Clear();
             long now=DateTime.Now.Ticks/TimeSpan.TicksPerSecond;
             clock.Use(CombatAbility.FromId("FirstAid7"),now-14,true);
             clock.Use(CombatAbility.FromId("CorruptHate11"),now-6,true);
@@ -427,6 +429,43 @@ namespace GorgonProdigy {
             Pass(prefs.DailyGoal==1 && El("HistoryView").IsVisible,"cancel goal edits and return to history");
             Press("RunSkills");
         }
+        void VerifyBasic(){
+            Press("Back");win.Opacity=0;
+            string stamp=DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US);
+            feed.Data.Parse("*** Logged In As Ranger. Server Sample.",20000,stamp);Refresh();win.UpdateLayout();
+            Pass(active.Report==null && El("AddSkill").IsVisible && active.Skills.Count==0,"offer Add skill before the first gain without a report");
+            Press("AddSkill");win.Opacity=0;
+            var choices=F<UniformGrid>("SkillChoices");
+            Pass(page==3 && !El("SheetHeading").IsVisible && choices.Children.Count==36,"offer the full searchable catalog without a sheet");
+            Box("FindSkill").Text="unlisted";
+            Pass(El("NoSkill").IsVisible && choices.Children.Count==0,"explain an empty skill search");
+            Box("FindSkill").Text="arCHe";
+            Pass(choices.Children.Count==1,"filter skills by part of a name");
+            ((Button)choices.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.Opacity=0;win.UpdateLayout();
+            Pass(page==1 && editing.Name=="Archery" && El("ManualRegular").IsVisible && El("ManualRank").IsVisible &&
+                !El("SaveRank").IsVisible && Box("Balance").Text=="","enter optional levels and a starting balance together");
+            Box("ManualRegular").Text="107";Box("ManualRank").Text="-1";Box("Balance").Text="42,123";
+            Press("Sync");
+            Pass(page==1 && active.Skills.Count==0 && !prefs.Skills.Any(s=>s.Player==active.Key),"invalid level cannot partially save the new skill");
+            Box("ManualRank").Text="0";Press("Sync");win.Opacity=0;
+            Pass(mode==1 && active.Levels("Archery").Text=="107 [0]" && bars.Single().Skill.Current==42123 &&
+                active.Sessions[0].XP==0,"basic sync saves levels and pin with zero earned XP");
+            Press("All");Press("AddSkill");win.Opacity=0;Box("FindSkill").Text="archery";
+            Pass(choices.Children.Count==0,"exclude manually added skills from the picker");
+            Press("Back");Press("Gear");win.Opacity=0;SelectSettings("Logs");
+            Pass(Tx("LogStatus").Text.Contains("No Prodigy") && Tx("SheetStatus").Text.Contains("optional"),
+                "basic setup explains missing reports and XP messages");
+            feed.Data.Parse("[Status] You earned 4,200 Prodigy XP in Archery.",20001,stamp);
+            Refresh();TickCombat();combatWin.UpdateLayout();
+            Pass(Tx("LogStatus").Text.Contains("1 Prodigy XP message") && active.Skills["Archery"].Current==46323 &&
+                combatCount.Text=="1 recent" && combatRows[0].Body.ToolTip.ToString().Contains("No logged ability"),
+                "basic live gain updates diagnostics, the balance and the XP-only combat row");
+            Press("Cancel");win.Opacity=0;
+            OpenSkill(active.Skills["Archery"]);win.Opacity=0;
+            Box("ManualRegular").Clear();Box("ManualRank").Text="3";Press("SaveRank");win.Opacity=0;
+            Pass(active.Levels("Archery").Text=="— [3]" && active.Skills["Archery"].Current==46323,
+                "clearing one manual level leaves the XP sync and the other level intact");
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
@@ -551,9 +590,9 @@ namespace GorgonProdigy {
                         Pass(historyIndex==0 && Tx("SessionTotal").Text=="119","next login and Latest return to this session");
                         Press("Back");win.Opacity=0;
                         Pass(mode==1 && bars.Count==1,"session panel returns to the existing skill filter");
-                        Press("All");Press("FromSheet");
-                        Pass(page==3 && F<StackPanel>("Candidates").Children.Count==1,"zone sheet offers capped skills");
-                        ((Button)F<StackPanel>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Press("All");Press("AddSkill");
+                        Pass(page==3 && F<UniformGrid>("Candidates").Children.Count==1,"zone sheet offers capped skills");
+                        ((Button)F<UniformGrid>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Box("Balance").Text="1,321";Press("Sync");win.Opacity=0;
                         Pass(mode==1 && bars.Count==2 && active.Skills["Fire Magic"].Current==1321,"sync and pin before gaining XP");
                         Press("Gear");win.Opacity=0;Box("ShowPercent").Text="100";Press("Save");
@@ -672,6 +711,7 @@ namespace GorgonProdigy {
                         Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
                         VerifySessionHistory();
                         VerifyRunPanels();
+                        VerifyBasic();
                         updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
                         updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
                         updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;

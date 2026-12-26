@@ -327,6 +327,7 @@ namespace GorgonProdigy {
             }
             string key=source+"|"+shown+"|"+(kill==null?"":kill.Id+"/"+kill.Stamp)+"|"+(book==null?0:book.Recorded)+"|"+prefs.Scale;
             if(shown==null && kill==null)key+="|"+idleReason;
+            if(NeedsCombatLog)key+="|no-hits";
             EnsureCard();
             if(key!=floatKey){
                 var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
@@ -398,6 +399,7 @@ namespace GorgonProdigy {
         }
         readonly List<Action> killLabels=new List<Action>();
         readonly List<Action> levelLabels=new List<Action>();
+        bool NeedsCombatLog {get{return feed!=null && feed.Data.LoginAwards>0 && !feed.Data.HasCombat;}}
         void DrawCard(Prediction estimate,string source,Kill kill){
             killLabels.Clear();
             levelLabels.Clear();
@@ -406,7 +408,7 @@ namespace GorgonProdigy {
                 var idle=new DockPanel();
                 var flag=CardLabel("TARGET XP",11,gold,true);
                 flag.Margin=new Thickness(0,0,18,0);idle.Children.Add(flag);
-                idle.Children.Add(CardLabel(idleReason??(prefs.HasNameArea?"Waiting for a target…":"Waiting for an attack…"),13,HintInk,false));
+                idle.Children.Add(CardLabel(idleReason??(prefs.HasNameArea?"Waiting for a target…":NeedsCombatLog?"Kill estimates need combat logs.":"Waiting for an attack…"),13,HintInk,false));
                 floatBody.Children.Add(idle);
             }
             if(estimate!=null) {
@@ -436,7 +438,7 @@ namespace GorgonProdigy {
             if(gorgon)title.FontFamily=serif;
             floatBody.Children.Add(title);
             if(rewards.Count==0){
-                var msg=CardLabel(actual?"No clear XP match in the combat log.":"Waiting for a matching direct kill.",12,HintInk,false);
+                var msg=CardLabel(actual?"No clear XP match in the combat log.":NeedsCombatLog?"Kill estimates need combat logs.":"Waiting for a matching direct kill.",12,HintInk,false);
                 floatBody.Children.Add(msg);return;
             }
             var typical=actual && active!=null?active.Hunt.Estimate(enemy).Gains:rewards;

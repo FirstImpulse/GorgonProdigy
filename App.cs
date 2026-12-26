@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.13.0.0")]
-[assembly:AssemblyFileVersion("1.13.0.0")]
+[assembly:AssemblyVersion("1.14.0.0")]
+[assembly:AssemblyFileVersion("1.14.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -78,7 +78,10 @@ namespace GorgonProdigy {
             };
             Box("PathBox").TextChanged+=delegate{Vis("FolderError",false);};
             On("Back",NavigateBack);On("Cancel",Back);On("Save",SaveOptions);
-            On("FromSheet",OpenSheet);
+            On("AddSkill",OpenPicker);
+            Box("FindSkill").TextChanged+=delegate{
+                if(page==3){ListSkills();F<ScrollViewer>("SkillScroll").ScrollToTop();}
+            };
             On("SaveRank",SaveRank);
             On("Sync",Sync);On("Reset",()=>{
                 if(editing==null || !ValidEdit())return;
@@ -120,7 +123,16 @@ namespace GorgonProdigy {
                     e.Handled=true;
                 }
                 else if(e.Key==Key.Escape && page!=0){NavigateBack();e.Handled=true;}
-                else if(e.Key==Key.Enter && page==1){if(Box("ManualRank").IsKeyboardFocused)SaveRank();else Sync();e.Handled=true;}
+                else if(e.Key==Key.Enter && page==1){
+                    if(El("SaveRank").IsVisible && (Box("ManualRank").IsKeyboardFocused || Box("ManualRegular").IsKeyboardFocused))SaveRank();
+                    else Sync();
+                    e.Handled=true;
+                }
+                else if(e.Key==Key.Enter && page==3 && Box("FindSkill").IsKeyboardFocused){
+                    var matches=F<UniformGrid>("Candidates").Children.Cast<Button>().Concat(F<UniformGrid>("SkillChoices").Children.Cast<Button>());
+                    if(matches.Count()==1)matches.First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    e.Handled=true;
+                }
                 else if(e.Key==Key.Enter && page==2 && (Box("ShowPercent").IsKeyboardFocused || Box("GoalBox").IsKeyboardFocused)){SaveOptions();e.Handled=true;}
             };
             win.SourceInitialized+=delegate{
@@ -349,8 +361,19 @@ namespace GorgonProdigy {
             Panel(2);
         }
         void RefreshSheetStatus(){
+            var data=feed==null?null:feed.Data;
+            bool ready=active!=null && data!=null && feed.Issue==null && !feed.NeedReload;
+            Tx("LogHeading").Text=ready?active.Name+"  ·  "+(data.Online?"This login":"Last login"):"Chat log setup";
+            Tx("LogStatus").Text=feed==null?"Reading log history…":feed.Issue??(!ready?"Waiting for a login record.":
+                data.LoginAwards==0?"No Prodigy XP messages yet.":Num(data.LoginAwards)+" Prodigy XP "+(data.LoginAwards==1?"message":"messages")+" read.");
+            Tx("LogGuide").Text=!ready?"In Project Gorgon, enable Chat Log under GUI, then log in again. Basic tracking works without VIP.":
+                !data.Online?"Tracking resumes when the game logs your next login.":
+                data.LoginAwards==0?"Keep English XP status messages on. Use All → Add skill to enter your current bar before the first gain.":
+                "XP tracking is active. Select a skill to sync its balance or use All → Add skill to start another.";
+            Tx("ExtraStatus").Text=ready?(data.HasCombat?"Combat records found.":"No combat records yet. Kill estimates need matching hits.")+
+                (data.HasDetailedXP?" Detailed levels found.":" You can enter missing levels by hand."):"Combat records help match XP to enemies.";
             var sheet=active==null?null:active.Report;
-            string status=feed==null?"Reading log history…":feed.SheetIssue??"Waiting for a character report.";
+            string status=(feed==null?null:feed.SheetIssue)??"A character sheet is optional.";
             if(sheet!=null) {
                 int usable=sheet.Skills.Values.Count(x=>x.Current>=0);
                 status=sheet.Player+"  ·  "+sheet.Area+"  ·  "+sheet.At.ToString("MMM d, HH:mm",US)+"\n"+
@@ -406,35 +429,55 @@ namespace GorgonProdigy {
             win.Topmost=prefs.OnTop;
             Remember();Back();if(change)Load();
         }
-        void OpenSheet() {
+        void OpenPicker() {
+            if(!CanAdd()){Back();return;}
+            Tx("Subtitle").Text="Add skill";
+            Box("FindSkill").Clear();
+            ListSkills();
+            Panel(3);
+            F<ScrollViewer>("SkillScroll").ScrollToTop();
+            Box("FindSkill").Focus();
+        }
+        void ListSkills(){
             if(!CanAdd()){Back();return;}
             var report=active.Report;
-            Tx("Subtitle").Text="Add from character sheet";
-            Tx("ReportInfo").Text=active.Name+"   ·   "+report.Area+"   ·   "+report.At.ToString("MMM d, HH:mm",US)+
-                "\nThese capped skills have no logged Prodigy XP. Choose one with Prodigy unlocked, then enter its current XP to pin it.";
-            var list=F<StackPanel>("Candidates");
-            list.Children.Clear();
-            foreach(var entry in report.Skills.Values.Where(x=>x.Capped && !active.Skills.ContainsKey(x.Name)).OrderBy(x=>x.Name)) {
-                var info=entry;
-                var row=new Button {Content=info.Name+"   "+active.Levels(info.Name).Text,Background=Ink("222C3C"),Margin=new Thickness(0,2,0,2),Padding=new Thickness(7)};
+            Tx("ReportInfo").Text="Choose a skill with Prodigy unlocked for "+active.Name+". Enter its current XP to start tracking.";
+            string query=Box("FindSkill").Text.Trim();
+            var capped=F<UniformGrid>("Candidates");
+            var others=F<UniformGrid>("SkillChoices");
+            capped.Children.Clear();others.Children.Clear();
+            foreach(string name in Hunt.ProdigySkills.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase)){
+                if(active.Skills.ContainsKey(name) || name.IndexOf(query,StringComparison.OrdinalIgnoreCase)<0)continue;
+                SheetSkill info=null;
+                if(report!=null)report.Skills.TryGetValue(name,out info);
+                var rank=active.Levels(name);
+                string label=name+(rank.Regular<0 && rank.Prodigy<0?"":"  "+rank.Text);
+                var row=new Button {Content=new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center},
+                    Background=Surface("ButtonBrush"),Margin=new Thickness(2),Padding=new Thickness(3,7,3,7)};
                 row.Click+=delegate{
                     Skill skill;
-                    if(!active.Skills.TryGetValue(info.Name,out skill)){
-                        skill=new Skill(info.Name,active.Key,prefs);
-                        skill.ApplySheet(info,report.At);
+                    if(!active.Skills.TryGetValue(name,out skill)){
+                        skill=new Skill(name,active.Key,prefs);
+                        if(info!=null)skill.ApplySheet(info,report.At);
                     }
                     OpenSkill(skill);
                 };
-                list.Children.Add(row);
+                (info!=null && info.Capped?capped:others).Children.Add(row);
             }
-            Panel(3);
+            Vis("SheetHeading",capped.Children.Count>0);
+            Vis("OtherHeading",others.Children.Count>0);
+            Tx("OtherHeading").Text=capped.Children.Count>0?"Other skills":"Prodigy skills";
+            Vis("NoSkill",capped.Children.Count+others.Children.Count==0);
         }
         void DetailStats(Skill s) {
             long gained=s.Session==feed.Data.Session?s.LoginXP:0;int tokens=s.Session==feed.Data.Session?s.LoginTokens:0;
             string source=s.FromSheet?"Character sheet":s.Synced?"Manually synced":s.Exact?"Log balance":s.Minimum?"Minimum logged XP":"Log estimate";
             var rank=active.Levels(s.Name);
             string level="   ·   Level "+rank.Text;
-            Vis("MissingRank",active.Skills.ContainsKey(s.Name) && (rank.Prodigy<0 || rank.Manual));
+            bool regular=rank.Regular<0 || rank.RegularManual,prodigy=rank.Prodigy<0 || rank.Manual;
+            Vis("RegularInput",regular);Vis("ProdigyInput",prodigy);
+            Vis("MissingRank",regular || prodigy);
+            Vis("SaveRank",active.Skills.ContainsKey(s.Name));
             var pace=s.Measure(feed.Data,rateTime,prefs.RateMinutes);
             string rate=pace.Seconds==0?"— XP/h":RateText(pace.PerHour,true);
             string eta=EtaText(pace.EtaSeconds,s.Minimum);
@@ -444,29 +487,44 @@ namespace GorgonProdigy {
         void SaveRank(){
             Tick();
             if(page!=1 || !ValidEdit() || !active.Skills.ContainsKey(editing.Name))return;
+            if(!ApplyLevels())return;
+            Remember();Back();
+        }
+        bool ReadLevel(string field,out int level){
+            string text=Box(field).Text.Trim();
+            level=-1;
+            if(text.Length==0 || Int32.TryParse(text,System.Globalization.NumberStyles.None,US,out level))return true;
+            Tx("RankHint").Text="Use whole numbers starting at 0, or leave blank.";
+            Box(field).Focus();Box(field).SelectAll();return false;
+        }
+        bool ApplyLevels(){
             var current=active.Levels(editing.Name);
-            if(current.Prodigy>=0 && !current.Manual)return;
-            int level=-1;
-            string text=Box("ManualRank").Text.Trim();
-            if(text.Length>0 && !Int32.TryParse(text,System.Globalization.NumberStyles.None,US,out level)){
-                Tx("RankHint").Text="Enter a whole number starting at 0, or leave blank to clear.";return;
+            bool regular=current.Regular<0 || current.RegularManual,prodigy=current.Prodigy<0 || current.Manual;
+            int skillLevel=-1,prodigyLevel=-1;
+            if(regular && !ReadLevel("ManualRegular",out skillLevel))return false;
+            if(prodigy && !ReadLevel("ManualRank",out prodigyLevel))return false;
+            if(regular && skillLevel!=editing.Pref.ManualRegular){
+                editing.Pref.ManualRegular=skillLevel;
+                editing.SaveSetting(prefs);
             }
-            editing.SetManualLevel(prefs,level);Remember();Back();
+            if(prodigy && prodigyLevel!=editing.ManualLevel)editing.SetManualLevel(prefs,prodigyLevel);
+            return true;
         }
         void OpenSkill(Skill s) {
             editing=s;editId=s.LastId;
             Tx("Subtitle").Text=s.Name;
             DetailStats(s);
             var rank=active.Levels(s.Name);
+            Box("ManualRegular").Text=rank.RegularManual?rank.Regular.ToString(US):"";
             Box("ManualRank").Text=rank.Manual?rank.Prodigy.ToString(US):"";
-            Tx("RankHint").Text=rank.Manual?"Clear the field and save to remove the manual level.":"No Prodigy level in the log yet. Saving a level leaves XP unchanged.";
+            Tx("RankHint").Text="Optional. Leave a level blank if unknown. Game records take priority.";
             Box("Balance").Text=s.Exact?Num(s.Current):"";
             Box("Threshold").Text=Num(s.Target);
             Tx("Explain").Text=s.Exact?"Tracked from the last known value.":s.Minimum?"Earlier XP is unknown. The bar shows the minimum logged amount.":"Possible range from the logs   "+Num(s.Low)+" – "+Num(s.High);
             bool adding=!active.Skills.ContainsKey(s.Name);
             Btn("Sync").Content=adding?"Sync and pin":"Sync XP";
             if(adding) {
-                Tx("Stats").Text=active.Name+"   ·   Level "+rank.Text+"\nNo Prodigy balance in this sheet.";
+                Tx("Stats").Text=active.Name+"   ·   "+active.Server+(rank.Regular<0 && rank.Prodigy<0?"":"   ·   Level "+rank.Text);
                 Tx("Explain").Text="Enter 0 only if you are starting a new bar.";
             }
             Tx("Validation").Text=s.Conflict?"A token award disagreed with the synced amount. Check the current in-game value.":"";
@@ -484,6 +542,7 @@ namespace GorgonProdigy {
             }
             if(editId==editing.LastId)return true;
             editId=editing.LastId;
+            if(active.Levels(editing.Name).Manual)Box("ManualRank").Text=editing.ManualLevel.ToString(US);
             Tx("Validation").Text="XP changed while editing. Check the new in-game value and try again.";
             Vis("Validation",true);Box("Balance").SelectAll();return false;
         }
@@ -501,6 +560,7 @@ namespace GorgonProdigy {
             if(!Number("Balance",out now) || now>=target) {
                 Tx("Validation").Text="Enter XP from 0 to "+Num(target-1)+".";Vis("Validation",true);return;
             }
+            if(!ApplyLevels())return;
             editing.Calibrate(prefs,now,target);
             if(!active.Skills.ContainsKey(editing.Name)) {
                 editing.Pref.Pinned=true;
@@ -542,7 +602,7 @@ namespace GorgonProdigy {
             if(issue!=feed.Issue || version!=feed.Data.Version) {
                 version=feed.Data.Version;
                 if((editing!=null || page==3) && (active!=feed.Data.Player || feed.Issue!=null))Back();
-                if(page==3)OpenSheet();
+                if(page==3)ListSkills();
                 Refresh();
             } else {
                 DateTime now=DateTime.Now;

@@ -66,6 +66,14 @@ namespace GorgonProdigy {
                 level.Text=player==null?"— [—]":player.Levels(row.Skill).Text;
                 xp.Text=row.XP>0?"+"+Short(row.XP):"—";
                 xp.Foreground=row.XP>0?green:faint;
+                bed.Visibility=row.Used==0?Visibility.Collapsed:Visibility.Visible;
+                seconds.FontSize=row.Used==0?11:13;
+                seconds.Margin=new Thickness(row.Used==0?6:0,0,0,0);
+                if(row.Used==0){
+                    seconds.Text="XP only";seconds.Foreground=level.Foreground;
+                    Body.ToolTip=row.Skill+"  "+level.Text+"\n"+Num(row.XP)+" XP in the last minute. No logged ability use for a timer.";
+                    return;
+                }
                 seconds.Text=remaining+"s";
                 seconds.Foreground=remaining<=10?urgent:name.Foreground;
                 fill.Background=remaining<=10?urgent:color;
@@ -166,7 +174,7 @@ namespace GorgonProdigy {
             combatSecond=-1;
         }
         void DrawCombat(List<CombatActivity> rows,long now,string idle){
-            combatCount.Text=rows.Count>0?rows.Count+" active":"";
+            combatCount.Text=rows.Count>0?rows.Count+(rows.Exists(r=>r.Used==0)?" recent":" active"):"";
             combatXP.Visibility=rows.Count>0?Visibility.Visible:Visibility.Collapsed;
             combatIdle.Visibility=rows.Count>0?Visibility.Collapsed:Visibility.Visible;
             combatIdle.Text=idle;
@@ -191,9 +199,9 @@ namespace GorgonProdigy {
             if(combatWin.IsVisible && combatSecond==now && combatRevision==revision)return;
             combatSecond=now;combatRevision=revision;
             combatWin.Topmost=prefs.OnTop;
-            string status=loading?"Reading combat log…":feed==null || feed.Issue!=null?"Waiting for the combat log":
-                !ledger.Online?"Waiting for login":"Use a combat ability to start a timer";
-            DrawCombat(ledger==null?new List<CombatActivity>():ledger.Clock.Active(now),now,status);
+            string status=loading?"Reading chat logs…":feed==null || feed.Issue!=null?"Waiting for the chat log":
+                !ledger.Online?"Waiting for login":ledger.HasCombat?"Use a combat ability to start a timer":"Waiting for skill XP or an ability";
+            DrawCombat(ledger==null?new List<CombatActivity>():ledger.Clock.Active(now,!ledger.HasCombat),now,status);
             if(!combatWin.IsVisible){PlaceCombat(true);combatWin.Show();}
         }
     }

@@ -121,6 +121,55 @@ namespace GorgonProdigy {
             var xml=Path.Combine(root,"test.xml");opt.Save(xml);var read=Settings.Read(xml);
             Verify(!read.ShowCombatClock && read.CombatLeft==-224.5 && read.CombatTop==400,"combat window preference and multi-monitor position survive a restart");
         }
+        static void BasicChatTests(string root){
+            var folder=Path.Combine(root,"ChatLogs");
+            Directory.CreateDirectory(folder);
+            var file=Path.Combine(folder,"Chat-26-12-05.log");
+            var xml=Path.Combine(root,"settings.xml");
+            File.WriteAllText(file,L(Header));
+            var opt=new Settings{Folder=folder};
+            var reader=new Reader(opt);reader.Load();
+            var player=reader.Data.Player;
+            Verify(reader.Issue==null && reader.SheetIssue==null && player.Report==null && player.Skills.Count==0 &&
+                Hunt.ProdigySkills.Distinct().Count()==36,"basic login and skill catalog work without Reports, Player.log or detailed records");
+            var skill=new Skill("Endurance",player.Key,opt);
+            skill.Calibrate(opt,249950,skill.DefaultTarget);skill.Pref.Pinned=true;
+            skill.Pref.ManualRegular=102;skill.SetManualLevel(opt,8);
+            Verify(opt.Save(xml),"save a starting balance before the first reward");
+            File.AppendAllText(file,X("Endurance",65,true,10)+X("First Aid",320,false,15)+
+                L("[Status] You earned 10 XP and reached level 100 in First Aid.",16)+
+                L("[Party] You earned 123 Prodigy XP in Sword.",17));
+            reader=new Reader(Settings.Read(xml));reader.Load();player=reader.Data.Player;
+            skill=player.Skills["Endurance"];
+            Verify(skill.Synced && skill.Pref.Pinned && skill.Current==15 && player.Levels("Endurance").Text=="102 [9]" &&
+                !reader.Data.HasCombat && !reader.Data.HasDetailedXP && reader.Data.LoginAwards==2,"replay plain XP and roll over a saved bar and level exactly once");
+            var rate=skill.Measure(reader.Data,new DateTime(2026,12,5,17,2,0),5);
+            Verify(rate.PerHour==3900 && rate.EtaSeconds>0 && player.Sessions[0].XP==385 && player.Sessions[0].Tokens==1 &&
+                player.Sessions[0].Enemies(EnemySort.Kills).Count==0,"plain chat provides rates, ETA and totals without assigning a kill");
+            Verify(player.Levels("First Aid").Text=="100 [—]" && player.Skills["First Aid"].Current==320 &&
+                player.Skills.Count==2,"read a regular level from Status without adding ordinary XP or player chat to Prodigy");
+            File.AppendAllText(file,X("Endurance",45,false,21)+X("First Aid",80,false,22));
+            reader.Poll(false);reader.Poll(false);
+            long at=Skill.TimeCode("26-12-05 17:01:22");
+            var recent=reader.Data.Clock.Active(at,true);
+            Verify(recent.Count==2 && recent.All(r=>r.Used==0) && recent.Sum(r=>r.XP)==125 &&
+                reader.Data.Clock.Active(at).Count==0 && reader.Data.Clock.Active(at+60,true).Count==0,
+                "recent XP rows expire after one minute and never imply an ability timer");
+            Verify(skill.Current==60 && reader.Data.LoginAwards==4 && player.Sessions[0].XP==510,"tail plain records once per gain");
+            File.AppendAllText(file,L("[JSON:ParagonXP] {\"Skill\":\"Endurance\",\"NewLevel\":10}",24)+
+                X("Endurance",249950,true,24)+L("[Combat] Tester: First Aid 7 on Tester!",25));
+            reader.Poll(false);
+            Verify(reader.Data.HasDetailedXP && reader.Data.HasCombat && player.Levels("Endurance").Text=="102 [10]" &&
+                skill.Current==10 && reader.Data.LoginAwards==5,"detailed records can resume without doubling levels or XP");
+            File.AppendAllText(file,L(Header,30)+X("Endurance",250000,true,32));
+            reader.Poll(false);
+            Verify(!reader.Data.HasDetailedXP && !reader.Data.HasCombat && reader.Data.LoginAwards==1 &&
+                player.Levels("Endurance").Text=="102 [11]","plain tokens advance a previously reported rank after a login without detailed records");
+            File.AppendAllText(file,L(Header.Replace("Local","Other"),40));
+            reader.Poll(false);
+            Verify(reader.Data.Player.Skills.Count==0 && reader.Data.LoginAwards==0 && reader.Data.Player.Levels("Endurance").Text=="— [—]",
+                "manual levels and log diagnostics are isolated by server and login");
+        }
         static void LevelTests(string root){
             string folder=Path.Combine(root,"LevelLogs");Directory.CreateDirectory(folder);
             string file=Path.Combine(folder,"Chat-26-12-05.log");
@@ -664,6 +713,7 @@ namespace GorgonProdigy {
             UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
+            BasicChatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             Test(Path.Combine(args[0],Guid.NewGuid().ToString()));

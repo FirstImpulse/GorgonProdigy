@@ -229,7 +229,8 @@ namespace GorgonProdigy {
         readonly ThresholdList priority=new ThresholdList();
         Character active;
         bool CanAdd() {
-            return active!=null && active.Report!=null && active.Report.Skills.Values.Any(s=>s.Capped && !active.Skills.ContainsKey(s.Name));
+            return active!=null && feed!=null && feed.Issue==null && !feed.NeedReload &&
+                Hunt.ProdigySkills.Any(name=>!active.Skills.ContainsKey(name));
         }
         int mode;
         int SavedView(Character ch) {
@@ -306,7 +307,9 @@ namespace GorgonProdigy {
             var list=priority.Rows(mode,prefs.Recent);
             bool empty=list.Count==0;
             Vis("Empty",empty);Vis("Scroll",!empty);
-            Tx("Empty").Text=loading?"Reading Prodigy history…":issue??(ch==null?"Waiting for a Project Gorgon login.\nEnable chat logging in the game.":n==0?"No Prodigy gains found for "+ch.Name+".\nNew skills appear when they earn Prodigy XP.":"Star skills in Recent or All to keep them here.");
+            Tx("Empty").Text=loading?"Reading Prodigy history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
+                "Enable Chat Log under GUI in the game.\nLog in again to start tracking.":n==0?
+                "No Prodigy gains yet for "+ch.Name+".\nAdd a skill below or earn Prodigy XP in game.":"Star skills in Recent or All to keep them here.";
             if(mode==3 && ch!=null && empty && issue==null)
                 Tx("Empty").Text="No skills at "+prefs.ShowAtText+"% yet.\nSkills appear here automatically.";
             if(mode==1 && empty && sideBars.Count>0)Tx("Empty").Text="No other pinned skills.\nStars return here below "+prefs.ShowAtText+"%.";
@@ -324,16 +327,16 @@ namespace GorgonProdigy {
             if(list.Any(x=>x.Conflict))msg="XP mismatch   ·   Click a skill to resync";
             if(empty)msg="Tracking Prodigy XP from local game files";
             if(mode==3 && empty)msg="Change the XP threshold in Settings";
-            bool fromSheet=mode==2 && CanAdd() && !locked;
-            Vis("FromSheet",fromSheet);
-            if(fromSheet)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();
-            if(fromSheet && msg.Length==0)msg="Choose a skill to sync XP";
+            bool canAdd=(mode==2 || n==0) && CanAdd() && !locked;
+            Vis("AddSkill",canAdd);
+            if(canAdd)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();
+            if(canAdd && msg.Length==0)msg="Choose a skill to sync XP";
             if(locked)msg="Click-through on   ·   "+KeyLabel(bindings[0])+" to unlock";
             if(issue!=null)msg=issue;
             if(saveError)msg="Settings could not be saved";
             Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
             Tx("Hint").Foreground=saveError||issue!=null||locked?gold:HintInk;
-            Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||fromSheet);
+            Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||canAdd);
             if(page==6)ShowSession();
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
             Layout();

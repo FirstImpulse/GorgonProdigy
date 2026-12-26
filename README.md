@@ -37,7 +37,15 @@ If you have v1.9 or earlier, download and run v1.12 once to enable one-click upd
 
 The title follows your active character. Under [**Settings → Display**](docs/screenshots/Display.png), adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
 
-## Interface controls in the v1.13 source build
+## Tracking without VIP in the v1.14 source build
+
+Turn on **Chat Log** under **GUI** in Project Gorgon and log in again. Keep English XP status messages enabled. Check **Settings → Logs** in the tracker after earning Prodigy XP. The message count should increase.
+
+Open [**All → + Add skill**](docs/screenshots/AddSkill.png) to choose any of the 36 Prodigy skills. Enter your current bar and any missing levels, then choose **Sync and pin**. A character sheet is optional. Keep daily logs for catch-up, XP per hour, token estimates, alerts and session history.
+
+With basic logs, the [Combat XP window](docs/screenshots/RecentXP.png) can show the last minute of gains. A countdown needs an ability record. New kill estimates and enemy totals need matching combat records. See [setup and limitations](Quick-start.md#tracking-without-vip).
+
+## Interface controls
 
 Choose **Gorgon** for bronze borders and gold progress bars or [**Classic**](docs/screenshots/Classic.png) for the blue theme. Press **Ctrl + Alt + M** for [compact bars](docs/screenshots/Compact.png). **Ctrl + Alt + G** hides or restores all tracker windows without stopping XP tracking. **Ctrl + Alt + X** hides just the main tracker.
 

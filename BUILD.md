@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.13
+# Build Gorgon Prodigy 1.14
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 
@@ -10,7 +10,8 @@ Use `-LocalLogs` to test the default Project Gorgon directory and render a previ
 
 - Model.cs handles daily files, complete lines, character identities, inferred ranges, manual checkpoints and per-skill rates.
 - Sessions.cs stores up to 20 session summaries per character and server. Each Prodigy award increments the active session independently of the login counters. A manual start saves the login ID, timestamp and last processed award position in settings before splitting the session. Replay applies each boundary immediately after that record, including starts before the first gain. Restarting an empty session preserves the previous end time. An explicit logout freezes elapsed time. A missing logout makes duration and rates unknown once another login starts. SessionDisplay.cs renders the WPF ring and sortable rows and keeps the chart independent of the dashboard filters.
-- Character.Levels combines the most recent regular level from the character report or EarnedXP with the reported ParagonXP NewLevel. The latter is the bracketed Prodigy level. JSON records contribute metadata only. Status messages supply XP once. Manual levels use a separate log position and do not alter XP checkpoints.
+- Character.Levels uses level-up messages and optional character reports and JSON metadata. Status messages supply XP once. Missing levels can be saved per character and server. The Prodigy level uses a separate log position for token rollover.
+- Checks.BasicChatTests exercises startup with only a daily log, offline replay, regular level-ups, XP-only rows, a later transition to detailed records and a server switch. The searchable catalog uses the 36 skills with ProdigyEnabledInteractionFlag in Project Gorgon data v494. Smoke tests exercise entry and validation without a character report.
 - Sheet.cs reads the active character’s report and checks for a usable Prodigy balance.
 - RunStats.cs groups daily awards by local log date independently of the session history limit. Session names use character, server, login offset, manual start flag, boundary offset and start time. The idle adjustment caps each quiet interval after an outgoing enemy hit or Prodigy grant at five minutes. Both elapsed and adjusted time can be calculated from the same replay.
 - Hunt.cs tracks consecutive hits on a target ID within 60 seconds. RunStats.cs uses matched Prodigy grants from a single run, grouped by enemy and area. It computes combat XP per minute from total timed XP divided by summed observed fight seconds. A direct kill with no measurable span still counts in XP per kill. RunDisplay.cs renders the comparison, rankings, selectable daily bars and goal. Token alerts subscribe only after the initial log replay.

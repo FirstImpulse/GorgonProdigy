@@ -13,7 +13,7 @@ namespace GorgonProdigy {
         public bool Pinned;
         public long Target, Anchor, AnchorXP, AnchorGain;
         public long SyncTicks;
-        public int ManualProdigy=-1;
+        public int ManualProdigy=-1,ManualRegular=-1;
         public long LevelAfter;
         public int AlertThreshold;
         public long AlertToken;
@@ -252,7 +252,7 @@ namespace GorgonProdigy {
 
     public struct SkillLevels {
         public int Regular,Prodigy;
-        public bool Manual;
+        public bool Manual,RegularManual;
         public string Text {get{return (Regular<0?"—":Regular.ToString(CultureInfo.InvariantCulture))+
             " ["+(Prodigy<0?"—":Prodigy.ToString(CultureInfo.InvariantCulture))+"]";}}
     }
@@ -260,12 +260,14 @@ namespace GorgonProdigy {
         sealed class LoggedLevels {
             public int Regular=-1,Prodigy=-1;
             public long RegularAt;
+            public string ProdigyStamp;
         }
         readonly Dictionary<string,LoggedLevels> levels=new Dictionary<string,LoggedLevels>(StringComparer.OrdinalIgnoreCase);
         internal bool RecordLevel(string name,bool prodigy,int value,string stamp){
             LoggedLevels item;
             if(!levels.TryGetValue(name,out item))levels[name]=item=new LoggedLevels();
             if(prodigy){
+                item.ProdigyStamp=stamp;
                 if(item.Prodigy==value)return false;
                 item.Prodigy=value;
             }else{
@@ -275,6 +277,12 @@ namespace GorgonProdigy {
                 item.Regular=value;
             }
             return true;
+        }
+        // A character may have detailed XP records from an earlier login.
+        // A level reported alongside a token already includes that token.
+        internal void TokenLevel(string name,string stamp){
+            LoggedLevels item;
+            if(levels.TryGetValue(name,out item) && item.Prodigy>=0 && item.ProdigyStamp!=stamp)item.Prodigy++;
         }
         public SkillLevels Levels(string name){
             var result=new SkillLevels{Regular=-1,Prodigy=-1};
@@ -287,8 +295,13 @@ namespace GorgonProdigy {
             if(Report!=null && Report.Skills.TryGetValue(name,out sheet) && sheet.Level>=0 &&
                 (logged==null || logged.RegularAt<=Report.At.Ticks/TimeSpan.TicksPerSecond))result.Regular=sheet.Level;
             Skill skill;
-            if(result.Prodigy<0 && Skills.TryGetValue(name,out skill) && skill.ManualLevel>=0){
-                result.Prodigy=skill.ManualLevel;result.Manual=true;
+            if(Skills.TryGetValue(name,out skill)){
+                if(result.Regular<0 && skill.Pref.ManualRegular>=0){
+                    result.Regular=skill.Pref.ManualRegular;result.RegularManual=true;
+                }
+                if(result.Prodigy<0 && skill.ManualLevel>=0){
+                    result.Prodigy=skill.ManualLevel;result.Manual=true;
+                }
             }
             return result;
         }
@@ -336,12 +349,15 @@ namespace GorgonProdigy {
         public Character Player;
         public bool Online;
         public int Version, Session, Awards;
+        public int LoginAwards;
+        public bool HasCombat,HasDetailedXP;
         public long LoginSecond;
         public byte[] CombatPrefix,Recipient;
         internal readonly CombatClock Clock=new CombatClock();
         internal string ClockSince;
         internal bool Recent(string stamp){return ClockSince==null || String.CompareOrdinal(stamp,ClockSince)>=0;}
         internal void SelfCombat(string attack,string stamp){
+            if(!HasCombat){HasCombat=true;Version++;}
             if(Recent(stamp))Clock.Action(attack,stamp);
             if(attack.IndexOf('#')<0){Player.Hunt.Break();return;}
             var hit=Player.Hunt.Combat(attack,stamp);
@@ -363,6 +379,7 @@ namespace GorgonProdigy {
             var number=NewLevel.Match(body);
             int value;
             if(!key.Success || !number.Success || !Int32.TryParse(number.Groups[1].Value,out value))return;
+            if(!HasDetailedXP){HasDetailedXP=true;Version++;}
             string id=key.Groups[1].Value,name;
             if(!levelNames.TryGetValue(id,out name))levelNames[id]=name=Sheet.ShowName(id);
             if(Player.RecordLevel(name,prodigy,value,stamp))Version++;
@@ -388,6 +405,7 @@ namespace GorgonProdigy {
                 }
                 Player.Hunt.Reset("");
                 Player.Effects.Clear();
+                LoginAwards=0;HasCombat=HasDetailedXP=false;
                 Clock.Clear();
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
@@ -407,7 +425,7 @@ namespace GorgonProdigy {
                 return;
             }
             if(body.IndexOf(" Prodigy XP ",StringComparison.Ordinal)<0) {
-                Player.Hunt.OrdinaryAward(body,stamp,Recent(stamp)?Clock:null);
+                if(Player.Hunt.OrdinaryAward(body,stamp,Recent(stamp)?Clock:null,Player))Version++;
                 return;
             }
             var m=Award.Match(body);
@@ -425,6 +443,7 @@ namespace GorgonProdigy {
                 if(Player.Report!=null && Player.Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Player.Report.At);
             }
             bool token=m.Groups[3].Success;
+            if(token)Player.TokenLevel(name,stamp);
             skill.Add(id,stamp,xp,token,Session);
             long when=Skill.TimeCode(stamp);
             lastAwardSession=currentSession;
@@ -434,7 +453,7 @@ namespace GorgonProdigy {
             if(token && TokenEarned!=null)TokenEarned(Player,skill.Name,when);
             CheckSessionStart(id);
             if(Recent(stamp))Clock.Award(name,xp,when);
-            Awards++;Version++;
+            LoginAwards++;Awards++;Version++;
         }
     }
 

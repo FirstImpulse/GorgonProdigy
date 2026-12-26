@@ -216,7 +216,7 @@ namespace GorgonProdigy {
             Tx("MatchTotal").Text=kills==0?"No matched kills":KillCount(kills)+"  ·  "+Short(matched)+" XP";
             Tx("MatchShare").Text=kills==0?"":ShareText(matched,login.XP)+" of run";
             Tx("MatchTotal").ToolTip=Tx("MatchShare").ToolTip=Num(matched)+" of "+Num(login.XP)+" session XP matched to kills.";
-            Tx("MatchHint").Text=kills==0?"A direct finishing blow with a matching Prodigy award will appear here.":
+            Tx("MatchHint").Text=kills==0?"Enemy totals need a combat log hit that matches a Prodigy award. Skill totals only need XP messages.":
                 Num(timed)+" of "+Num(kills)+" timed. XP/min uses the time from first hit to final blow. XP/kill includes one-hit kills.";
             PrepareRows("EnemyLine","EnemyRows",enemyRows,rows.Count);
             if(rows.Count==0)return;

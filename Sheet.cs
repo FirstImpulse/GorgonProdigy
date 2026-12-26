@@ -61,14 +61,15 @@ namespace GorgonProdigy {
     }
 
     public sealed partial class Reader {
-        string checkedPlayer;
+        string checkedPlayer,lastAttempt;
         DateTime checkedDate,checkSheet;
         public string SheetIssue;
         // Read only the matching report, and retry if we caught the game mid-write.
         public void CheckSheet(bool force) {
             Character ch=Data.Player;
             if(ch==null)return;
-            if(!force && DateTime.UtcNow<checkSheet && checkedPlayer==ch.Key)return;
+            if(!force && DateTime.UtcNow<checkSheet && ch.Key==lastAttempt)return;
+            lastAttempt=ch.Key;
             checkSheet=DateTime.UtcNow.AddSeconds(1.5);
             try {
                 var parent=Directory.GetParent(Folder.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar));
@@ -76,7 +77,7 @@ namespace GorgonProdigy {
                 string name="Character_"+ch.Name+"_"+ch.Server+".json";
                 if(name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)return;
                 string file=Path.Combine(parent.FullName,"Reports",name);
-                if(!File.Exists(file)){SheetIssue="No matching character sheet";return;}
+                if(!File.Exists(file)){SheetIssue=null;return;}
                 DateTime written=File.GetLastWriteTimeUtc(file);
                 if(!force && written==checkedDate && ch.Key==checkedPlayer){SheetIssue=null;return;}
                 Sheet sheet;

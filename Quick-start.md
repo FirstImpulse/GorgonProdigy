@@ -1,8 +1,17 @@
-# Gorgon Prodigy 1.13
+# Gorgon Prodigy 1.14
 
-Run **GorgonProdigy-v1.13.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.14.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-For a manual upgrade, close the older tracker and launch v1.13. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+For a manual upgrade, close the older tracker and launch v1.14. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+
+## Tracking without VIP
+
+1. In Project Gorgon, enable **Chat Log** under **GUI** and keep English XP status messages enabled. [The April update moved chat logging to GUI](https://wiki.projectgorgon.com/wiki/Game_updates/2026-04-14). Log in again so the daily file identifies your character and server.
+2. Open **Settings → Logs** in the tracker. Check the character and the number of Prodigy XP messages. Earn some Prodigy XP and look for the count to increase. Ordinary XP does not affect that count.
+3. Choose [**All → + Add skill**](docs/screenshots/AddSkill.png), search for an unlocked skill and [enter the current bar](docs/screenshots/BasicEdit.png). Both levels are optional. Choose **Sync and pin**. For a skill already listed, select its row and choose **Sync XP**.
+4. Keep your daily logs. The tracker can catch up on recorded XP and tokens while closed. If the message count stays at zero after a gain, check the log folder and XP messages. You can correct balances by hand. Gains missing from the log cannot be included in rates, history or session totals.
+
+No membership selection is required. [Detailed XP records and character reports](https://wiki.projectgorgon.com/wiki/Game_updates/2026-11-16) can supply extra information when available. Enemy totals and new XP-per-kill samples need matching hits. Buff timers need supported casts. The tracker never assigns a plain XP message to an enemy just because its name is visible.
 
 ## Theme and hotkeys
 
@@ -97,8 +106,9 @@ The sliders preview changes as you move them. When Target XP is enabled and the 
 
 ## Combat XP window
 
-The small **Combat XP** window opens automatically. Drag its title to move it. The tracker remembers its position separately from the main window. **×** hides just this window. To bring it back, choose **Settings → Display → Show floating Combat XP timer → Save settings**. **Ctrl + Alt + P** locks or unlocks both windows together. If you want only the timers on screen, minimize the main tracker.
+The small **Combat XP** window opens automatically. Drag its title to move it. The tracker remembers its position separately from the main window. **×** hides just this window. To bring it back, choose **Settings → Display → Show floating Combat XP window → Save settings**. **Ctrl + Alt + P** locks or unlocks both windows together. If you want only the timers on screen, minimize the main tracker.
 
+- [**XP only**](docs/screenshots/RecentXP.png) shows recent gains when the tracker has no combat records for this login. It makes no prediction about eligibility for the next kill.
 - Each skill gets **60 seconds** from its last recognized ability use. Another ability from that skill resets its countdown. The bar and seconds turn red for the last 10 seconds. The skill disappears at zero. No pin, XP threshold or sync is required.
 - **XP · 60s** shows the regular and Prodigy XP logged for that skill over the last minute, from any source. A dash means no XP has been recorded in that interval. Hover over a row for the last ability, time and exact amount. XP awards alone never start or extend a timer.
 - The timers estimate combat XP eligibility from your own English combat messages and recent ability records in the game's local `Player.log` next to `ChatLogs`. These records help catch support abilities and casts with no damage. A client-accepted attempt may still be canceled. Missing records, delayed hits and ambiguous ability names can affect timing. If `Player.log` is unavailable, recognized actions in the daily combat log still work.
@@ -108,9 +118,9 @@ The small **Combat XP** window opens automatically. Drag its title to move it. T
 
 **Priest 110 [47]** means skill level 110 including bonus levels and Prodigy level 47. Only the Prodigy level is in brackets. The label appears beside the skill in all tracker tabs, compact view, the Combat XP window and both sections of the floating target display.
 
-The regular level comes from the latest matching character sheet or a newer regular XP record. The tracker reads Prodigy levels from detailed XP log records for that character and server. It uses the reported level even when the log starts partway through your progress. A reported zero displays as **[0]**. A dash means the corresponding level is unknown.
+The tracker reads level-up messages, regular levels from character reports and levels from detailed XP records for that character and server. A reported Prodigy level of zero displays as **[0]**. A dash means the corresponding level is unknown.
 
-For **[—]**, select the skill, enter your in-game Prodigy level and choose **Save level**. This leaves the XP balance and target unchanged. The tracker applies later token awards to that starting level and switches to the game’s reported level when available. Clear the manual field and save to remove it. If the regular level is missing, generate a fresh character sheet in the game.
+For a missing level, select the skill, enter the regular or Prodigy level and choose **Save levels**. This leaves the XP balance and target unchanged. The tracker applies later token awards to the starting Prodigy level and uses reported levels when available. Clear a manual field and save to remove its value.
 
 ## Track buffs from combat messages
 
@@ -176,7 +186,7 @@ The estimate divides remaining XP by the current rate. It changes as your pace c
 
 1. **Recent** starts with the four skills that earned Prodigy XP most recently. Auto-show matches appear first, followed by the other recent skills in alphabetical order.
 2. Open **All** and click the star beside each skill you want. Switch to **Pinned** for starred skills and any auto-show matches. Pins and synced XP are saved separately for each character and server.
-3. If a skill has no recorded gains yet, open **All → + From sheet**. Choose a capped skill with Prodigy unlocked, enter its current XP and select **Sync and pin**. The sheet can list capped skills that do not support Prodigy. The button appears when a matching sheet has additional capped skills.
+3. If a skill has no recorded gains yet, open **All → + Add skill**. Choose a skill with Prodigy unlocked, enter its current XP and select **Sync and pin**. Capped skills from a matching sheet appear first.
 4. Each row shows current progress toward the next token. Select a row to see XP and tokens earned during this login, both levels when available, and the source of the balance. Hover for a quick breakdown.
 
 ## Get an accurate starting balance

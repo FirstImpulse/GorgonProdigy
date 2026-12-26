@@ -77,16 +77,30 @@ namespace GorgonProdigy {
             Revision++;
         }
         public void Award(string skill,long xp,long when){
-            if(xp<=0 || when<=0 || !CombatAbility.HasSkill(skill))return;
+            if(xp<=0 || when<=0 || (!CombatAbility.HasSkill(skill) && !Hunt.ProdigySkills.Contains(skill)))return;
             Queue<Gain> gains;
             if(!amounts.TryGetValue(skill,out gains))amounts[skill]=gains=new Queue<Gain>();
             while(gains.Count!=0 && gains.Peek().When<=when-60)gains.Dequeue();
             gains.Enqueue(new Gain(0,xp,false,when));
             Revision++;
         }
-        public List<CombatActivity> Active(long now){
+        public List<CombatActivity> Active(long now,bool showGains=false){
             var rows=timers.Values.Where(t=>t.Used<=now && now<t.Used+60)
                 .OrderBy(t=>t.Started).ThenBy(t=>t.Skill).ToList();
+            // Without combat records we can still display the last minute of XP.
+            // Never infer an ability use or extend an expired timer from a gain.
+            if(showGains){
+                foreach(var pair in amounts.OrderBy(p=>p.Key)){
+                    CombatActivity timer;
+                    long after=now-60;
+                    if(timers.TryGetValue(pair.Key,out timer)){
+                        if(timer.Used+60>now)continue;
+                        after=Math.Max(after,timer.Used+59);
+                    }
+                    if(pair.Value.Any(g=>g.When>after && g.When<=now))
+                        rows.Add(new CombatActivity{Skill=pair.Key});
+                }
+            }
             foreach(var row in rows){
                 row.XP=0;
                 Queue<Gain> gains;

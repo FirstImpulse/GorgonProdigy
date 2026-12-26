@@ -56,7 +56,8 @@ namespace GorgonProdigy {
         // Keep only adjacent, same-second batches, and reject a duplicate skill in a batch.
         const int Limit=8;
         static readonly Regex Hit=new Regex(@"^.+? on (.+?) #(\d+)(?:!| \(CRIT!\))\s+Dmg:\s+(.+)$",RegexOptions.Compiled);
-        static readonly Regex Ordinary=new Regex(@"^\[Status\] You earned ([\d,]+) XP (?:and reached level [\d,]+ )?in (.+?)[.!]$",RegexOptions.Compiled);
+        static readonly Regex Ordinary=new Regex(@"^\[Status\] You earned ([\d,]+) XP (?:and reached level (?<rank>[\d,]+) )?in (.+?)[.!]$",RegexOptions.Compiled);
+        internal static IEnumerable<string> ProdigySkills {get{return Eligible;}}
         static readonly HashSet<string> Eligible=new HashSet<string>(("Animal Handling|Archery|Armor Patching|Bard|Battle Chemistry|Cow|Crossbow|Deer|Druid|Endurance|Fairy Magic|Fire Magic|First Aid|Giant Bat|Hammer|Hardcore Living|Ice Magic|Knife Fighting|Mentalism|Necromancy|Pig|Priest|Psychology|Rabbit|Shield|Sigil Scripting|Spider|Spirit Fox|Staff|Survival Instincts|Sword|Unarmed|Vampirism|Warden|Weather Witching|Lycanthropy").Split('|'),StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,List<Kill>> samples=new Dictionary<string,List<Kill>>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,string> known=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -100,13 +101,17 @@ namespace GorgonProdigy {
             Area=area??"";LastHit=null;LastKill=null;engaged.Clear();Break();
         }
         public void Break() {pending.Clear();pendingStamp=null;ambiguous=false;}
-        internal void OrdinaryAward(string body,string stamp,CombatClock clock) {
+        internal bool OrdinaryAward(string body,string stamp,CombatClock clock,Character player) {
             var m=Ordinary.Match(body);
             long xp;
             if(m.Success && Eligible.Contains(m.Groups[2].Value) && long.TryParse(m.Groups[1].Value.Replace(",",""),out xp) && xp>0){
                 Collect(m.Groups[2].Value,xp,false,stamp);
                 if(clock!=null)clock.Award(m.Groups[2].Value,xp,Skill.TimeCode(stamp));
+                int rank;
+                if(m.Groups["rank"].Success && Int32.TryParse(m.Groups["rank"].Value.Replace(",",""),out rank))
+                    return player.RecordLevel(m.Groups[2].Value,false,rank,stamp);
             }else Break();
+            return false;
         }
         public void Collect(string skill,long xp,bool prodigy,string stamp,int run=0) {
             if(stamp!=pendingStamp){Break();pendingStamp=stamp;}

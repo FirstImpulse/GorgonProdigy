@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -75,8 +76,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.14','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.14.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.14/GorgonProdigy-v1.14.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.15','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.15.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.15/GorgonProdigy-v1.15.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -94,6 +95,9 @@ namespace GorgonProdigy {
             foreach(var s in new[]{"Priest","First Aid","Vampirism","Survival Instincts"})
                 clock.Award(s,s=="Priest"?4623741:s=="First Aid"?1274853:2257209,t-3);
             DrawCombat(clock.Active(t),t,"");SaveUI(combatFrame,dir,"CombatXP");
+            var basic=new CombatClock();
+            basic.Award("Endurance",185,t-10);basic.Award("Fire Magic",365720,t-12);
+            DrawCombat(basic.Active(t,true),t,"");SaveUI(combatFrame,dir,"RecentXP");
             DrawCombat(clock.Active(t+61),t+61,"Use a combat ability to start a timer");SaveUI(combatFrame,dir,"CombatIdle");
             if(mode==1){Compact();Shot(dir,"CompactPinned");Compact();}
             OpenTargets();Shot(dir,"TargetSetup");Back();
@@ -124,7 +128,7 @@ namespace GorgonProdigy {
             SettingsTab("Updates");Shot(dir,"Updates");Back();
             Compact();Shot(dir,"small");Compact();
             Choose(2);Shot(dir,"all");
-            if(CanAdd()){OpenSheet();Shot(dir,"sheet");Back();}
+            if(CanAdd()){OpenPicker();Shot(dir,"sheet");Back();}
             prefs.Width=326;Refresh();Shot(dir,"narrow");
             AskToClose();Shot(dir,"ExitNarrow");CancelExit();
             OpenOptions();F<Slider>("TargetAlpha").Value=65;F<Slider>("CombatAlpha").Value=80;Shot(dir,"OpacityNarrow");
@@ -133,6 +137,19 @@ namespace GorgonProdigy {
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;
             Choose(1);Shot(dir,"pinned");
             prefs.Width=422;Choose(0);Refresh();
+            if(!real){
+                feed=new Reader(prefs);
+                feed.Data.Parse("*** Logged In As Ranger. Server Sample.",1,DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
+                Refresh();Shot(dir,"Basic");
+                OpenPicker();Shot(dir,"AddSkill");
+                Box("FindSkill").Text="Archery";
+                ((Button)F<UniformGrid>("SkillChoices").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Box("ManualRegular").Text="103";Box("ManualRank").Text="7";Box("Balance").Text="42,150,000";
+                Shot(dir,"BasicEdit");
+                Back();OpenOptions();SettingsTab("Logs");
+                Box("PathBox").Text=@"C:\Users\Player\AppData\LocalLow\Elder Game\Project Gorgon\ChatLogs";
+                Shot(dir,"BasicLogs");Back();
+            }
         }
         void SessionSamples(string dir,bool real){
             var original=feed;

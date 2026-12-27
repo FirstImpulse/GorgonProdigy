@@ -10,10 +10,13 @@ namespace GorgonProdigy {
         internal readonly int Id,Icon,Stack;
         internal readonly double Value;
         internal readonly string Name,Kind,Needs,Effects,Description,Crafting,Notes;
-        internal readonly bool Variable;
+        internal readonly bool Variable,DefaultRequirements;
+        internal readonly string Slot;
+        internal readonly int CraftPoints,Level;
         LootItem(string[] f){
             Id=int.Parse(f[0]);Name=f[1];Value=double.Parse(f[2],System.Globalization.CultureInfo.InvariantCulture);Icon=int.Parse(f[3]);Stack=int.Parse(f[4]);
             Kind=f[5];Needs=f[6];Effects=f[7];Description=f[8];Crafting=f[9];Notes=f[10];Variable=f[11]=="1";
+            Slot=f[12];CraftPoints=int.Parse(f[13]);Level=int.Parse(f[14]);DefaultRequirements=f[15]=="1";
         }
         static readonly Lazy<Dictionary<int,LootItem>> catalog=new Lazy<Dictionary<int,LootItem>>(()=>{
             var map=new Dictionary<int,LootItem>();

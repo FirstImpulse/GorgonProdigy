@@ -332,7 +332,7 @@ namespace GorgonProdigy {
             if(prefs.TargetLoot && active!=null)key+="|loot"+active.Loot.Last;
             EnsureCard();
             SetTargetInput(prefs.TargetLoot && !locked && !confirmingExit && (page==0 || page==9) &&
-                System.Windows.Forms.Control.ModifierKeys==System.Windows.Forms.Keys.Alt);
+                (System.Windows.Forms.Control.ModifierKeys&~System.Windows.Forms.Keys.Shift)==System.Windows.Forms.Keys.Alt);
             if(key!=floatKey){
                 var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
                 DrawCard(prediction,source,kill);

@@ -15,8 +15,10 @@ The public download above is v1.17. This source build adds a [loot journal](Quic
 
 <p>
   <img src="docs/screenshots/MobLoot.png" alt="Sample loot from one enemy with quantities and collection frequency" width="380" align="top">
-  <img src="docs/screenshots/GearTip.png" alt="Item tooltip with the game icon, equipment requirements and base stats" width="317" align="top">
+  <img src="docs/screenshots/GearTip.png" alt="Saved gear tooltip with combat refresh, attributes, enchantments, augment and durability" width="380" align="top">
 </p>
+
+**Loot → Items → Saved gear** reads the latest matching JSON storage export on request. Hover over a copy to inspect its enchantments and hold **Shift** for more details. The date on the card tells you when the gear was exported. Pickup records only provide base item details.
 
 Detailed pickups need the game's [VIP non-combat logging](https://wiki.projectgorgon.com/wiki/Game_updates/2026-11-16) and a matching combat record. The item catalog works offline. The local archive in `%LOCALAPPDATA%\GorgonProdigy\Loot` contains parsed loot and kill records. Some portions copyright 2026 Elder Game, LLC.
 

@@ -212,9 +212,25 @@ namespace GorgonProdigy {
             ShowMobLoot(mobs[0]);Shot(dir,"MobLoot");
             var gear=LootItem.Find(44671);
             ShowLootItem(gear.Id,gear.Name,"");Shot(dir,"LootGear");
-            SaveUI(ItemCard(gear.Id,gear.Name,"",326),dir,"GearTip");
-            SaveUI(ItemCard(28107,BaseName(28107),"",326),dir,"ItemTip");
-            LootHome(1);Shot(dir,"LootItems");LootHome(2);Shot(dir,"LootRates");
+            var baseGear=ItemCard(gear.Id,gear.Name,"",488,null,true);baseGear.Width=488;SaveUI(baseGear,dir,"BaseGearTip");
+            var material=ItemCard(28107,BaseName(28107),"",488,null,true);material.Width=488;SaveUI(material,dir,"ItemTip");
+            var sample=new SavedGear{TypeID=41208,Name=BaseName(41208)+" of Loud Playing",
+                Level=110,Rarity="Legendary",Slot="Legs",Durability=.20,CraftPoints=20,Value=2574,
+                AttunedTo="Mira",Crafter="Mira",Exported=time,IsAugmented=true,
+                TSysPowers=new[]{"BlastAbilityRange","ThunderousNoteBoost","BardBoostNature","EmbraceOfDespairDebuffDarkness",
+                    "EnthrallBoostBlood","SongOfDiscordBoost"}.Select(s=>new GearPower{Power=s,Tier=s=="BlastAbilityRange"?13:22}).ToList()};
+            var tooltip=ItemCard(sample.TypeID,sample.Name,"",488,sample,true);
+            tooltip.Width=488;SaveUI(tooltip,dir,"GearTip");
+            var scaled=new Border{Child=tooltip,LayoutTransform=new ScaleTransform(1.5,1.5)};
+            SaveUI(scaled,dir,"GearLarge");scaled.Child=null;
+            ((Action<bool>)tooltip.Tag)(true);SaveUI(tooltip,dir,"GearExpanded");
+            SaveUI(ItemCard(sample.TypeID,sample.Name,"",279,sample),dir,"GearSmall");
+            SaveUI(ItemCard(41208,BaseName(41208),"",488,null,true),dir,"LegTip");
+            LootHome(1);Shot(dir,"LootItems");
+            savedView=true;savedReport=new GearReport{At=time,Items=new System.Collections.Generic.List<SavedGear>{sample}};
+            DrawLoot(true);Shot(dir,"SavedGear");
+            savedCopy=sample;lootType=sample.TypeID;DrawLoot(true);Shot(dir,"GearDetail");
+            LootHome(2);Shot(dir,"LootRates");
             foreach(int type in items.Take(2))prefs.LootGoals.Add(new LootGoal{Player=active.Key,Type=type,Name=BaseName(type),Amount=80,After=120});
             LootHome(3);Shot(dir,"LootWishlist");
             CreateGoalWindow();DrawGoalWindow();SaveUI(goalFrame,dir,"GoalOverlay");

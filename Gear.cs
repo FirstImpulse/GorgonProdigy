@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Reflection;
+using System.Web.Script.Serialization;
+
+namespace GorgonProdigy {
+    // A storage report is a dated snapshot. The game does not give pickup receipts
+    // a unique item ID, so a saved copy must never be joined to a kill by name.
+    internal sealed class GearReport {
+        public string Report {get;set;}
+        public string Character {get;set;}
+        public string ServerName {get;set;}
+        public string Timestamp {get;set;}
+        public List<SavedGear> Items {get;set;}
+        internal DateTime At;
+        internal static GearReport Latest(string folder,Character owner){
+            if(owner==null || String.IsNullOrWhiteSpace(folder))return null;
+            var parent=Directory.GetParent(folder.TrimEnd('\\','/'));
+            if(parent==null)return null;
+            string dir=Path.Combine(parent.FullName,"Reports");
+            if(!Directory.Exists(dir))return null;
+            string prefix=owner.Name+"_"+owner.Server+"_items_";
+            var files=Directory.GetFiles(dir,"*_items_*.json")
+                .Where(f=>Path.GetFileName(f).StartsWith(prefix,StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(f=>f,StringComparer.OrdinalIgnoreCase);
+            foreach(var file in files){
+                using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+                using(var input=new StreamReader(stream)){
+                    if(stream.Length>16777216)throw new InvalidDataException();
+                    var snapshot=Parse(input.ReadToEnd(),owner);
+                    if(snapshot!=null)return snapshot;
+                }
+            }
+            return null;
+        }
+        internal static GearReport Parse(string json,Character owner){
+            var report=new JavaScriptSerializer{MaxJsonLength=16777216,RecursionLimit=16}.Deserialize<GearReport>(json);
+            if(report==null || report.Report!="Storage" || report.Items==null ||
+                !String.Equals(report.Character,owner.Name,StringComparison.OrdinalIgnoreCase) ||
+                !String.Equals(report.ServerName,owner.Server,StringComparison.OrdinalIgnoreCase))return null;
+            DateTime at;
+            if(!DateTime.TryParse(report.Timestamp,CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out at))return null;
+            report.At=at.ToLocalTime();
+            report.Items.RemoveAll(x=>x==null || x.TypeID<=0 || (String.IsNullOrEmpty(x.Slot) && String.IsNullOrEmpty(x.TSysImbuePower)));
+            foreach(var item in report.Items){
+                item.Exported=report.At;
+                if(String.IsNullOrWhiteSpace(item.Name)){
+                    var info=LootItem.Find(item.TypeID);item.Name=info==null?"Item #"+item.TypeID:info.Name;
+                }
+                if(item.TSysPowers==null)item.TSysPowers=new List<GearPower>();
+                item.TSysPowers.RemoveAll(x=>x==null || String.IsNullOrEmpty(x.Power));
+            }
+            return report;
+        }
+    }
+    internal sealed class SavedGear {
+        public int TypeID {get;set;}
+        public string Name {get;set;}
+        public string Rarity {get;set;}
+        public string Slot {get;set;}
+        public string Crafter {get;set;}
+        public string AttunedTo {get;set;}
+        public int Level {get;set;}
+        public int? CraftPoints {get;set;}
+        public double? Durability {get;set;}
+        public double? Value {get;set;}
+        public bool IsAugmented {get;set;}
+        public string TSysImbuePower {get;set;}
+        public int TSysImbuePowerTier {get;set;}
+        public List<GearPower> TSysPowers {get;set;}
+        public int? TransmuteCount {get;set;}
+        public int? DyeCount {get;set;}
+        internal DateTime Exported;
+        internal string DateLabel {get{return Exported.ToString("MMM d, yyyy  HH:mm",CultureInfo.InvariantCulture);}}
+        // On augmented equipment the export appends the augment to the power list.
+        // Standalone augment items have an explicit imbue power instead.
+        internal GearPower Augment {
+            get {
+                if(!String.IsNullOrEmpty(TSysImbuePower))return new GearPower{Power=TSysImbuePower,Tier=TSysImbuePowerTier};
+                return IsAugmented?TSysPowers.LastOrDefault():null;
+            }
+        }
+        internal IEnumerable<GearPower> Enchantments {
+            get {var augment=Augment;return TSysPowers.Where(x=>x!=augment);}
+        }
+        internal string Requirements(LootItem item){
+            var needs=new List<string>();
+            foreach(var group in Enchantments.Where(p=>p.Required>0 && p.Skill!="").GroupBy(p=>p.Skill))
+                needs.Add(group.Key+" Level "+group.Max(x=>x.Required));
+            if(item!=null && item.Needs!="" && (!item.DefaultRequirements || needs.Count==0))needs.Add(item.Needs);
+            return String.Join(" and ",needs.Distinct());
+        }
+    }
+    internal sealed class GearPower {
+        public string Power {get;set;}
+        public int Tier {get;set;}
+        // Decompress only when a saved copy is inspected. Keep the tier strings
+        // intact until needed, since most reports reference very few of them.
+        static readonly Lazy<Dictionary<string,string>> catalog=new Lazy<Dictionary<string,string>>(()=>{
+            var map=new Dictionary<string,string>(StringComparer.Ordinal);
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("LootPowers.gz"))
+            using(var reader=new StreamReader(new GZipStream(stream,CompressionMode.Decompress))){
+                string line;
+                while((line=reader.ReadLine())!=null){
+                    int tab=line.IndexOf('\t');map.Add(line.Substring(0,tab),line.Substring(tab+1));
+                }
+            }
+            return map;
+        });
+        string[] fields;
+        string[] Fields {
+            get {
+                if(fields==null){
+                    string record;
+                    fields=catalog.Value.TryGetValue(Power+"/"+Tier,out record)?record.Split('\t'):
+                        new[]{"0","","0","~"+Sheet.ShowName(Power)+"  (tier "+Tier+", no v494 data)"};
+                }
+                return fields;
+            }
+        }
+        internal int Level {get{return int.Parse(Fields[0],CultureInfo.InvariantCulture);}}
+        internal string Skill {get{return Fields[1];}}
+        internal int Required {get{return int.Parse(Fields[2],CultureInfo.InvariantCulture);}}
+        internal string Effects {get{return Fields[3];}}
+    }
+}

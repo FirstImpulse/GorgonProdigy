@@ -750,6 +750,34 @@ namespace GorgonProdigy {
             SetTargetInput(true);
             Pass(floatWin.IsHitTestVisible && floatBody.Children.OfType<StackPanel>().Any(),"target history can be inspected while Alt is held");
             SetTargetInput(false);Pass(!floatWin.IsHitTestVisible,"target returns to click-through");
+            VerifyGearCards();
+        }
+        void VerifyGearCards(){
+            Press("OpenLoot");Press("LootItems");
+            int before=active.Loot.Entries.Count;
+            var gear=new SavedGear{TypeID=41208,Name="Marvelous Spring Fairy Leggings of Loud Playing",
+                Level=110,Slot="Legs",Rarity="Legendary",Exported=DateTime.Now,Value=2574,Durability=.20,CraftPoints=20,
+                IsAugmented=true,TSysPowers=new System.Collections.Generic.List<GearPower>{
+                    new GearPower{Power="BlastAbilityRange",Tier=13},new GearPower{Power="BardBoostNature",Tier=22},
+                    new GearPower{Power="SongOfDiscordBoost",Tier=22}}};
+            savedView=true;savedReport=new GearReport{At=gear.Exported,Items=new System.Collections.Generic.List<SavedGear>{gear}};
+            Box("LootQuery").Text="legendary";win.UpdateLayout();
+            var row=LootRows.Children.OfType<Button>().Single();
+            row.RaiseEvent((ToolTipEventArgs)Activator.CreateInstance(typeof(ToolTipEventArgs),
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,null,new object[]{true},null));
+            var card=(Border)((ToolTip)row.ToolTip).Content;
+            var normal=card.DesiredSize.Height/card.LayoutTransform.Value.M22;
+            var expand=(Action<bool>)card.Tag;
+            expand(true);FitTip(card,row);
+            Pass(card.DesiredSize.Height/card.LayoutTransform.Value.M22>normal && card.Width==488 &&
+                ItemIcon(101)!=null && ItemIcon(3671)!=null && ItemIcon(3665)!=null,
+                "saved gear hover and Shift details show attribute, enchantment and augment icons");
+            expand(false);FitTip(card,row);
+            row.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+            Pass(savedCopy==gear && LootSummary.Children[0] is Border && !El("LootSearch").IsVisible,"click keeps the selected saved copy open");
+            Press("Back");Pass(savedCopy==null && savedView && Box("LootQuery").Text=="legendary","return to filtered saved copies");
+            Press("Back");Pass(!savedView && lootTab==1 && before==active.Loot.Entries.Count,"saved gear stays separate from receipt history");
+            Press("Back");win.Opacity=0;
         }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";

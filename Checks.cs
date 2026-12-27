@@ -865,6 +865,37 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void GearTests(string directory){
+            string logs=Path.Combine(directory,"ChatLogs"),reports=Path.Combine(directory,"Reports");
+            Directory.CreateDirectory(logs);Directory.CreateDirectory(reports);
+            var owner=new Character("Scout","Local");
+            const string header="{'Report':'Storage','Timestamp':'2026-12-05 12:30:00Z','Character':'Scout','ServerName':'Local','Items':[";
+            string json=(header+"{'TypeID':28107,'StackSize':3},"+
+                "{'TypeID':41208,'Name':'Test leggings','Level':110,'Rarity':'Legendary','Slot':'Legs','Value':1150,"+
+                "'Durability':0.2,'CraftPoints':0,'IsAugmented':true,'TSysPowers':["+
+                "{'Power':'BlastAbilityRange','Tier':13},{'Power':'BardBoostNature','Tier':22},{'Power':'SongOfDiscordBoost','Tier':22}]},"+
+                "{'TypeID':41208,'Slot':'Legs'},{'TypeID':28056,'TSysImbuePower':'CombatXPBoost','TSysImbuePowerTier':5}]}").Replace('\'','"');
+            Verify(GearReport.Latest(logs,owner)==null && GearReport.Parse(json,new Character("Scout","Other"))==null,
+                "missing reports and other servers cannot supply gear details");
+            File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-01-00-00-00Z.json"),json.Replace("Test leggings","Earlier"));
+            File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-05-12-30-00Z.json"),json);
+            File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-06-00-00-00Z.json"),json.Replace("Scout","Other"));
+            var report=GearReport.Latest(logs,owner);
+            var gear=report.Items.First();var item=LootItem.Find(gear.TypeID);
+            Verify(gear.Name=="Test leggings" && report.Items.Count==3 && report.Items[1].Name==item.Name &&
+                gear.Durability==.2 && gear.Value==1150 && gear.CraftPoints==0 && !report.Items[1].CraftPoints.HasValue,
+                "latest matching storage export keeps distinct copies, zeroes and unknown values separate");
+            Verify(item.Effects.Contains("101~Max Armor +105") && item.Effects.Contains("107~Nature Damage (Direct & Per-Tick) +24%") &&
+                item.Effects.Contains("refresh~+110 Health") && item.Effects.Contains("refresh~+97 Power") && item.CraftPoints==120 &&
+                item.Slot=="Leg Gear" && item.Level==110,"base attributes, combat refresh and gear metadata match the catalog");
+            Verify(gear.Enchantments.Count()==2 && gear.Enchantments.First().Effects.Contains("Bard Blast-Ability Range +5") &&
+                gear.Enchantments.Last().Effects.Contains("Indirect Nature Damage +52% when Bard skill active") &&
+                gear.Augment.Effects.Contains("Song of Discord Damage +29.5%") && gear.Requirements(item)=="Bard Level 110",
+                "power tiers preserve conditional stats, decimal modifiers, requirements and separate augment");
+            Verify(report.Items[2].Augment.Power=="CombatXPBoost" && report.Items[1].Augment==null &&
+                new GearPower{Power="FutureAbility",Tier=99}.Effects.Contains("Future Ability  (tier 99") && owner.Loot.Entries.Count==0,
+                "standalone augments and unknown powers work without creating pickups");
+        }
         static void LootTests(string dir){
             Directory.CreateDirectory(dir);
             var file=Path.Combine(dir,"Chat-26-12-05.log");
@@ -873,7 +904,7 @@ namespace GorgonProdigy {
             const string hit="[Combat] Tester: Cleave on Giant Rat #10! Dmg: 300 health. (FATALITY!)";
             const string item="[JSON:AddItem] {\"Name\":\"Great Phlogiston\",\"TypeId\":28107,\"Stack\":3,\"Flags\":[],\"FromName\":\"Giant Rat\",\"FromEntityId\":10}";
             Verify(LootItem.All.Count()==11600 && LootItem.Find(28107).Value==84 && LootItem.Find(10002).Value==0.2 &&
-                LootItem.Find(44671).Effects.Contains("+89 Max Armor") && LootItem.Find(44671).Needs=="Endurance 95" &&
+                LootItem.Find(44671).Effects.Contains("Max Armor +89") && LootItem.Find(44671).Needs=="Endurance Level 95" &&
                 LootItem.Find(44671).Variable && LootItem.Find(44671).Icon==16115,"item catalog includes fractional prices, requirements, base stats and icon IDs");
             File.WriteAllText(file,L(Header)+L(zone)+X("Priest",230,false,1)+L(hit,1)+L(hit.Replace("#10","#11"),2)+
                 L(item,4)+L(item,4)+L(hit.Replace("#10","#12"),7)+L(item.Replace("Rat","Bat"),8)+L(item.Replace(":10}",":13}"),8)+
@@ -920,6 +951,7 @@ namespace GorgonProdigy {
             Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
         }
         public static void Main(string[] args) {
+            GearTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LootTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ListTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             FarmingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
@@ -940,6 +972,12 @@ namespace GorgonProdigy {
             Console.WriteLine("{0} skills for {1} in {2}",ch.Skills.Count,ch.Key,ch.Report==null?"?":ch.Report.Area);
             foreach(var sk in ch.Select(2,1))Console.WriteLine("{0,-20} {1,4} {2,4} {3,13} to {4,-13} {5} {6}",sk.Name,sk.Tokens,sk.SheetData==null?0:sk.SheetData.Level,sk.Low,sk.High,sk.Prefix,sk.Current);
             Verify(r.Issue==null && ch.Report!=null && r.Data.Awards>0,"local history and report recognized");
+            var snapshot=GearReport.Latest(r.Folder,ch);
+            if(snapshot!=null){
+                Console.WriteLine("Saved equipment and augments   "+snapshot.Items.Count);
+                Verify(snapshot.Items.All(g=>!String.IsNullOrWhiteSpace(g.Name) && g.Enchantments.All(p=>p.Effects.Length>0)
+                    && (g.Augment==null || g.Augment.Effects.Length>0)),"local storage export resolves names, enchantments and augments");
+            }
             var loot=new LootStats(ch.Loot.Entries.Where(x=>x.Verified));
             Console.WriteLine("Local loot totals   {0} kills / {1} looted / {2} units",loot.Kills,loot.Looted,loot.Units);
             Verify(loot.Looted<=loot.Kills && loot.Units>=loot.Looted && ch.Loot.Entries.Select(x=>x.Id).Distinct().Count()==ch.Loot.Entries.Count,

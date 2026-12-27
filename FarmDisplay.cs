@@ -193,11 +193,12 @@ namespace GorgonProdigy {
         }
         void OpenFarm(){
             if(scope!=prefs.XpMode){areaSkill=focusSkill=null;previous=1;}
-            editing=null;scope=prefs.XpMode;Tx("Subtitle").Text="Farming";
+            editing=null;scope=prefs.XpMode;
             Panel(7);FarmTab(scope==1 && farmTab==0?1:farmTab);
         }
         void FarmTab(int tab){
             farmTab=tab;
+            Tx("Subtitle").Text=destinations[new[]{"goals","pace","ranking","loadouts"}[tab]].Label;
             for(int n=0;n<farmNames.Length;n++)ChooseButton("Farm"+farmNames[n],n==tab);
             F<ScrollViewer>("Secondary").ScrollToTop();
             SetEditor(false,false);SetEditor(true,false);Vis("AreaSkills",false);

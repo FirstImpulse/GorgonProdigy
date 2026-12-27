@@ -230,7 +230,7 @@ namespace GorgonProdigy {
             El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale-(El("TokenToast").Visibility==Visibility.Visible?35:0);
-            El("Secondary").MaxHeight=Math.Max(160,available-65);
+            El("Secondary").MaxHeight=Math.Max(160,available-107);
             // Leave room for each row to round up to a physical pixel at fractional DPI.
             El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433));
             El("CompareScroll").MaxHeight=Math.Max(150,Math.Min(400,available-460));
@@ -241,9 +241,10 @@ namespace GorgonProdigy {
             Vis("SortIcon",icons);Vis("FilterIcon",icons);
             Vis("Player",prefs.Width>=(threshold?421:365));
             SizeMenu(available);
+            SizeShortcuts();
             El("LootScroll").MaxHeight=Math.Max(160,Math.Min(430,available-400));
             double row=BarHeight;
-            double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            double space=available-176-(El("QuickBar").Visibility==Visibility.Visible?41:0)-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
             El("SkillLog").MaxHeight=Math.Max(90,Math.Min(space,prefs.Rows*(prefs.Compact?46:77)+10));
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
             El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;
@@ -322,8 +323,7 @@ namespace GorgonProdigy {
             Vis("SessionPanel",index==6);
             Vis("FarmPanel",index==7);Vis("SharePanel",index==8);
             Vis("LootPanel",index==9);
-            Vis("ToolsPanel",index==10);MenuLink(index==6 || index==7 || index==9);
-            Vis("EditShortcuts",false);
+            Vis("ToolsPanel",index==10);NavigationBar();
             Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
@@ -387,6 +387,8 @@ namespace GorgonProdigy {
         }
         void OpenOptions() {
             editing=null;
+            directSettingsEditor=false;
+            Vis("HotkeyBack",true);Vis("AlertsBack",true);
             backToHistory=false;
             LoadRunOptions();
             LoadReminders();

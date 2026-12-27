@@ -11,13 +11,13 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
 
 ## Local v1.20 preview
 
-Open [**Menu**](Quick-start.md#feature-menu) beside the XP tabs. Search all 34 features or expand **XP & sessions**, **Items & crafting**, **Loot & farming**, **Combat**, **Overlays & alerts** or **Settings**. The back arrow keeps your place and your search.
+Choose the gold [**Menu**](Quick-start.md#feature-menu) button. Six tiles take you to **My XP**, **Items**, **Loot**, **Combat**, **Windows** and **Settings**. Each choice has a short explanation. Use **Back** for the previous screen or **Tracker** for your XP bars.
 
-Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to keep up to three favorites beside the XP tabs. The defaults are Loot journal, Farm planner and Session totals. Existing hotkeys still work.
+**Loot**, **Plan a hunt** and **Session** sit below the skill bars. Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to pick up to three favorites. Search all 34 tasks from any section. Existing hotkeys still work.
 
 <p>
-  <img src="docs/screenshots/Tools.png" alt="Feature menu with XP and session tools expanded" width="360" align="top">
-  <img src="docs/screenshots/MenuItems.png" alt="Items and crafting with item search, equipment, recipes and shopping lists" width="360" align="top">
+  <img src="docs/screenshots/Tools.png" alt="Six sections in the new menu" width="360" align="top">
+  <img src="docs/screenshots/MenuItems.png" alt="Items with short descriptions for item search, gear, recipes and shopping lists" width="360" align="top">
 </p>
 
 ## Farming tools in v1.19

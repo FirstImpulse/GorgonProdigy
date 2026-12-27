@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         sealed class ToolPage {
-            internal string Title,Hint,Query="";
+            internal string Title,Caption,Hint,Query="";
             internal Action Draw;
             internal int Index;
             internal double Scroll;
@@ -27,10 +27,8 @@ namespace GorgonProdigy {
             }
             if(!prefs.Field.Windows.Any(w=>w.Name=="Target XP"))prefs.Field.Window("Target XP").Scale=prefs.Scale;
             On("OpenTools",()=>OpenTools());
-            On("ToolsHome",()=>{
-                if(BackLeadsToMenu){Panel(0);Refresh();}
-                else OpenTools();
-            });
+            On("ToolsHome",()=>JumpTo(true));
+            On("ToTracker",()=>JumpTo(false));
             On("ClearTool",()=>{Box("ToolSearch").Clear();Box("ToolSearch").Focus();});
             Box("ToolSearch").TextChanged+=delegate{
                 if(page!=10 || movingTool || tool==null)return;
@@ -44,7 +42,7 @@ namespace GorgonProdigy {
         }
         void OpenTools(bool search=false){
             ClearMenu();Panel(10);
-            Navigate("Menu",ToolsHome,"Find a feature…");
+            Navigate("Menu",ToolsHome,"Search all sections…");
             if(search){ItemSearch();Box("ToolSearch").Focus();}
         }
         async void ReadInventory(){
@@ -81,16 +79,16 @@ namespace GorgonProdigy {
             if(tool.Title=="Item search")Box("ToolSearch").Focus();
         }
         bool ToolBack(){
-            if(InMenu && changingShortcuts!=null){changingShortcuts=null;DrawTool(false);return true;}
+            if(MenuBack())return true;
             if(pages.Count==0){tool=null;return false;}
             ShowTool(pages.Pop());return true;
         }
         void DrawTool(bool top=true){
             if(page!=10 || tool==null)return;
-            Tx("Subtitle").Text=tool.Title;MenuLink(!InMenu);Vis("EditShortcuts",InMenu);
+            Tx("Subtitle").Text=tool.Caption??tool.Title;NavigationBar();
             Vis("ClearTool",!InMenu || tool.Query.Length>0);
             SizeMenu(SystemParameters.WorkArea.Height*100/prefs.Scale);
-            Btn("Back").ToolTip=pages.Count==0?"Back to tracker":"Back to "+pages.Peek().Title;
+            Btn("Back").ToolTip=pages.Count==0?"Back to tracker":"Back to "+(pages.Peek().Caption??pages.Peek().Title);
             LootActions.Children.Clear();LootRows.Children.Clear();LootSummary.Children.Clear();Foot("");
             numberChecks.Clear();
             Vis("ToolSearchBar",tool.Hint!=null);

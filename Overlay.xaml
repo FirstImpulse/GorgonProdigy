@@ -407,15 +407,14 @@
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel>
             <DockPanel Margin="10,6,10,4">
-              <Button Name="OpenTools" DockPanel.Dock="Right" Padding="6,5" Margin="4,0,0,0" Background="{DynamicResource ButtonBrush}"
+              <Button Name="OpenTools" DockPanel.Dock="Right" Padding="13,7" Margin="4,0,0,0" Background="{StaticResource Accent}"
                       ToolTip="Browse all features and edit tracker shortcuts" AutomationProperties.Name="Menu">
                 <StackPanel Orientation="Horizontal">
-                  <Path Stroke="{StaticResource Accent}" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"
+                  <Path Stroke="#23190F" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"
                         Data="M1,1 H5 V5 H1 Z M8,1 H12 V5 H8 Z M1,8 H5 V12 H1 Z M8,8 H12 V12 H8 Z"/>
-                  <TextBlock Text="Menu" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Text="Menu" FontSize="14" FontWeight="SemiBold" Foreground="#23190F"/>
                 </StackPanel>
               </Button>
-              <StackPanel Name="QuickBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
               <UniformGrid Columns="2" Margin="0,0,6,0">
                 <Button Name="ProdigyTab" Content="Prodigy XP" Style="{StaticResource Choice}"/>
                 <Button Name="RegularTab" Content="Skill XP" Style="{StaticResource Choice}" ToolTip="Regular skill gains, including crafting and gathering"/>
@@ -498,16 +497,35 @@
               </ScrollViewer>
             </StackPanel>
           </Border>
+          <UniformGrid Name="QuickBar" Rows="1" Margin="7,5,7,4"/>
           <DockPanel Name="Footer" Height="34" Margin="16,0,16,0">
             <Button Name="AddSkill" DockPanel.Dock="Right" Content="+ Add skill" Foreground="{StaticResource Accent}" ToolTip="Enter an in-game balance before the first logged gain" Visibility="Collapsed"/>
             <TextBlock Name="FooterIcon" DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xE946;" FontSize="12" Foreground="{DynamicResource HintInk}" Margin="0,1,7,0" VerticalAlignment="Center"/>
             <TextBlock Name="Hint" Foreground="{DynamicResource HintInk}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           </DockPanel>
         </StackPanel>
+        <Border Name="PageNav" Visibility="Collapsed" Background="{DynamicResource TabBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1" Padding="10,6">
+          <DockPanel Height="33">
+            <Button Name="Back" ToolTip="Back to tracker" Padding="8,4" FontSize="14" Foreground="{DynamicResource TextInk}">
+              <StackPanel Orientation="Horizontal">
+                <Path Data="M1,7 H14 M7,1 L1,7 7,13" Stroke="{StaticResource Accent}" StrokeLineJoin="Round" StrokeThickness="1.7" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <TextBlock Name="BackWord" Text="Back"/>
+              </StackPanel>
+            </Button>
+            <Button Name="ToTracker" DockPanel.Dock="Right" ToolTip="Return to your XP bars" Padding="8,4" Foreground="{StaticResource Accent}" FontSize="13.5">
+              <StackPanel Orientation="Horizontal">
+                <Path Data="M1,7 L8,1 15,7 M3,6 V14 H6 V10 H10 V14 H13 V6" Stroke="{StaticResource Accent}" StrokeLineJoin="Round" StrokeThickness="1.45" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="Tracker"/>
+              </StackPanel>
+            </Button>
+            <Button Name="ToolsHome" DockPanel.Dock="Right" Content="Menu" Padding="12,4" Margin="0,0,5,0" FontSize="13.5" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" ToolTip="Show all six sections"/>
+            <Button Name="EditShortcuts" Visibility="Collapsed" DockPanel.Dock="Right" Content="Edit shortcuts" Padding="8,4" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}"/>
+            <TextBlock Name="MenuTitle" TextAlignment="Center" Margin="3,0" VerticalAlignment="Center" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Border>
         <ScrollViewer Name="Secondary" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="18,13,18,17">
-            <DockPanel Margin="0,0,0,10">
-              <Button Name="Back" Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="Back to tracker" Margin="-5,0,6,0"/>
+          <StackPanel Margin="14,11,14,14">
+            <DockPanel Name="PageHeading" Margin="0,0,0,10">
               <StackPanel Name="SessionHeader" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
                 <Button Name="LatestSession" Foreground="{StaticResource Accent}" Content="Latest" ToolTip="Jump to the most recent session" Margin="0,0,6,0"/>
                 <Ellipse Name="SessionDot" Width="7" Height="7" Margin="0,0,6,0"/>
@@ -515,15 +533,13 @@
                 <Button Name="NewSession" Content="New session" Background="#383229" Foreground="{StaticResource Accent}" Padding="7,5" Margin="9,0,0,0" Visibility="Collapsed"
                         ToolTip="Start the timer and session totals at zero. Keep the previous results in history."/>
               </StackPanel>
-              <Button Name="ToolsHome" Visibility="Collapsed" DockPanel.Dock="Right" Content="Menu" Foreground="{StaticResource Accent}" ToolTip="Browse all features"/>
-              <Button Name="EditShortcuts" Visibility="Collapsed" DockPanel.Dock="Right" Content="Edit shortcuts" Padding="8,4" Background="{DynamicResource CardBrush}" Foreground="{StaticResource Accent}"/>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <StackPanel Name="ToolsPanel" Visibility="Collapsed">
               <DockPanel Name="ToolSearchBar" Margin="0,0,0,7">
                 <Button Name="ClearTool" DockPanel.Dock="Right" Content="Clear" Foreground="{StaticResource Accent}" Padding="6,3" Margin="4,0,0,0"/>
                 <Grid>
-                  <TextBox Name="ToolSearch" MaxLength="128" Padding="8,5" AutomationProperties.Name="Search tools"/>
+                  <TextBox Name="ToolSearch" MaxLength="128" Padding="9,7" AutomationProperties.Name="Search tools"/>
                   <TextBlock Name="ToolHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
               </DockPanel>

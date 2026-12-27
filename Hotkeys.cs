@@ -106,7 +106,8 @@ namespace GorgonProdigy {
             if(show)RefreshKeys();
         }
         void NavigateBack(){
-            if(page==2 && editingReminders)ShowReminders(false);
+            if(page==2 && directSettingsEditor)Back();
+            else if(page==2 && editingReminders)ShowReminders(false);
             else if(page==2 && editingKeys)ShowHotkeys(false);
             else Back();
         }

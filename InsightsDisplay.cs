@@ -83,7 +83,7 @@ namespace GorgonProdigy {
                         while(Profiles().Any(x=>String.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase)))name=area+" "+(++suffix);
                         prefs.Profiles.Add(new PinProfile{Player=active.Key,Name=name,Pins=a.Loadout.ToList()});Remember();DrawTool(false);
                     });
-                    else LootMessage("Suggested skills saved under Combat → Loadouts.",green);
+                    else LootMessage("Suggested skills saved under Combat → Pinned skill sets.",green);
                 }
                 if(a.Skills.Count>0)Detail("Top XP skills    "+String.Join(", ",a.Skills));
                 var wishlist=new HashSet<int>(MyGoals().Where(g=>active.Loot.Count(g)<g.Amount).Select(g=>g.Type));

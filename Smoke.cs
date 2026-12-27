@@ -14,7 +14,7 @@ namespace GorgonProdigy {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
         void Press(string name){Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();}
         void PressShortcut(string id){
-            var button=F<StackPanel>("QuickBar").Children.OfType<Button>().Single(x=>(string)x.Tag==id);
+            var button=F<UniformGrid>("QuickBar").Children.OfType<Button>().Single(x=>(string)x.Tag==id);
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
         }
         void SelectSettings(string tab){
@@ -759,27 +759,35 @@ namespace GorgonProdigy {
         }
         void VerifyMenu(){
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
-            Func<string,Button> link=id=>LootRows.Children.OfType<StackPanel>().SelectMany(s=>s.Children.OfType<UniformGrid>())
-                .SelectMany(g=>g.Children.OfType<Button>()).Single(b=>(string)b.Tag==id);
+            Func<string,Button> link=id=>LootRows.Children.OfType<Button>().Single(b=>(string)b.Tag==id);
+            Func<string,Button> tile=name=>((UniformGrid)LootRows.Children[0]).Children.OfType<Button>().Single(b=>(string)b.Tag==name);
             var initial=prefs.MenuShortcuts;
+            var bar=F<UniformGrid>("QuickBar");
+            Pass(bar.Children.OfType<Button>().All(b=>((StackPanel)b.Content).Children.OfType<TextBlock>().Any(t=>t.Text.Length>0)),
+                "tracker shortcuts have visible names");
             Press("OpenTools");
-            Pass(InMenu && groups.Length==6 && LootRows.Children.Count==6 && foundLinks.Count==6,
-                "feature menu groups all six areas and opens XP first");
+            Pass(AtMenuStart && groups.Length==6 && ((UniformGrid)LootRows.Children[0]).Children.Count==6 &&
+                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu always starts with six tiles and a direct tracker button");
             foreach(var group in groups){
-                if(!foundLinks.Contains(group.Links[0]))click((Button)LootRows.Children.OfType<StackPanel>()
-                    .Single(p=>p.Tag as string==group.Title).Children[0]);
-                Pass(foundLinks.SequenceEqual(group.Links),"menu expands "+group.Title+" on its own");
+                click(tile(group.Title));
+                Pass(foundLinks.SequenceEqual(group.Links) && Tx("MenuTitle").Text==group.Title && foundLinks.Count<=6,
+                    group.Title+" shows only its own tasks");
                 foreach(var entry in group.Links){
                     click(link(entry.Id));
-                    if(InMenu || page==0)throw new Exception("Menu destination did not open "+entry.Label);
-                    if(editingKeys || editingReminders)Press("Back");
+                    if(InMenu || page==0 || !El("ToolsHome").IsVisible || !El("ToTracker").IsVisible)
+                        throw new Exception("Missing navigation for "+entry.Label);
                     Press("Back");
-                    if(!InMenu || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
+                    if(!InMenu || section!=group || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
                 }
+                Press("Back");
+                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all six tiles");
             }
-            Pass(InMenu && pages.Count==0 && parentTool==null,"every destination returns to its original category");
+            Pass(pages.Count==0 && parentTool==null,"every destination returns to its original category");
+            click(tile("Combat"));
+            Box("ToolSearch").Text="bestiary";
+            Pass(foundLinks.Single().Id=="beasts","older names still find the same tool");
             Box("ToolSearch").Text="recipes";win.UpdateLayout();
-            Pass(foundLinks.Count==1 && foundLinks[0].Id=="recipes","menu searches across collapsed sections");
+            Pass(foundLinks.Count==1 && foundLinks[0].Id=="recipes","menu searches all tasks from another section");
             click(link("recipes"));Press("Back");
             Pass(InMenu && Box("ToolSearch").Text=="recipes" && foundLinks.Count==1,"Back restores the menu query");
             Box("ToolSearch").Text="wishlist";click(link("wishlist"));
@@ -788,14 +796,16 @@ namespace GorgonProdigy {
             Box("ToolSearch").Text="not-a-feature";
             Pass(!foundLinks.Any() && LootSummary.Children.Count>0,"empty feature search gives clear recovery");
             Press("ClearTool");
-            Pass(LootRows.Children.Count==6 && foundLinks.SequenceEqual(groups.Last().Links),
-                "clearing a search restores every category and the previous section");
+            Pass(foundLinks.SequenceEqual(section.Links) && section.Title=="Combat","clear search returns to the same section");
+            click(link("timer"));Press("ToolsHome");
+            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all six tiles");
             Press("EditShortcuts");Box("ToolSearch").Text="item search";
             click(link("items"));
             Pass(changingShortcuts.Count==3 && !changingShortcuts.Contains("items"),"full shortcut bar never overwrites another choice");
-            ChooseLink(destinations["planner"]);click(link("items"));Press("Back");
+            ChooseLink(destinations["planner"]);click(link("items"));Press("Back");Press("Back");
             Pass(InMenu && changingShortcuts==null && prefs.MenuShortcuts==initial,"cancel shortcut changes without changing the tracker");
-            Press("EditShortcuts");ChooseLink(destinations["planner"]);click(link("items"));Press("EditShortcuts");Press("Back");
+            Press("EditShortcuts");ChooseLink(destinations["planner"]);click(tile("Items"));click(link("items"));
+            Press("EditShortcuts");Press("ToTracker");
             Pass(page==0 && prefs.MenuShortcuts=="loot,session,items","saved shortcuts keep their selected order");
             PressShortcut("items");
             Pass(page==10 && tool.Title=="Item search" && pages.Count==0,"item shortcut skips menu");
@@ -804,9 +814,14 @@ namespace GorgonProdigy {
             Press("OpenTools");Press("EditShortcuts");
             click(LootActions.Children.OfType<Button>().First());Press("EditShortcuts");
             Box("ToolSearch").Text="session totals";click(link("session"));
-            Press("ToolsHome");
+            Press("ToTracker");
             Pass(page==0 && prefs.MenuShortcuts==initial && trackerAnchor==null,"reset shortcuts and jump directly back to tracker");
-            expandedGroup=0;
+            Press("OpenTools");click(tile("Settings"));click(link("display"));
+            ApplyAppearance(!prefs.GorgonTheme);Press("ToolsHome");
+            Pass(AtMenuStart && gorgon==prefs.GorgonTheme,"Menu cancels a settings preview without changing the saved theme");
+            Press("ToTracker");
+            Press("OpenTools");click(tile("Items"));click(link("items"));ItemDetails(28107);Press("ToTracker");
+            Pass(page==0 && pages.Count==0 && section==null && trackerAnchor==null,"Tracker clears nested pages and restores the XP view");
         }
         void VerifyTools(){
             var anchor=new Point(win.Left,win.Top);
@@ -855,7 +870,7 @@ namespace GorgonProdigy {
             alertQueue.Clear();Crossing(rule,"Priest",true,"old");Crossing(rule,"Priest",false,"reset");
             Crossing(rule,"Priest",true,"new");Crossing(rule,"Priest",true,"repeat");
             Pass(alertQueue.Count==1 && alertQueue.Peek().Item2=="new","custom thresholds fire on crossings without replay spam");
-            ResetRules();prefs.Field.Rules.Clear();Press("ToolsHome");Press("Back");win.Opacity=0;
+            ResetRules();prefs.Field.Rules.Clear();Press("ToolsHome");Press("ToTracker");win.Opacity=0;
             foreach(string name in new[]{"Dashboard","Loot ticker","Area summary"}){
                 DisplayField(name,true,"test",p=>{
                     if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);

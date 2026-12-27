@@ -184,6 +184,7 @@ namespace GorgonProdigy {
         void DrawLoot(bool top){
             if(page!=9)return;
             if(top){F<ScrollViewer>("Secondary").ScrollToTop();F<ScrollViewer>("LootScroll").ScrollToTop();}
+            Tx("Subtitle").Text=destinations[lootTab==3?"wishlist":lootTab==2?"rates":"loot"].Label;
             LootRows.Children.Clear();LootSummary.Children.Clear();LootActions.Children.Clear();
             Tx("LootNote").Text="";
             bool detail=lootType!=0 && filterChoice==null,goals=lootTab==3;

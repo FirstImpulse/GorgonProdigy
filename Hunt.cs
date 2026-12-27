@@ -55,7 +55,7 @@ namespace GorgonProdigy {
         // The direct final blow follows the skill awards in the English daily log.
         // Keep only adjacent, same-second batches, and reject a duplicate skill in a batch.
         const int Limit=8;
-        static readonly Regex Hit=new Regex(@"^.+? on (.+?) #(\d+)(?:!| \(CRIT!\))\s+Dmg:\s+(.+)$",RegexOptions.Compiled);
+        internal static readonly Regex Hit=new Regex(@"^.+? on (.+?) #(\d+)(?:!| \(CRIT!\))\s+Dmg:\s+(.+)$",RegexOptions.Compiled);
         static readonly Regex Ordinary=new Regex(@"^\[Status\] You earned ([\d,]+) XP (?:and reached level (?<rank>[\d,]+) )?in (.+?)[.!]$",RegexOptions.Compiled);
         internal static IEnumerable<string> ProdigySkills {get{return Eligible;}}
         static readonly HashSet<string> Eligible=new HashSet<string>(("Animal Handling|Archery|Armor Patching|Bard|Battle Chemistry|Cow|Crossbow|Deer|Druid|Endurance|Fairy Magic|Fire Magic|First Aid|Giant Bat|Hammer|Hardcore Living|Ice Magic|Knife Fighting|Mentalism|Necromancy|Pig|Priest|Psychology|Rabbit|Shield|Sigil Scripting|Spider|Spirit Fox|Staff|Survival Instincts|Sword|Unarmed|Vampirism|Warden|Weather Witching|Lycanthropy").Split('|'),StringComparer.OrdinalIgnoreCase);

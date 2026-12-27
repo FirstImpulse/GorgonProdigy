@@ -1,8 +1,27 @@
-# Gorgon Prodigy 1.17
+# Gorgon Prodigy 1.18
 
-Run **GorgonProdigy-v1.17.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.18.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker and launch v1.17. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+Close the older tracker and launch v1.18. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+
+## Loot journal
+
+Open **Loot** next to Farm. To record mob loot, enable chat logs, combat logging and [VIP non-combat logging](https://wiki.projectgorgon.com/wiki/Game_updates/2026-11-16) in the game. The journal replays available daily logs, including pickups made while the app was closed. You can browse the catalog under **Wishlist → Find item** without detailed receipt logs.
+
+- **Mobs** lists your sources. Click a mob for its [item breakdown](docs/screenshots/MobLoot.png). **Items** works in reverse. Choose any item to see the mobs you collected it from, the latest pickup, average stack yield per looted mob and dry streaks.
+- Use the three filters together or pick **Session → Loot** to open the [selected session’s items](docs/screenshots/LootItems.png). A manual session reset starts a fresh loot view too. The full journal and wishlist keep their history.
+- Hover over an item name or icon for a [tooltip](docs/screenshots/GearTip.png). Click the row in the journal to keep the card open. The [v494 game data](https://cdn.projectgorgon.com/v494/data/index.html) supplies icons, descriptions, requirements, effects, stack limits and base prices. Pickup records omit random enchantments and dyes. Different versions of the same base item share a goal.
+- On the [target card](docs/screenshots/TargetLoot.png), the three most frequently collected items appear for the current area when available. Hold **Alt** with the tracker unlocked on the dashboard or journal to hover over an item or click **View loot history**. Release Alt for normal click-through. Turn this section off under the crosshair.
+- In [**Compare**](docs/screenshots/LootRates.png), choose mobs or areas. Rank them by value per hour, value per kill, XP per hour or total value. Estimates use base councils and exclude unknown prices and no-resell receipts. Actual vendor offers can vary. Time includes travel between your kills in the same area and session. The first kill and gaps over five minutes use the observed fight duration. A dash means there was no measurable time. XP includes regular and Prodigy awards matched to your own kills.
+- **Wishlist → Find item → Set goal** starts counting future verified pickups. Edit a goal to enable notifications, change its quantity, start over or remove it. **Show overlay** opens a [movable progress display](docs/screenshots/GoalOverlay.png). Drag its title to reposition it. It shares the combat window opacity and the tracker’s lock and hide controls.
+
+Matching requires both a mob name and entity ID from a kill in the same area visit within ten minutes. Another player’s finishing blow counts when you collect from that corpse. **Other sources** keeps named receipts without a confirmed kill separate. Anonymous inventory additions are ignored.
+
+Collection frequency counts looted mobs with the item divided by all mobs of that type you looted. The game omits items you leave behind, so the percentages describe your own pickups. Dry streaks count consecutive recorded kills without a pickup, including unlooted mobs. Kills since pickup count later kills of known sources. A first pickup establishes the first known source.
+
+The local archive under `%LOCALAPPDATA%\GorgonProdigy\Loot` stores parsed kills and named pickups separately for each log folder, character and server. Closing the tracker saves pending records. Switching back to an older app can discard wishlist settings on its next save.
+
+Some portions copyright 2026 Elder Game, LLC.
 
 ## Choosing an XP tab
 

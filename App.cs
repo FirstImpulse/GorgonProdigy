@@ -16,9 +16,9 @@ using Forms=System.Windows.Forms;
 
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
-[assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.17.0.0")]
-[assembly:AssemblyFileVersion("1.17.0.0")]
+[assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
+[assembly:AssemblyVersion("1.18.0.0")]
+[assembly:AssemblyFileVersion("1.18.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -60,7 +60,7 @@ namespace GorgonProdigy {
             SetupUpdates();
             SetupSessions();
             SetupFarm();SetupReminders();SetupShare();
-            SetupListTools();
+            SetupListTools();SetupLoot();
             On("Exit",AskToClose);
             On("CancelExit",CancelExit);
             On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
@@ -144,7 +144,11 @@ namespace GorgonProdigy {
                 BindHotkeys();
                 Refresh();
             };
-            win.Closed+=delegate{closed=true;ticker.Stop();if(noticeWin!=null)noticeWin.Close();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();UnbindHotkeys();Remember();};
+            win.Closed+=delegate{
+                closed=true;ticker.Stop();if(noticeWin!=null)noticeWin.Close();if(floatWin!=null)floatWin.Close();
+                if(combatWin!=null)combatWin.Close();if(goalWindow!=null)goalWindow.Close();
+                UnbindHotkeys();Remember();if(archive!=null)archive.Save(feed,true);
+            };
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
             Layout();
@@ -152,7 +156,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickNotices(DateTime.Now);TickFloating(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
+            ticker.Tick+=delegate{Tick();TickLoot();TickNotices(DateTime.Now);TickFloating(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
         }
         // The main X asks first. Automatic restarts use the normal close path.
         void AskToClose(){
@@ -227,8 +231,9 @@ namespace GorgonProdigy {
             Vis("SortLabel",!icons);Vis("FilterLabel",!icons);
             Vis("SortIcon",icons);Vis("FilterIcon",icons);
             Vis("Player",prefs.Width>=(threshold?421:365));
-            Vis("SessionIcon",prefs.Width>=362);
-            Vis("SessionWord",true);
+            Vis("SessionIcon",prefs.Width>=408 || prefs.Width<371);
+            Vis("SessionWord",prefs.Width>=371);
+            El("LootScroll").MaxHeight=Math.Max(160,Math.Min(430,available-400));
             double row=BarHeight;
             double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
             El("SkillLog").MaxHeight=Math.Max(90,Math.Min(space,prefs.Rows*(prefs.Compact?46:77)+10));
@@ -265,7 +270,7 @@ namespace GorgonProdigy {
             const int mask=0x08000020;
             PutStyle(handle,-20,locked?flags|mask:flags&~mask);
             El("Frame").IsHitTestVisible=!locked;
-            CombatLock();
+            CombatLock();GoalLock();
             Refresh();
         }
         void SetupSlider(string name,string suffix,Action preview=null){
@@ -297,6 +302,7 @@ namespace GorgonProdigy {
             Vis("BuffOptions",index==5);
             Vis("SessionPanel",index==6);
             Vis("FarmPanel",index==7);Vis("SharePanel",index==8);
+            Vis("LootPanel",index==9);
             Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
@@ -304,6 +310,7 @@ namespace GorgonProdigy {
             Layout();
         }
         void Back(){
+            if(page==9 && LootBack())return;
             if(page==8){F<System.Windows.Controls.Image>("SharePreview").Source=null;Tx("Subtitle").Text="Session";Panel(6);ShowSession();return;}
             if(page==2){
                 ShowReminders(false);
@@ -589,7 +596,11 @@ namespace GorgonProdigy {
         }
         async void Load(){
             int id=++loadId;
-            if(feed!=null){feed.Data.TokenEarned-=TokenArrived;feed.Data.RecordBroken-=BestArrived;}
+            if(feed!=null){
+                feed.Data.TokenEarned-=TokenArrived;feed.Data.RecordBroken-=BestArrived;
+                feed.Data.PickedUp-=LootArrived;
+                if(archive!=null)archive.Save(feed,true);
+            }
             ClearFloating();
             ClearNotices();
             loading=true;feed=null;version=-1;
@@ -597,8 +608,10 @@ namespace GorgonProdigy {
             building=new Reader(prefs);
             var next=building;
             Refresh();
-            await Task.Run(()=>next.Load());
+            var history=testing?null:new LootArchive(Path.Combine(Path.GetDirectoryName(Settings.FileName),"Loot"));
+            await Task.Run(()=>{next.Load();if(history!=null)history.Restore(next);});
             if(closed || id!=loadId)return;
+            archive=history;
             feed=next;loading=false;building=null;
             // Establish any already completed opening windows before enabling live alerts.
             if(feed.Data.Online && feed.Data.Player!=null){
@@ -607,6 +620,7 @@ namespace GorgonProdigy {
             }
             feed.Data.TokenEarned+=TokenArrived;
             feed.Data.RecordBroken+=BestArrived;
+            feed.Data.PickedUp+=LootArrived;
             version=feed.Data.Version;
             retry=DateTime.UtcNow.AddSeconds(5);
             Refresh();

@@ -691,6 +691,66 @@ namespace GorgonProdigy {
                 "live goal completion appears when the token arrives");
             TickFloating(DateTime.Now.AddSeconds(30));Pass(!noticeWin.IsVisible,"floating notification clears automatically");
         }
+        void VerifyLoot(){
+            if(page!=0)Press("Back");
+            var data=feed.Data;
+            string stamp=DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US);
+            const string item="[JSON:AddItem] {\"Name\":\"Great Phlogiston\",\"TypeId\":28107,\"Stack\":3,\"Flags\":[],\"FromName\":\"Jungle Rat\",\"FromEntityId\":87}";
+            data.Parse("*** Entering Area: Serbule",20010,stamp);
+            data.Parse("[Combat] "+active.Name+": Bite on Jungle Rat #87! Dmg: 11 health. (FATALITY!)",20011,stamp);
+            data.Parse(item,20012,stamp);
+            Refresh();Press("OpenLoot");
+            Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
+            Func<Button> first=()=>LootRows.Children.OfType<Button>().First();
+            Press("LootArea");click(LootRows.Children.OfType<Button>().Last());
+            Press("LootDate");click(LootRows.Children.OfType<Button>().Last());
+            Box("LootQuery").Text="Jungle";win.UpdateLayout();
+            Pass(page==9 && lootDate.HasValue && lootArea=="Serbule" && LootRows.Children.Count==1,"journal filters by date, zone and mob");
+            click(first());
+            var button=first();
+            var open=(ToolTipEventArgs)Activator.CreateInstance(typeof(ToolTipEventArgs),
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,null,new object[]{true},null);
+            button.RaiseEvent(open);
+            var tip=(ToolTip)button.ToolTip;
+            Pass(tip.Content is Border && ItemIcon(5508).PixelWidth>0 && lootMob=="Jungle Rat",
+                "item hover builds a tooltip with an offline icon");
+            click(button);
+            Pass(lootType==28107 && LootSummary.Children[0] is Border && LootRows.Children.Count==1,"item opens with its source and stats");
+            click(LootActions.Children.OfType<Button>().Last());
+            LootSummary.Children.OfType<TextBox>().Single().Text="3";
+            LootSummary.Children.OfType<CheckBox>().Single().IsChecked=true;
+            click(LootSummary.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().First());
+            var goal=MyGoals().Single();
+            Pass(lootTab==3 && goal.Notify && active.Loot.Count(goal)==0,"wishlist starts after earlier pickups and saves alerts");
+            data.PickedUp-=LootArrived;data.PickedUp+=LootArrived;
+            data.Parse(item,20013,stamp);
+            Pass(active.Loot.Count(goal)==3 && headline=="Loot goal reached","matching live stack completes the item goal");
+            ClearFloating();
+            prefs.ShowLootGoals=true;CreateGoalWindow();goalWindow.Left=goalWindow.Top=-12000;
+            UpdateGoalWindow();goalWindow.UpdateLayout();
+            var hwnd=new WindowInteropHelper(goalWindow).Handle;
+            Pass(goalWindow.IsVisible && !goalWindow.IsActive && goalFrame.ActualHeight>40 && (GetStyle(hwnd,-20)&0x08000000)!=0,
+                "independent goal window renders without taking focus");
+            Press("Back");win.Opacity=0;
+            bool assigned=hotkey;hotkey=true;
+            ToggleLock();Pass((GetStyle(hwnd,-20)&0x20)!=0 && !goalFrame.IsHitTestVisible,"goal overlay respects click-through");ToggleLock();
+            hotkey=assigned;
+            HideLootGoals();
+            Press("OpenSession");Press("SessionLoot");
+            Pass(lootSession==displayedLogin.AfterId && lootTab==1 && LootRows.Children.Count==1,"session opens its filtered item breakdown");
+            Press("Back");Pass(page==6,"loot returns to selected session");Press("Back");win.Opacity=0;
+            Press("OpenLoot");Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
+            click(LootRows.Children.OfType<Button>().Last());click(LootActions.Children.OfType<Button>().ElementAt(1));
+            Pass(lootOrder==3 && compareAreas && LootRows.Children.Count!=0,"compare can rank areas by total loot value");
+            Press("LootGoals");click(LootActions.Children.OfType<Button>().First());
+            Box("LootQuery").Text="Marvelous Forest Masquerade Mask";win.UpdateLayout();
+            Pass(LootRows.Children.Count>=1 && first().ToolTip is ToolTip,"wishlist can find gear before the first drop");
+            Press("Back");Press("Back");win.Opacity=0;
+            EnsureCard();DrawCard(active.Hunt.Estimate("Jungle Rat"),"SELECTED TARGET",null);
+            SetTargetInput(true);
+            Pass(floatWin.IsHitTestVisible && floatBody.Children.OfType<StackPanel>().Any(),"target history can be inspected while Alt is held");
+            SetTargetInput(false);Pass(!floatWin.IsHitTestVisible,"target returns to click-through");
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
@@ -938,6 +998,7 @@ namespace GorgonProdigy {
                         VerifyRunPanels();
                         VerifyBasic();
                         VerifyFarm();
+                        VerifyLoot();
                         updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
                         updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
                         updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;

@@ -82,6 +82,7 @@ namespace GorgonProdigy {
         }
         void UpdateTargetOptions(){
             editingOptions=true;F<CheckBox>("TargetOn").IsChecked=prefs.TargetEnabled;
+            F<CheckBox>("TargetLoot").IsChecked=prefs.TargetLoot;
             F<CheckBox>("KeepTarget").IsChecked=prefs.KeepTargetVisible;editingOptions=false;
             Btn("TargetButton").Foreground=prefs.TargetEnabled?gold:HintInk;
             Tx("RegionInfo").Text=prefs.HasNameArea?"Name area   ·   "+prefs.NameW+" × "+prefs.NameH+" px":"No name area selected";
@@ -328,7 +329,10 @@ namespace GorgonProdigy {
             string key=source+"|"+shown+"|"+(kill==null?"":kill.Id+"/"+kill.Stamp)+"|"+(book==null?0:book.Recorded)+"|"+prefs.Scale;
             if(shown==null && kill==null)key+="|"+idleReason;
             if(NeedsCombatLog)key+="|no-hits";
+            if(prefs.TargetLoot && active!=null)key+="|loot"+active.Loot.Last;
             EnsureCard();
+            SetTargetInput(prefs.TargetLoot && !locked && !confirmingExit && (page==0 || page==9) &&
+                System.Windows.Forms.Control.ModifierKeys==System.Windows.Forms.Keys.Alt);
             if(key!=floatKey){
                 var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
                 DrawCard(prediction,source,kill);
@@ -420,6 +424,7 @@ namespace GorgonProdigy {
                 if(estimate!=null)floatBody.Children.Add(new Border{Height=1,Background=Surface("Separator"),Margin=new Thickness(0,9,0,9)});
                 DrawPart("LAST KILL",kill.Enemy,kill.Gains,"",true);
             }
+            DrawTargetLoot(estimate!=null?estimate.Name:kill==null?null:kill.Enemy);
             floatFrame.Child=floatBody;
         }
         static void RightCell(DockPanel row,TextBlock cell,double width) {

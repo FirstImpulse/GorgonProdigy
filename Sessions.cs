@@ -52,7 +52,8 @@ namespace GorgonProdigy {
         }
         void SplitSession(SessionStart mark){
             // Resetting an empty timer should not fill history with empty sessions.
-            bool empty=Player.Combined.Sessions[0].Count==0;
+            lastFight=0;
+            bool empty=Player.Combined.Sessions[0].Count==0 && Player.Loot.Last<=currentSession.AfterId;
             foreach(var view in Player.Views){
                 if(empty)view.Sessions.RemoveAt(0);
                 else {view.Sessions[0].FirstFive(view,mark.ClosedAt);view.Sessions[0].Finish(mark.ClosedAt);}

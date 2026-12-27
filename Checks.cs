@@ -865,7 +865,62 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void LootTests(string dir){
+            Directory.CreateDirectory(dir);
+            var file=Path.Combine(dir,"Chat-26-12-05.log");
+            var prefs=new Settings{Folder=dir};
+            const string zone="*** Entering Area: Serbule";
+            const string hit="[Combat] Tester: Cleave on Giant Rat #10! Dmg: 300 health. (FATALITY!)";
+            const string item="[JSON:AddItem] {\"Name\":\"Great Phlogiston\",\"TypeId\":28107,\"Stack\":3,\"Flags\":[],\"FromName\":\"Giant Rat\",\"FromEntityId\":10}";
+            Verify(LootItem.All.Count()==11600 && LootItem.Find(28107).Value==84 && LootItem.Find(10002).Value==0.2 &&
+                LootItem.Find(44671).Effects.Contains("+89 Max Armor") && LootItem.Find(44671).Needs=="Endurance 95" &&
+                LootItem.Find(44671).Variable && LootItem.Find(44671).Icon==16115,"item catalog includes fractional prices, requirements, base stats and icon IDs");
+            File.WriteAllText(file,L(Header)+L(zone)+X("Priest",230,false,1)+L(hit,1)+L(hit.Replace("#10","#11"),2)+
+                L(item,4)+L(item,4)+L(hit.Replace("#10","#12"),7)+L(item.Replace("Rat","Bat"),8)+L(item.Replace(":10}",":13}"),8)+
+                L(item.Replace("[]","[\"NO-RESELL\"]"),9)+L(hit.Replace("Tester","Friend").Replace("#10!","#14 (CRIT!)"),10)+
+                L(item.Replace(":10}",":14}"),11)+L(zone,12)+L(item,13)+L("[JSON:AddItem] {\"FromName\":",14));
+            var reader=new Reader(prefs);reader.Load();
+            var data=reader.Data;var ch=data.Player;var book=ch.Loot;
+            var stats=new LootStats(book.Entries.Where(x=>x.Verified),28107);
+            Verify(reader.Issue==null && stats.Kills==4 && stats.Looted==2 && stats.Units==12 && stats.XP==230 &&
+                stats.Longest==2 && stats.Dry==0,"verified loot groups repeated stacks by corpse and includes shared kills only on pickup");
+            Verify(stats.Coins==756 && stats.Seconds==6 && stats.PerKill==189 && stats.PerHour==453600,"farm values exclude no-resell stacks and preserve fight time and XP");
+            Verify(book.Entries.Count(x=>!x.Verified)==3,"name mismatch, unknown ID and a new zone cannot credit a kill");
+            var goal=new LootGoal{Player=ch.Key,Type=28107,Amount=6,After=book.Last,Notify=true};
+            prefs.LootGoals.Add(goal);
+            var now=new DateTime(2026,12,5,17,1,15);
+            Verify(data.NewSession(now,()=>true),"loot supports manual session boundaries");
+            int notices=0;data.PickedUp+=(owner,row)=>notices++;
+            File.AppendAllText(file,L(hit,16)+L(item,17));reader.Poll(true);reader.Poll(true);
+            Verify(book.Count(goal)==3 && notices==1 && book.Select(ch.Sessions[0].AfterId,"Serbule",now.Date,true).Count()==2,
+                "live pickup triggers once and respects session, area, date and goal start");
+            var archive=new LootArchive(Path.Combine(dir,"history"));archive.Restore(reader);archive.Save(reader,true);
+            var xml=Path.Combine(dir,"test.xml");prefs.Save(xml);
+            File.AppendAllText(file,L(item,18));
+            var replay=new Reader(Settings.Read(xml));replay.Load();archive.Restore(replay);
+            var after=replay.Data.Player.Loot;
+            Verify(!archive.Failed && after.Count(replay.Data.Options.LootGoals.Single())==6 && after.Entries.Count==book.Entries.Count+1 &&
+                after.Select(replay.Data.Player.Sessions[0].AfterId,null,null,true).Count()==3,
+                "offline catch-up reconciles the archive without double counting after a restart");
+            archive.Save(replay,true);
+            File.WriteAllText(file,L(Header)+L(zone));
+            var fresh=new Reader(prefs);fresh.Load();archive.Restore(fresh);
+            Verify(!archive.Failed && fresh.Data.Player.Loot.Entries.Count==after.Entries.Count,"history survives removal of earlier log entries");
+            var isolated=new Reader(prefs);isolated.Data.Parse(Header.Replace("Local","Other"),1,"26-12-05 17:01:00");archive.Restore(isolated);
+            Verify(isolated.Data.Player.Loot.Entries.Count==0,"archives are isolated by character and server");
+            var late=new LootArchive(Path.Combine(dir,"history"));
+            late.Restore(isolated);
+            isolated.Data.Parse(Header,2,"26-12-05 18:00:00");late.Save(isolated,true);
+            Verify(isolated.Data.Player.Loot.Entries.Count==after.Entries.Count,"live character switches restore archived history before saving");
+            var latePickup=new LootStats(new[]{new LootEvent{Id=1,Source=1},new LootEvent{Id=2,Source=2},
+                new LootEvent{Id=3,Source=1,Type=28107,Quantity=1}},28107);
+            Verify(latePickup.Dry==0 && latePickup.Longest==1,"a delayed pickup resets the counter at collection time");
+            var delay=new Ledger(prefs);delay.Parse(Header,1,"26-12-05 17:01:00");delay.Parse(hit,2,"26-12-05 17:01:04");
+            delay.Parse(item,3,"26-12-05 17:11:05");delay.Parse(Header,4,"26-12-05 17:11:06");delay.Parse(item,5,"26-12-05 17:11:07");
+            Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
+        }
         public static void Main(string[] args) {
+            LootTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ListTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             FarmingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             RunTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
@@ -885,6 +940,10 @@ namespace GorgonProdigy {
             Console.WriteLine("{0} skills for {1} in {2}",ch.Skills.Count,ch.Key,ch.Report==null?"?":ch.Report.Area);
             foreach(var sk in ch.Select(2,1))Console.WriteLine("{0,-20} {1,4} {2,4} {3,13} to {4,-13} {5} {6}",sk.Name,sk.Tokens,sk.SheetData==null?0:sk.SheetData.Level,sk.Low,sk.High,sk.Prefix,sk.Current);
             Verify(r.Issue==null && ch.Report!=null && r.Data.Awards>0,"local history and report recognized");
+            var loot=new LootStats(ch.Loot.Entries.Where(x=>x.Verified));
+            Console.WriteLine("Local loot totals   {0} kills / {1} looted / {2} units",loot.Kills,loot.Looted,loot.Units);
+            Verify(loot.Looted<=loot.Kills && loot.Units>=loot.Looted && ch.Loot.Entries.Select(x=>x.Id).Distinct().Count()==ch.Loot.Entries.Count,
+                "local loot totals reconcile with distinct source and receipt IDs");
             Verify(ch.Views.All(view=>view.Sessions.Count==ch.Sessions.Count) && ch.Sessions.Select((run,i)=>
                 ch.Combined.Sessions[i].XP==run.XP+ch.Regular.Sessions[i].XP && ch.Combined.Sessions[i].Tokens==run.Tokens &&
                 ch.Combined.Sessions[i].Start==run.Start && ch.Regular.Sessions[i].End==run.End).All(ok=>ok),

@@ -195,6 +195,7 @@ namespace GorgonProdigy {
                     trackerOnlyHidden=win.WindowState==WindowState.Minimized;
                     ResetSight();
                     if(combatWin!=null)combatWin.Hide();
+                    if(goalWindow!=null)goalWindow.Hide();
                     SetTrackerHidden(true);
                 }else{
                     if(!trackerOnlyHidden)SetTrackerHidden(false);

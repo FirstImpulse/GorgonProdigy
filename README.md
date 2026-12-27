@@ -9,7 +9,18 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## New in v1.17
+## Local v1.18 preview
+
+The public download above is v1.17. This source build adds a [loot journal](Quick-start.md#loot-journal). Open **Loot** to search your pickups by mob or item, compare farming runs and set collection goals. Hover over an item for its icon, requirements, effects and value. Click it to keep the details open and see where you collected it.
+
+<p>
+  <img src="docs/screenshots/MobLoot.png" alt="Sample loot from one enemy with quantities and collection frequency" width="380" align="top">
+  <img src="docs/screenshots/GearTip.png" alt="Item tooltip with the game icon, equipment requirements and base stats" width="317" align="top">
+</p>
+
+Detailed pickups need the game's [VIP non-combat logging](https://wiki.projectgorgon.com/wiki/Game_updates/2026-11-16) and a matching combat record. The item catalog works offline. The local archive in `%LOCALAPPDATA%\GorgonProdigy\Loot` contains parsed loot and kill records. Some portions copyright 2026 Elder Game, LLC.
+
+## Skill categories in v1.17
 
 Choose [**Filter → Categories**](Quick-start.md#skill-categories) on either XP tab or in **Session → Skills**. Pick one or more of 11 categories, such as Gathering and Crafting. Each XP tab remembers its own selections. The session chart, totals and shared image count each matching skill once, even when categories overlap.
 

@@ -24,6 +24,9 @@ namespace GorgonProdigy {
     }
 
     public class Settings {
+        public List<LootGoal> LootGoals=new List<LootGoal>();
+        public bool ShowLootGoals,TargetLoot=true;
+        public double LootLeft=double.NaN,LootTop=double.NaN;
         public int XpMode;
         public SkillView ProdigyView=new SkillView(),RegularView=new SkillView();
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
@@ -83,6 +86,7 @@ namespace GorgonProdigy {
                     x.Alpha=Clip(x.Alpha,50,100);
                     x.TargetAlpha=Clip(x.TargetAlpha,10,100);
                     x.CombatAlpha=Clip(x.CombatAlpha,10,100);
+                    if(x.LootGoals==null)x.LootGoals=new List<LootGoal>();
                     x.Width=Math.Max(326,Math.Min(860,x.Width));
                     x.Recent=Clip(x.Recent,2,20);
                     x.Rows=Clip(x.Rows,1,30);
@@ -415,13 +419,13 @@ namespace GorgonProdigy {
                         }
                     }
                     if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
-                    Clock.Clear();Online=false;Version++;return;
+                    ClearCorpses();Clock.Clear();Online=false;Version++;return;
                 }
                 const string area="Entering Area: ";
                 int idx=body.IndexOf(area,StringComparison.Ordinal);
                 if(idx>=0 && Player!=null && Online) {
                     string place=body.Substring(idx+area.Length).Trim();
-                    Player.Hunt.Reset(place);
+                    ClearCorpses();Player.Hunt.Reset(place);
                     long entered=Skill.TimeCode(stamp);
                     foreach(var view in Player.Views)view.Areas.Enter(place,entered);
                     Version++;return;
@@ -442,18 +446,25 @@ namespace GorgonProdigy {
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
-                BeginLogin(id);
+                ClearCorpses();BeginLogin(id);
                 Session++;Online=true;Version++;return;
             }
             if(!Online || Player==null)return;
             if(body.StartsWith("[JSON:ParagonXP]",StringComparison.Ordinal)){ReadLevel(body,stamp,true);return;}
             if(body.StartsWith("[JSON:EarnedXP]",StringComparison.Ordinal)){ReadLevel(body,stamp,false);return;}
+            if(body.StartsWith("[JSON:AddItem] ",StringComparison.Ordinal)){ReceiveLoot(body,id,stamp);return;}
             if(body.StartsWith("[JSON:",StringComparison.Ordinal))return;
             if(body.StartsWith("[Combat] ",StringComparison.Ordinal)) {
                 if(body.EndsWith(" on "+Player.Name+"!",StringComparison.Ordinal))Player.Effects.Read(body,Player.Name,stamp);
                 string prefix="[Combat] "+Player.Name+": ";
-                if(body.StartsWith(prefix,StringComparison.Ordinal))SelfCombat(body.Substring(prefix.Length),stamp);
+                bool own=body.StartsWith(prefix,StringComparison.Ordinal);
+                var prior=Player.Hunt.LastKill;
+                if(own)SelfCombat(body.Substring(prefix.Length),stamp);
                 else Player.Hunt.Break();
+                if(body.EndsWith("(FATALITY!)",StringComparison.Ordinal)){
+                    int start=body.IndexOf(": ",9,StringComparison.Ordinal);
+                    if(start>=0)Fatality(body.Substring(start+2),id,stamp,prior==Player.Hunt.LastKill?null:Player.Hunt.LastKill);
+                }
                 return;
             }
             if(body.IndexOf(" Prodigy XP ",StringComparison.Ordinal)<0) {
@@ -567,13 +578,17 @@ namespace GorgonProdigy {
             while(p<last && (src[p]==9||src[p]==32))p++;
             if(p==last)return;
             if(src[p]=='[' && last-p>16 && src[p+1]=='J' && src[p+2]=='S' && src[p+3]=='O' && src[p+4]=='N' &&
-                src[p+5]==':' && (src[p+6]=='P' || src[p+6]=='E')){
+                src[p+5]==':' && (src[p+6]=='P' || src[p+6]=='E' || src[p+6]=='A')){
                 if(Data.Online)Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
                 return;
             }
             if(src[p]=='[' && last-p>9 && src[p+1]=='C' && src[p+2]=='o' && src[p+3]=='m' && src[p+4]=='b' &&
                 src[p+5]=='a' && src[p+6]=='t' && src[p+7]==']') {
                 if(!Data.Online || Data.Player==null)return;
+                if(src[last-1]==')' && last-p>=11 && src[last-11]=='(' && src[last-10]=='F'){
+                    Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
+                    return;
+                }
                 var hunt=Data.Player.Hunt;
                 if(src[last-1]=='!' && last-p>Data.Recipient.Length){
                     var tailMarker=Data.Recipient;

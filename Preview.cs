@@ -109,8 +109,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.18','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.18.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.18/GorgonProdigy-v1.18.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.19','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.19.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.19/GorgonProdigy-v1.19.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -183,7 +183,44 @@ namespace GorgonProdigy {
                 Box("PathBox").Text=@"C:\Users\Player\AppData\LocalLow\Elder Game\Project Gorgon\ChatLogs";
                 Shot(dir,"BasicLogs");Back();
                 FarmSamples(dir);
+                LootSamples(dir);
             }
+        }
+        void LootSamples(string dir){
+            feed=new Reader(prefs);prefs.Width=422;prefs.Scale=100;
+            var time=new DateTime(2026,12,1,15,30,0);
+            long id=0;
+            Action<string> log=line=>feed.Data.Parse(line,++id,time.ToString("yy-MM-dd HH:mm:ss",US));
+            log("*** Logged In As Mira. Server Sample.");
+            log("*** Entering Area: Serbule");
+            string[] mobs={"Forest Sentinel","Marsh Spider","Meadow Hare","Ravenous Wolf","Hill Troll","River Drake"};
+            int[] items={28107,1156,1425,44671,10002};
+            for(int i=0;i<60;i++){
+                if(i==20)log("*** Entering Area: Eltibule");
+                string mob=mobs[i%6];
+                time=time.AddSeconds(24);
+                log("[Status] You earned 24,500 Prodigy XP in Priest.");
+                log("[Combat] Mira: Smite on "+mob+" #"+(i+1)+"! Dmg: 10 health. (FATALITY!)");
+                foreach(int type in items){
+                    if(type==44671?i!=30:(i+type)%7>2)continue;
+                    var x=LootItem.Find(type);
+                    log("[JSON:AddItem] {\"Name\":\""+x.Name+"\",\"TypeId\":"+type+",\"Stack\":"+Math.Min(i%4+1,x.Stack)+
+                        ",\"Flags\":[],\"FromName\":\""+mob+"\",\"FromEntityId\":"+(i+1)+"}");
+                }
+            }
+            Refresh();OpenLoot();Shot(dir,"Loot");
+            ShowMobLoot(mobs[0]);Shot(dir,"MobLoot");
+            var gear=LootItem.Find(44671);
+            ShowLootItem(gear.Id,gear.Name,"");Shot(dir,"LootGear");
+            SaveUI(ItemCard(gear.Id,gear.Name,"",326),dir,"GearTip");
+            SaveUI(ItemCard(28107,BaseName(28107),"",326),dir,"ItemTip");
+            LootHome(1);Shot(dir,"LootItems");LootHome(2);Shot(dir,"LootRates");
+            foreach(int type in items.Take(2))prefs.LootGoals.Add(new LootGoal{Player=active.Key,Type=type,Name=BaseName(type),Amount=80,After=120});
+            LootHome(3);Shot(dir,"LootWishlist");
+            CreateGoalWindow();DrawGoalWindow();SaveUI(goalFrame,dir,"GoalOverlay");
+            EnsureCard();DrawCard(active.Hunt.Estimate(mobs[0]),"SELECTED TARGET",null);SaveUI(floatFrame,dir,"TargetLoot");
+            prefs.Width=326;Refresh();LootHome(0);ShowMobLoot(mobs[0]);Shot(dir,"MobLootNarrow");
+            ShowLootItem(28107,BaseName(28107),"");Shot(dir,"LootDetailNarrow");
         }
         void FarmSamples(string dir){
             feed=new Reader(prefs);

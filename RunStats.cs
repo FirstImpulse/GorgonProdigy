@@ -55,7 +55,7 @@ namespace GorgonProdigy {
 
     internal sealed partial class LoginSummary {
         internal readonly int Ordinal;
-        readonly long LoginId,AfterId;
+        internal readonly long LoginId,AfterId;
         internal string Name {get;private set;}
         internal const long IdleLimit=300;
         long lastActivity,idle;

@@ -1,6 +1,6 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.15 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.15/GorgonProdigy-v1.15.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.15)
+[**Download Gorgon Prodigy v1.16 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.16/GorgonProdigy-v1.16.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.16)
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, see when you’ll earn your next token, and check when to use another combat ability.
 
@@ -9,11 +9,11 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## Local v1.16 preview
+## New in v1.16
 
-Both XP tabs and **Session → Skills** have compact [Sort and Filter menus](Quick-start.md#sorting-and-filtering-skills) and themed scrollbars. Press **Ctrl + F** to search the current view. Filtering a session updates its chart, totals and share image. The public Windows download above is v1.15.
+Use the compact [Sort and Filter menus](Quick-start.md#sorting-and-filtering-skills) on both XP tabs and in **Session → Skills**. Each XP tab remembers its own sort and filters. Press **Ctrl + F** to search the current view. Filtering a session updates its chart, totals and share image. Scrollbars now match the Gorgon and Classic themes.
 
-## New in v1.15
+## XP tracking and farming
 
 **Prodigy XP** tracks progress toward tokens. [**Skill XP**](docs/screenshots/SkillXP.png) tracks regular leveling, including gathering, crafting and combat. Each tab has Recent, Pinned and All views. Open **Session → All XP** to combine both kinds of earnings or export a [session image](docs/screenshots/SessionCard.png).
 
@@ -23,7 +23,7 @@ Open [**Farm**](Quick-start.md#farming) for per-skill token goals, an XP/hour gr
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.15.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.16.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
@@ -31,11 +31,11 @@ You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a
 
 In **v1.10.1 or later**, open **Settings → Updates → Check now** and choose **Download & restart**. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.15. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.16. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.15 once to enable one-click updates.
+If you have v1.9 or earlier, download and run v1.16 once to enable one-click updates.
 
 ## While playing
 

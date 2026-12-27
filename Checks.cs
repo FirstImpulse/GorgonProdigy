@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Linq;
@@ -916,7 +917,55 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void CraftTests(){
+            var sheet=Sheet.Parse((@"{'Report':'CharacterSheet','Character':'Scout','ServerName':'Local','Timestamp':'2026-12-05 12:30:00Z',
+                'Skills':{'Cooking':{'Level':40}},'RecipeCompletions':{'Butter':0,'SquashSoup':7,'TurkeyPotPie':-1,'Test':'?'}}").Replace('\'','"'));
+            var ch=new Character("Scout","Local"){Report=sheet};
+            var all=FieldGuide.Data.Recipes;var butter=all[1];var pie=all[1114];
+            Verify(sheet.RecipeCompletions.Count==2 && CraftBook.Count(sheet,butter)==0 && CraftBook.Count(sheet,all[113])==7 &&
+                CraftBook.Count(sheet,pie)==-1 && CraftBook.Count(null,pie)==-1,"zero, positive, invalid and unreported craft counts stay distinct");
+            var vault=new GearReport();
+            vault.Owned[5010]=8;vault.Owned[5001]=9;vault.Owned[12551]=2;
+            var empty=new Dictionary<int,int>();
+            Verify(CraftBook.Capacity(butter,empty,vault)==2 && CraftBook.Capacity(butter,empty,null)==-1 &&
+                CraftBook.Capacity(new Recipe(),empty,vault)==99999,"capacity uses maximum consumption, unknown stock stays unknown and unlimited runs are capped");
+            var profile=new CraftProfile();profile.Stars.Add(113);profile.Skills.Add("Cooking");
+            var book=new CraftBook(new[]{butter,pie,all[113]},vault,ch);
+            Verify(book.Find("bottle of milk",profile,new CraftFilter()).Single().Recipe==butter &&
+                book.Find("butter",profile,new CraftFilter{Skill="Cooking"}).Count==2,"recipe search includes products and ingredients across skills");
+            Verify(book.Find("",profile,new CraftFilter{Within=true,SkillStars=true}).Single().Recipe.Id==113 &&
+                book.Find("",profile,new CraftFilter{Min=40,Max=45}).Single().Recipe==pie &&
+                book.Find("",profile,new CraftFilter{Stars=true,History=1}).Single().Made==7,
+                "combine favorite skills, required level range, current level and starred crafted filters");
+            Verify(book.Find("",profile,new CraftFilter{History=2,Materials=1}).Single().Recipe==butter &&
+                book.Find("",profile,new CraftFilter{History=3,Materials=2}).Single().Recipe==pie &&
+                new CraftBook(new[]{pie},null,ch).Find("",profile,new CraftFilter{Materials=2}).Count==0,
+                "first crafts, missing materials and unreported filters avoid assumptions without an export");
+            Verify(book.Find("",profile,new CraftFilter{Sort=2}).First().Recipe==butter &&
+                book.Find("",profile,new CraftFilter{Sort=3}).First().Recipe==butter &&
+                book.Find("",profile,new CraftFilter{Sort=1}).Last().Recipe==pie &&
+                book.Find("",profile,new CraftFilter{Sort=5}).First().Recipe==butter &&
+                book.Find("",profile,new CraftFilter{Sort=4}).First().Recipe.BaseCost==new[]{butter,pie,all[113]}.Min(x=>x.BaseCost),
+                "catalog sorts by missing, owned, level, skill and estimated material cost");
+            var combined=CraftBook.Combined(new[]{new ShoppingList{Recipe=113,Quantity=4},new ShoppingList{Recipe=1114,Quantity=3}},vault);
+            Verify(combined.Single(s=>s.Id==5011).Need==7 && combined.Single(s=>s.Id==5001).Used==4,
+                "combined list merges shared ingredients and uses whole-craft quantities");
+            var tool=all.Values.First(r=>r.Ingredients.Any(p=>p.Id>0 && p.Chance<=0 && p.Durability==0));
+            var shared=tool.Ingredients.First(p=>p.Id>0 && p.Chance<=0 && p.Durability==0);
+            Verify(CraftBook.Combined(new[]{new ShoppingList{Recipe=tool.Id},new ShoppingList{Recipe=tool.Id}},vault)
+                .Single(s=>s.Id==shared.Id && s.Part.Chance<=0).Need==shared.Quantity,"combined reusable tools count once");
+            var overlap=new Recipe();
+            overlap.Ingredients.Add(new Material{Quantity=1,Chance=1,Options=new[]{1,2}});
+            overlap.Ingredients.Add(new Material{Quantity=1,Chance=1,Options=new[]{1,3}});
+            vault.Owned[1]=1;vault.Owned[2]=1;
+            Verify(CraftBook.Capacity(overlap,empty,vault)==1 &&
+                CraftBook.Capacity(overlap,new Dictionary<int,int>{{0,1}},vault)==0,
+                "reserve a scarce alternative by moving the flexible ingredient to another stack");
+            profile.Visit(-1);profile.Visit(1);profile.Visit(-1);
+            Verify(profile.Recent.SequenceEqual(new[]{-1,1}),"recent recipes and items with matching IDs stay separate and move to the front");
+        }
         static void GearTests(string directory){
+            CraftTests();
             string logs=Path.Combine(directory,"ChatLogs"),reports=Path.Combine(directory,"Reports");
             Directory.CreateDirectory(logs);Directory.CreateDirectory(reports);
             var owner=new Character("Scout","Local");
@@ -931,6 +980,11 @@ namespace GorgonProdigy {
             File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-01-00-00-00Z.json"),json.Replace("Test leggings","Earlier"));
             File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-05-12-30-00Z.json"),json);
             File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-06-00-00-00Z.json"),json.Replace("Scout","Other"));
+            string stamp=GearReport.Stamp(logs,owner);
+            File.WriteAllText(Path.Combine(reports,"Other_Local_items_2026-12-10.json"),json.Replace("Scout","Other"));
+            Verify(!String.IsNullOrEmpty(stamp) && GearReport.Stamp(logs,owner)==stamp,"storage polling ignores unrelated characters");
+            File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-07-00-00-00Z.json"),json);
+            Verify(GearReport.Stamp(logs,owner)!=stamp,"a new matching storage export triggers a refresh");
             var report=GearReport.Latest(logs,owner);
             var gear=report.Items.First();var item=LootItem.Find(gear.TypeID);
             Verify(report.Count(28107)==3 && report.Count(41208)==2 && report.Places[28107].Values.Single()==3,
@@ -1008,6 +1062,9 @@ namespace GorgonProdigy {
             Verify(ticker.Count==1 && ticker[0].Quantity==pickup.Quantity*2,"ticker combines consecutive pickups and respects wishlist-only filtering");
             prefs.Field.Window("Dashboard").Scale=118;prefs.Field.Rules.Add(new AlertRule{Kind="Specific item",Item=28107});
             prefs.Field.Shopping.Add(new ShoppingList{Player=ch.Key,Recipe=1,Quantity=4});
+            var profile=prefs.Field.Profile(ch.Key);
+            profile.Project=1;profile.Stars.Add(1);profile.Skills.Add("Cooking");profile.Visit(-1);
+            profile.Filter=new CraftFilter{Skill="Tailoring",Min=15,Max=100,Sort=4,Materials=2,History=1,Stars=true};
             var goal=new LootGoal{Player=ch.Key,Type=28107,Amount=6,After=book.Last,Notify=true};
             prefs.LootGoals.Add(goal);
             var now=new DateTime(2026,12,5,17,1,15);
@@ -1022,6 +1079,12 @@ namespace GorgonProdigy {
             var replay=new Reader(Settings.Read(xml));replay.Load();archive.Restore(replay);
             var after=replay.Data.Player.Loot;
             var field=replay.Data.Options.Field;
+            var saved=field.Profile(ch.Key);
+            Verify(saved.Filter.Skill=="Tailoring" && saved.Filter.Min==15 && saved.Filter.Max==100 && saved.Filter.Sort==4 &&
+                saved.Filter.Materials==2 && saved.Filter.History==1 && saved.Filter.Stars && saved.Project==1 &&
+                saved.Stars.Single()==1 && saved.Skills.Single()=="Cooking" && saved.Recent.Single()==-1 &&
+                field.Profile("Other").Project==0 && !field.Profile("Other").Filter.Active,
+                "craft filters, favorites, recent views and projects persist per character");
             Verify(field.Window("Dashboard").Scale==118 && field.Rules.Single().Item==28107 && field.Shopping.Single().Quantity==4,
                 "window options, shopping lists and custom rules survive restart");
             Verify(!archive.Failed && after.Count(replay.Data.Options.LootGoals.Single())==6 && after.Entries.Count==book.Entries.Count+1 &&

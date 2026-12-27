@@ -82,6 +82,7 @@ namespace GorgonProdigy {
                     string name=actions[i];
                     LootRow(name,FieldEnabled(name)?"On":"Off",KeyLabel(bindings[i])+(i==12?"   ·   Automatic on entry":""),()=>WindowSettings(name,i));
                 }
+                LootRow(CraftWindow,FieldEnabled(CraftWindow)?"On":"Off","Materials for your project",()=>WindowSettings(CraftWindow,-1));
                 Foot("Select a window to edit its visibility, opacity, scale and mouse behavior. Drag its heading to move it. Position Target XP in target settings.");
             });
         }
@@ -105,7 +106,8 @@ namespace GorgonProdigy {
                 bool on=FieldEnabled(name);
                 LootAction((key==12?"On entry   ":"Visible   ")+(on?"On":"Off"),on,()=>ToggleField(name));
                 if(key==12)LootAction("Show now",false,()=>{areaEnd=SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds;fieldSecond=-1;});
-                LootMessage(KeyLabel(bindings[key]));
+                if(key>=0)LootMessage(KeyLabel(bindings[key]));
+                else ProjectSettings();
                 WindowSlider("Opacity",key==3?prefs.CombatAlpha:key==4?prefs.TargetAlpha:opt.Alpha,10,100,n=>{
                     if(key==3)prefs.CombatAlpha=n;else if(key==4)prefs.TargetAlpha=n;else opt.Alpha=n;
                 });
@@ -171,8 +173,8 @@ namespace GorgonProdigy {
             var dpi=src.CompositionTarget.TransformToDevice;
             var screen=Forms.Screen.FromHandle(handle).WorkingArea;
             double w=p.Frame.Width*p.Option.Scale/100.0,h=Math.Max(40,p.Host.ActualHeight);
-            double x=IsCoordinate(p.Option.X)?p.Option.X:screen.Left/dpi.M11+25;
-            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name=="Dashboard"?60:p.Option.Name=="Loot ticker"?345:645);
+            double x=IsCoordinate(p.Option.X)?p.Option.X:screen.Left/dpi.M11+(p.Option.Name==CraftWindow?340:25);
+            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name=="Dashboard" || p.Option.Name==CraftWindow?60:p.Option.Name=="Loot ticker"?345:645);
             var area=Forms.Screen.FromRectangle(new System.Drawing.Rectangle((int)(x*dpi.M11),(int)(y*dpi.M22),(int)(w*dpi.M11),(int)(h*dpi.M22))).WorkingArea;
             p.Host.Left=Math.Max(area.Left/dpi.M11,Math.Min(x,area.Right/dpi.M11-w));
             p.Host.Top=Math.Max(area.Top/dpi.M22,Math.Min(y,area.Bottom/dpi.M22-h));
@@ -262,6 +264,7 @@ namespace GorgonProdigy {
             }
             CheckRules(now);
             if(testing)return;
+            TickCraft(now);
             DisplayField("Dashboard",FieldEnabled("Dashboard"),now.ToString(),DrawDashboard);
             pickups.RemoveAll(x=>now-x.At>=prefs.Field.FadeSeconds);
             string key=pickups.Count==0?"empty":pickups.Count+"/"+pickups[0].At+"/"+pickups[0].Quantity+"/"+pickups[0].Type;

@@ -53,16 +53,28 @@ namespace GorgonProdigy {
                         "Check your XP and tokens by day.","History","records",()=>RunSection("History")),
                     new Destination("trends","Progress charts","M2,2 V18 H18 M5,13 L9,8 12,11 18,4 M13,4 H18 V9",
                         "See XP, loot and kills over time.","Charts","trends routes week month graphs",Trends)),
-                new MenuGroup("Items","Gear & recipes",Ink("76D4BD"),
+                new MenuGroup("Items","Gear & recent",Ink("76D4BD"),
                     "M2,6 L10,2 18,6 18,14 10,18 2,14 Z M2,6 L10,10 18,6 M10,10 V18 M6,4 L14,8",
                     new Destination("items","Find an item","M13,13 L18,18 M15,8.5 A6.5,6.5 0 1 1 2,8.5 A6.5,6.5 0 0 1 15,8.5",
                         "See where to get it and what it does.","Find item","item search catalog sources drops tooltip storage",ItemSearch,13),
                     new Destination("gear","Compare gear","M10,2 L17,5 V10 Q16,15 10,18 Q4,15 3,10 V5 Z M10,5 V14",
                         "Check two pieces of equipment.","Gear","weapons armor repairs enchantments durability",Equipment),
+                    new Destination("recent","Recently viewed","M2,6 V11 H6 M2.5,10 A8,8 0 1 1 6,17 M10,6 V10 L13,12",
+                        "Reopen an item or recipe.","Recent","history recent items crafting",RecentCrafts)),
+                new MenuGroup("Crafting","Recipes & lists",Ink("EEC17C"),
+                    "M2,4 L8,2 13,4 12,7 17,12 14,15 9,10 6,11 Z M5,13 L2,16 4,18 8,14 M11,18 H19",
                     new Destination("recipes","Find a recipe","M2,3 Q7,2 10,5 Q13,2 18,3 V16 Q13,15 10,18 Q7,15 2,16 Z M10,5 V18 M5,7 L7,7.5 M5,10 L7,10.5",
                         "See what you need to make an item.","Recipes","recipes crafting ingredients materials",RecipeSearch),
+                    new Destination("ready","What can I make?","M2,10 L7,15 18,4",
+                        "See what your storage has enough for.","Can make","ready materials available",()=>Browse(new CraftFilter{Materials=1})),
+                    new Destination("uses","Use an ingredient","M2,17 Q1,3 18,2 Q17,18 2,17 M2,17 L12,8",
+                        "Pick an item to see what uses it.","Uses","ingredient reverse lookup",IngredientSearch),
+                    new Destination("collection","My collection","M10,2 L13,7 18,8 14,12 15,18 10,15 5,18 6,12 2,8 7,7 Z",
+                        "Find first crafts and star your skills.","Collection","favorite favourite completion first time history",Collection),
                     new Destination("shopping","Shopping lists","M2,2 H4 L6,13 H16 L18,6 H5 M8,17 A1,1 0 1 1 6,17 A1,1 0 1 1 8,17 M16,17 A1,1 0 1 1 14,17 A1,1 0 1 1 16,17",
-                        "Check which materials you still need.","Lists","crafting inventory missing ingredients",Shopping)),
+                        "Combine lists and check what’s missing.","Lists","inventory missing ingredients projects",Shopping),
+                    new Destination("project","Crafting tracker","M2,2 H18 V18 H2 Z M5,7 L7,9 11,5 M5,14 H15",
+                        "Keep your project on screen.","Craft tracker","floating window project",()=>WindowSettings(CraftWindow,-1))),
                 new MenuGroup("Loot","Drops & hunting",Ink("EFAC7B"),
                     "M2,10 V7 Q2,4 5,4 H15 Q18,4 18,7 V10 H12 M8,10 H2 V17 H18 V10 M8,8 H12 V13 H8 Z M5,4 V10 M15,4 V10",
                     new Destination("loot","Loot journal","M2,10 V7 Q2,4 5,4 H15 Q18,4 18,7 V10 H12 M8,10 H2 V17 H18 V10 M8,8 H12 V13 H8 Z M5,4 V10 M15,4 V10",
@@ -171,7 +183,8 @@ namespace GorgonProdigy {
             if(section!=null){
                 var last=section;section=null;DrawTool();
                 var grid=(UniformGrid)LootRows.Children[0];
-                grid.Children[Array.IndexOf(groups,last)].Focus();return true;
+                int index=Array.IndexOf(groups,last);
+                (index<grid.Children.Count?grid.Children[index]:LootRows.Children[1]).Focus();return true;
             }
             if(changingShortcuts==null)return false;
             changingShortcuts=null;DrawTool();return true;
@@ -331,8 +344,15 @@ namespace GorgonProdigy {
             if(AtMenuStart){
                 Btn("Back").ToolTip=editingBar?"Cancel shortcut changes":"Back to tracker";
                 var grid=new UniformGrid{Columns=2,Margin=new Thickness(-4,-4,-4,0)};
-                foreach(var group in groups)grid.Children.Add(CategoryTile(group));
+                foreach(var group in groups.Take(groups.Length-1))grid.Children.Add(CategoryTile(group));
                 LootRows.Children.Add(grid);
+                var settings=groups.Last();
+                var bottom=CategoryTile(settings);
+                var line=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center};
+                line.Children.Add(MenuIcon(settings.Icon,settings.Color,20));
+                line.Children.Add(CardLabel("  "+settings.Title,15,Surface("TextInk"),true));
+                bottom.Content=line;bottom.Padding=new Thickness(3,8,3,8);bottom.Margin=new Thickness(0,4,0,0);
+                LootRows.Children.Add(bottom);
                 return;
             }
             bool searching=tool.Query.Length!=0;

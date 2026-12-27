@@ -18,6 +18,7 @@ namespace GorgonProdigy {
     public class Sheet {
         public string Area,Player,Server;
         public DateTime At;
+        public readonly Dictionary<string,int> RecipeCompletions=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string,SheetSkill> Skills=new Dictionary<string,SheetSkill>(StringComparer.OrdinalIgnoreCase);
         internal static string ShowName(string n) {
             if(n=="Werewolf")return "Lycanthropy";
@@ -38,6 +39,14 @@ namespace GorgonProdigy {
             if(!DateTime.TryParse((string)root["Timestamp"],CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out s.At))return null;
             s.At=s.At.ToLocalTime();
             s.Area=root.ContainsKey("MostRecentArea")?ShowName(Regex.Replace((string)root["MostRecentArea"],"^Area","")):"";
+            object history;
+            if(root.TryGetValue("RecipeCompletions",out history) && history is Dictionary<string,object>){
+                foreach(var entry in (Dictionary<string,object>)history){
+                    int count;
+                    if(int.TryParse(Convert.ToString(entry.Value,CultureInfo.InvariantCulture),out count) && count>=0)
+                        s.RecipeCompletions[entry.Key]=count;
+                }
+            }
             foreach(var x in (Dictionary<string,object>)root["Skills"]) {
                 var row=new Dictionary<string,object>((Dictionary<string,object>)x.Value,StringComparer.OrdinalIgnoreCase);
                 var sk=new SheetSkill {Name=ShowName(x.Key),Level=(int)Number(row,"Level"),BonusLevels=Math.Max(0,(int)Number(row,"BonusLevels"))};

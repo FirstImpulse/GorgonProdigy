@@ -20,6 +20,12 @@ namespace GorgonProdigy {
         public List<int> Choices=new List<int>();
     }
     public sealed class FieldOptions {
+        public List<CraftProfile> Crafting=new List<CraftProfile>();
+        internal CraftProfile Profile(string key){
+            var profile=Crafting.FirstOrDefault(x=>x.Player==key);
+            if(profile==null){profile=new CraftProfile{Player=key};Crafting.Add(profile);}
+            return profile;
+        }
         public List<WindowOption> Windows=new List<WindowOption>();
         public List<AlertRule> Rules=new List<AlertRule>();
         public List<ShoppingList> Shopping=new List<ShoppingList>();
@@ -31,6 +37,9 @@ namespace GorgonProdigy {
             return w;
         }
         internal void Normalize(){
+            if(Crafting==null)Crafting=new List<CraftProfile>();
+            Crafting.RemoveAll(x=>x==null || x.Player==null);
+            foreach(var p in Crafting)p.Normalize();
             if(Windows==null)Windows=new List<WindowOption>();
             if(Shopping==null)Shopping=new List<ShoppingList>();
             if(Rules==null)Rules=new List<AlertRule>();

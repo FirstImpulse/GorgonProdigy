@@ -760,14 +760,14 @@ namespace GorgonProdigy {
         void VerifyMenu(){
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
             Func<string,Button> link=id=>LootRows.Children.OfType<Button>().Single(b=>(string)b.Tag==id);
-            Func<string,Button> tile=name=>((UniformGrid)LootRows.Children[0]).Children.OfType<Button>().Single(b=>(string)b.Tag==name);
+            Func<string,Button> tile=name=>((UniformGrid)LootRows.Children[0]).Children.OfType<Button>().Concat(LootRows.Children.OfType<Button>()).Single(b=>(string)b.Tag==name);
             var initial=prefs.MenuShortcuts;
             var bar=F<UniformGrid>("QuickBar");
             Pass(bar.Children.OfType<Button>().All(b=>((StackPanel)b.Content).Children.OfType<TextBlock>().Any(t=>t.Text.Length>0)),
                 "tracker shortcuts have visible names");
             Press("OpenTools");
-            Pass(AtMenuStart && groups.Length==6 && ((UniformGrid)LootRows.Children[0]).Children.Count==6 &&
-                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu always starts with six tiles and a direct tracker button");
+            Pass(AtMenuStart && groups.Length==7 && ((UniformGrid)LootRows.Children[0]).Children.Count==6 &&
+                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu starts with six tiles, Settings and a tracker button");
             foreach(var group in groups){
                 click(tile(group.Title));
                 Pass(foundLinks.SequenceEqual(group.Links) && Tx("MenuTitle").Text==group.Title && foundLinks.Count<=6,
@@ -780,7 +780,7 @@ namespace GorgonProdigy {
                     if(!InMenu || section!=group || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
                 }
                 Press("Back");
-                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all six tiles");
+                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all seven sections");
             }
             Pass(pages.Count==0 && parentTool==null,"every destination returns to its original category");
             click(tile("Combat"));
@@ -798,7 +798,7 @@ namespace GorgonProdigy {
             Press("ClearTool");
             Pass(foundLinks.SequenceEqual(section.Links) && section.Title=="Combat","clear search returns to the same section");
             click(link("timer"));Press("ToolsHome");
-            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all six tiles");
+            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all seven sections");
             Press("EditShortcuts");Box("ToolSearch").Text="item search";
             click(link("items"));
             Pass(changingShortcuts.Count==3 && !changingShortcuts.Contains("items"),"full shortcut bar never overwrites another choice");
@@ -822,6 +822,58 @@ namespace GorgonProdigy {
             Press("ToTracker");
             Press("OpenTools");click(tile("Items"));click(link("items"));ItemDetails(28107);Press("ToTracker");
             Pass(page==0 && pages.Count==0 && section==null && trackerAnchor==null,"Tracker clears nested pages and restores the XP view");
+        }
+        void VerifyCrafting(Action<Button> click){
+            Action<string> action=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            Action<string> row=label=>click(LootRows.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            Func<DockPanel> first=()=>LootRows.Children.OfType<DockPanel>().First();
+            Func<DockPanel> soup=()=>LootRows.Children.OfType<DockPanel>().Single(d=>d.Children.OfType<Button>().Any(b=>b.Tag as string=="Squash Soup"));
+            action("Track");
+            Pass(Crafts.Project==1 && FieldEnabled(CraftWindow) && ProjectLists().Single().Quantity==4,
+                "Track keeps the saved quantity and enables the crafting overlay");
+            DisplayField(CraftWindow,true,"Single",DrawCraft);
+            var panel=panels[CraftWindow];panel.Host.UpdateLayout();
+            Pass(panel.Host.IsVisible && !panel.Host.IsActive && panel.Body.Children.OfType<ScrollViewer>().Any(),
+                "craft tracker shows a scrollable material breakdown without taking focus");
+            panel.Option.Pass=true;PanelInput(panel);
+            Pass(!panel.Frame.IsHitTestVisible && (GetStyle(new WindowInteropHelper(panel.Host).Handle,-20)&0x20)!=0,
+                "craft tracker supports independent click-through");
+            panel.Host.Hide();panel.Option.Pass=false;
+            RecipeSearch();Box("ToolSearch").Text="squash soup";win.UpdateLayout();
+            var buttons=soup().Children.OfType<Button>().ToArray();
+            Pass(buttons.Length==2 && buttons[1].ToolTip is ToolTip,"recipe results have a separate star and a product tooltip");
+            click(buttons[0]);
+            Pass(Crafts.Stars.Contains(113) && Box("ToolSearch").Text=="squash soup","star a recipe without losing the search");
+            action("Sort  ▾");row("Fewest missing");
+            action("Filter  ▾");
+            click(LootRows.Children.OfType<Button>().First());
+            Box("ToolSearch").Text="Cooking";click(first().Children.OfType<Button>().First());
+            click(first().Children.OfType<Button>().Last());
+            click(((WrapPanel)LootSummary.Children[0]).Children.OfType<Button>().First());
+            Pass(Crafts.Filter.Skill=="Cooking" && Crafts.Skills.Contains("Cooking") && Crafts.Filter.Sort==2 &&
+                Box("ToolSearch").Text=="squash soup","apply a starred skill and sort with the compact recipe controls");
+            action("Sort  ▾");Press("Back");
+            Pass(tool.Title=="Recipes" && tool.Dismiss==null,"Back closes a recipe picker and returns to results");
+            click(soup().Children.OfType<Button>().Last());
+            Pass(tool.Title=="Materials" && Crafts.Recent.First()==-113,"opening a result records a recent recipe");
+            action("Save list");
+            var tree=LootRows.Children.OfType<WrapPanel>().First().Children.OfType<Button>().First();
+            click(tree);
+            var butter=LootRows.Children.OfType<DockPanel>().ElementAt(2);
+            int count=LootRows.Children.Count;
+            click(butter.Children.OfType<Button>().First());
+            Pass(tool.Title=="Ingredient tree" && LootRows.Children.Count>count,"expand butter inside squash soup to see its ingredients");
+            Press("Back");Shopping();action("Combine all");action("Track all");
+            Pass(Crafts.Project==-1 && ProjectLists().Count==2 && tool.Title=="Combined list","track a combined shopping list");
+            action("Hide tracker");
+            Pass(!FieldEnabled(CraftWindow),"hide the tracker without losing shopping lists");
+            IngredientSearch();Box("ToolSearch").Text="Butter";click(LootRows.Children.OfType<Button>().First());
+            Box("ToolSearch").Text="squash soup";
+            Pass(tool.Title=="Recipes" && soup().Children.OfType<Button>().Last().Tag as string=="Squash Soup" &&
+                Crafts.Filter.Skill=="Cooking","reverse ingredient search keeps regular filters separate");
+            RecentCrafts();
+            Pass(LootRows.Children.Count>=2 && Crafts.Recent.Contains(-113) && Crafts.Recent.Contains(5011),
+                "recent items and recipes share one list");
         }
         void VerifyTools(){
             var anchor=new Point(win.Left,win.Top);
@@ -861,6 +913,7 @@ namespace GorgonProdigy {
             click(LootRows.Children.OfType<Button>().Single(b=>b.Content as string=="Add missing to wishlist"));
             Pass(MyGoals().Single(g=>g.Type==5010).Amount==5 && !MyGoals().Any(g=>g.Type==5001),
                 "shopping action adds only missing materials from the export");
+            VerifyCrafting(click);
             NewRule(7,goal.Type);click(LootActions.Children.OfType<Button>().First());
             long now=SecondsAt(DateTime.Now);pickups.Clear();alertQueue.Clear();
             var drop=new LootEvent{Id=30000,At=now,Source=87,Type=goal.Type,Name=goal.Name,Quantity=2};

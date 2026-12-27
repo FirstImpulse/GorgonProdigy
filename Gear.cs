@@ -20,17 +20,23 @@ namespace GorgonProdigy {
         internal readonly Dictionary<int,long> Owned=new Dictionary<int,long>();
         internal readonly Dictionary<int,Dictionary<string,long>> Places=new Dictionary<int,Dictionary<string,long>>();
         internal long Count(int type){long n;return Owned.TryGetValue(type,out n)?n:0;}
-        internal static GearReport Latest(string folder,Character owner){
-            if(owner==null || String.IsNullOrWhiteSpace(folder))return null;
+        static IEnumerable<string> StorageFiles(string folder,Character owner){
+            if(owner==null || String.IsNullOrWhiteSpace(folder))return Enumerable.Empty<string>();
             var parent=Directory.GetParent(folder.TrimEnd('\\','/'));
-            if(parent==null)return null;
+            if(parent==null)return Enumerable.Empty<string>();
             string dir=Path.Combine(parent.FullName,"Reports");
-            if(!Directory.Exists(dir))return null;
+            if(!Directory.Exists(dir))return Enumerable.Empty<string>();
             string prefix=owner.Name+"_"+owner.Server+"_items_";
-            var files=Directory.GetFiles(dir,"*_items_*.json")
+            return Directory.GetFiles(dir,"*_items_*.json")
                 .Where(f=>Path.GetFileName(f).StartsWith(prefix,StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(f=>f,StringComparer.OrdinalIgnoreCase);
-            foreach(var file in files){
+        }
+        internal static string Stamp(string folder,Character owner){
+            var file=StorageFiles(folder,owner).FirstOrDefault();
+            return file==null?"":file+"|"+File.GetLastWriteTimeUtc(file).Ticks+"|"+new FileInfo(file).Length;
+        }
+        internal static GearReport Latest(string folder,Character owner){
+            foreach(var file in StorageFiles(folder,owner)){
                 using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
                 using(var input=new StreamReader(stream)){
                     if(stream.Length>16777216)throw new InvalidDataException();

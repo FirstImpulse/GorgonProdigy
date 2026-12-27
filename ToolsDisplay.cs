@@ -9,7 +9,7 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         sealed class ToolPage {
             internal string Title,Caption,Hint,Query="";
-            internal Action Draw;
+            internal Action Draw,Dismiss;
             internal int Index;
             internal double Scroll;
         }
@@ -19,6 +19,10 @@ namespace GorgonProdigy {
         readonly List<Func<bool>> numberChecks=new List<Func<bool>>();
         GearReport storage;
         int storageRead;
+        int storageRevision;
+        long nextStorageCheck;
+        bool readingStorage;
+        string storageStamp;
         string storageStatus;
         void SetupTools(){
             SetupNavigation();
@@ -37,6 +41,7 @@ namespace GorgonProdigy {
         }
         void ResetTools(){
             storage=null;storageRead++;storageStatus=null;ClearMenu();
+            storageStamp=null;readingStorage=false;nextStorageCheck=0;storageRevision++;
             ResetFields();
             if(page==10)OpenTools();
         }
@@ -45,22 +50,33 @@ namespace GorgonProdigy {
             Navigate("Menu",ToolsHome,"Search all sections…");
             if(search){ItemSearch();Box("ToolSearch").Focus();}
         }
-        async void ReadInventory(){
+        void ReadInventory(){ReadInventory(false);}
+        async void ReadInventory(bool poll){
             if(feed==null || active==null)return;
             int id=++storageRead;string folder=feed.Folder;
             var player=active;
-            storageStatus="Reading storage…";
+            readingStorage=true;
+            if(!poll)storageStatus="Reading storage…";
             GearReport result=null;string error=null;
-            try{result=await System.Threading.Tasks.Task.Run(()=>GearReport.Latest(folder,player));}
+            string previous=storageStamp,stamp=null;
+            try{result=await System.Threading.Tasks.Task.Run(()=>{
+                stamp=GearReport.Stamp(folder,player);
+                return poll && stamp==previous?null:GearReport.Latest(folder,player);
+            });}
             catch(Exception){error="Couldn’t read storage. Try exporting the report again.";}
             if(id!=storageRead || closed || player!=active)return;
-            storage=result;storageStatus=error;
+            readingStorage=false;
+            if(poll && (error!=null || stamp==previous))return;
+            storageStamp=error==null?stamp:null;
+            storage=result;storageStatus=error;storageRevision++;
             if(page==10 && tool!=null && inventoryPages.Contains(tool.Title)){
                 if(tool.Title=="Compare gear")return;
+                if(numberChecks.Count>0 && F<ScrollViewer>("ToolScroll").IsKeyboardFocusWithin && !AcceptNumbers())return;
                 DrawTool(false);
             }
         }
-        readonly string[] inventoryPages={"Item search","Equipment","Materials","Item details","Shopping lists","Choose material"};
+        readonly string[] inventoryPages={"Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
+            "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow};
         string StorageLabel {get{return storage==null?storageStatus??"Owned quantities unknown. Export a storage JSON report in the game’s VIP panel.":
             "Storage snapshot  ·  "+storage.At.ToString("MMM d, yyyy  HH:mm",US);}}
         void Navigate(string title,Action draw,string hint=null){
@@ -80,6 +96,7 @@ namespace GorgonProdigy {
         }
         bool ToolBack(){
             if(MenuBack())return true;
+            if(tool!=null && tool.Dismiss!=null){tool.Dismiss();return true;}
             if(pages.Count==0){tool=null;return false;}
             ShowTool(pages.Pop());return true;
         }

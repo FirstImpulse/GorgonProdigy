@@ -32,7 +32,7 @@ for(const [key,r] of Object.entries(recipes)){
     const product=outputs.map(x=>[x.ItemCode,x.StackSize||1,x.PercentChance??1].join('~')).join('|');
     const cost=(r.Costs||[]).map(x=>x.Price+' '+words(x.Currency)).join(', ');
     out.push(['R',key.slice(7),text(r.Name||r.InternalName),text(skills[r.Skill]?.Name||words(r.Skill)),r.SkillLevelReq||0,
-        text(r.Description),product,(r.Ingredients||[]).map(ingredient).join('|'),text(cost),r.NumResultItems||0].join('\t'));
+        text(r.Description),product,(r.Ingredients||[]).map(ingredient).join('|'),text(cost),r.NumResultItems||0,text(r.InternalName),text(r.Skill),r.RewardSkillXpFirstTime||0].join('\t'));
 }
 for(const [key,ids] of alternatives)out.push(['K',key,ids.join(',')].join('\t'));
 for(const [id,source] of Object.entries(read('sources_items'))){

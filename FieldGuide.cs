@@ -21,7 +21,9 @@ namespace GorgonProdigy {
     }
     internal sealed class Recipe {
         internal int Id,Level,RandomCount;
-        internal string Name,Skill,Description,Cost;
+        internal string Name,Skill,Description,Cost,Key,SkillKey,Search;
+        internal int FirstXP;
+        internal double? BaseCost;
         internal List<Material> Ingredients=new List<Material>(),Products=new List<Material>();
         internal bool Produces(int type){return Products.Any(x=>x.Id==type);}
         internal int Yield(int type){
@@ -30,10 +32,10 @@ namespace GorgonProdigy {
     }
     internal sealed class Supply {
         internal Material Part;
-        internal int Id,Need,Missing,Used;
-        internal long OnHand;
+        internal int Id;
+        internal long Need,Missing,Used,OnHand;
+        internal IEnumerable<int> Options {get{return Id==0?Part.Options:new[]{Id};}}
         internal static List<Supply> List(Recipe recipe,int runs,Dictionary<int,int> choices,GearReport inventory){
-            var remaining=inventory==null?new Dictionary<int,long>():new Dictionary<int,long>(inventory.Owned);
             var result=new List<Supply>();
             for(int n=0;n<recipe.Ingredients.Count;n++){
                 var part=recipe.Ingredients[n];
@@ -42,17 +44,58 @@ namespace GorgonProdigy {
                 else if(!choices.TryGetValue(n,out type))type=part.Options.Length==1?part.Options[0]:0;
                 result.Add(new Supply{Part=part,Id=type,Need=part.Needed(runs)});
             }
-            // Reserve fixed choices first, then use alternative stacks in order.
-            foreach(var s in result.OrderBy(x=>x.Id==0?x.Part.Options.Length:0)){
-                s.Missing=s.Need;
-                foreach(int id in s.Id==0?s.Part.Options:new[]{s.Id}){
-                    long have;if(!remaining.TryGetValue(id,out have))continue;
+            Allocate(result,inventory);
+            return result;
+        }
+        // Do not copy a whole vault for each catalog entry. Only reserve stacks used here.
+        internal static void Allocate(List<Supply> parts,GearReport inventory){
+            var left=new Dictionary<int,long>();
+            var pools=new Dictionary<int,Dictionary<Supply,long>>();
+            foreach(var s in parts.OrderBy(x=>x.Id==0?x.Part.Options.Length:0)){
+                s.Used=s.OnHand=0;s.Missing=s.Need;
+                if(inventory==null)continue;
+                foreach(int id in s.Options){
+                    long have;
+                    if(!left.TryGetValue(id,out have))have=inventory.Count(id);
                     s.OnHand+=have;
-                    int count=(int)Math.Min(have,s.Missing);
-                    remaining[id]-=count;s.Missing-=count;s.Used+=count;
+                    long n=Math.Min(have,s.Missing);
+                    if(n<=0)continue;
+                    left[id]=have-n;s.Missing-=n;s.Used+=n;
+                    if(s.Id==0)Reserve(pools,id,s,n);
+                }
+                // If pools overlap, try moving an earlier reservation to a spare alternative.
+                if(s.Id==0 && s.Missing>0 && pools.Count>0){
+                    while(s.Missing>0){
+                        long n=Move(s,s.Missing,inventory,left,pools,new HashSet<int>());
+                        if(n==0)break;
+                        s.Missing-=n;s.Used+=n;s.OnHand+=n;
+                    }
                 }
             }
-            return result;
+        }
+        static void Reserve(Dictionary<int,Dictionary<Supply,long>> pools,int id,Supply part,long n){
+            Dictionary<Supply,long> taken;
+            if(!pools.TryGetValue(id,out taken))pools[id]=taken=new Dictionary<Supply,long>();
+            long old;taken.TryGetValue(part,out old);taken[part]=old+n;
+        }
+        static long Move(Supply part,long need,GearReport inventory,Dictionary<int,long> left,
+            Dictionary<int,Dictionary<Supply,long>> pools,HashSet<int> seen){
+            foreach(int id in part.Options){
+                if(!seen.Add(id))continue;
+                long have;
+                if(!left.TryGetValue(id,out have))have=inventory.Count(id);
+                if(have>0){
+                    long n=Math.Min(need,have);left[id]=have-n;Reserve(pools,id,part,n);return n;
+                }
+                Dictionary<Supply,long> holders;
+                if(!pools.TryGetValue(id,out holders))continue;
+                foreach(var pair in holders){
+                    if(pair.Value<=0 || pair.Key==part)continue;
+                    long n=Move(pair.Key,Math.Min(need,pair.Value),inventory,left,pools,seen);
+                    if(n>0){holders[pair.Key]-=n;Reserve(pools,id,part,n);return n;}
+                }
+            }
+            return 0;
         }
     }
     internal sealed class FieldGuide {
@@ -94,12 +137,14 @@ namespace GorgonProdigy {
                         continue;
                     }
                     var r=new Recipe{Id=id,Name=p[2],Skill=p[3],Level=int.Parse(p[4]),Description=p[5],Products=Parts(p[6]).ToList(),
-                        Ingredients=Parts(p[7]).ToList(),Cost=p[8],RandomCount=int.Parse(p[9])};
+                        Ingredients=Parts(p[7]).ToList(),Cost=p[8],RandomCount=int.Parse(p[9]),
+                        Key=p[10],SkillKey=Sheet.ShowName(p[11]),FirstXP=int.Parse(p[12])};
                     Recipes.Add(id,r);
                     foreach(var x in r.Products)Product(x.Id,r);
                 }
             }
             foreach(var x in Recipes.Values.SelectMany(r=>r.Ingredients))x.Options=x.Id==0?groups[x.Group]:new[]{x.Id};
+            foreach(var r in Recipes.Values)CraftBook.Index(r);
         }
     }
     internal sealed class GearMetric {

@@ -518,7 +518,7 @@
                 <TextBlock Text="Tracker"/>
               </StackPanel>
             </Button>
-            <Button Name="ToolsHome" DockPanel.Dock="Right" Content="Menu" Padding="12,4" Margin="0,0,5,0" FontSize="13.5" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" ToolTip="Show all six sections"/>
+            <Button Name="ToolsHome" DockPanel.Dock="Right" Content="Menu" Padding="12,4" Margin="0,0,5,0" FontSize="13.5" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" ToolTip="Show all sections"/>
             <Button Name="EditShortcuts" Visibility="Collapsed" DockPanel.Dock="Right" Content="Edit shortcuts" Padding="8,4" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}"/>
             <TextBlock Name="MenuTitle" TextAlignment="Center" Margin="3,0" VerticalAlignment="Center" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
           </DockPanel>

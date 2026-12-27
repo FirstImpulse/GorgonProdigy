@@ -1,23 +1,23 @@
-# Gorgon Prodigy 1.20
+# Gorgon Prodigy 1.21
 
-Run **GorgonProdigy-v1.20.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.21.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.20. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+Close the older tracker before launching v1.21. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
 
 ## Feature menu
 
-Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tabs. Pick one of six tiles, then choose a task. Each task has a short explanation.
+Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tabs. Pick a section, then choose a task. Each task has a short explanation.
 
 | I want to… | Where to go |
 | --- | --- |
 | See the XP I earned today | **My XP → Daily history** |
-| Find out how to make an item | [**Items → Find a recipe**](docs/screenshots/MenuItems.png) |
+| Find out how to make an item | [**Crafting → Find a recipe**](docs/screenshots/MenuCrafting.png) |
 | See what I picked up | **Loot → Loot journal** |
 | Check which skills can earn XP | **Combat → Combat timer** |
 | Show or hide a floating window | **Windows → All windows** |
 | Change the size of the app | **Settings → Appearance** |
 
-**Back** goes one step back. **Menu** takes you to the six tiles. **Tracker** goes straight to your XP bars. Choose **Save settings** before you leave Settings to keep your edits.
+**Back** goes one step back. **Menu** takes you to all seven sections. **Tracker** goes straight to your XP bars. Choose **Save settings** before you leave Settings to keep your edits.
 
 Press **Ctrl + F** in the menu to [search every section](docs/screenshots/MenuSearch.png). Try **timer**, **recipe** or **wishlist**. Previous names like **Bestiary** also work. Press **Enter** to open a single match. **Clear** or **Esc** takes you back to the section you were browsing.
 
@@ -40,11 +40,16 @@ Estimates assume your observed pace continues. Small samples and shared kills ca
 
 ### Crafting and equipment
 
-Export a JSON storage report from the game's VIP panel and select **Refresh**. The tracker reads the newest matching character and server snapshot. Check the timestamp after moving, buying or using items.
+Open [**Menu → Crafting**](docs/screenshots/MenuCrafting.png). Recipe search works offline. To check your supplies, export a storage JSON report from the game's VIP panel. The tracker uses the newest matching character and server snapshot. It checks for a new file every five seconds while you browse recipes or track a project. Export again after gathering or spending materials.
 
-- **Items → Find a recipe** searches by product, skill or recipe name. Select one to see the materials and crafting requirements. For guaranteed products enter your desired quantity. The app rounds up to whole batches. Random recipes take a number of crafts.
-- [**Shopping lists**](docs/screenshots/Materials.png) saves quantities and ingredient choices per character. Fixed ingredients reserve their stacks before interchangeable materials. Select a group to choose an item or pool compatible stock. Verify special conditions in game. Costs use maximum consumption and assume tools start with full durability.
-- **Add missing to wishlist** raises each remaining goal to cover the shortage while keeping earlier progress. Choose specific items for missing groups first. Each list is calculated separately. Without an export, ownership stays unknown and **Add full list** explicitly requests all materials.
+- [**Find a recipe**](docs/screenshots/Recipes.png) searches by name, product, skill or ingredient. Open [**Filter**](docs/screenshots/RecipeFilter.png) to choose a crafting skill, minimum and maximum levels, stars, material availability or crafting history. **Within my skill level** includes level-zero recipes and those at or below your recorded level. Press **Apply** to remember the filters for this character. Use **Clear filters** to start over.
+- **Sort** orders results by name, skill, level, missing units, owned units toward one craft or estimated crafting cost. Cost uses the base value of consumed ingredients, expected wear and the cheapest matching alternatives. It excludes extra fees and player prices. Unknown costs sort last.
+- **What can I make?** checks ingredients for one craft. Check any skill requirements, fees, stations and special conditions in game. **Use an ingredient** lists recipes that accept a selected item. These searches leave your usual filters alone.
+- [**My collection**](docs/screenshots/Collection.png) counts recipes with positive craft counts out of all catalog recipes with counts on your latest character sheet. **First crafts** shows only explicit zeroes. If a count is absent, the app leaves the recipe out of the percentage. It cannot tell whether an unreported recipe is learned. Star skills and recipes to find them quickly. **Items → Recently viewed** stores the last 24 different items and recipes together.
+- [**Open a recipe**](docs/screenshots/CraftRecipe.png) to see how many crafts your supplies cover, up to 99,999. Enter the desired output and press **Set**. The calculator rounds up to whole batches. For random results, enter a number of crafts. Hover over ingredients for item cards. Select a group to choose one item or pool alternatives. Open the [**Ingredient tree**](docs/screenshots/CraftTree.png) and expand **+** for ways to make each ingredient. Branches show full requirements independently.
+- **Save list** keeps quantities and ingredient choices per character. **Shopping lists → Combine all** [merges shared materials](docs/screenshots/Combined.png), counting reusable tools once and reserving fixed choices before interchangeable materials. The shopping list assumes full tool durability and maximum consumption for chance-based ingredients.
+- **Add missing to wishlist** raises each remaining goal to cover the shortage while keeping earlier progress. Choose specific items for missing groups first. Without an export, ownership stays unknown and **Add full list** on one recipe requests all materials.
+- **Track** saves the recipe and opens the [floating tracker](docs/screenshots/CraftTracker.png). Use **Track all** on the combined list to follow everything. Each row shows reserved units and required units. The bar counts the share of all required units covered by the snapshot. Drag the title to move it. Use **Crafting → Crafting tracker** for opacity, size and click-through. Closing the overlay keeps your lists.
 - [**Items → Compare gear**](docs/screenshots/CompareGear.png) finds gear across storage locations by skill, ability, slot or name. Use **Damaged** to find copies below full durability. Pick two pieces and compare stats, enchantments and augments. Green highlights bigger bonuses or lower costs. Check the full tooltips for conditional effects and missing details.
 
 ### Floating windows and alerts

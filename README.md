@@ -9,22 +9,38 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## New in v1.20
+## Local v1.21 preview
 
-Choose the gold [**Menu**](Quick-start.md#feature-menu) button. Six tiles take you to **My XP**, **Items**, **Loot**, **Combat**, **Windows** and **Settings**. Each choice has a short explanation. Use **Back** for the previous screen or **Tracker** for your XP bars.
+The public download above is v1.20. In the v1.21 build, choose [**Menu → Crafting**](Quick-start.md#crafting-and-equipment) to browse 5,152 recipes by skill, level, product or ingredient. Star recipes and skills, see your first crafts and check how many batches your materials cover.
 
-**Loot**, **Plan a hunt** and **Session** sit below the skill bars. Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to pick up to three favorites. Search all 34 tasks from any section. Existing hotkeys still work.
+<p>
+  <img src="docs/screenshots/Recipes.png" alt="Cooking recipes sorted by missing ingredients" width="360" align="top">
+  <img src="docs/screenshots/Collection.png" alt="Craft counts by skill for a sample character" width="360" align="top">
+</p>
+
+Choose **Track** on a recipe to keep its ingredients in view. For multiple recipes, use **Save list** on each, then **Shopping lists → Combine all → Track all**. The tracker uses the latest matching storage export. Refresh your report in the game after gathering or spending materials. Recipe search and list planning also work without an export.
+
+<p>
+  <img src="docs/screenshots/CraftTree.png" alt="Expanding butter into milk, salt and muslin" width="360" align="top">
+  <img src="docs/screenshots/CraftTracker.png" alt="Floating tracker for four batches of turkey pot pie" width="266" align="top">
+</p>
+
+## Getting around
+
+Choose the gold [**Menu**](Quick-start.md#feature-menu) button to see **My XP**, **Items**, **Crafting**, **Loot**, **Combat**, **Windows** and **Settings**. Use **Back** for the previous screen or **Tracker** for your XP bars.
+
+**Loot**, **Plan a hunt** and **Session** sit below the skill bars. Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to pick up to three favorites. Search all tasks from any section. Existing hotkeys still work.
 
 Skills move from Skill XP to [**Prodigy XP → All**](Quick-start.md#choosing-an-xp-tab) when the tracker detects an unlock. Stars follow the skill. **Sync XP** marks a missing balance. Older regular XP stays in session history.
 
 <p>
-  <img src="docs/screenshots/Tools.png" alt="Six sections in the new menu" width="360" align="top">
-  <img src="docs/screenshots/MenuItems.png" alt="Items with short descriptions for item search, gear, recipes and shopping lists" width="360" align="top">
+  <img src="docs/screenshots/Tools.png" alt="The seven menu sections" width="360" align="top">
+  <img src="docs/screenshots/MenuCrafting.png" alt="Crafting menu including recipe search and shopping lists" width="360" align="top">
 </p>
 
 ## Farming tools and overlays
 
-Choose **Menu → Loot → Plan a hunt** to find sources for your wishlist. Open **Combat → Monster guide** for sightings and drops or **My XP → Progress charts** to compare routes. **Ctrl + Alt + I** searches the offline item catalog. Use **Items** to compare equipment or turn recipes into shopping lists. Under **Windows**, choose **All windows** to configure the overlays or **Create alerts** to set up notifications. **Ctrl + Alt + D** toggles the farming dashboard.
+Choose **Menu → Loot → Plan a hunt** to find sources for your wishlist. Open **Combat → Monster guide** for sightings and drops or **My XP → Progress charts** to compare routes. **Ctrl + Alt + I** searches the offline item catalog. Use **Items** to compare equipment or reopen recently viewed items and recipes. Under **Windows**, choose **All windows** to configure the overlays or **Create alerts** to set up notifications. **Ctrl + Alt + D** toggles the farming dashboard.
 
 <p>
   <img src="docs/screenshots/Planner.png" alt="Farm planner with sample hunting locations" width="360" align="top">

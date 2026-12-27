@@ -25,6 +25,7 @@ namespace GorgonProdigy {
             LootRow(x.Name,owned>0?Num(owned)+" held":"#"+x.Id,String.Join("  ·  ",new[]{x.Kind,x.Needs}.Where(s=>s!="")),action,x.Id);
         }
         void ItemDetails(int id){
+            RecordCraft(id);
             var item=LootItem.Find(id);
             Navigate("Item details",()=>{
                 if(active!=null){
@@ -48,9 +49,7 @@ namespace GorgonProdigy {
                     if(recipes.Count>5)LootRow("All recipes",recipes.Count.ToString(),"",()=>RecipeSearch(id));
                 }
                 var uses=FieldGuide.Data.Recipes.Values.Where(r=>r.Ingredients.Any(p=>p.Options.Contains(id))).OrderBy(r=>r.Name).ToList();
-                if(uses.Count>0)LootRow("Used in crafting",uses.Count+" recipes","",()=>Navigate("Uses for "+ItemName(id),()=>{
-                    ToolList(uses.Where(r=>MatchesTool(r.Name) || MatchesTool(r.Skill)),r=>RecipeRow(r,0));
-                },"Recipe or crafting skill"));
+                if(uses.Count>0)LootRow("Used in crafting",uses.Count+" recipes","",()=>Browse(new CraftFilter(),0,id));
                 if(active!=null){
                     var history=active.Loot.Entries.Where(x=>x.Type==id).GroupBy(x=>new{x.Mob,x.Area,x.Verified}).OrderByDescending(g=>g.Count());
                     if(history.Any())Section("Your pickups");
@@ -71,52 +70,56 @@ namespace GorgonProdigy {
             string yields=String.Join(", ",r.Products.Select(p=>ItemName(p.Id)+" ×"+p.Quantity+(p.Chance<1?" ("+(100*p.Chance).ToString("0.##",US)+"%)":"")));
             LootRow(r.Name,RecipeSkill(r),(r.RandomCount>0?"Random selection  ·  ":"")+yields,()=>Materials(r,id));
         }
-        void RecipeSearch(){RecipeSearch(0);}
-        void RecipeSearch(int id){
-            Navigate("Recipes",()=>{
-                LootAction("Shopping lists",true,Shopping);
-                var rows=id>0?FieldGuide.Data.Making(id):FieldGuide.Data.Recipes.Values.AsEnumerable();
-                ToolList(rows.Where(r=>MatchesTool(r.Name) || MatchesTool(r.Skill) || r.Products.Any(p=>MatchesTool(ItemName(p.Id))))
-                    .OrderBy(r=>r.Name),r=>RecipeRow(r,id));
-                Foot("Choose a recipe to check materials against your latest storage export.");
-            },"Recipe, product or crafting skill");
-        }
         ShoppingList SavedList(Recipe r){
             return active==null?null:prefs.Field.Shopping.FirstOrDefault(l=>l.Player==active.Key && l.Recipe==r.Id);
         }
         void Shopping(){
             Navigate("Shopping lists",()=>{
-                LootAction("Browse recipes",true,RecipeSearch);LootAction("Refresh",false,ReadInventory);
+                LootAction("Find a recipe",false,RecipeSearch);LootAction("Refresh",false,ReadInventory);
                 if(!HasPlayer())return;
                 LootMessage(StorageLabel);
-                var lists=prefs.Field.Shopping.Where(l=>l.Player==active.Key && FieldGuide.Data.Recipes.ContainsKey(l.Recipe));
+                var lists=ProjectLists();
+                if(lists.Count>0)LootAction("Combine all",true,CombinedShopping);
                 ToolList(lists,l=>{
                     var recipe=FieldGuide.Data.Recipes[l.Recipe];
-                    LootRow(recipe.Name,Num(l.Quantity)+" crafts",RecipeSkill(recipe),()=>Materials(recipe,0));
+                    LootRow(recipe.Name,Num(l.Quantity)+(l.Quantity==1?" craft":" crafts"),RecipeSkill(recipe)+(Crafts.Project==recipe.Id?"   ·   Tracked":""),()=>Materials(recipe,0));
                 },"Choose a recipe, set a quantity and save the list here.");
             });
         }
         void Materials(Recipe recipe,int product){
-            var existing=SavedList(recipe);
+            RecordCraft(-recipe.Id);
             int output=product!=0?product:recipe.Products.Count==0?0:recipe.Products[0].Id;
             int batch=recipe.Yield(output);
+            var existing=SavedList(recipe);
             int runs=existing==null?1:Settings.Clip(existing.Quantity,1,99999);
-            var choices=new Dictionary<int,int>();
-            if(existing!=null)for(int i=0;i<Math.Min(existing.Choices.Count,recipe.Ingredients.Count);i++)
-                if(existing.Choices[i]>0)choices[i]=existing.Choices[i];
+            var choices=CraftBook.Choices(recipe,existing);
             string message="";
             Navigate("Materials",()=>{
+                existing=SavedList(recipe);
+                LootActions.Children.Add(CraftStar(Crafts.Stars,recipe.Id,recipe.Name));
                 LootAction("Refresh",false,ReadInventory);
                 if(active!=null){
-                    LootAction(existing==null?"Save list":"Update list",true,()=>{
-                        if(!AcceptNumbers())return;
+                    Action save=()=>{
                         if(existing==null){existing=new ShoppingList{Player=active.Key,Recipe=recipe.Id};prefs.Field.Shopping.Add(existing);}
                         existing.Quantity=runs;
                         existing.Choices=recipe.Ingredients.Select((p,i)=>choices.ContainsKey(i)?choices[i]:0).ToList();
-                        Remember();message="Shopping list saved.";DrawTool();
+                        CraftChanged();
+                    };
+                    LootAction(existing==null?"Save list":"Update list",true,()=>{
+                        if(!AcceptNumbers())return;
+                        save();message="Shopping list saved.";DrawTool();
+                    });
+                    bool tracked=Crafts.Project==recipe.Id && FieldEnabled(CraftWindow);
+                    LootAction(tracked?"Hide tracker":"Track",tracked,()=>{
+                        if(!AcceptNumbers())return;
+                        if(!tracked){save();Crafts.Project=recipe.Id;}
+                        prefs.Field.Window(CraftWindow).Visible=!tracked;CraftChanged();
+                        message=tracked?"Tracker hidden.":"List saved. Drag the tracker by its title.";DrawTool();
                     });
                     if(existing!=null)LootAction("Remove list",false,()=>{
-                        prefs.Field.Shopping.Remove(existing);existing=null;Remember();message="List removed.";DrawTool();
+                        prefs.Field.Shopping.Remove(existing);existing=null;
+                        if(Crafts.Project==recipe.Id || ProjectLists().Count==0)Crafts.Project=0;
+                        CraftChanged();message="List removed.";DrawTool();
                     });
                 }
                 LootHeading(recipe.Name,RecipeSkill(recipe)+(recipe.Cost==""?"":"   ·   "+recipe.Cost+" per craft"));
@@ -125,7 +128,7 @@ namespace GorgonProdigy {
                     n=>{runs=(int)Math.Ceiling(n/(double)Math.Max(1,batch));message="";},"Set",true);
                 Detail(Num(runs)+(runs==1?" craft":" crafts")+"    ·    "+String.Join(", ",recipe.Products.Select(p=>ItemName(p.Id)+" ×"+Num((long)p.Quantity*runs)+
                     (p.Chance<1 || recipe.RandomCount>0?" possible":""))),gold);
-                Detail(StorageLabel);
+                CraftDetails(recipe,runs,choices);
                 if(active!=null && supply.Any(x=>x.Missing>0)){
                     LootRows.Children.Add(Chip(storage==null?"Add full list to wishlist":"Add missing to wishlist",true,()=>{
                         if(!AcceptNumbers())return;

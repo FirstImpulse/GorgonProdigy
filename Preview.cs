@@ -114,8 +114,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.21','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.21.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.21/GorgonProdigy-v1.21.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.22','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.22.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.22/GorgonProdigy-v1.22.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -273,9 +273,38 @@ namespace GorgonProdigy {
                 if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);
                 p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ",""));
             }
+            CraftSamples(dir,time);
             prefs.Width=326;OpenTools();Shot(dir,"ToolsNarrow");
             for(int n=0;n<groups.Length;n++){section=groups[n];DrawTool();Shot(dir,"MenuNarrow"+n);}
             section=null;DrawTool();EditShortcuts();Shot(dir,"ShortcutsNarrow");ToolBack();
+        }
+        void CraftSamples(string dir,DateTime now){
+            active.Report=new Sheet{At=now,Player="Mira"};
+            active.Report.Skills["Cooking"]=new SheetSkill{Name="Cooking",Level=48};
+            var recipes=FieldGuide.Data.Recipes;
+            foreach(var r in recipes.Values.Where(r=>r.Level<=44 && r.Id%5!=1))
+                active.Report.RecipeCompletions[r.Key]=r.Id%6;
+            active.Report.RecipeCompletions[recipes[1114].Key]=0;
+            active.Report.RecipeCompletions[recipes[113].Key]=8;
+            foreach(int n in new[]{113,1114,1054,1048,1188}){
+                foreach(var part in recipes[n].Ingredients.Where(x=>x.Id!=0))storage.Owned[part.Id]=part.Quantity*4;
+            }
+            storage.Owned[5011]=3;storage.Owned[5307]=1;storage.Owned[5002]=6;
+            Crafts.Stars.AddRange(new[]{113,1114,1054});Crafts.Skills.AddRange(new[]{"Cooking","Cheesemaking","Tailoring"});
+            Crafts.Filter=new CraftFilter{Skill="Cooking",Sort=2};
+            RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"Recipes");
+            var filter=(Button)LootActions.Children[0];filter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"RecipeFilter");
+            Collection();Shot(dir,"Collection");
+            foreach(int n in new[]{1114,113})prefs.Field.Shopping.Add(new ShoppingList{Player=active.Key,Recipe=n,Quantity=4});
+            Crafts.Project=1114;
+            var p=MakeField(CraftWindow);ApplyFloatingStyle(p.Frame);DrawCraft(p);p.Host.Content=null;SaveUI(p.Frame,dir,"CraftTracker");
+            CombinedShopping();Shot(dir,"Combined");
+            Materials(recipes[1114],0);Shot(dir,"CraftRecipe");
+            IngredientTree(recipes[1114],4,CraftBook.Choices(recipes[1114],null));
+            var toggle=LootRows.Children.OfType<DockPanel>().Last().Children.OfType<Button>().First();
+            toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"CraftTree");
+            prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
+            Materials(recipes[1114],0);Shot(dir,"RecipeNarrow");
         }
         void FarmSamples(string dir){
             feed=new Reader(prefs);

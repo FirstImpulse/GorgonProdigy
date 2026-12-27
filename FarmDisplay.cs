@@ -121,7 +121,7 @@ namespace GorgonProdigy {
             Vis("AddSkill",false);Vis("Scroll",false);
             var panel=F<StackPanel>("SkillGains");
             earningLabels.Clear();
-            if(ch==null){panel.Children.Clear();Vis("SkillLog",false);ShowListTools(0,0);return;}
+            if(ch==null){categorySource=Enumerable.Empty<string>();panel.Children.Clear();Vis("SkillLog",false);ShowListTools(0,0);return;}
             if(levelTheme!=gorgon){levelRows.Clear();levelTheme=gorgon;}
             var log=ch.Regular.Earned;
             var leveling=log.Keys.Where(ch.Leveling).ToList();
@@ -133,6 +133,7 @@ namespace GorgonProdigy {
             Btn("Recent").ToolTip="Latest ordinary skill gains";
             long total=log.Values.Where(x=>x.Session==feed.Data.Session).Sum(x=>x.Login);
             var visible=names.OrderBy(x=>x).ToList();
+            categorySource=visible;
             int before=visible.Count;
             if(ListChanged)visible=ListView.Apply(visible,feed.Data,true,rateTime,prefs.RateMinutes);
             // Preserve focus, hover and scroll position while earning XP in a long skill list.

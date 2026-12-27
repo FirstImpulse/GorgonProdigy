@@ -334,6 +334,7 @@ namespace GorgonProdigy {
             }
             var list=prefs.XpMode==1?new List<Skill>():priority.Rows(mode,prefs.Recent);
             int before=list.Count;
+            if(prefs.XpMode==0)categorySource=list.Select(s=>s.Name);
             if(before>0 && ListChanged)
                 list=ListView.Apply(list.Select(s=>s.Name),data,false,rateTime,prefs.RateMinutes).Select(name=>ch.Skills[name]).ToList();
             bool empty=list.Count==0;

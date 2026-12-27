@@ -1,0 +1,189 @@
+Alchemy	Alchemy	Crafting
+AlcoholTolerance	Alcohol Tolerance	Other
+Anatomy	Anatomy	Knowledge
+Anatomy_Aberrations	Aberration Anatomy	Knowledge
+Anatomy_Arthropods	Arthropod Anatomy	Knowledge
+Anatomy_Bears	Bear and Bugbear Anatomy	Knowledge
+Anatomy_Canines	Canine Anatomy	Knowledge
+Anatomy_Cats	Feline Anatomy	Knowledge
+Anatomy_Constructs	Construct Anatomy	Knowledge
+Anatomy_Crones	Crone-Kin Anatomy	Knowledge
+Anatomy_Demons	Demon Anatomy	Knowledge
+Anatomy_Dinosaurs	Dinosaur Anatomy	Knowledge
+Anatomy_Dwarves	Dwarf Anatomy	Knowledge
+Anatomy_Elementals	Elemental Anatomy	Knowledge
+Anatomy_Elves	Elven Anatomy	Knowledge
+Anatomy_Fey	Fae Anatomy	Knowledge
+Anatomy_Fish	Fish and Snail Anatomy	Knowledge
+Anatomy_Fungoids	Fungoid Anatomy	Knowledge
+Anatomy_Giants	Giant Anatomy	Knowledge
+Anatomy_Goblins	Goblin Anatomy	Knowledge
+Anatomy_Humans	Human Anatomy	Knowledge
+Anatomy_Incorporeal	Incorporeal Creature Anatomy	Knowledge
+Anatomy_Orcs	Orc Anatomy	Knowledge
+Anatomy_Plants	Plant Anatomy	Knowledge
+Anatomy_Rakshasa	Rakshasa Anatomy	Knowledge
+Anatomy_Reptiles	Reptile Anatomy	Knowledge
+Anatomy_Rodents	Rodent Anatomy	Knowledge
+Anatomy_Ruminants	Ruminant Anatomy	Knowledge
+Anatomy_Undead	Undead Anatomy	Knowledge
+Anatomy_Ungulates	Non-Ruminant Ungulate Anatomy	Knowledge
+AncillaryArmorAugmentBrewing	Ancillary-Armor Augmentation	Crafting
+Angling	Angling	Gathering
+AnimalHandling	Animal Handling	Combat
+AnimalHusbandry	Animal Husbandry	Gathering
+Archery	Archery	Combat,Weapons
+ArmorAugmentBrewing	Armor Augmentation	Crafting
+ArmorPatching	Armor Patching	Combat,Support
+Armorsmithing	Armorsmithing	Crafting
+ArtHistory	Art History	Knowledge
+Artistry	Artistry	Crafting
+Assessment	Assessment	Knowledge
+Augmentation	Augmentation	Crafting
+Autodidacticism	Autodidacticism	Knowledge
+Axe	Axe	Combat,Weapons
+Bard	Bard	Combat
+BattleChemistry	Battle Chemistry	Combat,Magic
+BeastSpeech	Beast Speech	Knowledge
+Blacksmithing	Blacksmithing	Crafting
+Bladesmithing	Bladesmithing	Crafting
+Bowyery	Bowyery	Crafting
+Brewing	Brewing	Crafting
+BuckleArtistry	Buckle Artistry	Crafting
+Butchering	Butchering	Gathering
+Calligraphy	Calligraphy	Crafting
+CandleMaking	Candle Making	Crafting
+Carpentry	Carpentry	Crafting
+Cartography	Cartography	Exploration
+ChargedPig	Charged Pig	Combat,Forms
+Cheesemaking	Cheesemaking	Crafting
+CivicPride	Civic Pride	Social
+CivilEngineering	Civil Engineering	Crafting
+Compassion	Compassion	Social
+Cooking	Cooking	Crafting
+CorpseTalking	Corpse Talking	Knowledge
+CosmeticAlchemy	Cosmetic Alchemy	Crafting
+Cosmetology	Cosmetology	Crafting
+Cow	Cow	Combat,Forms
+Crossbow	Crossbow	Combat,Weapons,Support
+Deer	Deer	Combat,Forms
+Druid	Druid	Combat,Magic
+DyeMaking	Dye Making	Crafting
+Dying	Dying	Other
+Endurance	Endurance	Combat,Support
+FairyMagic	Fairy Magic	Combat,Magic,Support
+FireMagic	Fire Magic	Combat,Magic
+FirstAid	First Aid	Combat,Support
+Fishing	Fishing	Gathering
+Fletching	Fletching	Crafting
+FlowerArrangement	Flower Arrangement	Crafting
+Foraging	Foraging	Gathering
+Gadgeteering	Gadgeteering	Crafting
+Gaming	Gaming	Social
+Gardening	Gardening	Gathering
+GenderStudies	Gender Studies	Knowledge
+Genetics	Genetics	Knowledge
+Genetics_Arthropods	Arthropod Genetics	Knowledge
+Genetics_Cats	Cat Genetics	Knowledge
+Genetics_Ruminants	Ruminant Genetics	Knowledge
+Genetics_Ungulates	Non-Ruminant Ungulate Genetics	Knowledge
+Geology	Geology	Gathering
+GiantBat	Giant Bat	Combat,Forms
+Glassblowing	Glassblowing	Crafting
+Goblinese	Goblinese	Knowledge
+Golf	Golf	Social
+Gourmand	Gourmand	Other
+Hairdressing	Hairdressing	Crafting
+Hammer	Hammer	Combat,Weapons
+Hardcore	Hardcore Living	Combat,Support
+HolisticWellness	Holistic Wellness	Knowledge
+Hoplology	Hoplology	Knowledge
+Howling	Howling	Social
+IceConjuration	Ice Conjuration	Crafting
+IceMagic	Ice Magic	Combat,Magic
+Industry	Industry	Social
+IocaineResistance	Iocaine Resistance	Other
+JewelryAugmentBrewing	Jewelry Augmentation	Crafting
+JewelryCrafting	Jewelry Crafting	Crafting
+Knife	Knife Fighting	Combat,Weapons
+Leatherworking	Leatherworking	Crafting
+Lore	Lore	Knowledge
+MagicalRoasting	Magical Roasting	Crafting
+Meditation	Meditation	Other
+Mentalism	Mentalism	Combat,Magic
+Milling	Milling	Crafting
+Mining	Mining	Gathering
+MushroomFarming	Mushroom Farming	Gathering
+Mycology	Mycology	Gathering
+Myconic	Myconic	Knowledge
+NatureAppreciation	Nature Appreciation	Knowledge
+Necromancy	Necromancy	Combat,Magic
+NonfictionWriting	Non-Fiction Writing	Crafting
+Notoriety	Notoriety	Social
+Oratory	Oratory	Social
+Orcish	Orcish	Knowledge
+Paleontology	Paleontology	Knowledge
+Pathology	Pathology	Knowledge
+Performance	Performance	Social
+Performance_Dance	Interpretive Dance	Social
+Performance_Percussion	Percussion Instruments	Social
+Performance_Strings	Stringed Instruments	Social
+Performance_Wind	Wind Instruments	Social
+Phrenology	Phrenology	Knowledge
+Phrenology_Aberrations	Aberration Phrenology	Knowledge
+Phrenology_Crones	Crone-Kin Phrenology	Knowledge
+Phrenology_Demons	Demon Phrenology	Knowledge
+Phrenology_Dwarves	Dwarf Phrenology	Knowledge
+Phrenology_Elves	Elf Phrenology	Knowledge
+Phrenology_Fae	Fae Phrenology	Knowledge
+Phrenology_Giants	Giant Phrenology	Knowledge
+Phrenology_Goblins	Goblin Phrenology	Knowledge
+Phrenology_Humans	Human Phrenology	Knowledge
+Phrenology_Orcs	Orc Phrenology	Knowledge
+Phrenology_Rakshasa	Rakshasa Phrenology	Knowledge
+Pig	Pig	Combat,Forms
+PoetryAppreciation	Poetry Appreciation	Knowledge
+Pooping	Dungcrafting	Crafting
+Priest	Priest	Combat,Magic
+Productivity	Productivity	Social
+Psychology	Psychology	Combat
+Rabbit	Rabbit	Combat,Forms
+Race_Fae	Fae (Race Skill)	Other
+Race_Orc	Orc (Race Skill)	Other
+Racing	Racing	Exploration
+RetailManagement	Retail Management	Social
+Riding	Riding	Exploration
+Saddlery	Saddlery	Crafting
+Safecracking	Safecracking	Exploration
+ShamanicInfusion	Shamanic Infusion	Crafting
+Shield	Shield	Combat,Weapons
+Shieldwright	Shieldwright	Crafting
+SigilScripting	Sigil Scripting	Combat,Magic,Support
+SituationalAwareness	Situational Awareness	Combat,Support
+Skinning	Skinning	Gathering
+Spider	Spider	Combat,Forms
+SpiritFox	Spirit Fox	Combat,Forms
+Staff	Staff	Combat,Weapons
+Stoneworking	Stone Working	Crafting
+Surveying	Surveying	Gathering
+SurvivalInstincts	Survival Instincts	Combat,Support
+SushiPreparation	Sushi Preparation	Crafting
+Swimming	Swimming	Exploration
+Sword	Sword	Combat,Weapons
+Tailoring	Tailoring	Crafting
+Tanning	Tanning	Crafting
+Teleportation	Teleportation	Exploration
+Textiles	Textile Creation	Crafting
+Toolcrafting	Toolcrafting	Crafting
+Transmutation	Transmutation	Crafting
+TreasureCartography	Treasure Cartography	Exploration
+Unarmed	Unarmed	Combat
+UrbanExpression	Urban Expression	Social
+Vampirism	Vampirism	Combat,Magic
+Vocabulary	Vocabulary	Knowledge
+Warden	Warden	Combat
+WeaponAugmentBrewing	Weapon Augmentation	Crafting
+WeatherWitching	Weather Witching	Combat,Magic
+Werewolf	Lycanthropy	Combat,Forms
+WerewolfMetabolism	Beast Metabolism	Other
+Whittling	Whittling	Crafting

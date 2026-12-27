@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,7 +18,11 @@ namespace GorgonProdigy {
         string runQuery="";
         long shownXP;
         int shownTokens;
-        bool RunFiltered {get{return runQuery.Trim().Length>0 || runPinned || (scope!=1 && runTokens);}}
+        bool RunFiltered {get{return runCategories!=SkillCategory.All || runQuery.Trim().Length>0 || runPinned || (scope!=1 && runTokens);}}
+        SkillCategory runCategories;
+        SkillCategory SelectedCategories {get{return page==6?runCategories:ListView.Categories;}}
+        IEnumerable<string> categorySource=Enumerable.Empty<string>();
+        readonly Dictionary<SkillCategory,Button> categoryButtons=new Dictionary<SkillCategory,Button>();
         Popup skillMenu;
         void SetupListTools(){
             skillMenu=F<Popup>("SkillMenu");
@@ -35,7 +40,12 @@ namespace GorgonProdigy {
             };
             skillMenu.Closed+=delegate{skillMenu.PlacementTarget.IsHitTestVisible=true;};
             El("MenuCard").PreviewKeyDown+=(o,e)=>{if(HandleListKey(e))e.Handled=true;};
-            win.Deactivated+=delegate{CloseSkillMenu();};
+            win.Deactivated+=delegate{
+                // Creating a native popup can briefly deactivate its owner during UI Automation setup.
+                if(skillMenu.IsOpen)win.Dispatcher.BeginInvoke(new Action(()=>{
+                    if(!win.IsActive && !El("MenuCard").IsKeyboardFocusWithin)CloseSkillMenu();
+                }));
+            };
             win.StateChanged+=delegate{CloseSkillMenu();};
             foreach(string id in new[]{"SortList","FilterList","SortRun","FilterRun"}){
                 var button=Btn(id);
@@ -62,6 +72,7 @@ namespace GorgonProdigy {
             On("SpecialOnly",()=>{ListView.SpecialOnly=!ListView.SpecialOnly;ApplyList(true);});
             On("RunPinned",()=>{runPinned=!runPinned;ApplyRunFilter();});
             On("RunTokens",()=>{runTokens=!runTokens;ApplyRunFilter();});
+            SetupCategories();
             On("ClearFilters",()=>{
                 if(page==6){ResetRunFilter();ApplyRunFilter();}
                 else {ListView.ClearFilters();ApplyList(true);}
@@ -79,6 +90,7 @@ namespace GorgonProdigy {
             skillMenu.PlacementTarget=target;
             Vis("ListOrder",!filter && page==0);
             Vis("RunOrder",!filter && page==6);
+            Vis("CategoryPanel",false);
             Vis("FilterOptions",filter);
             Vis("ListFlags",page==0);
             Vis("RunFlags",page==6);
@@ -101,10 +113,12 @@ namespace GorgonProdigy {
             if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){
                 var target=Btn(page==0?"FilterList":"FilterRun");
                 if(!skillMenu.IsOpen || skillMenu.PlacementTarget!=target)ToggleSkillMenu(target,true);
+                else if(El("CategoryPanel").IsVisible)OpenCategories(false);
                 box.Focus();box.SelectAll();
                 return true;
             }
             if(!skillMenu.IsOpen || (e.Key!=Key.Escape && (e.Key!=Key.Enter || !box.IsKeyboardFocused)))return false;
+            if(El("CategoryPanel").IsVisible){OpenCategories(false);return true;}
             CloseSkillMenu(true);
             return true;
         }
@@ -124,6 +138,56 @@ namespace GorgonProdigy {
             b.Foreground=selected?gold:Surface("TextInk");
             b.Background=selected?Surface("ButtonBrush"):Brushes.Transparent;
         }
+        void SetupCategories(){
+            On("ChooseCategories",()=>OpenCategories(true));
+            On("BackToFilters",()=>OpenCategories(false));
+            On("CategoriesDone",()=>CloseSkillMenu(true));
+            foreach(var category in SkillCategories.Options){
+                var key=category;
+                var b=new Button{Style=(Style)win.FindResource("DropChoice"),ContentTemplate=(DataTemplate)win.FindResource("CategoryEntry")};
+                System.Windows.Automation.AutomationProperties.SetName(b,SkillCategories.Label(key));
+                b.Click+=delegate{
+                    var selected=key==SkillCategory.All?SkillCategory.All:SelectedCategories^key;
+                    if(page==6){runCategories=selected;ApplyRunFilter();}
+                    else {ListView.Categories=selected;ApplyList(true);}
+                };
+                categoryButtons.Add(key,b);
+                F<StackPanel>("CategoryChoices").Children.Add(b);
+            }
+        }
+        void OpenCategories(bool open){
+            Vis("FilterOptions",!open);
+            Vis("CategoryPanel",open);
+            if(open){
+                ShowCategories();
+                F<ScrollViewer>("CategoryScroll").ScrollToTop();
+            }
+            if(!testing && win.IsActive){
+                if(open)categoryButtons[SkillCategory.All].Focus();
+                else Btn("ChooseCategories").Focus();
+            }
+        }
+        void ShowCategories(){
+            // Count the original view so selecting one category never hides the others.
+            var source=page==6 && displayedLogin!=null?displayedLogin.Rows(SessionSort.Name).Select(g=>g.Name):categorySource;
+            var skills=source.Select(name=>new {Name=name,Tags=SkillCategories.Of(name)}).ToArray();
+            var selected=SelectedCategories;
+            foreach(var entry in categoryButtons){
+                var key=entry.Key;
+                var b=entry.Value;
+                bool all=key==SkillCategory.All;
+                bool activeChoice=all?selected==SkillCategory.All:(selected&key)!=0;
+                var matches=skills.Where(s=>all || (s.Tags&key)!=0).Select(s=>s.Name).ToArray();
+                int n=matches.Length;
+                b.Visibility=all || activeChoice || n>0?Visibility.Visible:Visibility.Collapsed;
+                if(b.Visibility==Visibility.Collapsed)continue;
+                b.Content=new KeyValuePair<string,int>(SkillCategories.Label(key),n);
+                b.ToolTip=all?"Remove only the category filter":n==0?"No skills in this view. Click to deselect.":
+                    String.Join(", ",matches.Take(4))+(n>4?" and "+(n-4)+" more":"")+"\nSelect one or more categories.";
+                MarkChoice(b,activeChoice);
+            }
+            Tx("CategoryResult").Text=Tx("ResultCount").Text+" skills";
+        }
         void ShowFilter(string query,string hint,string results){
             var box=Box("FilterSearch");
             if(box.Text!=query){
@@ -133,6 +197,14 @@ namespace GorgonProdigy {
             Tx("FilterHint").Text=hint;
             Vis("FilterHint",query.Length==0);
             Tx("ResultCount").Text=results;
+            var mask=SelectedCategories;
+            var categories=Btn("ChooseCategories");
+            int selected=SkillCategories.Options.Count(c=>(mask&c)!=0);
+            Tx("CategorySummary").Text=selected==0?"All":selected==1?SkillCategories.Label(mask):selected+" selected";
+            categories.ToolTip=selected==0?"Show skills in one or more categories":SkillCategories.Describe(mask);
+            MarkChoice(categories,selected>0);
+            categories.Tag="›";
+            if(skillMenu.IsOpen && El("CategoryPanel").Visibility==Visibility.Visible)ShowCategories();
         }
         void ShowListTools(int count,int total){
             var v=ListView;
@@ -140,6 +212,7 @@ namespace GorgonProdigy {
             string arrow=v.Ascending?"↑":"↓";
             string special=regular?"Level bar":"Has goal";
             var descriptions=new List<string>();
+            if(v.Categories!=SkillCategory.All)descriptions.Add(SkillCategories.Describe(v.Categories));
             if(v.LoginOnly)descriptions.Add("This login");
             if(v.ActiveOnly)descriptions.Add("Active");
             if(v.SpecialOnly)descriptions.Add(special);
@@ -165,6 +238,7 @@ namespace GorgonProdigy {
             MarkChoice(Btn("LoginOnly"),v.LoginOnly);MarkChoice(Btn("ActiveOnly"),v.ActiveOnly);MarkChoice(Btn("SpecialOnly"),v.SpecialOnly);
         }
         void ResetRunFilter(){
+            runCategories=SkillCategory.All;
             runQuery="";runPinned=runTokens=false;
             drawnSessionXP=-1;
         }
@@ -174,7 +248,7 @@ namespace GorgonProdigy {
             ShowSession();Layout();
         }
         bool IncludeGain(SessionGain row){
-            return SkillView.Match(row.Name,runQuery) && (!runPinned || active.Pinned(row.Name,prefs)) &&
+            return SkillCategories.Matches(row.Name,runCategories) && SkillView.Match(row.Name,runQuery) && (!runPinned || active.Pinned(row.Name,prefs)) &&
                 (!runTokens || scope==1 || row.Tokens>0);
         }
         void ShowRunTools(LoginSummary login){
@@ -195,6 +269,7 @@ namespace GorgonProdigy {
             var summary=new List<string>();
             if(filtered){
                 summary.Add(sessionLines.Count==0?"No matching skills":results+" skills");
+                if(runCategories!=SkillCategory.All)summary.Add(SkillCategories.Describe(runCategories));
                 if(runPinned)summary.Add("Pinned");
                 if(runTokens)summary.Add("Earned tokens");
                 if(runQuery.Trim().Length>0)summary.Add("“"+runQuery.Trim()+"”");

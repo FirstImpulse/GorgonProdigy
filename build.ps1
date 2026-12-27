@@ -11,7 +11,7 @@ try {
     $core=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll','Model.cs','Sheet.cs','Hunt.cs')
     $ui=@("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Runtime.WindowsRuntime.dll',"/r:$rt","/r:$meta\Windows.Foundation.winmd","/r:$meta\Windows.Graphics.winmd","/r:$meta\Windows.Media.winmd","/r:$meta\Windows.Globalization.winmd","/r:$meta\Windows.Storage.winmd",'/resource:Overlay.xaml,Overlay.xaml','Bars.cs','App.cs','TargetDisplay.cs','TargetVision.cs')
     $core+=@('Effects.cs','Sessions.cs','RunStats.cs')
-    $core+=@('Farming.cs','SkillLists.cs')
+    $core+=@('Farming.cs','SkillLists.cs','/resource:SkillCategories.tsv,SkillCategories.tsv')
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')
     $core+='TargetSignals.cs'
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName

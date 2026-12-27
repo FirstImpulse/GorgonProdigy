@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.16
+# Gorgon Prodigy 1.17
 
-Run **GorgonProdigy-v1.16.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.17.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker and launch v1.16. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+Close the older tracker and launch v1.17. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
 
 ## Choosing an XP tab
 
@@ -23,6 +23,17 @@ Use [**Sort**](docs/screenshots/Sort.png) and [**Filter**](docs/screenshots/Skil
 - Open **Filter** or press **Ctrl + F** with the tracker focused to search by part of a skill name. Choose **All** first to search every skill on that XP tab.
 - Combine **This login** for skills that earned XP since login, **Active** for skills with a positive XP/hour rate, and **Has goal** or **Level bar** for skills with a token goal or a known next-level balance. The separate threshold alert column stays visible beside Pinned.
 - Click outside or press **Esc** to close the menu and keep your choices. **Filter → Clear filters** clears the search and switches. **Sort → Default order** restores the original order. Each XP tab remembers its own sort and switches. Searches clear when you change characters or close the app.
+
+## Skill categories
+
+Open [**Filter → Categories**](docs/screenshots/Categories.png) on either XP tab or in [**Session → Skills**](docs/screenshots/SessionCategories.png). Select one or more groups, then choose **Done**. For example, choose Gathering and Crafting to follow both halves of a supply run.
+
+- The menu lists categories found in the current view, plus any you already selected. Choose **All** on the dashboard to include skills outside Recent or Pinned. Counts beside the categories are taken before filters. The bottom count shows the result after all filters.
+- A skill can belong to more than one group. Selecting Combat and Weapons counts Archery once. Search and the other switches narrow the combined selection.
+- Use **‹ Filters** or **Esc** to return to the other filters. **All categories** removes only the category selection. **Clear filters** also clears the search and switches.
+- Each XP tab saves its own categories. Session filters last until you reopen the session panel or switch characters. Totals, charts and shared images include matching skills only. Saved XP and session history stay intact.
+
+The tracker groups skills from the v494 catalog by activity. Combat includes all Prodigy skills. Weapons, Magic, Animal forms and Support offer narrower combat groups. The other groups are Crafting, Gathering, Knowledge, Exploration, Social & arts, and Other. New or unrecognized skills appear under Other.
 
 ## Tracking without VIP
 

@@ -807,6 +807,31 @@ namespace GorgonProdigy {
             var prod=settings.ProdigyView;var regular=settings.RegularView;
             Func<string> p=()=>String.Join(",",prod.Apply(hero.Skills.Keys,data,false,now,5));
             Func<string> r=()=>String.Join(",",regular.Apply(hero.Regular.Earned.Keys,data,true,now,5));
+            Verify(SkillCategories.Count==189 && Hunt.ProdigySkills.All(n=>SkillCategories.Matches(n,SkillCategory.Combat)),
+                "the bundled categories cover the v494 catalog and all Prodigy skills");
+            Verify(SkillCategories.Matches("Knife Fighting",SkillCategory.Weapons) &&
+                SkillCategories.Matches("Anatomy Bears",SkillCategory.Knowledge) &&
+                SkillCategories.Matches("Bear and Bugbear Anatomy",SkillCategory.Knowledge) &&
+                SkillCategories.Matches("Lycanthropy",SkillCategory.Forms) &&
+                SkillCategories.Matches("Werewolf",SkillCategory.Forms) &&
+                SkillCategories.Matches("fIre mAgic",SkillCategory.Magic) &&
+                SkillCategories.Matches("Textiles",SkillCategory.Crafting) &&
+                SkillCategories.Matches("Textile Creation",SkillCategory.Crafting),
+                "category lookup accepts English labels, internal IDs and character sheet names");
+            Verify(SkillCategories.Matches("New unknown skill",SkillCategory.Other) &&
+                SkillCategories.Matches("New unknown skill",SkillCategory.All) &&
+                !SkillCategories.Matches("New unknown skill",SkillCategory.Crafting),
+                "unknown skills remain in All and Other");
+            prod.Categories=SkillCategory.Support;regular.Categories=SkillCategory.Gathering;
+            prod.Sort(SkillOrder.Name);regular.Sort(SkillOrder.Name);
+            Verify(p()=="Endurance,First Aid" && r()=="Foraging,Gardening,Skinning","different categories and name sorting work together on each XP tab");
+            prod.Categories|=SkillCategory.Combat;
+            regular.Categories|=SkillCategory.Crafting;regular.LoginOnly=true;
+            Verify(p()=="Bard,Endurance,First Aid,Priest" && r()=="Cooking,Foraging,Gardening",
+                "categories are inclusive without duplicates and combine with the login filter");
+            regular.Query="cook";
+            Verify(r()=="Cooking" && hero.Combined.Sessions[0].XP==82900,"category and search results leave session history intact");
+            prod.Reset();regular.Reset();
             prod.Sort(SkillOrder.Gained);regular.Sort(SkillOrder.Rate);
             Verify(p()=="Endurance,First Aid,Priest,Bard" && r()=="Gardening,Foraging,Cooking,Skinning",
                 "each dashboard sorts independently by login XP or rolling rate");
@@ -827,8 +852,12 @@ namespace GorgonProdigy {
                 "a rate can age out of a filtered view without new log activity or changing totals");
             var file=Path.Combine(root,"views.xml");
             regular.Query="Keep private";regular.Sort(SkillOrder.Name);
+            regular.Categories=SkillCategory.Crafting|SkillCategory.Knowledge;
+            prod.Categories=SkillCategory.Magic;
             Verify(settings.Save(file),"save dashboard preferences");
             var read=Settings.Read(file);
+            Verify(read.RegularView.Categories==(SkillCategory.Crafting|SkillCategory.Knowledge) &&
+                read.ProdigyView.Categories==SkillCategory.Magic,"category selections persist separately on both XP tabs");
             Verify(read.RegularView.Query=="" && read.RegularView.Order==SkillOrder.Name && read.RegularView.Ascending &&
                 read.ProdigyView.LoginOnly && read.ProdigyView.Order==SkillOrder.Latest && read.RegularView.ActiveOnly,
                 "restore both selections without retaining typed search text");

@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.16
+# Build Gorgon Prodigy 1.17
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 
@@ -10,6 +10,7 @@ Use `-LocalLogs` to test the default Project Gorgon directory and render a previ
 
 - Model.cs handles daily files, complete lines, character identities, inferred ranges, manual checkpoints and per-skill rates.
 - SkillLists.cs sorts and filters dashboard results without changing logged gains. Each XP tab stores a separate SkillView. Searches are excluded from XML settings. ListTools.cs shares a WPF popup between the Sort and Filter buttons on the dashboard and the session breakdown. The chart and PNG export use the same filtered rows and slice colors.
+- SkillCategories.tsv lists all 189 skills in the [v494 catalog](https://cdn.projectgorgon.com/v494/data/index.html). Each UTF-8 row contains the skill ID, English name and comma-separated tracker categories, separated by tabs. Use the ID split at word boundaries when skills.json omits a name. The activity groups are maintained here. Category matching accepts the ID, displayed name or character sheet label. Multiple selected flags form a union. Missing names fall back to Other. Some portions copyright 2026 Elder Game, LLC.
 - Sessions.cs keeps 20 sessions per character and server. Separate histories for Prodigy, regular and combined XP share starts, names and end times. Manual resets save the login ID, timestamp and last processed XP record before splitting all three views. Replay restores that boundary. Restarting an empty session preserves the previous end time. A missing logout leaves duration unknown.
 - Farming.cs routes each English XP award to one category and the combined history. It groups gains by skill and second for the last hour of each retained session plus a leading minute. It also tracks goal checkpoints, visit durations, loadouts and rolling five-minute bests. FarmDisplay.cs handles the regular skill list, graphs and farming controls.
 - Notices.cs handles floating messages and timer warnings. SessionDisplay.cs renders the ring and sortable rows. ShareCard.cs creates a local PNG and clipboard bitmap from the displayed session without character or session identifiers.

@@ -467,6 +467,11 @@ namespace GorgonProdigy {
             Pass(active.Levels("Archery").Text=="— [3]" && active.Skills["Archery"].Current==46323,
                 "clearing one manual level leaves the XP sync and the other level intact");
         }
+        void PressCategory(SkillCategory category){
+            var button=categoryButtons[category];
+            if(!button.IsVisible)throw new Exception("Category unavailable: "+category);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+        }
         void VerifyListTools(){
             // The popup owns a separate native window. Keep the test invisible and leave the user's mouse alone.
             skillMenu.StaysOpen=true;El("MenuCard").Opacity=0;
@@ -476,9 +481,10 @@ namespace GorgonProdigy {
             double height=El("Frame").ActualHeight;
             var initial=items.TranslatePoint(new Point(),El("Frame"));
             Press("SortList");
-            Pass(skillMenu.IsOpen && skillMenu.PlacementTarget==Btn("SortList") && order.IsVisible &&
-                !sort[(int)SkillOrder.Eta].IsVisible && !El("FilterSearch").IsVisible && El("Frame").ActualHeight==height,
-                "regular sorting opens a compact menu without reserving skill space or showing token options");
+            Pass(skillMenu.IsOpen && skillMenu.PlacementTarget==Btn("SortList"),"the regular sort menu opens on its own button");
+            Pass(order.IsVisible && !sort[(int)SkillOrder.Eta].IsVisible && !El("FilterSearch").IsVisible,
+                "regular sorting shows skill choices without token or filter options");
+            Pass(El("Frame").ActualHeight==height,"regular sorting reserves no extra skill space");
             order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
             Pass(!skillMenu.IsOpen && items.Children[0]==levelRows["Mycology"].Tile && (string)order.Tag=="↓",
                 "selecting a sort reorders regular skills and closes the dropdown");
@@ -488,6 +494,14 @@ namespace GorgonProdigy {
             Pass(skillMenu.IsOpen && El("FilterSearch").IsVisible && El("SpecialOnly").IsVisible && !order.IsVisible &&
                 !El("RunPinned").IsVisible && (string)Btn("LoginOnly").Tag=="✓" && El("Frame").ActualHeight==height &&
                 items.TranslatePoint(new Point(),El("Frame"))==initial,"filter switches stay open without moving the first skill or resizing the window");
+            Press("ChooseCategories");
+            Pass(El("CategoryPanel").IsVisible && !El("FilterOptions").IsVisible && !categoryButtons[SkillCategory.Weapons].IsVisible &&
+                El("Frame").ActualHeight==height,"category choices replace filters inside the same popup without expanding the dashboard");
+            PressCategory(SkillCategory.Gathering);
+            Pass(ListView.Categories==SkillCategory.Gathering && Tx("CategoryResult").Text=="2 of 2 skills" && ListView.LoginOnly,
+                "the category filter keeps existing switches and updates the result count");
+            Press("BackToFilters");
+            Pass(El("FilterSearch").IsVisible && Tx("CategorySummary").Text=="Gathering","the filter menu shows the current category");
             Box("FilterSearch").Text="myCO";
             var escape=new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(El("MenuCard")),0,Key.Escape){
                 RoutedEvent=Keyboard.PreviewKeyDownEvent};
@@ -513,7 +527,8 @@ namespace GorgonProdigy {
             Pass(El("Empty").IsVisible && Tx("Empty").Text.Contains("Clear filters") && bars.Count==0,"an empty goal filter explains how to reset");
             Press("ClearFilters");CloseSkillMenu();prefs.Width=width;prefs.AutoShow=auto;
             Press("RegularTab");Press("FilterList");
-            Pass(Box("FilterSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending,"search and sort survive switching tabs");
+            Pass(Box("FilterSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending && ListView.Categories==SkillCategory.Gathering,
+                "categories, search and sort survive switching tabs");
             Press("ClearFilters");
             Pass(!ListView.Filtered && ListView.Order==SkillOrder.Gained && ListView.Ascending && items.Children.Count==2,
                 "clearing filters preserves the chosen order");
@@ -534,7 +549,20 @@ namespace GorgonProdigy {
             Press("SortRun");Press("OrderXP");Press("FilterRun");
             Pass(skillMenu.IsOpen && El("RunPinned").IsVisible && !El("LoginOnly").IsVisible &&
                 El("Frame").ActualHeight==height,"opening the session filter leaves the chart and rows in place");
-            Press("RunPinned");
+            Press("ChooseCategories");PressCategory(SkillCategory.Combat);PressCategory(SkillCategory.Weapons);
+            Pass(shownXP==4200 && sessionLines.Count==1 && Tx("CategoryResult").Text=="1 of 3 skills" &&
+                categoryButtons[SkillCategory.Gathering].IsVisible && Tx("CategorySummary").Text=="2 selected",
+                "overlapping combat and weapon tags count Archery once and leave other choices visible");
+            PressCategory(SkillCategory.Gathering);
+            Pass(shownXP==4770 && sessionLines.Count==3 && displayedLogin.XP==4770,"combining categories restores the other gains exactly once");
+            PressCategory(SkillCategory.Combat);PressCategory(SkillCategory.Weapons);Press("CategoriesDone");
+            Pass(!skillMenu.IsOpen && shownXP==570 && sessionLines.Count==2 &&
+                F<Canvas>("SessionChart").Children.OfType<System.Windows.Shapes.Path>().Count(s=>s.IsVisible)==2 &&
+                RenderCard(displayedLogin,DateTime.Now).PixelHeight==572,"session category totals, slices and exported rows agree");
+            Press("FilterRun");Press("RunPinned");
+            Pass(shownXP==0 && !Btn("OpenShare").IsEnabled,"a category with no matching pins disables sharing");
+            Press("ChooseCategories");PressCategory(SkillCategory.All);Press("BackToFilters");
+            Pass(runPinned && runCategories==SkillCategory.All && shownXP==4200,"all categories removes just the category selection");
             Pass(shownXP==4200 && displayedLogin.XP==4770 && sessionLines.Count==1 && sessionLines[0].Gain.Name=="Archery" &&
                 F<Canvas>("SessionChart").Children.OfType<System.Windows.Shapes.Path>().Count(s=>s.IsVisible)==1 &&
                 Tx("RunMatches").Text.Contains("1 of 3"),"session filters change the chart, row count and subtotal without changing history");

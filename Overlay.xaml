@@ -194,7 +194,7 @@
         <Border Background="{TemplateBinding Background}" CornerRadius="4">
           <Border x:Name="over" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Text="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource Accent}" FontFamily="Segoe UI Symbol"/>
+              <TextBlock DockPanel.Dock="Right" MinWidth="15" TextAlignment="Right" Text="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource Accent}" FontFamily="Segoe UI Symbol"/>
               <ContentPresenter VerticalAlignment="Center"/>
             </DockPanel>
           </Border>
@@ -205,6 +205,12 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <DataTemplate x:Key="CategoryEntry">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Margin="3,0,4,0" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource HintInk}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </DataTemplate>
     <Style x:Key="SearchHint" TargetType="TextBlock">
       <Setter Property="IsHitTestVisible" Value="False"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
@@ -1130,6 +1136,12 @@
               <TextBox Name="FilterSearch" MaxLength="48" Padding="7,4" AutomationProperties.Name="Find a skill in this view"/>
               <TextBlock Name="FilterHint" Style="{StaticResource SearchHint}"/>
             </Grid>
+            <Button Name="ChooseCategories" Style="{StaticResource DropChoice}" Tag="›" AutomationProperties.Name="Categories">
+              <DockPanel>
+                <TextBlock Text="Categories" DockPanel.Dock="Left"/>
+                <TextBlock Name="CategorySummary" TextAlignment="Right" TextTrimming="CharacterEllipsis" Margin="5,0,0,0" VerticalAlignment="Center" FontWeight="Normal" FontSize="11.5"/>
+              </DockPanel>
+            </Button>
             <StackPanel Name="ListFlags">
               <Button Name="LoginOnly" Style="{StaticResource DropChoice}" Content="This login" ToolTip="Earned XP this login"/>
               <Button Name="ActiveOnly" Style="{StaticResource DropChoice}" Content="Active"/>
@@ -1143,6 +1155,18 @@
             <DockPanel>
               <Button Name="ClearFilters" Content="Clear filters" DockPanel.Dock="Right" Padding="6,3" Foreground="{StaticResource Accent}" FontSize="12"/>
               <TextBlock Name="ResultCount" Margin="8,0,0,0" Foreground="{DynamicResource HintInk}" VerticalAlignment="Center" FontSize="12"/>
+            </DockPanel>
+          </StackPanel>
+          <StackPanel Name="CategoryPanel" Width="186" Visibility="Collapsed">
+            <Button Name="BackToFilters" Style="{StaticResource DropChoice}" Content="‹  Filters" Foreground="{StaticResource Accent}" ToolTip="Back to search and filters"/>
+            <Border Height="1" Background="{DynamicResource Separator}" Margin="3,3,3,4"/>
+            <ScrollViewer Name="CategoryScroll" MaxHeight="226" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <StackPanel Name="CategoryChoices"/>
+            </ScrollViewer>
+            <Border Height="1" Background="{DynamicResource Separator}" Margin="3,5,3,3"/>
+            <DockPanel>
+              <Button Name="CategoriesDone" Content="Done" DockPanel.Dock="Right" Padding="9,3" Foreground="{StaticResource Accent}"/>
+              <TextBlock Name="CategoryResult" Margin="8,0,0,0" Foreground="{DynamicResource HintInk}" VerticalAlignment="Center" FontSize="12"/>
             </DockPanel>
           </StackPanel>
         </StackPanel>

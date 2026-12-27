@@ -42,10 +42,11 @@ namespace GorgonProdigy {
             SaveUI(root,dir,name);
         }
         // Popups are separate windows. Lay out the same menu card offscreen for the samples.
-        void MenuShot(string dir,string name,string button){
+        void MenuShot(string dir,string name,string button,bool categories=false){
             var target=Btn(button);
             var root=El("Frame");
             PrepareMenu(target,button.StartsWith("Filter"));
+            if(categories)OpenCategories(true);
             var card=El("MenuCard");
             foreach(var view in new[]{root,card}){
                 for(int j=0;j<3;j++){
@@ -108,8 +109,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.17','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.17.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.17/GorgonProdigy-v1.17.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.18','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.18.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.18/GorgonProdigy-v1.18.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -226,12 +227,14 @@ namespace GorgonProdigy {
             FarmTab(1);showPrevious=true;DrawPace(now);Shot(dir,"Pace");
             FarmTab(2);Shot(dir,"Areas");FarmTab(3);EditProfile(null);Shot(dir,"Loadouts");Back();
             SwitchXP(1);Choose(0);Shot(dir,"SkillXP");
+            ListView.Categories=SkillCategory.Gathering;Refresh();MenuShot(dir,"Categories","FilterList",true);
             ListView.Sort(SkillOrder.Progress);ListView.SpecialOnly=true;Refresh();MenuShot(dir,"SkillSort","FilterList");
             Box("FilterSearch").Text="xyz";Shot(dir,"ListEmpty");
             ListView.Reset();Refresh();
             OpenSession();Shot(dir,"SkillSession");
             Btn("Scope2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Combined");
-            runTokens=true;ApplyRunFilter();MenuShot(dir,"SessionFilter","FilterRun");
+            runCategories=SkillCategory.Gathering|SkillCategory.Weapons;ApplyRunFilter();MenuShot(dir,"SessionCategories","FilterRun",true);
+            runCategories=SkillCategory.All;runTokens=true;ApplyRunFilter();MenuShot(dir,"SessionFilter","FilterRun");
             prefs.Width=326;Layout();Shot(dir,"FilterNarrow");
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"FilteredShare");
             Back();

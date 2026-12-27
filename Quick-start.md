@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.15
+# Gorgon Prodigy 1.16
 
-Run **GorgonProdigy-v1.15.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.16.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker and launch v1.15. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+Close the older tracker and launch v1.16. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
 
 ## Choosing an XP tab
 
@@ -13,6 +13,15 @@ Close the older tracker and launch v1.15. Your saved XP, stars, rate window and 
 - A gold bar shows progress toward the next level from the character sheet plus later logged gains. Hover for exact values. After a level-up, the next report can supply the new target.
 - A green bar shows the skill’s share of regular XP this login when the balance is unavailable. The number labeled **logged** covers the available daily files for this character and server.
 - A session can start partway through a login. Check **Session → Skill XP** for totals since the last reset, or **Session → All XP** to combine both categories.
+
+## Sorting and filtering skills
+
+Click the [sliders beside the online indicator](docs/screenshots/Sort.png) or press **Ctrl + F** with the tracker focused. Search matches part of a name within the current view. Choose **All** first to search every skill on that XP tab.
+
+- Choose **Name**, **Latest**, **XP/h**, **XP gained**, **Progress** or **Level**. Prodigy XP also offers **Prodigy** rank and token **ETA**. Click the selected sort again to reverse it. Unknown levels, progress and estimates stay at the bottom.
+- **XP gained** uses the current login. **Progress** uses the percentage toward the next token or level. On [Skill XP](docs/screenshots/SkillSort.png), green bars show login share and have no known next-level percentage.
+- Combine **This login** for skills that earned XP since login, **Active** for skills with a positive XP/hour rate, and **Has goal** or **Level bar** for skills with a token goal or a known next-level balance. The separate threshold alert column stays visible beside Pinned.
+- **Done** collapses the controls. **Reset** clears the search, filters and custom ordering on the current XP tab. Each tab remembers its own sort and switches. Searches clear when you change characters or close the app.
 
 ## Tracking without VIP
 
@@ -72,7 +81,8 @@ To start another run without logging out, select **New session** next to **Live*
 Your skill balances, pins, combat timers and dashboard rates stay unchanged. The **Login** rate on the dashboard still covers your entire game login.
 
 - The ring shows each skill’s share of XP in the selected view. Hover over a slice or skill row to highlight its match. Click a slice to scroll to that skill.
-- The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to change the order.
+- The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to sort. Click the selected sort again to reverse it.
+- Open [**Filter**](docs/screenshots/SessionFilter.png) to search by name or show only pinned skills or skills that earned tokens. The chart, totals, percentages and shared image reflect matching skills. The rate uses the selected run’s duration. Saved history, comparisons and enemy totals stay intact. **Reset** restores the complete breakdown.
 - Use the arrows beside the date to review up to 20 recent sessions for this character and server. **Latest** jumps back. The back arrow returns to your previous skill view.
 
 Use the **pencil** beside the date to name any run, such as a dungeon or a skill combination. Choose **Save** or press Enter. Save a blank name to clear it. Esc discards an unfinished name.

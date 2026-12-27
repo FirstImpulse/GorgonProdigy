@@ -121,7 +121,7 @@ namespace GorgonProdigy {
             Vis("AddSkill",false);Vis("Scroll",false);
             var panel=F<StackPanel>("SkillGains");
             earningLabels.Clear();
-            if(ch==null){panel.Children.Clear();Vis("SkillLog",false);return;}
+            if(ch==null){panel.Children.Clear();Vis("SkillLog",false);ShowListTools(0,0);return;}
             if(levelTheme!=gorgon){levelRows.Clear();levelTheme=gorgon;}
             var log=ch.Regular.Earned;
             var leveling=log.Keys.Where(ch.Leveling).ToList();
@@ -133,6 +133,8 @@ namespace GorgonProdigy {
             Btn("Recent").ToolTip="Latest ordinary skill gains";
             long total=log.Values.Where(x=>x.Session==feed.Data.Session).Sum(x=>x.Login);
             var visible=names.OrderBy(x=>x).ToList();
+            int before=visible.Count;
+            if(ListChanged)visible=ListView.Apply(visible,feed.Data,true,rateTime,prefs.RateMinutes);
             // Preserve focus, hover and scroll position while earning XP in a long skill list.
             int index=0;
             foreach(string name in visible){
@@ -154,16 +156,13 @@ namespace GorgonProdigy {
                 string extra=Short(gain.Total)+" logged";
                 string explanation="Green bar · share of regular XP this login";
                 double fraction=total==0?0:(double)amount/total;
-                SheetSkill sheet;
-                bool measured=false;
-                if(ch.Report!=null && ch.Report.Skills.TryGetValue(name,out sheet) && sheet.RegularXP>=0 &&
-                    sheet.RegularTarget>0 && (level<0 || sheet.Level==level)){
-                    long xp=sheet.RegularXP+gain.Since(SecondsAt(ch.Report.At));
-                    if(xp<sheet.RegularTarget){
-                        fraction=(double)xp/sheet.RegularTarget;measured=true;
-                        extra=Short(xp)+" / "+Short(sheet.RegularTarget);
-                        explanation="Gold bar · "+Num(xp)+" / "+Num(sheet.RegularTarget)+" XP toward the next level ("+ShareText(xp,sheet.RegularTarget)+")";
-                    }
+                long? progress=ch.NextLevel(name);
+                bool measured=progress.HasValue;
+                if(measured){
+                    long xp=progress.Value,target=ch.Report.Skills[name].RegularTarget;
+                    fraction=(double)xp/target;
+                    extra=Short(xp)+" / "+Short(target);
+                    explanation="Gold bar · "+Num(xp)+" / "+Num(target)+" XP toward the next level ("+ShareText(xp,target)+")";
                 }
                 var fill=(Border)row.Track.Children[0];
                 fill.Background=measured?gold:green;
@@ -182,6 +181,7 @@ namespace GorgonProdigy {
                 "No recent regular gains. Choose All to see level progress.":"Waiting for ordinary skill XP.\nCombat, gathering and crafting gains appear here.");
             if(!locked && issue==null && !saveError)Tx("Hint").ToolTip=Tx("Hint").Text=Num(total)+" skill XP this login   ·   "+Period;
             Vis("Footer",!prefs.Compact || locked || issue!=null || saveError);
+            ShowListTools(visible.Count,before);
         }
         void ResetFarm(){
             reminders.Clear();recordAfter=DateTime.MinValue;earningLabels.Clear();levelRows.Clear();

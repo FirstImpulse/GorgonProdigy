@@ -43,6 +43,7 @@ namespace GorgonProdigy {
         DateTime rateTime;
         void RefreshRates(DateTime now) {
             rateTime=now;
+            if(page==0 && ListView.TimeSensitive && feed!=null && feed.Data.Online){Refresh();return;}
             if(page==0 && prefs.XpMode==1)RefreshSkillRates(now);
             else if(page==0)foreach(var bar in bars.Concat(sideBars))bar.ShowPace();
             if(page==6)UpdateSessionTime(now);
@@ -204,10 +205,24 @@ namespace GorgonProdigy {
             Remember();Refresh();
         }
         void SetRows(List<Bar> rows,List<Skill> skills,bool column){
-            if(!skills.SequenceEqual(rows.Select(x=>x.Skill))) {
-                var container=F<StackPanel>(column?"ThresholdRows":"List");container.Children.Clear();rows.Clear();
-                foreach(var s in skills){var bar=new Bar(this,s,column);rows.Add(bar);container.Children.Add(bar.Row);}
-            } else foreach(var row in rows)row.Update();
+            var container=F<StackPanel>(column?"ThresholdRows":"List");
+            for(int i=0;i<skills.Count;i++){
+                var skill=skills[i];
+                if(i<rows.Count && rows[i].Skill==skill){rows[i].Update();continue;}
+                // Keep the same control when a new gain only changes the sort order.
+                int prior=rows.FindIndex(i,x=>x.Skill==skill);
+                Bar next;
+                if(prior<0)next=new Bar(this,skill,column);
+                else {
+                    next=rows[prior];next.Update();
+                    rows.RemoveAt(prior);container.Children.RemoveAt(prior);
+                }
+                rows.Insert(i,next);container.Children.Insert(i,next.Row);
+            }
+            if(rows.Count>skills.Count){
+                container.Children.RemoveRange(skills.Count,rows.Count-skills.Count);
+                rows.RemoveRange(skills.Count,rows.Count-skills.Count);
+            }
         }
         void ShowAlerts(Character ch,string tag){
             bool enabled=ch!=null && prefs.AutoShow,changed=false;
@@ -281,6 +296,8 @@ namespace GorgonProdigy {
             var ch=data==null?null:data.Player;
             if(active!=ch) {
                 active=ch;
+                prefs.ProdigyView.Query=prefs.RegularView.Query="";
+                ResetRunFilter();runToolsOpen=false;
                 ResetFarm();
                 FitTitle();
                 mode=SavedView(ch);
@@ -316,6 +333,9 @@ namespace GorgonProdigy {
                 F<Border>("T"+i).BorderBrush=mode==i?gold:Brushes.Transparent;
             }
             var list=prefs.XpMode==1?new List<Skill>():priority.Rows(mode,prefs.Recent);
+            int before=list.Count;
+            if(before>0 && ListChanged)
+                list=ListView.Apply(list.Select(s=>s.Name),data,false,rateTime,prefs.RateMinutes).Select(name=>ch.Skills[name]).ToList();
             bool empty=list.Count==0;
             Vis("Empty",empty);Vis("Scroll",!empty);
             Tx("Empty").Text=loading?"Reading XP history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
@@ -353,7 +373,7 @@ namespace GorgonProdigy {
             Tx("Hint").Foreground=saveError||issue!=null||locked?gold:HintInk;
             Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||canAdd);
             if(prefs.XpMode==1)DrawSkillGains(ch,issue);
-            else Vis("SkillLog",false);
+            else {Vis("SkillLog",false);ShowListTools(list.Count,before);}
             if(page==6)ShowSession();
             if(page==7)UpdateFarm(rateTime);
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);

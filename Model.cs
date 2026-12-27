@@ -25,6 +25,7 @@ namespace GorgonProdigy {
 
     public class Settings {
         public int XpMode;
+        public SkillView ProdigyView=new SkillView(),RegularView=new SkillView();
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
         public int TargetAlpha=100, CombatAlpha=100;
         public double X=double.NaN,Y=double.NaN,Width=422;
@@ -87,6 +88,8 @@ namespace GorgonProdigy {
                     x.Rows=Clip(x.Rows,1,30);
                     x.DailyGoal=Clip(x.DailyGoal,0,9999);
                     x.XpMode=Clip(x.XpMode,0,1);
+                    if(x.ProdigyView==null)x.ProdigyView=new SkillView();
+                    if(x.RegularView==null || x.RegularView.Order>SkillOrder.Level)x.RegularView=new SkillView();
                     x.NoticeCorner=Clip(x.NoticeCorner,0,3);
                     x.NoticeAlpha=Clip(x.NoticeAlpha,20,100);
                     x.NoticeSeconds=Clip(x.NoticeSeconds,2,20);

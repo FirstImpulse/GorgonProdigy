@@ -45,6 +45,10 @@ namespace GorgonProdigy {
             Paint("OuterBrush","836549","47536A");
             Paint("HoverBrush","42322B","212938");
             Paint("TabBrush","211917","191F2B");
+            Paint("ScrollInk","BD9057","8198B7");
+            Paint("ScrollOver","E6BC7A","A7BFE1");
+            Paint("ScrollDown","FFDB97","CDE1FF");
+            Paint("ScrollGrip","634224","354861");
             var body=F<Border>("TrackerBody");
             body.Background=gorgon?oak:Ink("161C27");
             body.BorderBrush=gorgon?bronze:Ink("424C5C");

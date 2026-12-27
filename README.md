@@ -9,6 +9,10 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
+## Local v1.16 preview
+
+This source tree includes [sorting and filtering](Quick-start.md#sorting-and-filtering-skills) and themed scrollbars. Press **Ctrl + F** with the tracker focused or click the sliders beside the online indicator. In **Session → Skills**, use **Filter** for a matching chart, subtotal and share image. The public Windows download above is v1.15.
+
 ## New in v1.15
 
 **Prodigy XP** tracks progress toward tokens. [**Skill XP**](docs/screenshots/SkillXP.png) tracks regular leveling, including gathering, crafting and combat. Each tab has Recent, Pinned and All views. Open **Session → All XP** to combine both kinds of earnings or export a [session image](docs/screenshots/SessionCard.png).

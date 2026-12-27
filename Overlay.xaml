@@ -132,17 +132,50 @@
         <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#F2CB85"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style TargetType="ScrollBar">
-      <Setter Property="Width" Value="7"/><Setter Property="MinHeight" Value="22"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
-        <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,3,2,3">
-          <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
-          <Track.Thumb><Thumb Background="#596579"><Thumb.Template><ControlTemplate TargetType="Thumb">
-            <Border Background="{TemplateBinding Background}" CornerRadius="3"/>
-          </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
-          <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
-        </Track>
+    <Style x:Key="PageTrack" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+        <Border Background="Transparent"/>
       </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <!-- Leave the window's right resize grip clear of the scroll thumb. -->
+      <Setter Property="Margin" Value="0,0,4,0"/>
+      <Setter Property="Width" Value="14"/><Setter Property="MinHeight" Value="22"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Grid Background="Transparent" Margin="0,4">
+          <Border Margin="2,0" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="5"/>
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource PageTrack}"/></Track.DecreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb Cursor="Hand" Focusable="False">
+                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                  <Grid Background="Transparent" ClipToBounds="True">
+                    <Border x:Name="Knob" Margin="3,1" Background="{DynamicResource ScrollInk}" CornerRadius="4">
+                      <Path Fill="{DynamicResource ScrollGrip}" Data="M0,3 L2,0 4,3 2,6 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="Background" Value="{DynamicResource ScrollOver}"/></Trigger>
+                    <Trigger Property="IsDragging" Value="True"><Setter TargetName="Knob" Property="Background" Value="{DynamicResource ScrollDown}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource PageTrack}"/></Track.IncreaseRepeatButton>
+          </Track>
+        </Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Geometry x:Key="FilterIcon">M1,3 H5 M9,3 H17 M1,9 H11 M15,9 H17 M1,15 H3 M7,15 H17 M7,1 A2,2 0 1 0 7,5 A2,2 0 1 0 7,1 M13,7 A2,2 0 1 0 13,11 A2,2 0 1 0 13,7 M5,13 A2,2 0 1 0 5,17 A2,2 0 1 0 5,13</Geometry>
+    <Style x:Key="SearchHint" TargetType="TextBlock">
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="10,0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource HintInk}"/>
+      <Setter Property="Text" Value="Find a skill…"/>
     </Style>
     <Style x:Key="StatsCard" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
@@ -345,12 +378,42 @@
                 </Border>
                 <Border Name="T2" BorderThickness="0,0,0,2"><Button Name="All" Content="All" ToolTip="All skills with recorded Prodigy XP" Padding="6,0"/></Border>
               </StackPanel>
+              <Button Name="ListTools" DockPanel.Dock="Right" Width="29" Height="27" Padding="3" Margin="5,0,0,0" ToolTip="Sort and filter skills   ·   Ctrl + F" AutomationProperties.Name="Sort and filter skills">
+                <Path Name="ListGlyph" Stroke="{DynamicResource SoftInk}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{StaticResource FilterIcon}"/>
+              </Button>
               <DockPanel Name="Identity" HorizontalAlignment="Right" Margin="1,0,0,0">
                 <Ellipse Name="Light" Width="7" Height="7" Fill="#71DCB1" VerticalAlignment="Center" Margin="0,1,0,0"/>
                 <TextBlock Name="Player" Text="Reading logs" Margin="6,0,3,0" FontWeight="SemiBold" Foreground="{DynamicResource SoftInk}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12"/>
               </DockPanel>
             </DockPanel>
           </Grid>
+          <Border Name="ListOptions" Visibility="Collapsed" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="12,9,12,10">
+            <StackPanel>
+              <DockPanel>
+                <Button Name="ListDone" DockPanel.Dock="Right" Content="Done" Foreground="{StaticResource Accent}" Padding="7,4" Margin="5,0,0,0"/>
+                <Button Name="ResetList" DockPanel.Dock="Right" Content="Reset" Padding="6,4" ToolTip="Clear filters and restore the default order"/>
+                <Grid Margin="0,0,6,0">
+                  <TextBox Name="ListSearch" MaxLength="48" Padding="8,5" AutomationProperties.Name="Find a skill in this view"/>
+                  <TextBlock Name="ListHint" Style="{StaticResource SearchHint}"/>
+                </Grid>
+              </DockPanel>
+              <DockPanel Margin="0,9,0,4">
+                <TextBlock Name="ResultCount" DockPanel.Dock="Right" Foreground="{DynamicResource HintInk}" FontSize="12"/>
+                <TextBlock Text="Sort by" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold"/>
+              </DockPanel>
+              <UniformGrid Name="ListOrder" Columns="4"/>
+              <TextBlock Text="Show only" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold" Margin="0,8,0,4"/>
+              <UniformGrid Name="ListFilters" Columns="3">
+                <Button Name="LoginOnly" Style="{StaticResource Choice}" Content="This login" ToolTip="Earned XP this login"/>
+                <Button Name="ActiveOnly" Style="{StaticResource Choice}" Content="Active" ToolTip="Positive XP/hour at the chosen averaging window"/>
+                <Button Name="SpecialOnly" Style="{StaticResource Choice}"/>
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+          <DockPanel Name="ListSummary" Visibility="Collapsed" Background="{DynamicResource TabBrush}" LastChildFill="True">
+            <Button Name="ClearList" DockPanel.Dock="Right" Content="Reset" Foreground="{StaticResource Accent}" Margin="0,0,8,3" FontSize="12"/>
+            <TextBlock Name="ListDescription" Margin="16,0,6,3" Foreground="{DynamicResource SoftInk}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Cursor="Hand"/>
+          </DockPanel>
           <DockPanel Name="AlertTools" Margin="15,4,12,3" Visibility="Collapsed">
             <Button Name="ReadAll" DockPanel.Dock="Right" Padding="6,5" Foreground="{StaticResource Accent}" Content="Acknowledge all"/>
             <TextBlock Name="AlertCount" FontSize="12" Foreground="{DynamicResource SoftInk}" VerticalAlignment="Center"/>
@@ -598,12 +661,34 @@
               <DockPanel Name="SessionOrder" Margin="0,14,0,4">
                 <Button Name="OpenShare" DockPanel.Dock="Right" Content="Share" Margin="3,0,0,0" Foreground="{StaticResource Accent}" ToolTip="Preview a session image to copy or save"/>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                  <Button Name="OrderXP" Content="XP ↓" Padding="9,4" ToolTip="Most XP earned first"/>
-                  <Button Name="OrderTokens" Content="Tokens ↓" Padding="9,4" Margin="3,0" ToolTip="Most tokens earned first"/>
-                  <Button Name="OrderName" Content="A–Z" Padding="9,4" ToolTip="Sort by skill name"/>
+                    <Button Name="OrderXP" Content="XP ↓" Padding="6,4" ToolTip="Sort by XP. Click again to reverse."/>
+                    <Button Name="OrderTokens" Content="Tokens ↓" Padding="6,4" Margin="2,0" ToolTip="Sort by tokens. Click again to reverse."/>
+                    <Button Name="OrderName" Content="A–Z" Padding="6,4" ToolTip="Sort by name. Click again to reverse."/>
                 </StackPanel>
-                <TextBlock Text="By skill" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/>
+                  <Button Name="FilterRun" Padding="4,4" HorizontalAlignment="Left" ToolTip="Filter session skills   ·   Ctrl + F">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Name="RunGlyph" Stroke="{DynamicResource SoftInk}" StrokeThickness="1.4" Data="{StaticResource FilterIcon}"/>
+                      <TextBlock Text="Filter" Margin="6,0,0,0"/>
+                    </StackPanel>
+                  </Button>
               </DockPanel>
+                <StackPanel Name="RunFilters" Visibility="Collapsed" Margin="0,4,0,5">
+                  <DockPanel>
+                    <Button Name="ClearRun" DockPanel.Dock="Right" Content="Reset" Margin="5,0,0,0" Foreground="{StaticResource Accent}"/>
+                    <Grid>
+                      <TextBox Name="RunSearch" MaxLength="48" Padding="8,5" AutomationProperties.Name="Search session skills"/>
+                      <TextBlock Name="RunHint" Style="{StaticResource SearchHint}"/>
+                    </Grid>
+                  </DockPanel>
+                  <UniformGrid Name="RunFlags" Columns="2" Margin="0,4,0,0">
+                    <Button Name="RunPinned" Content="Pinned" Style="{StaticResource Choice}" ToolTip="Only skills you currently have starred"/>
+                    <Button Name="RunTokens" Content="Earned tokens" Style="{StaticResource Choice}"/>
+                  </UniformGrid>
+                </StackPanel>
+                <DockPanel Name="RunFilterStatus" Visibility="Collapsed" Margin="3,3,2,4">
+                  <Button Name="ClearRunSummary" DockPanel.Dock="Right" Content="Reset" Padding="6,2" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Name="RunMatches" Foreground="{DynamicResource HintInk}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
               <ScrollViewer Name="SessionScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
                 <StackPanel Name="SessionRows"/>
               </ScrollViewer>

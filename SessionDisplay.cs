@@ -28,6 +28,7 @@ namespace GorgonProdigy {
         }
         void OpenSession(){
             editing=null;
+            ResetRunFilter();runToolsOpen=false;
             scope=prefs.XpMode;
             Tx("Subtitle").Text="Session";
             runTab="Skills";
@@ -59,6 +60,7 @@ namespace GorgonProdigy {
             F<ScrollViewer>("SessionScroll").ScrollToTop();
         }
         void SortSession(SessionSort order){
+            reverseSession=sessionSort==order && !reverseSession;
             sessionSort=order;
             drawnSessionXP=-1;
             SelectLogin(historyIndex);
@@ -81,9 +83,11 @@ namespace GorgonProdigy {
         }
         void ShowSession(){
             for(int i=0;i<3;i++)ChooseButton("Scope"+i,i==scope);
-            Tx("SessionUnit").Text=ScopeName.ToUpperInvariant();
             Vis("OrderTokens",scope!=1);
-            if(scope==1 && sessionSort==SessionSort.Tokens)sessionSort=SessionSort.XP;
+            if(scope==1){
+                runTokens=false;
+                if(sessionSort==SessionSort.Tokens){sessionSort=SessionSort.XP;reverseSession=false;}
+            }
             var history=active==null?null:Book.Sessions;
             var newest=history==null?null:history.FirstOrDefault();
             if(latestLogin!=newest){
@@ -110,7 +114,7 @@ namespace GorgonProdigy {
             Vis("NewSession",live && historyIndex==0 && feed!=null && feed.Issue==null && !feed.NeedReload);
             Vis("SessionHeader",login!=null && runTab!="History");
             Vis("SessionOverview",login!=null);
-            Vis("SessionScroll",hasSkills);Vis("SessionOrder",hasSkills);
+            Vis("SessionOrder",hasSkills);
             Vis("SessionEmpty",!hasSkills);
             Tx("SessionEmpty").Text=login==null?(loading?"Reading login history…":"Waiting for a Project Gorgon login."):
                 !live?"No "+ScopeName+" was earned during this session.":
@@ -129,8 +133,6 @@ namespace GorgonProdigy {
                     (login.Start>0?"  ·  "+start.ToString("MMM d, h:mm:ss tt",US):"")+
                     (login.End>0?"\nEnded  ·  "+end.ToString("MMM d, h:mm:ss tt",US):"")+
                     "\nSession "+(historyIndex+1)+" of "+count+"  ·  Newest first";
-                Tx("SessionTotal").Text=Num(login.XP);
-                Tx("SessionTokens").Text=TokenCount(login.Tokens);
                 Vis("SessionTokenLine",scope!=1);
                 if(notice==null && login.End==0)notice="No logout was recorded. Duration and hourly rates are unavailable.";
                 if(notice==null && !login.Seconds(DateTime.Now).HasValue)notice="The session timestamps don’t give a usable duration.";
@@ -138,6 +140,7 @@ namespace GorgonProdigy {
             Vis("SessionNotice",!String.IsNullOrEmpty(notice));
             Tx("SessionNotice").Text=notice??"";
             if(changed || login==null || drawnSessionXP!=login.XP)DrawSession(login,changed);
+            ShowRunTools(login);
             ShowRunTab(login);
             UpdateSessionTime(DateTime.Now);
         }
@@ -149,7 +152,7 @@ namespace GorgonProdigy {
             F<Ellipse>("SessionDot").Fill=Tx("SessionState").Foreground=paused?gold:displayedLogin.Live?green:dim;
             El("SessionState").ToolTip=paused?"Waiting for a hit or XP in this view. Tracking continues.":null;
             Tx("SessionElapsed").Text=duration.HasValue?SessionDuration(duration.Value):"—";
-            Tx("SessionRate").Text=SessionPace(displayedLogin.XP,duration);
+            Tx("SessionRate").Text=SessionPace(shownXP,duration);
             Tx("SessionElapsed").ToolTip=Tx("SessionRate").ToolTip=duration.HasValue?
                 prefs.PauseIdle?"Excludes idle time after 5 minutes without a hit or XP in this view.":"Full session average, including breaks":"No reliable session duration";
             foreach(var line in sessionLines)line.Hourly.Text=SessionPace(line.Gain.XP,duration);
@@ -205,7 +208,7 @@ namespace GorgonProdigy {
             var center=Tx("SessionCenter");
             center.Foreground=selected==null?Brushes.White:selected.Color;
             center.FontSize=selected==null?24:18;
-            center.Text=selected==null?sessionLines.Count.ToString():ShareText(selected.Gain.XP,displayedLogin.XP);
+            center.Text=selected==null?sessionLines.Count.ToString():ShareText(selected.Gain.XP,shownXP);
             Tx("SessionCenterNote").Text=selected==null?(sessionLines.Count==1?"SKILL":"SKILLS"):"OF XP";
         }
         SessionLine MakeSessionLine(SessionGain gain){
@@ -238,20 +241,29 @@ namespace GorgonProdigy {
                 rows.Children.Clear();linesByGain.Clear();sessionColors.Clear();
             }
             sessionLines.Clear();
+            shownXP=0;shownTokens=0;
             drawnSessionXP=login==null?-1:login.XP;
             foreach(SessionSort key in Enum.GetValues(typeof(SessionSort))){
                 var button=Btn("Order"+key);
+                bool reverse=sessionSort==key && reverseSession;
+                button.Content=key==SessionSort.Name?(reverse?"Z–A":"A–Z"):key.ToString()+(reverse?" ↑":" ↓");
                 button.Foreground=key==sessionSort?gold:dim;
                 button.Background=key==sessionSort?Surface("ButtonBrush"):Brushes.Transparent;
             }
             if(login==null)return;
             double angle=0;
+            var selected=login.Rows(sessionSort).Where(IncludeGain).ToList();
+            if(reverseSession)selected.Reverse();
+            shownXP=selected.Sum(g=>g.XP);shownTokens=selected.Sum(g=>g.Tokens);
+            var included=new HashSet<SessionGain>(selected);
+            foreach(var existing in linesByGain.Values)
+                existing.Slice.Visibility=included.Contains(existing.Gain)?Visibility.Visible:Visibility.Collapsed;
             // Only the geometry and numbers change on a gain. Preserve hover, colors and scroll.
-            foreach(var gain in login.Rows(SessionSort.XP)){
+            foreach(var gain in login.Rows(SessionSort.XP).Where(included.Contains)){
                 SessionLine line;
                 if(!linesByGain.TryGetValue(gain,out line))linesByGain[gain]=line=MakeSessionLine(gain);
-                double sweep=2*Math.PI*gain.XP/login.XP;
-                line.Slice.Data=SessionSlice(angle,sweep,login.Count==1);
+                double sweep=2*Math.PI*gain.XP/shownXP;
+                line.Slice.Data=SessionSlice(angle,sweep,selected.Count==1);
                 angle+=sweep;
                 var row=line.Row;
                 ((TextBlock)row.FindName("Earned")).Text=Num(gain.XP)+" XP";
@@ -259,14 +271,14 @@ namespace GorgonProdigy {
                 ((TextBlock)row.FindName("TokenSeparator")).Visibility=scope==1?Visibility.Collapsed:Visibility.Visible;
                 tokens.Text=scope==1?"":TokenCount(gain.Tokens);tokens.Foreground=gain.Tokens>0?gold:dim;
                 var share=(TextBlock)row.FindName("Share");
-                share.Text=ShareText(gain.XP,login.XP);
+                share.Text=ShareText(gain.XP,shownXP);
                 string hint=gain.Name+"\n"+Num(gain.XP)+" "+ScopeName+"  ·  "+share.Text+" of total\n"+tokens.Text;
                 if(hint!=row.ToolTip as string){
                     row.ToolTip=hint;
                     line.Slice.ToolTip=hint+"\nClick to find this skill.";
                 }
             }
-            foreach(var gain in login.Rows(sessionSort)){
+            foreach(var gain in selected){
                 var line=linesByGain[gain];
                 int index=sessionLines.Count;
                 if(index>=rows.Children.Count || rows.Children[index]!=line.Row){
@@ -275,6 +287,7 @@ namespace GorgonProdigy {
                 }
                 sessionLines.Add(line);
             }
+            if(rows.Children.Count>selected.Count)rows.Children.RemoveRange(selected.Count,rows.Children.Count-selected.Count);
             FocusSessionLine(sessionLines.FirstOrDefault(line=>line.Slice.IsMouseOver || line.Row.IsMouseOver));
         }
     }

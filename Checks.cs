@@ -787,7 +787,57 @@ namespace GorgonProdigy {
                 ch.Regular.Earned["Gardening"].Total==0 && !ch.Leveling("Endurance") && ch.Combined.Sessions[0].XP==985,
                 "pinnable report-only skills add no XP and capped skills stay out of Skill XP");
         }
+        static void ListTests(string root){
+            var settings=new Settings();var data=new Ledger(settings);
+            var start=new DateTime(2026,12,5,17,1,0);var now=start.AddMinutes(8);
+            long id=0;
+            Action<int,string> log=(offset,line)=>data.Parse(line,++id,start.AddSeconds(offset).ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture));
+            const string xp="[Status] You earned ";
+            log(-600,Header);log(-580,xp+"250 XP in Skinning.");log(-570,xp+"500 Prodigy XP in Bard.");log(-500,"*** Logged Out");
+            log(0,Header);log(10,xp+"40,000 Prodigy XP in Endurance.");log(15,xp+"8,000 XP in Cooking.");
+            log(340,xp+"12,000 Prodigy XP in Priest.");log(350,xp+"20,000 Prodigy XP in First Aid.");
+            log(360,xp+"500 XP in Foraging.");log(390,xp+"2,400 XP in Gardening.");
+            var hero=data.Player;
+            hero.Skills["First Aid"].Calibrate(settings,125000000,250000000);
+            hero.Skills["Priest"].Calibrate(settings,240000000,250000000);
+            hero.Skills["Priest"].SetGoal(settings,2,true);
+            hero.Report=new Sheet{At=now,Player=hero.Name,Server=hero.Server};
+            hero.Report.Skills["Gardening"]=new SheetSkill{Level=45,Name="Gardening",RegularXP=1,RegularTarget=10};
+            hero.Report.Skills["Foraging"]=new SheetSkill{Level=27,Name="Foraging",RegularXP=9,RegularTarget=10};
+            var prod=settings.ProdigyView;var regular=settings.RegularView;
+            Func<string> p=()=>String.Join(",",prod.Apply(hero.Skills.Keys,data,false,now,5));
+            Func<string> r=()=>String.Join(",",regular.Apply(hero.Regular.Earned.Keys,data,true,now,5));
+            prod.Sort(SkillOrder.Gained);regular.Sort(SkillOrder.Rate);
+            Verify(p()=="Endurance,First Aid,Priest,Bard" && r()=="Gardening,Foraging,Cooking,Skinning",
+                "each dashboard sorts independently by login XP or rolling rate");
+            prod.Sort(SkillOrder.Eta);
+            Verify(p()=="Priest,First Aid,Bard,Endurance","fastest token first with unavailable times last");
+            prod.Sort(SkillOrder.Eta);regular.Sort(SkillOrder.Progress);
+            Verify(p()=="First Aid,Priest,Bard,Endurance" && r()=="Foraging,Gardening,Cooking,Skinning",
+                "reverse ETA and sort known level percentages ahead of unknown balances");
+            regular.Sort(SkillOrder.Level);regular.SpecialOnly=true;prod.SpecialOnly=true;
+            Verify(r()=="Gardening,Foraging" && p()=="Priest","level bars and goals use the selected tab's filter");
+            regular.Sort(SkillOrder.Name);regular.Sort(SkillOrder.Name);regular.Query=" rAgi ";
+            prod.Reset();prod.LoginOnly=true;prod.Sort(SkillOrder.Latest);
+            Verify(r()=="Foraging" && p()=="First Aid,Priest,Endurance","search is partial and case insensitive, latest is limited to this login");
+            regular.Reset();regular.ActiveOnly=true;prod.ActiveOnly=true;
+            Verify(r().Split(',').Length==2 && p()=="First Aid,Priest","active honors the dashboard window for both kinds of XP");
+            now=now.AddMinutes(5);
+            Verify(p()=="" && r()=="" && hero.Combined.Sessions[0].XP==82900,
+                "a rate can age out of a filtered view without new log activity or changing totals");
+            var file=Path.Combine(root,"views.xml");
+            regular.Query="Keep private";regular.Sort(SkillOrder.Name);
+            Verify(settings.Save(file),"save dashboard preferences");
+            var read=Settings.Read(file);
+            Verify(read.RegularView.Query=="" && read.RegularView.Order==SkillOrder.Name && read.RegularView.Ascending &&
+                read.ProdigyView.LoginOnly && read.ProdigyView.Order==SkillOrder.Latest && read.RegularView.ActiveOnly,
+                "restore both selections without retaining typed search text");
+            regular.Reset();prod.Reset();
+            Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
+                "reset restores all skills from the original list");
+        }
         public static void Main(string[] args) {
+            ListTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             FarmingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             RunTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ManualSessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));

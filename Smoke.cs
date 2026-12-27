@@ -466,6 +466,78 @@ namespace GorgonProdigy {
             Pass(active.Levels("Archery").Text=="— [3]" && active.Skills["Archery"].Current==46323,
                 "clearing one manual level leaves the XP sync and the other level intact");
         }
+        void VerifyListTools(){
+            Press("ListTools");
+            var order=F<UniformGrid>("ListOrder").Children.Cast<Button>().Single(b=>(SkillOrder)b.Tag==SkillOrder.Gained);
+            var items=F<StackPanel>("SkillGains");
+            order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+            Pass(El("ListOptions").IsVisible && items.Children[0]==levelRows["Mycology"].Tile && order.Content.ToString().EndsWith("↓"),
+                "sort regular skills by login XP from the dashboard");
+            order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+            Pass(items.Children[0]==levelRows["Gardening"].Tile && order.Content.ToString().EndsWith("↑"),
+                "repeat the sort to reverse it");
+            Press("LoginOnly");Box("ListSearch").Text="myCO";Press("ListDone");
+            Pass(!El("ListOptions").IsVisible && El("ListSummary").IsVisible && items.Children.Count==1 &&
+                items.Children[0]==levelRows["Mycology"].Tile && Tx("ListDescription").Text.Contains("1 of 2"),
+                "collapsing options preserves the search, selection and visible count");
+            Press("ProdigyTab");
+            Pass(!El("ListSummary").IsVisible && bars.Count==1,"Skill XP filters stay off the Prodigy tab");
+            Press("ListTools");Press("SpecialOnly");
+            Pass(El("Empty").IsVisible && Tx("Empty").Text.Contains("No matching") && bars.Count==0,"an empty goal filter explains how to reset");
+            Press("ResetList");Press("RegularTab");
+            Pass(Box("ListSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending,"search and sort survive switching tabs");
+            Press("ListDone");Press("ClearList");Press("All");
+            Pass(!ListChanged && items.Children.Count==2 && !El("ListSummary").IsVisible,"one reset restores the full skill list and original order");
+        }
+        void VerifyRunFilter(){
+            Press("OrderXP");
+            if(!reverseSession)Press("OrderXP");
+            Pass(sessionLines.First().Gain.Name=="Gardening" && shownXP==4770,"reverse XP order in the session panel");
+            Press("OrderXP");Press("FilterRun");Press("RunPinned");
+            Pass(shownXP==4200 && displayedLogin.XP==4770 && sessionLines.Count==1 && sessionLines[0].Gain.Name=="Archery" &&
+                F<Canvas>("SessionChart").Children.OfType<System.Windows.Shapes.Path>().Count(s=>s.IsVisible)==1 &&
+                Tx("RunMatches").Text.Contains("1 of 3"),"session filters change the chart, row count and subtotal without changing history");
+            Press("OpenShare");
+            var image=(System.Windows.Media.Imaging.BitmapSource)F<Image>("SharePreview").Source;
+            Pass(page==8 && image.PixelHeight==514 && Tx("ShareStatus").Text.Contains("matching skills only"),"share a filtered image with one row");
+            Press("Back");Press("RunTokens");
+            Pass(sessionLines.Count==0 && !Btn("OpenShare").IsEnabled && shownXP==0 && !El("SessionScroll").IsVisible,
+                "an empty match hides the list and prevents sharing stale rows");
+            Press("ClearRun");Box("RunSearch").Text="ENin";win.UpdateLayout();
+            Pass(shownXP==120 && Tx("SessionTotal").Text=="120" && sessionLines.Single().Gain.Name=="Gardening",
+                "session search recalculates the visible total");
+            Press("ClearRun");Press("FilterRun");
+            Pass(shownXP==4770 && sessionLines.Count==3 && !El("RunMatches").IsVisible && Btn("OpenShare").IsEnabled,
+                "reset recovers every session slice and skill");
+        }
+        void VerifyScrollControls(ScrollViewer viewer){
+            var bar=(ScrollBar)viewer.Template.FindName("PART_VerticalScrollBar",viewer);
+            var track=(Track)bar.Template.FindName("PART_Track",bar);
+            var knob=(Border)track.Thumb.Template.FindName("Knob",track.Thumb);
+            var old=gorgon;var first=knob.Background;
+            ApplyAppearance(!old);win.UpdateLayout();
+            Pass(bar.IsVisible && track.IsDirectionReversed && knob.Background==Surface("ScrollInk") && knob.Background!=first &&
+                bar.Margin.Right>=4 && track.Thumb.ActualWidth>10,"scroll thumb follows the theme and clears the resize edge");
+            ApplyAppearance(old);win.UpdateLayout();
+            viewer.ScrollToTop();win.UpdateLayout();
+            viewer.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0,-120){
+                RoutedEvent=System.Windows.Input.Mouse.MouseWheelEvent});
+            win.UpdateLayout();
+            double afterWheel=viewer.VerticalOffset;
+            Pass(afterWheel>0,"mouse wheel scrolls the themed list");
+            ((System.Windows.Input.RoutedCommand)track.IncreaseRepeatButton.Command).Execute(null,track.IncreaseRepeatButton);
+            win.UpdateLayout();
+            double afterPage=viewer.VerticalOffset;
+            Pass(afterPage>afterWheel,"clicking the lower track pages down");
+            track.Thumb.RaiseEvent(new DragStartedEventArgs(0,0){RoutedEvent=Thumb.DragStartedEvent});
+            track.Thumb.RaiseEvent(new DragDeltaEventArgs(0,30){RoutedEvent=Thumb.DragDeltaEvent});
+            track.Thumb.RaiseEvent(new DragCompletedEventArgs(0,30,false){RoutedEvent=Thumb.DragCompletedEvent});
+            win.UpdateLayout();
+            double afterDrag=viewer.VerticalOffset;
+            Pass(afterDrag>afterPage,"dragging the thumb advances a long skill list");
+            ((System.Windows.Input.RoutedCommand)track.DecreaseRepeatButton.Command).Execute(null,track.DecreaseRepeatButton);win.UpdateLayout();
+            Pass(viewer.VerticalOffset<afterDrag,"the upper track can page back");
+        }
         void VerifyFarm(){
             var old=defaults.Take(7).ToArray();old[3]=defaults[7];
             var migrated=BindingsFor(new Settings{Hotkeys=old});
@@ -480,12 +552,13 @@ namespace GorgonProdigy {
             Pass(El("SkillLog").IsVisible && !El("Scroll").IsVisible && !El("T3").IsVisible && !El("AddSkill").IsVisible &&
                 earningLabels.Count==2 && earningLabels.Values.All(x=>x.Text.Length>0) && !active.Skills.ContainsKey("Gardening"),
                 "regular dashboard shows each non-Prodigy skill and its pace without token controls");
+            VerifyListTools();
             Press("OpenSession");
             Pass(scope==1 && displayedLogin.XP==570 && !El("OrderTokens").IsVisible && !El("SessionTokenLine").IsVisible,
                 "session from Skill XP starts on regular gains");
             Press("Scope0");
             Pass(displayedLogin.XP==4200 && El("OrderTokens").IsVisible,"Prodigy view keeps separate totals");
-            Press("Scope2");Press("OpenShare");
+            Press("Scope2");VerifyRunFilter();Press("OpenShare");
             var image=(System.Windows.Media.Imaging.BitmapSource)F<Image>("SharePreview").Source;
             var bytes=EncodeCard(image);
             var clip=ForClipboard(image,bytes);
@@ -517,6 +590,7 @@ namespace GorgonProdigy {
             Refresh();win.UpdateLayout();
             Pass(first==F<StackPanel>("SkillGains").Children[0] && earningLabels.Count==112 && viewer.VerticalOffset>0 &&
                 viewer.ActualHeight<=viewer.MaxHeight+1,"long regular lists retain controls and scroll position across updates");
+            VerifyScrollControls(viewer);
             Press("Recent");Press("ProdigyTab");
             Press("OpenFarm");Press("FarmGoals");Press("NewFarmGoal");Box("FarmTarget").Text="0";Press("SetFarmGoal");
             Pass(El("GoalEditor").IsVisible && active.Skills["Archery"].Pref.GoalTokens==0,"reject empty skill goals");

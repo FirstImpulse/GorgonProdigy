@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.15.0.0")]
-[assembly:AssemblyFileVersion("1.15.0.0")]
+[assembly:AssemblyVersion("1.16.0.0")]
+[assembly:AssemblyFileVersion("1.16.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -60,6 +60,7 @@ namespace GorgonProdigy {
             SetupUpdates();
             SetupSessions();
             SetupFarm();SetupReminders();SetupShare();
+            SetupListTools();
             On("Exit",AskToClose);
             On("CancelExit",CancelExit);
             On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
@@ -119,6 +120,7 @@ namespace GorgonProdigy {
                     return;
                 }
                 if(capturing>=0){CaptureKey(e);return;}
+                if(HandleListKey(e)){e.Handled=true;return;}
                 if(page==6 && renaming && (e.Key==Key.Enter || e.Key==Key.Escape)){
                     if(e.Key==Key.Enter)SaveRunName();else EditRunName(false);
                     e.Handled=true;
@@ -217,14 +219,15 @@ namespace GorgonProdigy {
             double available=SystemParameters.WorkArea.Height/scale-(El("TokenToast").Visibility==Visibility.Visible?35:0);
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             // Leave room for each row to round up to a physical pixel at fractional DPI.
-            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433));
+            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433-(runToolsOpen?74:0)-(RunFiltered?28:0)));
             El("CompareScroll").MaxHeight=Math.Max(150,Math.Min(400,available-460));
             El("EnemyScroll").MaxHeight=Math.Max(175,Math.Min(432,available-340));
-            Vis("Player",prefs.Width>=368);
+            Vis("Player",prefs.Width>=394);
             Vis("SessionIcon",prefs.Width>=362);
             Vis("SessionWord",true);
             double row=BarHeight;
             double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            space-=listOpen?206:ListChanged?29:0;
             El("SkillLog").MaxHeight=Math.Max(90,Math.Min(space,prefs.Rows*(prefs.Compact?46:77)+10));
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
             El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;

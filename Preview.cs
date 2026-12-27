@@ -71,13 +71,20 @@ namespace GorgonProdigy {
                 }
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
+            if(!real){
+                int rows=prefs.Rows;prefs.Rows=2;
+                OpenListTools(true);ListView.Sort(SkillOrder.Rate);ListView.ActiveOnly=true;Refresh();Shot(dir,"Sort");
+                prefs.Width=326;ListView.Sort(SkillOrder.Gained);Refresh();Shot(dir,"SortNarrow");
+                prefs.Width=422;OpenListTools(false);Shot(dir,"Filtered");
+                prefs.Rows=rows;ResetList();
+            }
             Compact();Shot(dir,"HudCompact");Compact();
             OpenOptions();ShowHotkeys(true);Shot(dir,"Hotkeys");ShowHotkeys(false);
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.16','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.16.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.16/GorgonProdigy-v1.16.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.17','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.17.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.17/GorgonProdigy-v1.17.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -193,8 +200,20 @@ namespace GorgonProdigy {
             Refresh();OpenFarm();FarmTab(0);Shot(dir,"Goals");
             FarmTab(1);showPrevious=true;DrawPace(now);Shot(dir,"Pace");
             FarmTab(2);Shot(dir,"Areas");FarmTab(3);EditProfile(null);Shot(dir,"Loadouts");Back();
-            SwitchXP(1);Choose(0);Shot(dir,"SkillXP");OpenSession();Shot(dir,"SkillSession");
+            SwitchXP(1);Choose(0);Shot(dir,"SkillXP");
+            OpenListTools(true);ListView.Sort(SkillOrder.Progress);ListView.SpecialOnly=true;Refresh();Shot(dir,"SkillSort");
+            Box("ListSearch").Text="xyz";Shot(dir,"ListEmpty");
+            ResetList();OpenListTools(false);
+            OpenSession();Shot(dir,"SkillSession");
             Btn("Scope2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Combined");
+            OpenRunTools(true);runTokens=true;ApplyRunFilter();Shot(dir,"SessionFilter");
+            prefs.Width=326;Layout();Shot(dir,"FilterNarrow");
+            OpenRunTools(false);
+            Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"FilteredShare");
+            Back();
+            prefs.Width=422;ResetRunFilter();ApplyRunFilter();OpenRunTools(false);
+            prefs.GorgonTheme=false;ApplyAppearance(false);Refresh();Shot(dir,"ClassicScroll");
+            prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();Shot(dir,"GorgonScroll");
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Share");
             File.WriteAllBytes(Path.Combine(dir,"SessionCard.png"),EncodeCard((BitmapSource)F<Image>("SharePreview").Source));
             Back();Back();OpenOptions();SettingsTab("Session");ShowReminders(true);Shot(dir,"Alerts");Back();

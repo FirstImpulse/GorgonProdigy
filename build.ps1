@@ -8,12 +8,12 @@ try {
     $dest=(Resolve-Path -LiteralPath $OutDir).Path
     $meta=Join-Path $env:WINDIR 'System32\WinMetadata'
     $rt=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Runtime\*\System.Runtime.dll" | Select-Object -First 1).FullName
-    $core=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll','Model.cs','Sheet.cs','Hunt.cs')
+    $core=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll','Model.cs','Progress.cs','Sheet.cs','Hunt.cs')
     $ui=@("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Runtime.WindowsRuntime.dll',"/r:$rt","/r:$meta\Windows.Foundation.winmd","/r:$meta\Windows.Graphics.winmd","/r:$meta\Windows.Media.winmd","/r:$meta\Windows.Globalization.winmd","/r:$meta\Windows.Storage.winmd",'/resource:Overlay.xaml,Overlay.xaml','Bars.cs','App.cs','TargetDisplay.cs','TargetVision.cs')
     $core+=@('Effects.cs','Sessions.cs','RunStats.cs')
     $core+=@('Loot.cs','LootArchive.cs','Gear.cs','/resource:LootItems.tsv,LootItems.tsv','/resource:LootPowers.gz,LootPowers.gz')
     $core+=@('FieldGuide.cs','Discovery.cs','Adventure.cs','MaterialPlan.cs','/resource:Discovery.gz,Discovery.gz','Crafting.cs','FieldStats.cs','FieldOptions.cs','/resource:FieldData.gz,FieldData.gz')
-    $ui+=@('Navigation.cs','Workspace.cs','ToolsDisplay.cs','ReferenceDisplay.cs','CraftDisplay.cs','CraftProjects.cs','WorldDisplay.cs','AdventureDisplay.cs','AdventureWindows.cs','EconomyDisplay.cs','PlannerDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
+    $ui+=@('Navigation.cs','Workspace.cs','Comparison.cs','Continuity.cs','Layouts.cs','Diagnostics.cs','Supplies.cs','ToolsDisplay.cs','ReferenceDisplay.cs','CraftDisplay.cs','CraftProjects.cs','WorldDisplay.cs','AdventureDisplay.cs','AdventureWindows.cs','EconomyDisplay.cs','PlannerDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
     $ui+=@('LootDisplay.cs','LootArt.cs','LootOverlay.cs','/resource:LootIcons.bin,LootIcons.bin')
     $core+=@('Farming.cs','SkillLists.cs','/resource:SkillCategories.tsv,SkillCategories.tsv')
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')

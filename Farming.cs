@@ -14,6 +14,11 @@ namespace GorgonProdigy {
             Pref.GoalTokens=target;
             SaveSetting(settings);
         }
+        internal bool RestoreGoal(int target,long after){
+            if(Pref.GoalTokens!=0)return false;
+            Pref.GoalTokens=target;Pref.GoalAfter=after;GoalEarned=history.Count(g=>g.Token && g.Id>after);
+            return true;
+        }
         internal double GoalETA(Ledger data,DateTime now,int minutes){
             int left=Pref.GoalTokens-GoalDone;
             if(left<=0)return 0;
@@ -95,7 +100,7 @@ namespace GorgonProdigy {
     internal sealed class Earnings {
         internal long Login,Total,LastId;
         internal int Session;
-        readonly Queue<Gain> latest=new Queue<Gain>();
+        readonly SkillPace paceHistory=new SkillPace();
         readonly List<Gain> awards=new List<Gain>();
         internal long Since(long since){
             long result=0;
@@ -103,18 +108,14 @@ namespace GorgonProdigy {
             return result;
         }
         internal void Add(int session,long id,long at,long xp){
-            if(Session!=session){latest.Clear();Login=0;Session=session;}
+            if(Session!=session){paceHistory.Clear();Login=0;Session=session;}
             Login+=xp;Total+=xp;LastId=id;
-            while(latest.Count>0 && latest.Peek().When<=at-3600)latest.Dequeue();
-            latest.Enqueue(new Gain(id,xp,false,at));
+            paceHistory.Add(at,xp);
             awards.Add(new Gain(id,xp,false,at));
         }
         internal double Rate(Ledger ledger,long now,int minutes){
             if(Session!=ledger.Session || !ledger.Online || ledger.LoginSecond<=0 || now<ledger.LoginSecond)return 0;
-            long length=Math.Max(1,now-ledger.LoginSecond);
-            if(minutes==0 || length<minutes*60)return LoginSummary.Hourly(Login,length);
-            long since=now-minutes*60;
-            return LoginSummary.Hourly(latest.Where(g=>g.When>since && g.When<=now).Sum(g=>g.XP),minutes*60);
+            return paceHistory.Read(ledger.LoginSecond,now,minutes,ledger.Options.ActiveRates).PerHour;
         }
     }
     public sealed partial class Ledger {

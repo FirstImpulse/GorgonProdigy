@@ -13,7 +13,7 @@ namespace GorgonProdigy {
         AdventurePrefs Plans {get{return prefs.Field.Adventure(active.Key);}}
         string Snapshot(bool stock){
             string sheet=MyJourney==null?"No character report":"Character  "+active.Report.At.ToString("MMM d, HH:mm",US);
-            return sheet+(stock?(storage==null?"   ·   No storage report":"   ·   Storage  "+storage.At.ToString("MMM d, HH:mm",US)):"");
+            return sheet+(stock?(storage==null?"   ·   No storage report":"   ·   "+StockAge):"");
         }
         bool HaveBook(){
             if(!HasPlayer())return false;
@@ -115,15 +115,15 @@ namespace GorgonProdigy {
             else LootRow(other.Name,QuestLabel(other),Place(other),()=>QuestPage(other));
         }
         List<Delivery> Deliveries(){
-            return Delivery.For(MyJourney.Orders.Select(Journey.Quest),storage).ToList();
+            return MyJourney==null?new List<Delivery>():Delivery.For(MyJourney.Orders.Select(Journey.Quest),storage).ToList();
         }
         string GoodsLabel(Delivery d){
-            return d.Owned<0?"Need ×"+d.Quest.Units+"   ·   Owned unknown":d.Ready?"Ready to deliver":
+            return d.Owned<0?"Need ×"+d.Quest.Units+"   ·   Owned unknown":d.InBag?"Ready to deliver":d.Ready?"In storage   ·   Collect ×"+Num(d.Quest.Units-d.Carried):
                 Num(d.Owned)+" / "+d.Quest.Units+"   ·   Need "+d.Missing;
         }
         void OrderRow(Delivery d){
             var q=d.Quest;
-            LootRow((d.Ready?"✓  ":"")+q.Name,Cash(q.Pay),GoodsLabel(d),()=>OrderPage(q),d.Item);
+            LootRow((d.InBag?"✓  ":"")+q.Name,Cash(q.Pay),GoodsLabel(d),()=>OrderPage(q),d.Item);
         }
         void OrdersPage(string area,bool ready){
             string state=ready?"Ready":"Active";
@@ -131,17 +131,17 @@ namespace GorgonProdigy {
                 if(!HaveBook())return;
                 if(!MyJourney.HasOrders){LootMessage("Work order history is missing from this report.");return;}
                 var all=state=="Completed"?Delivery.For(MyJourney.Delivered.Select(Journey.Quest),null).ToList():Deliveries();
-                Pick(state,state,new[]{"Active","Ready","Missing","Completed"},s=>state=s);
+                Pick(state,state,new[]{"Active","Ready","In storage","Missing","Completed"},s=>state=s);
                 AreaPick(area,all.Select(d=>d.Quest.DropArea),s=>area=s);
                 LootAction("Shopping lists",false,Shopping);
-                var rows=all.Where(d=>(area=="" || d.Quest.DropArea==area) && (state!="Ready" || d.Ready) &&
+                var rows=all.Where(d=>(area=="" || d.Quest.DropArea==area) && (state!="Ready" || d.InBag) && (state!="In storage" || d.Ready && !d.InBag) &&
                     (state!="Missing" || d.Owned>=0 && !d.Ready) &&
                     (MatchesTool(d.Quest.Name) || MatchesTool(d.Quest.Delivery) || MatchesTool(d.Quest.DropArea) || MatchesTool(d.Quest.Trade))).ToList();
                 LootHeading(rows.Count+" orders   ·   "+Cash(rows.Sum(x=>(double)x.Quest.Pay)),state=="Completed"?"Listed rewards":
-                    storage==null?"Export storage to check what you have.":rows.Count(x=>x.Ready)+" ready using your storage snapshot");
+                    storage==null?"Export storage to check what you have.":rows.Count(x=>x.InBag)+" ready   ·   "+rows.Count(x=>x.Ready && !x.InBag)+" in storage   ·   "+rows.Count(x=>x.Owned>=0 && !x.Ready)+" missing");
                 foreach(var group in rows.GroupBy(x=>Joined(x.Quest.DropArea,x.Quest.Delivery)).OrderBy(g=>g.Key)){
                     if(!Fold(group.Key,group.Count()))continue;
-                    foreach(var d in group.OrderByDescending(x=>x.Ready).ThenBy(x=>x.Quest.Name)){
+                    foreach(var d in group.OrderByDescending(x=>x.InBag).ThenByDescending(x=>x.Ready).ThenBy(x=>x.Quest.Name)){
                         if(state=="Completed")LootRow(d.Quest.Name,Cash(d.Quest.Pay),"Completed",()=>OrderPage(d.Quest),d.Item);
                         else OrderRow(d);
                     }
@@ -158,7 +158,7 @@ namespace GorgonProdigy {
                     var d=orders.FirstOrDefault(x=>x.Quest.Key==key);
                     if(d!=null)OrderRow(d);
                     else LootRows.Children.Add(Chip("Remove  ·  "+(Journey.Quest(key)??new GuideQuest{Name=key}).Name,false,()=>{
-                        Plans.Shopping.Remove(key);AdventureChanged();
+                        RemoveOrder(key);AdventureChanged();
                     }));
                 }
             }
@@ -172,15 +172,15 @@ namespace GorgonProdigy {
                 if(MyJourney.Orders.Contains(q.Key)){
                     bool saved=Plans.Shopping.Contains(q.Key);
                     LootAction(saved?"Remove supplies":"Add supplies to list",saved,()=>{
-                        if(!Plans.Shopping.Remove(q.Key))Plans.Shopping.Add(q.Key);
-                        message=saved?"Removed from shopping lists.":"Added the delivery goods to Crafting → Shopping lists.";AdventureChanged();
+                        if(saved)RemoveOrder(q.Key);else Plans.Shopping.Add(q.Key);
+                        message=saved?"":"Added the delivery goods to Crafting → Shopping lists.";AdventureChanged();
                     });
                 }
                 LootHeading(q.Name+"   ×"+q.Units,Joined(q.Delivery,q.DropArea,Cash(q.Pay),QuestLabel(q)));
                 Detail(q.Notes);
                 if(message!="")Detail(message,gold);
-                if(MyJourney.Orders.Contains(q.Key))Detail(GoodsLabel(d),d.Ready?green:gold);
-                foreach(int id in q.Goods) LootRow(ItemName(id),storage==null?"":Num(storage.Count(id))+" owned","View locations and sources",()=>ItemDetails(id),id);
+                if(MyJourney.Orders.Contains(q.Key))Detail(GoodsLabel(d),d.InBag?green:gold);
+                foreach(int id in q.Goods) LootRow(ItemName(id),storage==null?"":Num(storage.Count(id))+" owned",LocationHint(id),()=>ItemDetails(id),id);
                 if(d.Item!=0){
                     var market=new Market(Crafts);
                     var routes=MaterialPlan.Routes(d.Item).OrderBy(r=>d.Cost(r,market,SavedList(r))??double.MaxValue).ToList();
@@ -196,7 +196,7 @@ namespace GorgonProdigy {
                             LootRow(r.Name,"",RecipeSkill(r)+"   ·   "+d.Batches(r,true)+" batches\nCost "+Cash(cost)+"   ·   Est. profit "+Cash(q.Pay-cost),()=>Materials(r,d.Item));
                             int runs=d.Batches(r,false);
                             if(runs<=0)continue;
-                            foreach(var s in Supply.List(r,runs,CraftBook.Choices(r,SavedList(r)),storage).Where(x=>x.Missing>0))
+                            foreach(var s in Supply.List(r,runs,CraftBook.Choices(r,SavedList(r)),CraftStock).Where(x=>x.Missing>0))
                                 Detail((storage==null?"Required  ":"Missing  ")+PartName(s)+"   ×"+Num(s.Missing));
                             LootRows.Children.Add(Chip("Add "+runs+(runs==1?" batch":" batches")+" to shopping lists",true,()=>{
                                 Delivery.AddProject(prefs.Field.Shopping,active.Key,r,runs);

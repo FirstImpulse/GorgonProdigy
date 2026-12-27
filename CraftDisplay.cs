@@ -91,7 +91,7 @@ namespace GorgonProdigy {
                 }
                 var report=active==null?null:active.Report;
                 if(book==null || last!=storage || sheet!=report || revision!=projectRevision){
-                    book=new CraftBook(source,storage,active,ProjectLists());last=storage;sheet=report;revision=projectRevision;
+                    book=new CraftBook(source,CraftStock,active,ProjectLists());last=storage;sheet=report;revision=projectRevision;
                 }
                 var rows=book.Find(tool.Query,profile,filter);
                 var labels=new List<string>();
@@ -112,7 +112,7 @@ namespace GorgonProdigy {
                 else ToolList(rows,x=>CraftRow(x,product,filter.Sort),filter.Active?"No matching recipes. Try clearing the filters.":"No matches. Try another name or ingredient.");
                 if(rows.Count==0 && filter.Active)LootRows.Children.Add(Chip("Clear filters",false,()=>apply(new CraftFilter{Sort=filter.Sort})));
                 if(rows.Count==0 || storage==null)LootRows.Children.Add(Chip("Refresh storage",false,ReadInventory));
-                Foot(filter.Sort==4?(Crafts.Personal?"Personal prices":"Base prices")+" per craft. Fees excluded.":storage==null && filter.Materials!=0?"":StorageLabel);
+                Foot(filter.Sort==4?(Crafts.Personal?"Personal prices":"Base prices")+" per craft. Fees excluded.":storage==null && filter.Materials!=0?"":CraftStockNote);
             },"Recipe, product, skill or ingredient");
         }
         void CraftFilters(CraftFilter draft,Action<CraftFilter> apply){

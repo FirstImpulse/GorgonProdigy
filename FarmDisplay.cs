@@ -283,6 +283,10 @@ namespace GorgonProdigy {
                 Tx("FarmGoalHelp").Text="Choose 1 to 9,999 tokens.";return;
             }
             if(feed.NeedReload || feed.Issue!=null){Tx("FarmGoalHelp").Text="Wait for the chat log to reconnect.";return;}
+            if(clear && skill.Pref.GoalTokens>0){
+                int previous=skill.Pref.GoalTokens;long after=skill.Pref.GoalAfter;
+                OfferUndo("Removed "+skill.Name+" goal",()=>skill.RestoreGoal(previous,after));
+            }
             skill.SetGoal(prefs,n,restart);Remember();
             if(saveError){Tx("FarmGoalHelp").Text="Couldn’t save settings. Try again.";return;}
             SetEditor(false,false);DrawFarmGoals(DateTime.Now);

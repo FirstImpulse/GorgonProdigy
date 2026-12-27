@@ -20,11 +20,11 @@ namespace GorgonProdigy {
         public List<int> Stars=new List<int>(),Recent=new List<int>();
         public List<string> Skills=new List<string>();
         public int Project;
-        public bool Personal,BreakDown;
+        public bool Personal,BreakDown,LootPrices,UseReserved;
         public List<PriceEntry> Prices=new List<PriceEntry>();
         public List<SourceChoice> Sources=new List<SourceChoice>();
         public string PlanSkill="Cooking";
-        public int PlanGoal=100;
+        public int PlanGoal=100,PlanStart=-1;
         internal void Quote(int item,double amount,DateTime at){
             if(item<=0 || amount<0 || amount>999999999 || double.IsNaN(amount))return;
             Prices.Add(new PriceEntry{Item=item,Amount=amount,At=at});
@@ -38,7 +38,7 @@ namespace GorgonProdigy {
             Prices.RemoveAll(x=>x==null || x.Item<=0 || x.Amount<0 || x.Amount>999999999 || double.IsNaN(x.Amount));
             if(Sources==null)Sources=new List<SourceChoice>();
             Sources.RemoveAll(x=>x==null || x.Item<=0);
-            PlanSkill=PlanSkill??"Cooking";PlanGoal=Settings.Clip(PlanGoal,1,125);
+            PlanSkill=PlanSkill??"Cooking";PlanGoal=Settings.Clip(PlanGoal,1,125);PlanStart=Settings.Clip(PlanStart,-1,125);
             Filter.Normalize();
             if(Stars==null)Stars=new List<int>();
             if(Skills==null)Skills=new List<string>();

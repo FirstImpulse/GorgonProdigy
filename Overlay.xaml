@@ -511,6 +511,12 @@
             <TextBlock Name="Hint" Foreground="{DynamicResource HintInk}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           </DockPanel>
         </StackPanel>
+        <Border Name="UndoBar" Background="{DynamicResource CardBrush}" Padding="12,4" Visibility="Collapsed">
+          <DockPanel>
+            <Button Name="UndoButton" Content="Undo" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Padding="12,4"/>
+            <TextBlock Name="UndoText" FontSize="13" Foreground="{DynamicResource TextInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Border>
         <Border Name="PageNav" Visibility="Collapsed" Background="{DynamicResource TabBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1" Padding="10,6">
           <DockPanel Height="33">
             <Button Name="Back" ToolTip="Back to tracker" Padding="8,4" FontSize="14" Foreground="{DynamicResource TextInk}">
@@ -1105,6 +1111,8 @@
                       <Button Name="Rate0" Content="Login"/>
                     </UniformGrid>
                     <TextBlock Name="RateInfo" Style="{StaticResource OptionHint}"/>
+                    <CheckBox Name="SkillActiveTime" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold" Content="Exclude idle time per skill" Margin="0,9,0,0"/>
+                    <TextBlock Style="{StaticResource OptionHint}" Text="Count up to 60 seconds between gains. Session totals keep their own clock."/>
                     <Border Style="{StaticResource OptionRule}"/>
                     <DockPanel Margin="0,0,0,4">
                       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">

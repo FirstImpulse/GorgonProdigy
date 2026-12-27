@@ -52,6 +52,11 @@ namespace GorgonProdigy {
         internal int Type,Quantity;
         internal bool Pickup {get{return Type>0;}}
         internal bool Verified {get{return Source!=0;}}
+        internal double Worth(Market market){
+            if(market==null)return Value;
+            if(!Pickup || Flags.IndexOf("NO-RESELL",StringComparison.OrdinalIgnoreCase)>=0)return 0;
+            return (market.Unit(Type)??0)*Quantity;
+        }
         internal double Value {
             get {
                 if(!Pickup || Flags.IndexOf("NO-RESELL",StringComparison.OrdinalIgnoreCase)>=0)return 0;
@@ -100,7 +105,10 @@ namespace GorgonProdigy {
         internal double PerKill {get{return Kills==0?0:(double)Coins/Kills;}}
         internal double PerHour {get{return Seconds==0?0:Coins*3600.0/Seconds;}}
         internal double XPPerHour {get{return Seconds==0?0:XP*3600.0/Seconds;}}
-        internal LootStats(IEnumerable<LootEvent> rows,int type=0){
+        internal readonly double AverageGap;
+        internal bool Overdue {get{return AverageGap>0 && Dry>AverageGap;}}
+        internal static string Evidence(int sample){return sample<20?"Small sample":sample<100?"Moderate sample":"Large sample";}
+        internal LootStats(IEnumerable<LootEvent> rows,int type=0,Market prices=null){
             long lastPickup=0;
             var kills=new HashSet<long>();var looted=new HashSet<long>();var found=new HashSet<long>();
             foreach(var x in rows){
@@ -110,16 +118,19 @@ namespace GorgonProdigy {
                 if(type!=0 && x.Type!=type)continue;
                 if(x.Verified)found.Add(x.Source);
                 lastPickup=Math.Max(lastPickup,x.Id);
-                Units+=x.Quantity;Coins+=x.Value;
+                Units+=x.Quantity;Coins+=x.Worth(prices);
             }
             Kills=kills.Count;Looted=looted.Count;Found=found.Count;
             if(type!=0){
-                int streak=0;
+                int streak=0,first=-1,last=0,index=0;
                 foreach(long id in kills.OrderBy(k=>k)){
+                    if(found.Contains(id)){if(first<0)first=index;last=index;}
+                    index++;
                     if(id>lastPickup)Dry++;
                     streak=found.Contains(id)?0:streak+1;
                     Longest=Math.Max(Longest,streak);
                 }
+                if(found.Count>=2)AverageGap=(last-first)/(double)(found.Count-1);
             }
         }
     }

@@ -27,7 +27,6 @@ namespace GorgonProdigy {
         }
         void OpenSession(){
             editing=null;
-            ResetRunFilter();
             scope=prefs.XpMode;
             Tx("Subtitle").Text="Session";
             runTab="Skills";
@@ -48,6 +47,7 @@ namespace GorgonProdigy {
                     Remember();
                     return !saveError;
                 });
+                if(saved)ResetRunFilter();
                 sessionWarning=saved?null:"Couldn’t save the new session. Your current totals are unchanged.";
             }
             version=feed.Data.Version;

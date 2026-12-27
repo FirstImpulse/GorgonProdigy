@@ -7,10 +7,12 @@ using System.Windows.Controls;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         void PlanXP(string key){
+            // An explicit link from a recipe or the floating card chooses a fresh skill.
+            browsers.Remove("xpplan");
             var skills=World.Rates.Select(x=>x.Skill).Distinct().Select(k=>World.BySkill[k]).OrderBy(x=>x.Name).ToList();
             var skill=skills.FirstOrDefault(x=>x.Key==key)??skills.First();
             var options=new[]{"Recommended","XP per craft","XP per council","Fewest crafts"};
-            int sort=0,mode=0,manual=-1,goal=Crafts.PlanGoal;
+            int sort=0,mode=0,manual=skill.Key==Crafts.PlanSkill?Crafts.PlanStart:-1,goal=Crafts.PlanGoal;
             bool ready=false;
             Navigate("XP planner",()=>{
                 string name=Sheet.ShowName(skill.Key);
@@ -36,7 +38,7 @@ namespace GorgonProdigy {
                 if(mode==1){
                     Section("Choose a skill");
                     foreach(var s in skills)LootRows.Children.Add(Chip(s.Name,s==skill,()=>{
-                        skill=s;Crafts.PlanSkill=s.Key;manual=-1;mode=0;tool.Index=0;Remember();DrawTool();
+                        skill=s;Crafts.PlanSkill=s.Key;Crafts.PlanStart=manual=-1;mode=0;tool.Index=0;CraftChanged();DrawTool();
                     }));
                     return;
                 }
@@ -49,10 +51,10 @@ namespace GorgonProdigy {
                         if(!AcceptNumbers())return;
                         if(target<=current){Foot("Set a target higher than your starting level.");return;}
                         if(current!=start || !known)manual=current;
-                        goal=target;Crafts.PlanGoal=target;mode=0;Remember();DrawTool();
+                        Crafts.PlanSkill=skill.Key;Crafts.PlanStart=manual;goal=target;Crafts.PlanGoal=target;mode=0;CraftChanged();DrawTool();
                     }));
-                    LootRows.Children.Add(Chip("Use character level",false,()=>{manual=-1;mode=0;DrawTool();}));
-                    Detail("Enter earned levels before bonuses. A manual start assumes an empty XP bar. The game may require an unlock along the way.");
+                    LootRows.Children.Add(Chip("Use character level",false,()=>{Crafts.PlanSkill=skill.Key;Crafts.PlanStart=manual=-1;mode=0;CraftChanged();DrawTool();}));
+                    Detail("Enter earned levels before bonuses. A manual start assumes 0 XP and stays fixed until you choose Use character level or switch skills. The game may require an unlock along the way.");
                     return;
                 }
                 if(mode==3){
@@ -61,7 +63,7 @@ namespace GorgonProdigy {
                     }
                     PriceSwitch();Detail("Recommended puts available materials first, then ranks by XP per craft and lower input cost.");return;
                 }
-                LootHeading(skill.Name+"   ·   "+(known?"Level "+start:"Set starting level")+(end>start?" → "+end:""),
+                LootHeading(skill.Name+"   ·   "+(known?(manual>=0?"Manual level ":"Level ")+start:"Set starting level")+(end>start?" → "+end:""),
                     options[sort]+"   ·   "+(next>0?Num(progress)+" / "+Num(next)+" XP":known?"Starting at 0 XP":"Level 0 preview")+
                     (bonus>0?"   ·   +"+bonus+" bonus":""));
                 if(!known || end<=start)Detail(!known?"Choose Levels for a personal estimate.":"Choose a higher target if the XP table allows it.",gold);
@@ -73,7 +75,7 @@ namespace GorgonProdigy {
                     long xp=x.Award(start,first);
                     var choices=CraftBook.Choices(r,SavedList(r));
                     var cost=m.Cost(r,choices);
-                    bool available=storage!=null && Supply.List(r,1,choices,storage).All(p=>p.Missing==0);
+                    bool available=storage!=null && Supply.List(r,1,choices,CraftStock).All(p=>p.Missing==0);
                     bool eligible=name==r.SkillKey?start+bonus>=r.Level:r.Level==0 || CraftBook.Level(active,r)>=r.Level;
                     long? count=known && eligible?x.CraftsTo(skill.Levels,start,end,progress,next,first):null;
                     return new{Recipe=r,XP=xp,First=first,Cost=cost,Available=available,Eligible=eligible,Count=count,
@@ -103,7 +105,7 @@ namespace GorgonProdigy {
                     Crafts.BreakDown=!Crafts.BreakDown;CraftChanged();DrawTool();
                 });
                 LootAction("Reset choices",false,()=>{Crafts.Sources.Clear();CraftChanged();DrawTool();});
-                var lists=ProjectLists();var plan=MaterialPlan.Build(lists,storage,Crafts);
+                var lists=ProjectLists();var plan=MaterialPlan.Build(lists,CraftStock,Crafts);
                 LootMessage("Break down missing ingredients into raw materials. Pick an item to change how you get it.");
                 if(plan.Limited)Detail("Large project. Some ingredients remain unexpanded.",gold);
                 var ids=plan.Steps.Select(x=>x.Item).Concat(plan.Parts.Select(x=>x.Id)).Where(id=>id>0 && MaterialPlan.Routes(id).Any()).Distinct();
@@ -132,25 +134,19 @@ namespace GorgonProdigy {
         }
         void SupplyStops(){
             Navigate("Where to gather",()=>{
-                var plan=MaterialPlan.Build(ProjectLists(),storage,Crafts);
-                var missing=plan.Parts.Where(x=>x.Missing>0 && MatchesTool(PartName(x))).ToList();
-                if(storage==null)LootMessage("No storage snapshot. Showing full requirements.");
-                var locations=new Dictionary<string,List<Supply>>();
-                foreach(var s in missing){
-                    string[] places;
-                    if(!World.Places.TryGetValue(s.Id.ToString(),out places))places=new[]{"Other sources"};
-                    foreach(string area in places){
-                        if(!locations.ContainsKey(area))locations.Add(area,new List<Supply>());
-                        locations[area].Add(s);
+                var missing=ShoppingShortages().Where(x=>MatchesTool(PartName(x))).ToList();
+                if(storage==null)LootMessage("No storage report. Showing full requirements.");
+                var rows=missing.SelectMany(s=>SupplyPlaces(s.Id).Select(p=>new{Part=s,Area=p.Key,Hint=p.Value}));
+                var locations=rows.GroupBy(x=>x.Area).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key).ToList();
+                if(locations.Count==0)Detail("No matching shortages.");
+                foreach(var group in locations){
+                    if(!Fold(group.Key,group.Count(),locations.Count<=5))continue;
+                    foreach(var x in group){
+                        var s=x.Part;
+                        LootRow(PartName(s),"×"+Num(s.Missing),x.Hint,()=>{if(s.Id!=0)ItemDetails(s.Id);else Shopping();},s.Id);
                     }
                 }
-                if(locations.Count==0)Detail("No matching shortages.");
-                foreach(var g in locations.OrderByDescending(x=>x.Value.Count).ThenBy(x=>x.Key)){
-                    if(!Fold(g.Key,g.Value.Count,locations.Count<=5))continue;
-                    foreach(var s in g.Value)LootRow(PartName(s),"×"+Num(s.Missing),s.Id==0?"Pick a specific material on the saved list":"View sources",
-                        ()=>{if(s.Id!=0)ItemDetails(s.Id);else Shopping();},s.Id);
-                }
-                Foot("Catalog NPC and quest locations. An item can have several sources. Count its shortage only once.");
+                Foot(CraftStockNote+"   ·   Saved recipes and order supplies. Pick one source per shortage.");
             },"Search missing materials");
         }
     }

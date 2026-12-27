@@ -89,6 +89,7 @@ namespace GorgonProdigy {
                     foreach(var sight in sights){b.Write(sight.Name);b.Write(sight.Area);b.Write(sight.First);b.Write(sight.Last);}
                     b.Write("End");
                 }
+                LocalBackup.BeforeWrite(file);
                 string backup=migrating && !File.Exists(file+".v1")?file+".v1":null;
                 if(File.Exists(file))File.Replace(temp,file,backup);else File.Move(temp,file);
             }catch(Exception){Failed=true;}

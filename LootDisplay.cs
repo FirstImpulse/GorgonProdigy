@@ -66,12 +66,16 @@ namespace GorgonProdigy {
             changingLoot=true;Box("LootQuery").Clear();changingLoot=false;
             if(page==9)DrawLoot(true);
         }
-        void OpenLoot(string mob=null,LoginSummary session=null){
+        void OpenLoot(string mob=null,LoginSummary session=null,int tab=0){
             if(locked || confirmingExit)return;
             ResetLoot();fromSession=session!=null;
             if(session!=null){lootSession=session.AfterId;lootTab=1;filtersOpen=true;}
+            else if(mob==null)ResumeJournal(tab);
             lootMob=mob;
             Tx("Subtitle").Text="Loot journal";Panel(9);DrawLoot(true);
+            JournalView view;
+            if(mob==null && session==null && journalViews.TryGetValue(tab,out view))
+                F<ScrollViewer>("LootScroll").ScrollToVerticalOffset(view.Scroll);
         }
         void LootHome(int tab){
             ClearSavedView();
@@ -91,7 +95,7 @@ namespace GorgonProdigy {
             if(catalogOpen){LootHome(3);return true;}
             if(lootMob!=null){lootMob=null;SetLootQuery(mobSearch);return true;}
             if(fromSession){
-                fromSession=false;Tx("Subtitle").Text="Session";Panel(6);ShowSession();return true;
+                Tx("Subtitle").Text="Session";Panel(6);fromSession=false;ShowSession();return true;
             }
             return false;
         }
@@ -238,12 +242,12 @@ namespace GorgonProdigy {
                 LootAction("Other sources",otherSources,()=>{otherSources=true;SetLootQuery("");});
                 if(lootTab==1)LootAction("Saved gear",false,ReadSavedGear);
             }else LootAction(lootTab==2?"‹  Compare":otherSources?"‹  Sources":"‹  Mobs",false,()=>LootBack());
-            var total=new LootStats(rows);
+            var total=new LootStats(rows,0,LootMarket);
             var amounts=Num(total.Units)+" items   ·   ≈ "+CoinText(total.Coins)+" councils";
             string counts=otherSources?Num(rows.Count)+" named pickups":Num(total.Looted)+" looted   /   "+Num(total.Kills)+" kills";
             LootHeading(lootMob??counts,(lootMob==null?"":counts+"\n")+amounts);
             Tx("LootNote").Text=otherSources?"Named receipts without a matching kill, including containers. Excluded from mob rates and goals.":
-                "Collected loot only. Hover over an item for details. Values use base prices.";
+                "Collected loot only. Hover over an item for details. " +LootPriceNote;
             if(total.Units==0){
                 LootMessage(otherSources?"No other named pickups here.":"No matched pickups here. Enable detailed item receipts and combat logging in Project Gorgon. Detailed receipts may require VIP.");
                 return;
@@ -256,13 +260,13 @@ namespace GorgonProdigy {
                     var x=g.Last();long count=g.Sum(a=>(long)a.Quantity);
                     int sources=g.Select(a=>a.Mob).Distinct().Count();
                     string sub=lootMob!=null && !otherSources?Frequency(g.Select(a=>a.Source).Distinct().Count(),total.Looted,count):
-                        Num(sources)+(otherSources?" source":" mob")+(sources==1?"":"s")+"   ·   ≈ "+CoinText(g.Sum(a=>a.Value))+" councils";
+                        Num(sources)+(otherSources?" source":" mob")+(sources==1?"":"s")+"   ·   ≈ "+CoinText(g.Sum(a=>a.Worth(LootMarket)))+" councils";
                     LootRow(x.Name,"×"+Num(count),sub,()=>ShowLootItem(x.Type,x.Name,x.Flags),x.Type,x.Flags);
                 },"No matching items.");
                 if(lootMob!=null && !otherSources)Tx("LootNote").Text="Frequency and average quantity use looted mobs only. Items left behind aren’t logged.";
             }else{
                 var groups=rows.Where(x=>x.Pickup && LootMatch(x.Mob)).GroupBy(x=>x.Mob)
-                    .Select(g=>new{Name=g.Key,Stats=new LootStats(g),Count=g.Count(),Items=g.Select(x=>x.Type).Distinct().Count()})
+                    .Select(g=>new{Name=g.Key,Stats=new LootStats(g,0,LootMarket),Count=g.Count(),Items=g.Select(x=>x.Type).Distinct().Count()})
                     .OrderByDescending(x=>x.Stats.Units).ThenBy(x=>x.Name);
                 PageLoot(groups,x=>{
                     string count=otherSources?Num(x.Count)+" pickups":Num(x.Stats.Looted)+" looted";
@@ -275,7 +279,7 @@ namespace GorgonProdigy {
         }
         static string Frequency(int times,int total,long units){
             return total==0?"No looted mobs":Num(times)+" / "+Num(total)+" looted  ("+(100.0*times/total).ToString("0.#",US)+"%)   ·   "+
-                ((double)units/total).ToString("0.##",US)+" avg";
+                ((double)units/total).ToString("0.##",US)+" avg   ·   "+LootStats.Evidence(total);
         }
         void DrawItemSources(List<LootEvent> rows){
             LootAction("‹  Back",false,()=>LootBack());
@@ -302,7 +306,7 @@ namespace GorgonProdigy {
             foreach(var m in matches){
                 var s=m.Stats;
                 string stats=otherSources?"Named pickups":Frequency(s.Found,s.Looted,s.Units)+"\n"+
-                    Num(s.Dry)+" kills since pickup   ·   Longest dry streak "+Num(s.Longest);
+                    StreakText(s);
                 LootRow(m.Name,"×"+Num(s.Units),stats,()=>{
                     lootTab=0;lootType=0;catalogOpen=false;ShowMobLoot(m.Name);
                 });
@@ -361,14 +365,15 @@ namespace GorgonProdigy {
         void CompareLoot(List<LootEvent> rows){
             LootAction("Mobs",!compareAreas,()=>{compareAreas=false;SetLootQuery("");});
             LootAction("Areas",compareAreas,()=>{compareAreas=true;SetLootQuery("");});
+            LootAction(Crafts.LootPrices?"My prices":"Base prices",Crafts.LootPrices,ToggleLootPrices);
             LootAction(lootSortLabels[lootOrder]+"  ▾",true,()=>{
                 lootSearch=Box("LootQuery").Text;filterChoice="LootSort";DrawLoot(true);
             });
-            var total=new LootStats(rows);
+            var total=new LootStats(rows,0,LootMarket);
             LootHeading("≈ "+CoinText(total.Coins)+" councils   ·   "+Num(total.Kills)+" kills",
                 PaceLabel(total.PerHour,total.Seconds)+" councils/hr   ·   "+PaceLabel(total.XPPerHour,total.Seconds)+" XP/hr");
             var groups=rows.GroupBy(x=>compareAreas?x.Area:x.Mob).Where(g=>LootMatch(g.Key))
-                .Select(g=>new{Name=g.Key,Stats=new LootStats(g)})
+                .Select(g=>new{Name=g.Key,Stats=new LootStats(g,0,LootMarket)})
                 .OrderByDescending(x=>lootOrder==0?x.Stats.PerHour:lootOrder==1?x.Stats.PerKill:lootOrder==2?x.Stats.XPPerHour:x.Stats.Coins)
                 .ThenByDescending(x=>x.Stats.Kills);
             PageLoot(groups,g=>{
@@ -380,7 +385,7 @@ namespace GorgonProdigy {
                     if(compareAreas){lootArea=g.Name;LootHome(0);}else ShowMobLoot(g.Name);
                 });
             },"No recorded kills in this selection.");
-            Tx("LootNote").Text="Rates use time between your kills in the area, skipping gaps over 5 min. XP includes matched skills. Values use base prices and exclude no-resell loot.";
+            Tx("LootNote").Text="Rates use time between your kills in the area, skipping gaps over 5 min. XP includes matched skills. " +LootPriceNote;
         }
         static string PaceLabel(double n,long seconds){return seconds<=0?"—":n.ToString("N0",US);}
         IEnumerable<LootGoal> MyGoals(){
@@ -437,12 +442,19 @@ namespace GorgonProdigy {
             }));
             if(goal!=null){
                 group.Children.Add(Chip("Start over",false,()=>{goal.After=active.Loot.Last;SaveWishlist();}));
-                group.Children.Add(Chip("Remove",false,()=>{prefs.LootGoals.Remove(goal);SaveWishlist();}));
+                group.Children.Add(Chip("Remove",false,()=>{
+                    prefs.LootGoals.Remove(goal);
+                    OfferUndo("Removed "+goal.Name,()=>{
+                        if(prefs.LootGoals.Any(g=>g.Player==goal.Player && g.Type==goal.Type))return false;
+                        prefs.LootGoals.Add(goal);return true;
+                    });
+                    SaveWishlist();
+                }));
             }
             LootSummary.Children.Add(group);LootSummary.Children.Add(error);
         }
         void SaveWishlist(){
-            Remember();goalRevision=-1;LootHome(3);TickLoot();
+            InvalidateGoals();Remember();goalRevision=-1;LootHome(3);TickLoot();
         }
         void LootArrived(Character player,LootEvent item){
             FieldPickup(player,item);

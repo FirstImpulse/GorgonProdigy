@@ -9,7 +9,7 @@ namespace GorgonProdigy {
         public string Skill;
         public long XP;
         public bool Prodigy;
-        internal int Run;
+        internal int Run,Samples;
         public Reward(string name,long amount,bool prodigy) {Skill=name;XP=amount;Prodigy=prodigy;}
         public long? KillsLeft(Character character){
             Skill skill;
@@ -60,6 +60,7 @@ namespace GorgonProdigy {
         internal static IEnumerable<string> ProdigySkills {get{return Eligible;}}
         internal static bool SupportsProdigy(string name){return Eligible.Contains(name);}
         static readonly HashSet<string> Eligible=new HashSet<string>(("Animal Handling|Archery|Armor Patching|Bard|Battle Chemistry|Cow|Crossbow|Deer|Druid|Endurance|Fairy Magic|Fire Magic|First Aid|Giant Bat|Hammer|Hardcore Living|Ice Magic|Knife Fighting|Mentalism|Necromancy|Pig|Priest|Psychology|Rabbit|Shield|Sigil Scripting|Spider|Spirit Fox|Staff|Survival Instincts|Sword|Unarmed|Vampirism|Warden|Weather Witching|Lycanthropy").Split('|'),StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string,Dictionary<string,Queue<Reward>>> history=new Dictionary<string,Dictionary<string,Queue<Reward>>>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,List<Kill>> samples=new Dictionary<string,List<Kill>>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,string> known=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         readonly List<Reward> pending=new List<Reward>();
@@ -157,22 +158,33 @@ namespace GorgonProdigy {
             if(!samples.TryGetValue(key,out queue))samples[key]=queue=new List<Kill>();
             if(queue.Count==Limit)queue.RemoveAt(0);
             queue.Add(k);
-        }
-        public Prediction Estimate(string enemy) {
-            var result=new Prediction{Name=enemy};
-            List<Kill> queue;
-            if(Area.Length>0 && samples.TryGetValue(enemy+"\t"+Area,out queue))result.Area=Area;
-            else if(!samples.TryGetValue(enemy,out queue))return result;
-            result.Samples=queue.Count;
-            var grants=queue.SelectMany(k=>k.Gains).ToList();
-            foreach(var group in grants.GroupBy(g=>g.Skill)) {
-                // If a skill has transitioned into Prodigy, use only the newer XP type.
-                bool prodigy=group.Last().Prodigy;
-                var sorted=group.Where(x=>x.Prodigy==prodigy).Select(x=>x.XP).OrderBy(x=>x).ToList();
-                long median=(sorted[(sorted.Count-1)/2]+sorted[sorted.Count/2]+1)/2;
-                result.Gains.Add(new Reward(group.Key,median,prodigy));
+            Dictionary<string,Queue<Reward>> bySkill;
+            if(!history.TryGetValue(key,out bySkill))history[key]=bySkill=new Dictionary<string,Queue<Reward>>(StringComparer.OrdinalIgnoreCase);
+            foreach(var gain in k.Gains){
+                Queue<Reward> list;
+                if(!bySkill.TryGetValue(gain.Skill,out list))bySkill[gain.Skill]=list=new Queue<Reward>();
+                if(list.Count>0 && gain.Prodigy!=list.Peek().Prodigy)list.Clear();
+                if(list.Count==Limit)list.Dequeue();
+                list.Enqueue(gain);
             }
-            result.Gains=result.Gains.OrderByDescending(g=>g.XP).ToList();
+        }
+        public Prediction Estimate(string enemy,IEnumerable<string> eligible=null) {
+            var result=new Prediction{Name=enemy};
+            string key=enemy;
+            if(Area.Length>0 && samples.ContainsKey(enemy+"\t"+Area)){key=enemy+"\t"+Area;result.Area=Area;}
+            List<Kill> queue;
+            if(!samples.TryGetValue(key,out queue))return result;
+            result.Samples=queue.Count;
+            var live=new HashSet<string>(eligible??Enumerable.Empty<string>(),StringComparer.OrdinalIgnoreCase);
+            var recent=queue.SelectMany(k=>k.Gains).Select(g=>g.Skill);
+            foreach(string skill in recent.Union(live,StringComparer.OrdinalIgnoreCase)){
+                Queue<Reward> list;
+                if(!history[key].TryGetValue(skill,out list))continue;
+                var sorted=list.Select(x=>x.XP).OrderBy(x=>x).ToList();
+                long median=(sorted[(sorted.Count-1)/2]+sorted[sorted.Count/2]+1)/2;
+                result.Gains.Add(new Reward(skill,median,list.Peek().Prodigy){Samples=list.Count});
+            }
+            result.Gains=result.Gains.OrderByDescending(g=>live.Contains(g.Skill)).ThenByDescending(g=>g.XP).ToList();
             return result;
         }
         static string Normalize(string s) {

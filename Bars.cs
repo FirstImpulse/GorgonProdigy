@@ -38,7 +38,7 @@ namespace GorgonProdigy {
             if(hr>=24000)return prefix+Num((hr+23)/24)+"d";
             return prefix+(hr/24)+"d"+(hr%24==0?"":" "+(hr%24)+"h");
         }
-        string Period {get{return prefs.RateMinutes==0?"Since login":prefs.RateMinutes+" min average";}}
+        string Period {get{return (prefs.RateMinutes==0?"Since login":prefs.RateMinutes+" min average")+(prefs.ActiveRates?" · active":"");}}
         double BarHeight {get{return prefs.Compact?63:99;}}
         DateTime rateTime;
         void RefreshRates(DateTime now) {
@@ -168,7 +168,7 @@ namespace GorgonProdigy {
                 tooltip+="This login    +"+Num(s.Session==data.Session?s.LoginXP:0)+" XP    ·    "+(s.Session==data.Session?s.LoginTokens:0)+" tokens\n";
                 if(measured) {
                     tooltip+=host.Period+"    "+RateText(pace.PerHour,true)+"\n";
-                    tooltip+=hasRate?"Next token at this pace    "+time:"Waiting for Prodigy gains in this period.";
+                    tooltip+=hasRate?"Next token at this pace    "+time+"\n"+pace.Quality+"  ·  "+pace.Samples+" earning seconds":"Waiting for Prodigy gains in this period.";
                 } else tooltip+=data.Online?"Waiting for log data.":"Logged out. Rates resume at login.";
                 tooltip+="\nSelect to view details or sync XP.";
                 if(!Object.Equals(tooltip,Row.ToolTip))Row.ToolTip=tooltip;

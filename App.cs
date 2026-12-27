@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.23.0.0")]
-[assembly:AssemblyFileVersion("1.23.0.0")]
+[assembly:AssemblyVersion("1.24.0.0")]
+[assembly:AssemblyFileVersion("1.24.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -61,6 +61,7 @@ namespace GorgonProdigy {
             SetupSessions();
             SetupFarm();SetupReminders();SetupShare();
             SetupListTools();SetupLoot();SetupTools();
+            On("UndoButton",UndoRemoval);
             On("Exit",AskToClose);
             On("CancelExit",CancelExit);
             On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
@@ -112,7 +113,7 @@ namespace GorgonProdigy {
             El("Drag").MouseLeftButtonDown+=(o,e)=>{
                 if(locked)return;
                 if(e.ClickCount>1){if(page==0)Compact();else if(WorkspacePage)ToggleWorkspace();}
-                else if(e.LeftButton==MouseButtonState.Pressed){win.DragMove();Remember();}
+                else if(e.LeftButton==MouseButtonState.Pressed){win.DragMove();SnapHost(win);Remember();}
             };
             win.PreviewKeyDown+=(o,e)=>{
                 if(confirmingExit){
@@ -391,7 +392,7 @@ namespace GorgonProdigy {
                 button.Background=n==minutes?gold:Surface("ButtonBrush");
                 button.Foreground=n==minutes?Ink("151B25"):Surface("SoftInk");
             }
-            Tx("RateInfo").Text=minutes==0?"Average all Prodigy gains since login, including breaks.":
+            Tx("RateInfo").Text=minutes==0?"Average gains since login.":
                 "Average the last "+minutes+" minutes, or time since login if shorter.";
         }
         void OpenOptions() {
@@ -405,6 +406,7 @@ namespace GorgonProdigy {
             SettingsTab("Display");
             Tx("Subtitle").Text="Settings";
             SelectPeriod(prefs.RateMinutes);
+            F<CheckBox>("SkillActiveTime").IsChecked=prefs.ActiveRates;
             Box("ShowPercent").Text=prefs.ShowAtText;
             F<CheckBox>("AutoShow").IsChecked=prefs.AutoShow;
             ShowThresholdHelp();
@@ -476,6 +478,10 @@ namespace GorgonProdigy {
             if(!SaveHotkeys())return;
             prefs.GorgonTheme=gorgon;
             SaveReminders();
+            if(goal==0 && prefs.DailyGoal>0){
+                int previous=prefs.DailyGoal;
+                OfferUndo("Removed daily token goal",()=>{if(prefs.DailyGoal!=0)return false;prefs.DailyGoal=previous;return true;});
+            }
             prefs.DailyGoal=goal;
             prefs.PauseIdle=F<CheckBox>("IdleCheck").IsChecked==true;
             prefs.TokenBanner=F<CheckBox>("BannerCheck").IsChecked==true;
@@ -487,6 +493,7 @@ namespace GorgonProdigy {
             prefs.AutoShow=auto;prefs.ShowAtTenths=threshold;
             if(!auto)prefs.ThresholdViews.Clear();
             prefs.RateMinutes=chosenPeriod;
+            prefs.ActiveRates=F<CheckBox>("SkillActiveTime").IsChecked==true;
             prefs.Folder=folder;prefs.Scale=(int)F<Slider>("Scale").Value;prefs.Alpha=(int)F<Slider>("Alpha").Value;
             prefs.TargetAlpha=(int)F<Slider>("TargetAlpha").Value;prefs.CombatAlpha=(int)F<Slider>("CombatAlpha").Value;
             prefs.Recent=(int)F<Slider>("Limit").Value;prefs.Rows=(int)F<Slider>("Rows").Value;
@@ -546,7 +553,7 @@ namespace GorgonProdigy {
             string rate=pace.Seconds==0?"— XP/h":RateText(pace.PerHour,true);
             string eta=EtaText(pace.EtaSeconds,s.Minimum);
             Tx("Stats").Text=s.NeedsBalance?source+level+"\nCurrent XP unknown":source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens")+
-                "\n"+Period+"    "+rate+"\nNext token at this pace    "+eta;
+                "\n"+Period+"    "+rate+"\nNext token at this pace    "+eta+(pace.XP>0?"\n"+pace.Quality+"   ·   "+pace.Samples+" earning seconds":"");
         }
         void SaveRank(){
             Tick();
@@ -666,6 +673,7 @@ namespace GorgonProdigy {
             Refresh();
         }
         void Tick(){
+            TickUndo();
             if(loading){
                 if(building!=null)Tx("Empty").Text="Reading XP history…   "+building.Progress+"%";
                 return;

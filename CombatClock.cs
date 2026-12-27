@@ -52,6 +52,9 @@ namespace GorgonProdigy {
         readonly Dictionary<string,CombatActivity> timers=new Dictionary<string,CombatActivity>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,Queue<Gain>> amounts=new Dictionary<string,Queue<Gain>>(StringComparer.OrdinalIgnoreCase);
         public int Revision {get;private set;}
+        internal IEnumerable<string> Eligible(long now){
+            return timers.Values.Where(t=>t.Used<=now && t.Used+60>now).Select(t=>t.Skill);
+        }
         public void Clear(){timers.Clear();amounts.Clear();Revision++;}
         public void Action(string attack,string stamp){
             var ability=CombatAbility.FromAction(attack);
@@ -139,9 +142,10 @@ namespace GorgonProdigy {
                 ledger.Clock.Use(CombatAbility.FromId(id),attemptAt,true);
             candidate=null;
         }
+        internal string Status="Waiting";
         public void Poll(Ledger ledger,string folder,DateTime utc){
             if(!ledger.Online || !ledger.Options.ShowCombatClock){
-                offset=-1;candidate=null;return;
+                Status=ledger.Online?"Timer off":"Offline";offset=-1;candidate=null;return;
             }
             if(session!=ledger.Session){session=ledger.Session;offset=-1;candidate=null;tryAgain=0;}
             if(utc.Ticks<tryAgain)return;
@@ -150,14 +154,14 @@ namespace GorgonProdigy {
                 if(parent==null)return;
                 string path=Path.Combine(parent.FullName,"Player.log");
                 using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){
-                    long end=input.Length;
+                    Status="Reading";long end=input.Length;
                     if(end==offset)return;
                     bool fresh=offset<0 || offset>end || end-offset>Limit;
                     if(fresh){
                         candidate=null;
                         offset=Math.Max(0,end-Limit);
                         // Unity timestamps have no date. Never resurrect a previous day's session.
-                        if((utc-File.GetLastWriteTimeUtc(path)).TotalHours>=12){offset=end;return;}
+                        if((utc-File.GetLastWriteTimeUtc(path)).TotalHours>=12){Status="Old file";offset=end;return;}
                     }
                     input.Position=offset;
                     var bytes=new byte[(int)(end-offset)];
@@ -172,9 +176,9 @@ namespace GorgonProdigy {
                     }
                     offset+=start;
                 }
-            }catch(IOException){tryAgain=utc.AddSeconds(2).Ticks;}
-             catch(UnauthorizedAccessException){tryAgain=utc.AddSeconds(5).Ticks;}
-             catch(System.Security.SecurityException){tryAgain=utc.AddSeconds(5).Ticks;}
+            }catch(IOException){Status="Unavailable";tryAgain=utc.AddSeconds(2).Ticks;}
+             catch(UnauthorizedAccessException){Status="Access denied";tryAgain=utc.AddSeconds(5).Ticks;}
+             catch(System.Security.SecurityException){Status="Access denied";tryAgain=utc.AddSeconds(5).Ticks;}
         }
     }
 }

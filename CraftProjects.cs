@@ -27,7 +27,7 @@ namespace GorgonProdigy {
             LootRows.Children.Add(actions);
             int level=CraftBook.Level(active,recipe);
             if(recipe.Level>0 && level<recipe.Level)Detail(level<0?"Skill level unknown":"Need "+(recipe.Level-level)+" more levels in "+recipe.Skill,gold);
-            int capacity=CraftBook.Capacity(recipe,choices,storage);
+            int capacity=CraftBook.Capacity(recipe,choices,CraftStock);
             if(capacity>=0)Detail(runs>capacity?"Supplies cover "+Num(capacity)+" of "+Num(runs)+(runs==1?" craft.":" crafts."):
                 "Supplies for "+Num(capacity)+(capacity==1?" craft.":" crafts."),gold);
             if(!Disclosure("XP and cost per craft",false))return;
@@ -62,7 +62,7 @@ namespace GorgonProdigy {
         void TreeParts(Recipe r,int runs,Dictionary<int,int> choices,string path,HashSet<int> ancestors,
             HashSet<string> expanded,Dictionary<string,int> selected){
             ancestors.Add(r.Id);
-            var parts=Supply.List(r,runs,choices,storage);
+            var parts=Supply.List(r,runs,choices,CraftStock);
             if(parts.Count==0)Detail("No material requirements listed.");
             for(int i=0;i<parts.Count;i++){
                 var s=parts[i];string branch=path+"/"+i;
@@ -110,7 +110,7 @@ namespace GorgonProdigy {
             Navigate("Combined list",()=>{
                 var lists=ProjectLists();
                 if(lists.Count==0){LootMessage("Save a recipe to start a list.");return;}
-                var plan=MaterialPlan.Build(lists,storage,Crafts);
+                var plan=MaterialPlan.Build(lists,CraftStock,Crafts);
                 var parts=plan.Parts;
                 LootAction("Make or buy",Crafts.BreakDown,PlanSettings);
                 LootAction("Locations",false,SupplyStops);
@@ -120,7 +120,7 @@ namespace GorgonProdigy {
                 });
                 LootAction("Missing",missingOnly,()=>{missingOnly=!missingOnly;tool.Index=0;DrawTool();});
                 LootAction("Refresh",false,ReadInventory);
-                LootHeading(Num(lists.Count)+(lists.Count==1?" saved recipe":" saved recipes"),StorageLabel);
+                LootHeading(Num(lists.Count)+(lists.Count==1?" saved recipe":" saved recipes"),CraftStockNote);
                 if(storage!=null)LootRows.Children.Add(CraftProgress(parts));
                 if(plan.Limited)Detail("Some requirements remain unexpanded.",gold);
                 if(Fold("Craft these first",plan.Steps.Count,false))foreach(var step in plan.Steps.AsEnumerable().Reverse())
@@ -152,8 +152,10 @@ namespace GorgonProdigy {
         }
         void DrawCraft(FieldPanel p){
             var lists=ProjectLists().Where(l=>Crafts.Project==-1 || l.Recipe==Crafts.Project).ToList();
-            if(lists.Count==0)return;
-            var parts=MaterialPlan.Build(lists,storage,Crafts).Parts;
+            if(lists.Count==0){
+                p.Body.Children.Add(PanelButton("Choose a shopping list","›",Shopping));return;
+            }
+            var parts=MaterialPlan.Build(lists,CraftStock,Crafts).Parts;
             string title=Crafts.Project==-1?"Combined list   ·   "+lists.Count:FieldGuide.Data.Recipes[lists[0].Recipe].Name+"   ×"+Num(lists[0].Quantity);
             p.Body.Children.Add(LootLine(title,14,Surface("TextInk"),true));
             if(storage!=null)p.Body.Children.Add(CraftProgress(parts));
@@ -165,7 +167,7 @@ namespace GorgonProdigy {
                 row.Margin=new Thickness(0,2,0,2);rows.Children.Add(row);
             }
             p.Body.Children.Add(new ScrollViewer{Content=rows,MaxHeight=208,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
-            p.Body.Children.Add(LootLine(storage==null?"Export storage to see progress.":"Storage   ·   "+storage.At.ToString("MMM d, HH:mm",US),11.5,HintInk));
+            p.Body.Children.Add(LootLine(storage==null?"Export storage to see progress.":CraftStockNote,11.5,HintInk));
         }
         void ProjectSettings(){
             if(active==null){LootMessage("Log in to track a project.");return;}
@@ -181,8 +183,7 @@ namespace GorgonProdigy {
         }
         Sheet craftSheet;
         void TickCraft(long now){
-            bool show=active!=null && FieldEnabled(CraftWindow) && Crafts.Project!=0 &&
-                ProjectLists().Any(l=>Crafts.Project==-1 || l.Recipe==Crafts.Project);
+            bool show=active!=null && FieldEnabled(CraftWindow);
             bool viewing=page==10 && tool!=null && active!=null;
             bool reading=viewing && (tool.Title=="Recipes" || tool.Title=="Materials" || tool.Title=="Shopping lists" ||
                 tool.Title=="Combined list" || tool.Title=="Use an ingredient" || tool.Title=="Inventory" ||
@@ -194,7 +195,7 @@ namespace GorgonProdigy {
             if((show || reading || WatchAdventureInventory(now)) && now>=nextStorageCheck && !readingStorage){
                 nextStorageCheck=now+5;ReadInventory(true);
             }
-            DisplayField(CraftWindow,show,show?active.Key+"|"+Crafts.Project+"|"+storageRevision:"",DrawCraft);
+            DisplayField(CraftWindow,show,show?active.Key+"|"+Crafts.Project+"|"+storageRevision+"|"+(active.Report==null?0:active.Report.At.Ticks)+"|"+projectRevision+"|"+(now/60):"",DrawCraft);
         }
     }
 }

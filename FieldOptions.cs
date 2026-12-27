@@ -9,6 +9,13 @@ namespace GorgonProdigy {
         public bool Visible,Pass;
         public double X=double.NaN,Y=double.NaN;
     }
+    public sealed class WindowLayout {
+        public string Name;
+        public double X,Y,Width,TargetX=-1,TargetY=-1;
+        public int Scale,Opacity,Rows;
+        public bool Compact,Buffs;
+        public List<WindowOption> Windows=new List<WindowOption>();
+    }
     public sealed class AlertRule {
         public string Kind,Skill="";
         public int Threshold,Seconds=5,Color,Sound,Item;
@@ -27,7 +34,9 @@ namespace GorgonProdigy {
             if(a==null){a=new AdventurePrefs{Player=key};Adventures.Add(a);}
             return a;
         }
-        public string LastSection="";
+        public string LastSection="",CurrentLayout="";
+        public List<WindowLayout> Layouts=new List<WindowLayout>();
+        public bool Snap=true;
         public int ToolHeight=440;
         public double ToolWidth,OtherWidth,EditorWidth;
         public bool ResumeSection=true;
@@ -48,6 +57,9 @@ namespace GorgonProdigy {
             return w;
         }
         internal void Normalize(){
+            if(Layouts==null)Layouts=new List<WindowLayout>();
+            Layouts.RemoveAll(l=>l==null || String.IsNullOrWhiteSpace(l.Name) || l.Windows==null ||
+                l.Windows.Any(w=>w==null || String.IsNullOrEmpty(w.Name)) || !(l.Width>=326 && l.Width<=860));
             if(StarPages==null)StarPages=new List<string>();
             if(Adventures==null)Adventures=new List<AdventurePrefs>();
             Adventures.RemoveAll(x=>x==null || x.Player==null);

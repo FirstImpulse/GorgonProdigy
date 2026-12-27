@@ -43,14 +43,14 @@ namespace GorgonProdigy {
         internal long Best;
         internal List<string> Skills,Valuable,Wishlist,Loadout;
         internal List<LootEvent> Rows;
-        internal static AreaIntel Build(Character owner,string area,IEnumerable<LootGoal> goals){
+        internal static AreaIntel Build(Character owner,string area,IEnumerable<LootGoal> goals,Market prices=null){
             var rows=owner.Loot.Entries.Where(x=>x.Verified && x.Area==area).ToList();
             var gains=owner.Journal.Where(x=>x.Area==area).ToList();
             var types=new HashSet<int>(rows.Where(x=>x.Pickup).Select(x=>x.Type));
             var result=new AreaIntel{Name=area,Rows=rows,Sessions=gains.Select(x=>x.Session).Union(rows.Select(x=>x.Session)).Count(),
                 Skills=gains.GroupBy(x=>x.Skill).OrderByDescending(g=>g.Sum(x=>x.XP)).Select(g=>g.Key).Take(4).ToList(),
                 Wishlist=goals.Where(g=>types.Contains(g.Type) && owner.Loot.Count(g)<g.Amount).Select(g=>g.Name).Distinct().ToList(),
-                Valuable=rows.Where(x=>x.Pickup).GroupBy(x=>x.Mob).OrderByDescending(g=>g.Sum(x=>x.Value)).Select(g=>g.Key).Take(3).ToList()};
+                Valuable=rows.Where(x=>x.Pickup).GroupBy(x=>x.Mob).OrderByDescending(g=>g.Sum(x=>x.Worth(prices))).Select(g=>g.Key).Take(3).ToList()};
             // Recommend skills that actually earned XP together in the best window.
             int bestVisit=-1;long bestSession=-1,bestEnd=0;
             foreach(var visit in gains.GroupBy(x=>new{x.Visit,x.Session})){
@@ -72,7 +72,7 @@ namespace GorgonProdigy {
         internal long XP,Tokens,Units;
         internal int Kills;
         internal double Value;
-        internal static FarmPeriod[] Bins(IEnumerable<FieldGain> gains,IEnumerable<LootEvent> rows,long start,long length,int count){
+        internal static FarmPeriod[] Bins(IEnumerable<FieldGain> gains,IEnumerable<LootEvent> rows,long start,long length,int count,Market prices=null){
             var bins=Enumerable.Range(0,count).Select(n=>new FarmPeriod()).ToArray();
             foreach(var g in gains){
                 long n=(g.At-start)/length;
@@ -85,7 +85,7 @@ namespace GorgonProdigy {
                 long n=(row.At-start)/length;
                 if(n>=count)continue;
                 if(seen.Add(row.Source))bins[n].Kills++;
-                if(row.Pickup){bins[n].Value+=row.Value;bins[n].Units+=row.Quantity;}
+                if(row.Pickup){bins[n].Value+=row.Worth(prices);bins[n].Units+=row.Quantity;}
             }
             return bins;
         }
@@ -102,14 +102,14 @@ namespace GorgonProdigy {
         internal int Type;
         internal long At,Quantity;
         internal double Value;
-        internal static void Push(List<TickerLine> list,LootEvent row,bool wished,FieldOptions opt){
+        internal static void Push(List<TickerLine> list,LootEvent row,bool wished,FieldOptions opt,Market prices=null){
             if(!row.Verified || !row.Pickup || opt.OnlyWishlist && !wished)return;
             var last=list.FirstOrDefault();
             if(last==null || last.Type!=row.Type || last.Name!=row.Name || last.Flags!=row.Flags || row.At-last.At>opt.FadeSeconds){
                 list.Insert(0,last=new TickerLine{Type=row.Type,Name=row.Name,Flags=row.Flags});
                 if(list.Count>16)list.RemoveAt(16);
             }
-            last.At=row.At;last.Quantity+=row.Quantity;last.Value+=row.Value;
+            last.At=row.At;last.Quantity+=row.Quantity;last.Value+=row.Worth(prices);
         }
     }
 }

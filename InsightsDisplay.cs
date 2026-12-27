@@ -46,7 +46,7 @@ namespace GorgonProdigy {
                     if(!AcceptNumbers())return;
                     Wish(id,count);goal=MyGoals().First(g=>g.Type==id);DrawTool();
                 }));
-                if(goal!=null)LootRows.Children.Add(Chip("Manage wishlist",false,()=>{OpenLoot();LootHome(3);}));
+                if(goal!=null)LootRows.Children.Add(Chip("Manage wishlist",false,()=>LootSection(3)));
                 Section("Fastest observed sources");
                 var estimates=FarmEstimate.Rank(active.Loot.Entries,new Dictionary<int,long>{{id,count}},false);
                 if(estimates.Count==0)Detail("No verified mob pickups for this item yet. Check the item’s catalog sources.");
@@ -62,6 +62,7 @@ namespace GorgonProdigy {
                 if(!HasPlayer())return;
                 string area=active.Hunt.Area;
                 if(!String.IsNullOrEmpty(area))LootAction("Current area",true,()=>AreaDetail(area));
+                LootAction("Compare places",false,ComparePlaces);
                 var names=VerifiedRows.Select(x=>x.Area).Union(active.Journal.Select(x=>x.Area)).Where(s=>!String.IsNullOrEmpty(s) && MatchesTool(s)).OrderBy(s=>s);
                 ToolList(names,s=>LootRow(s,s==area?"Here":"","",()=>AreaDetail(s)),"No matching areas in your logs.");
             },"Find a visited area");
@@ -74,7 +75,7 @@ namespace GorgonProdigy {
         }
         void AreaDetail(string area){
             Navigate("Area guide",()=>{
-                var a=AreaIntel.Build(active,area,MyGoals());
+                var a=AreaIntel.Build(active,area,MyGoals(),LootMarket);
                 LootHeading(area,AreaReport(a));LootAction("Refresh",false,()=>DrawTool());
                 if(a.Loadout.Count>0 && a.Loadout.All(x=>active.Tracked.Contains(x))){
                     bool already=Profiles().Any(x=>x.Pins.Count==a.Loadout.Count && !x.Pins.Except(a.Loadout).Any());
@@ -88,8 +89,8 @@ namespace GorgonProdigy {
                 if(a.Skills.Count>0)Detail("Top XP skills    "+String.Join(", ",a.Skills));
                 var wishlist=new HashSet<int>(MyGoals().Where(g=>active.Loot.Count(g)<g.Amount).Select(g=>g.Type));
                 Section("Mobs by total value");
-                foreach(var group in a.Rows.GroupBy(x=>x.Mob).OrderByDescending(g=>g.Sum(x=>x.Value)).Take(50)){
-                    var s=new LootStats(group);
+                foreach(var group in a.Rows.GroupBy(x=>x.Mob).OrderByDescending(g=>g.Sum(x=>x.Worth(LootMarket))).Take(50)){
+                    var s=new LootStats(group,0,LootMarket);
                     string goals=String.Join(", ",group.Where(x=>wishlist.Contains(x.Type)).Select(x=>x.Name).Distinct());
                     LootRow(group.Key,CoinText(s.Coins)+"c",Num(s.Kills)+" kills"+(goals==""?"":"   ·   Wanted   "+goals),()=>Beast(group.Key));
                 }
@@ -97,7 +98,7 @@ namespace GorgonProdigy {
                 var rows=a.Rows.ToLookup(x=>x.Session);
                 Section("Sessions and best skill pairs");
                 foreach(long key in gains.Select(g=>g.Key).Union(rows.Select(g=>g.Key)).OrderByDescending(x=>x).Take(20)){
-                    var s=new LootStats(rows[key]);
+                    var s=new LootStats(rows[key],0,LootMarket);
                     var skills=gains[key].GroupBy(g=>g.Skill).OrderByDescending(g=>g.Sum(x=>x.XP)).Take(2).Select(g=>g.Key);
                     long at=gains[key].Select(g=>g.At).Concat(rows[key].Select(x=>x.At)).Min();
                     Detail(LootTime(at).ToString("MMM d, HH:mm",US)+"    "+Short(gains[key].Sum(g=>g.XP))+" XP   ·   "+s.Kills+" kills   ·   "+CoinText(s.Coins)+"c\n"+String.Join(" + ",skills));
@@ -128,7 +129,7 @@ namespace GorgonProdigy {
                 var seen=active.Loot.Sightings.Values.Where(x=>x.Name==name).ToList();
                 if(rows.Count==0 && seen.Count==0){LootMessage("No recorded encounters.");return;}
                 var dates=rows.Select(x=>x.Date).Concat(seen.SelectMany(x=>new[]{LootTime(x.First),LootTime(x.Last)}));
-                var stats=new LootStats(rows);
+                var stats=new LootStats(rows,0,LootMarket);
                 var fights=rows.Where(x=>!x.Pickup && x.Fight>0).ToList();
                 LootHeading(name,Num(stats.Kills)+" kills    ·    "+Num(stats.Looted)+" looted    ·    "+(fights.Count>0?fights.Average(x=>x.Fight).ToString("0.#",US)+"s avg fight":"Fight time unknown")+
                     "\n"+dates.Min().ToString("MMM d yyyy, HH:mm",US)+"   →   "+dates.Max().ToString("MMM d yyyy, HH:mm",US));
@@ -143,7 +144,7 @@ namespace GorgonProdigy {
                 Section("Items   ·   frequency per looted corpse");
                 ToolList(rows.Where(x=>x.Pickup).GroupBy(x=>x.Type).OrderByDescending(g=>g.Count()),g=>{
                     var s=new LootStats(rows,g.Key);
-                    LootRow(g.First().Name,"×"+Num(s.Units),Frequency(s.Found,s.Looted,s.Units)+"\nDry streak    "+s.Dry+" now    ·    "+s.Longest+" longest",()=>ItemDetails(g.Key),g.Key);
+                    LootRow(g.First().Name,"×"+Num(s.Units),Frequency(s.Found,s.Looted,s.Units)+"\n"+StreakText(s),()=>ItemDetails(g.Key),g.Key);
                 },"Waiting for item receipts.");
                 Foot("Only timed fights and kills with recorded XP contribute to averages. Dry streaks count kills without a recorded pickup.");
             });
@@ -176,7 +177,7 @@ namespace GorgonProdigy {
                 }else if(range==1)first=first.AddDays(-offset);
                 else if(range==2){first=first.AddDays(-((int)first.DayOfWeek+6)%7-7*offset);count=7;span=86400;}
                 else {first=new DateTime(now.Year,now.Month,1).AddMonths(-offset);count=DateTime.DaysInMonth(first.Year,first.Month);span=86400;}
-                var bins=FarmPeriod.Bins(gains,rows,SecondsAt(first),span,count);
+                var bins=FarmPeriod.Bins(gains,rows,SecondsAt(first),span,count,LootMarket);
                 var nav=new WrapPanel();
                 if(offset<(range==0?runs.Count-1:240))nav.Children.Add(Chip("‹ Earlier",false,()=>{offset++;DrawTool();}));
                 nav.Children.Add(Chip("Refresh",false,()=>DrawTool()));
@@ -191,7 +192,7 @@ namespace GorgonProdigy {
                 Graph("Kills / min",bins.Select(b=>b.Kills*60.0/span).ToArray(),Ink("86BEEE"),first,span);
                 Section("Personal records");
                 Detail("Best five minutes    "+RateText(active.Combined.BestFive*12,true));
-                var best=VerifiedRows.GroupBy(x=>x.Date.Date).Select(g=>new{Day=g.Key,Value=g.Sum(x=>x.Value)}).OrderByDescending(g=>g.Value).FirstOrDefault();
+                var best=VerifiedRows.GroupBy(x=>x.Date.Date).Select(g=>new{Day=g.Key,Value=g.Sum(x=>x.Worth(LootMarket))}).OrderByDescending(g=>g.Value).FirstOrDefault();
                 if(best!=null)Detail("Most loot in a day    "+CoinText(best.Value)+"c    ·    "+best.Day.ToString("MMM d, yyyy",US));
                 Foot("Each bar spans "+(span==86400?"one day":span==3600?"one hour":(span/60)+" min")+". Hover for details. Kills/min uses the full interval. Export an XP and loot card from Session.");
             });
@@ -217,7 +218,7 @@ namespace GorgonProdigy {
         void Routes(IEnumerable<LoginSummary> sessions){
             var groups=VerifiedRows.ToLookup(x=>x.Session);
             var gains=active.Journal.ToLookup(g=>g.Session);
-            var runs=sessions.Select(r=>new{Run=r,Stats=new LootStats(groups[r.AfterId]),Seconds=r.Seconds(DateTime.Now,prefs.PauseIdle)??0,
+            var runs=sessions.Select(r=>new{Run=r,Stats=new LootStats(groups[r.AfterId],0,LootMarket),Seconds=r.Seconds(DateTime.Now,prefs.PauseIdle)??0,
                 Route=String.Join("  ›  ",FarmPeriod.Route(gains[r.AfterId],groups[r.AfterId]))}).ToList();
             if(runs.Count==0){LootMessage("No sessions yet.");return;}
             var baseline=runs[0];

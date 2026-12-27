@@ -1261,7 +1261,81 @@ namespace GorgonProdigy {
             delay.Parse(item,3,"26-12-05 17:11:05");delay.Parse(Header,4,"26-12-05 17:11:06");delay.Parse(item,5,"26-12-05 17:11:07");
             Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
         }
+        static void TrackingTests(string dir){
+            var folder=Path.Combine(dir,"ChatLogs");Directory.CreateDirectory(folder);
+            var path=Path.Combine(folder,"Chat-26-12-05.log");
+            string attack=L("[Combat] Tester: Storm Kick on Ratkin #281! Dmg: 2000 health");
+            using(var writer=new StreamWriter(path)){
+                writer.Write(L(Header));
+                for(int i=0;i<100000;i++){
+                    writer.Write(attack);
+                    if(i%100==0)writer.Write(X("Priest",12));
+                }
+            }
+            var reader=new Reader(new Settings{Folder=folder});reader.Load();
+            File.AppendAllText(path,X("Priest",15,false,1));reader.Poll(false);reader.Poll(false);
+            Verify(reader.FilesRead==1 && reader.Data.Awards==1001 && reader.Data.Player.Skills["Priest"].LoginXP==12015 &&
+                reader.Issue==null && !reader.NeedReload,"100,000 combat lines replay once and polling appends only new awards");
+            var hunt=new Hunt();
+            const string stamp="26-12-12 09:05:00",hit="Strike on Gloamroot #1314612! Dmg: 300 health. (FATALITY!)";
+            hunt.Collect("Bard",100,false,stamp);hunt.Combat(hit,stamp);
+            hunt.Collect("Bard",20,true,stamp);hunt.Combat(hit,stamp);
+            hunt.Collect("Bard",40,true,stamp);hunt.Combat(hit,stamp);
+            for(int i=0;i<10;i++){hunt.Collect("Sword",500+i,true,stamp);hunt.Combat(hit,stamp);}
+            var rewards=hunt.Estimate("Gloamroot",new[]{"Bard"}).Gains;
+            Verify(rewards.First().Skill=="Bard" && rewards.First().XP==30 && rewards.First().Samples==2 &&
+                rewards.Last().Samples==8 && rewards.Last().XP==506,"active skill uses its own history after Prodigy unlock and ten kills with a different skill");
+            var pace=new SkillPace();
+            pace.Add(1010,120);pace.Add(1010,5);pace.Add(1020,75);pace.Add(1990,50);
+            var wall=pace.Read(1000,2000,0,false);var active=pace.Read(1000,2000,0,true);
+            Verify(wall.XP==250 && wall.Seconds==1000 && active.Seconds==90 && active.XP==250 &&
+                active.Samples==3 && active.Quality=="Early estimate","per-skill idle cap preserves XP and groups bursts in one second");
+            Verify(pace.Read(1000,2000,5,true).Seconds==70 && pace.Read(1000,2000,5,false).XP==50 &&
+                pace.Read(1000,2051,5,true).Quality=="No recent gains" && pace.Read(1000,2290,5,true).XP==0,
+                "rate window excludes its left boundary and distinguishes an idle skill");
+            pace.Clear();
+            for(int i=0;i<12;i++)pace.Add(2010+20*i,20);
+            Verify(pace.Read(2000,2110,0,false).Quality=="Limited history" && pace.Read(2000,2230,0,true).Quality=="Established pace",
+                "confidence uses distinct recent awards and time observed");
+            var prices=new CraftProfile();prices.Quote(5011,42,DateTime.Now);
+            var drop=new LootEvent{Id=1,Source=1,Type=5011,Quantity=3};
+            Verify(drop.Worth(new Market(prices,true))==drop.Value,"loot keeps base prices until enabled");
+            prices.LootPrices=true;var market=new Market(prices,true);
+            var rows=Enumerable.Range(1,8).Select(i=>new LootEvent{Id=i,Source=i,Seconds=10}).ToList();
+            rows.Add(drop);rows.Add(new LootEvent{Id=3,Source=3,Type=5011,Quantity=1});
+            var stats=new LootStats(rows,5011,market);
+            Verify(stats.Dry==5 && stats.AverageGap==2 && stats.Overdue && stats.Coins==168 && stats.PerHour==7560 &&
+                LootStats.Evidence(5)=="Small sample" && LootStats.Evidence(20)=="Moderate sample" && LootStats.Evidence(500)=="Large sample",
+                "dry streaks use distinct kills and loot rates honor personal prices");
+            drop.Flags="NO-RESELL";
+            Verify(drop.Worth(market)==0,"non-resellable loot stays excluded with personal prices");
+            var stock=new GearReport();stock.Owned[5011]=6;stock.Owned[5010]=4;
+            stock.Places[5011]=new Dictionary<string,long>{{"Inventory",3},{"Bank",3}};
+            var orders=Delivery.For(Enumerable.Range(1,3).Select(i=>new GuideQuest{Id=i,Goods=new[]{5011},Units=3}),stock).ToArray();
+            var available=Delivery.Available(stock,orders);
+            Verify(orders[0].InBag && !orders[1].InBag && orders[1].Ready && orders[2].Missing==3 &&
+                available.Count(5011)==0 && available.Count(5010)==4 && stock.Count(5011)==6,
+                "bag, bank and missing orders allocate each unit once without changing inventory");
+            string file=Path.Combine(dir,"settings.xml");
+            var original=new Settings{ActiveRates=true,Alpha=76};
+            var layout=new WindowLayout{Name="For testing",Width=355,Scale=90,Opacity=76,Rows=4};
+            layout.Windows.Add(new WindowOption{Name="Dashboard",Visible=true,Pass=true,Scale=120,X=123});
+            original.Field.Layouts.Add(layout);
+            Verify(original.Save(file) && !Directory.Exists(LocalBackup.Folder(file)),"first save has no prior copy");
+            original.Alpha=78;original.Save(file);original.Alpha=80;original.Save(file);
+            var old=Settings.Read(Directory.GetFiles(LocalBackup.Folder(file),"*.bak").Single());
+            var saved=old.Field.Layouts.Single().Windows.Single();
+            Verify(old.ActiveRates && old.Alpha==76 && Settings.Read(file).Alpha==80 && saved.Pass && saved.Scale==120 && saved.X==123,
+                "daily backup keeps the first previous settings and restores window layouts");
+            foreach(int i in Enumerable.Range(1,9))File.Copy(file,Path.Combine(LocalBackup.Folder(file),"settings.xml.2000010"+i+".bak"));
+            var second=Path.Combine(dir,"second.xml");File.Copy(file,second);LocalBackup.BeforeWrite(second);
+            File.Delete(Directory.GetFiles(LocalBackup.Folder(file),"settings.xml.*.bak").OrderByDescending(x=>x).First());
+            LocalBackup.BeforeWrite(file);
+            Verify(Directory.GetFiles(LocalBackup.Folder(file),"settings.xml.*.bak").Length==7 &&
+                Directory.GetFiles(LocalBackup.Folder(file),"second.xml.*.bak").Length==1,"backup retention is independent per file");
+        }
         public static void Main(string[] args) {
+            TrackingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             AdventureTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             GearTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LootTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));

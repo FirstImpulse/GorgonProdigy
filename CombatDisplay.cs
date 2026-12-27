@@ -32,8 +32,16 @@ namespace GorgonProdigy {
             readonly ScaleTransform scale=new ScaleTransform(1,1);
             readonly Border bed;
             readonly Border fill=new Border{CornerRadius=new CornerRadius(2)};
-            readonly Brush urgent=Ink("FF9986");
-            Brush color;
+            static readonly Brush[] urgency=TimerColors();
+            static Brush[] TimerColors(){
+                var result=new Brush[61];
+                for(int i=0;i<=60;i++){
+                    double f=Math.Min(1,i/15d),g=Math.Min(1,Math.Max(0,i-15)/15d);
+                    var brush=new SolidColorBrush(Color.FromRgb((byte)(255-142*g),(byte)(110+95*f+12*g),(byte)(100+71*g)));
+                    brush.Freeze();result[i]=brush;
+                }
+                return result;
+            }
             public CombatRow(){
                 var line=new DockPanel{Height=19};
                 RightCell(line,seconds,40);
@@ -60,7 +68,7 @@ namespace GorgonProdigy {
                 if(name.Text!=row.Skill){
                     name.Text=row.Skill;
                     string rgb;mark.Data=Geometry.Parse(Symbol(row.Skill,out rgb));
-                    color=mark.Stroke=Ink(rgb);
+                    mark.Stroke=Ink(rgb);
                 }
                 int remaining=row.Remaining(now);
                 bool expired=remaining==0 && row.Used!=0;
@@ -78,8 +86,8 @@ namespace GorgonProdigy {
                 }
                 seconds.Text=expired?"Ended":remaining+"s";
                 if(expired)seconds.FontSize=11;
-                seconds.Foreground=remaining<=10?urgent:name.Foreground;
-                fill.Background=remaining<=10?urgent:color;
+                seconds.Foreground=remaining<=30?urgency[remaining]:name.Foreground;
+                fill.Background=urgency[remaining];
                 scale.ScaleX=remaining/60d;
                 string hint=row.Skill+"  "+level.Text+"\nLast use · "+row.Ability+" at "+
                     new DateTime(row.Used*TimeSpan.TicksPerSecond).ToString("HH:mm:ss")+
@@ -138,7 +146,7 @@ namespace GorgonProdigy {
                 if(locked || e.LeftButton!=MouseButtonState.Pressed)return;
                 e.Handled=true;combatDragging=true;
                 try{combatWin.DragMove();}finally{combatDragging=false;}
-                PlaceCombat(false);prefs.CombatLeft=combatWin.Left;prefs.CombatTop=combatWin.Top;Remember();
+                SnapHost(combatWin);PlaceCombat(false);prefs.CombatLeft=combatWin.Left;prefs.CombatTop=combatWin.Top;Remember();
             };
             drag.Children.Add(new Path{Data=Geometry.Parse("M1,1 H2 M6,1 H7 M1,6 H2 M6,6 H7 M1,11 H2 M6,11 H7"),Stroke=faint,
                 StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,

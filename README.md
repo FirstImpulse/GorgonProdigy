@@ -9,6 +9,21 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
+## Local preview for v1.24
+
+The download above is the published v1.23 build. These [v1.24 controls](Quick-start.md#window-layouts) are available in the local test build.
+
+- **Windows → Window layouts** saves a copy of your starting setup. Press **Ctrl + Alt + J** on the tracker to cycle through Combat, Crafting, Exploring and your own layouts. Hold **Shift** when moving a window to skip snapping.
+- **Settings → XP tracking** can exclude long gaps for each skill. Hover over a Prodigy bar for the strength of its estimate. Target XP favors active skills and learns from up to eight recent awards for each skill.
+- **Loot → Compare places** puts two areas side by side. Compare matched XP, estimated councils, kills and items per hour. Review the size of your sample and unusually long stretches without a pickup. Optionally use your price book for loot.
+- **Adventure → Work orders** separates goods in your bags from goods in storage. Crafting reserves order goods by default. **Where to gather** groups shortages from recipes and saved orders by area.
+- Return to a search where you left it, or use **Undo** within one minute of removing a goal, shopping list or task. **Settings → Diagnostics** shows the state of logs, reports and automatic local backups.
+
+<p>
+  <img src="docs/screenshots/Layouts.png" alt="Window layouts for combat, crafting and exploring" width="400" align="top">
+  <img src="docs/screenshots/PlaceCompare.png" alt="Matched XP, loot, kills and items in two areas" width="400" align="top">
+</p>
+
 ## Adventure and navigation in v1.23
 
 The [feature menu](Quick-start.md#feature-menu) opens wider so you can move between sections from the sidebar. Switch to **Compact** to save screen space. Your XP tracker keeps its own size and position. Star a task for [quick access](docs/screenshots/Favorites.png) or search the menu for both tools and [game entries](docs/screenshots/MenuCatalog.png).

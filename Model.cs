@@ -74,6 +74,7 @@ namespace GorgonProdigy {
         public List<string> ReminderSkills=new List<string>();
         public List<SessionStart> SessionStarts = new List<SessionStart>();
         public List<SessionName> SessionNames = new List<SessionName>();
+        public bool ActiveRates;
         public bool PauseIdle,TokenBanner,TokenSound;
         public int DailyGoal;
         public List<string> ShowPins = new List<string>();
@@ -114,6 +115,7 @@ namespace GorgonProdigy {
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 string temp=file+".tmp";
                 using (var stream=File.Create(temp)) new XmlSerializer(typeof(Settings)).Serialize(stream,this);
+                LocalBackup.BeforeWrite(file);
                 if(File.Exists(file)) File.Replace(temp,file,null); else File.Move(temp,file);
                 return true;
             } catch {return false;}
@@ -129,7 +131,10 @@ namespace GorgonProdigy {
     // Only credited Prodigy awards count toward the rate. Edits to the balance,
     // sheet refreshes and spending tokens must never look like XP gains.
     public struct Pace {
-        public long XP,Seconds,Remaining;
+        public long XP,Seconds,Remaining,Observed,Age;
+        public int Samples;
+        public string Quality {get{return XP<=0?"No gains":Age>60?"No recent gains":Samples<4 || Observed<60?"Early estimate":
+            Samples<12 || Observed<180?"Limited history":"Established pace";}}
         public double PerHour {get{return Seconds>0?XP*3600.0/Seconds:0;}}
         public double EtaSeconds {get{return XP>0 && Seconds>0?Remaining*(double)Seconds/XP:double.NaN;}}
     }
@@ -168,7 +173,7 @@ namespace GorgonProdigy {
         public SheetSkill SheetData;
         public DateTime SheetAt;
         bool startPossible;
-        int loginFirst;
+        readonly SkillPace paceHistory=new SkillPace();
         readonly List<Gain> history=new List<Gain>();
         public Skill(string name, string player,Settings settings) {
             Name=name;Player=player;
@@ -204,7 +209,7 @@ namespace GorgonProdigy {
             }
         }
         public void Add(long id,string stamp,long amount,bool token,int session) {
-            if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;loginFirst=history.Count;}
+            if(Session!=session){Session=session;LoginXP=0;LoginTokens=0;paceHistory.Clear();}
             LastStamp=stamp; LastId=id;LastXP=amount;
             Total+=amount;LoginXP+=amount;
             if(token){Tokens++;LoginTokens++;LastTokenId=id;}
@@ -212,16 +217,20 @@ namespace GorgonProdigy {
             if(token && ManualLevel>=0 && id>Pref.LevelAfter)ManualLevel++;
             long when=TimeCode(stamp);
             Gain g=new Gain(id,amount,token,when);
-            history.Add(g);
+            history.Add(g);paceHistory.Add(when,amount);
             if(FromSheet && when<=SheetAt.Ticks/TimeSpan.TicksPerSecond)return;
             Step(g);
             if(Pref.Anchor==id && Pref.Stamp==stamp && Pref.AnchorGain==amount && Pref.AnchorXP>=0 && Pref.AnchorXP<Target) {
                 Low=High=Pref.AnchorXP; Synced=true; Conflict=false;
             }
         }
+        [ThreadStatic] static string cachedStamp;
+        [ThreadStatic] static long cachedSecond;
         internal static long TimeCode(string stamp) {
+            if(stamp!=null && stamp==cachedStamp)return cachedSecond;
             DateTime parsed;
-            return DateTime.TryParseExact("20"+stamp,"yyyy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture,
+            cachedStamp=stamp;
+            return cachedSecond=DateTime.TryParseExact("20"+stamp,"yyyy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture,
                 DateTimeStyles.None,out parsed)?parsed.Ticks/TimeSpan.TicksPerSecond:0;
         }
         public Pace Measure(Ledger data,DateTime now,int minutes) {
@@ -234,16 +243,8 @@ namespace GorgonProdigy {
             long elapsed=Math.Max(1,through-data.LoginSecond);
             pace.Seconds=minutes==0?elapsed:Math.Min(elapsed,minutes*60L);
             if(Session!=data.Session)return pace;
-            if(minutes==0 || through-data.LoginSecond<minutes*60L) {
-                pace.XP=LoginXP;
-            } else {
-                long after=through-pace.Seconds;
-                for(int i=history.Count-1;i>=loginFirst;i--) {
-                    Gain g=history[i];
-                    if(g.When<=after)break;
-                    if(g.When<=through)pace.XP+=g.XP;
-                }
-            }
+            pace=paceHistory.Read(data.LoginSecond,through,minutes,data.Options.ActiveRates);
+            pace.Remaining=Target-Current;
             return pace;
         }
         public void ApplySheet(SheetSkill info, DateTime at) {
@@ -532,6 +533,8 @@ namespace GorgonProdigy {
         public bool NeedReload;
         public volatile int Progress;
         readonly CombatUseReader uses=new CombatUseReader();
+        internal string ClientStatus {get{return uses.Status;}}
+        internal int FilesRead;
         long position, day;
         byte[] tail=new byte[0];
         readonly byte[] buffer=new byte[131072];
@@ -569,6 +572,7 @@ namespace GorgonProdigy {
             day=long.Parse(Path.GetFileName(path).Substring(5,8).Replace("-",""),CultureInfo.InvariantCulture)*10000000000L;
             tail=new byte[0];partial.SetLength(0);position=0;
             using(var s=Open(path)) Read(s);
+            FilesRead++;
         }
         public void Poll(bool force) {
             if(NeedReload)return;
@@ -592,6 +596,15 @@ namespace GorgonProdigy {
                 uses.Poll(Data,Folder,DateTime.UtcNow);
             } catch(Exception ex){Error(ex);NeedReload=true;}
         }
+        // Bursts of combat lines usually share the same second.
+        string lastStamp;
+        string Stamp(byte[] src,int offset){
+            if(lastStamp!=null){
+                int i=0;while(i<17 && src[offset+i]==lastStamp[i])i++;
+                if(i==17)return lastStamp;
+            }
+            return lastStamp=Encoding.ASCII.GetString(src,offset,17);
+        }
         void Line(byte[] src,int offset,int count,long end) {
             if(count<30)return;
             if(src[offset]==0xef && src[offset+1]==0xbb && src[offset+2]==0xbf){offset+=3;count-=3;}
@@ -603,14 +616,14 @@ namespace GorgonProdigy {
             if(p==last)return;
             if(src[p]=='[' && last-p>16 && src[p+1]=='J' && src[p+2]=='S' && src[p+3]=='O' && src[p+4]=='N' &&
                 src[p+5]==':' && (src[p+6]=='P' || src[p+6]=='E' || src[p+6]=='A')){
-                if(Data.Online)Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
+                if(Data.Online)Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
                 return;
             }
             if(src[p]=='[' && last-p>9 && src[p+1]=='C' && src[p+2]=='o' && src[p+3]=='m' && src[p+4]=='b' &&
                 src[p+5]=='a' && src[p+6]=='t' && src[p+7]==']') {
                 if(!Data.Online || Data.Player==null)return;
                 if(src[last-1]==')' && last-p>=11 && src[last-11]=='(' && src[last-10]=='F'){
-                    Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
+                    Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
                     return;
                 }
                 var hunt=Data.Player.Hunt;
@@ -618,13 +631,13 @@ namespace GorgonProdigy {
                     var tailMarker=Data.Recipient;
                     int i=tailMarker.Length-1;
                     for(;i>=0 && src[last-tailMarker.Length+i]==tailMarker[i];i--){}
-                    if(i<0)Data.Player.Effects.Read(Encoding.UTF8.GetString(src,p,last-p),Data.Player.Name,Encoding.ASCII.GetString(src,offset,17));
+                    if(i<0)Data.Player.Effects.Read(Encoding.UTF8.GetString(src,p,last-p),Data.Player.Name,Stamp(src,offset));
                 }
                 var prefix=Data.CombatPrefix;
                 int body=p+prefix.Length;
                 if(body>=last) {hunt.Break();return;}
                 for(int j=0;j<prefix.Length;j++)if(src[p+j]!=prefix[j]){hunt.Break();return;}
-                string stamp=Encoding.ASCII.GetString(src,offset,17);
+                string stamp=Stamp(src,offset);
                 if(!Data.Recent(stamp) && Array.IndexOf(src,(byte)'#',body,last-body)<0){hunt.Break();return;}
                 Data.SelfCombat(Encoding.UTF8.GetString(src,body,last-body),stamp);
                 return;
@@ -634,7 +647,7 @@ namespace GorgonProdigy {
                 for(int j=0;j<Start.Length;j++) if(src[p+j]!=Start[j])return;
                 if(Array.IndexOf(src,(byte)'P',p+Start.Length,last-p-Start.Length)<0)return;
             }
-            Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Encoding.ASCII.GetString(src,offset,17));
+            Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
         }
         void Read(FileStream s) {
             long limit=s.Length;

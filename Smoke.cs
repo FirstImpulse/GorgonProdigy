@@ -169,7 +169,7 @@ namespace GorgonProdigy {
             Press("Cancel");win.Opacity=0;
             Pass(gorgon && El("BronzeTrim").IsVisible,"cancel rolls back the preview");
             Press("Gear");win.Opacity=0;Press("ThemeClassic");Press("HotkeyOpen");
-            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==17 &&
+            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==18 &&
                 keyButtons[1].Content.ToString()=="Ctrl + Alt + G","window shortcuts appear on a separate settings page");
             keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             AssignKey(bindings[1]);
@@ -751,7 +751,10 @@ namespace GorgonProdigy {
             Press("ShowLootFilters");Press("LootArea");
             click(LootRows.Children.OfType<Button>().ElementAt(1));Box("LootQuery").Text="test";Press("LootClear");
             Pass(lootArea!=null && Box("LootQuery").Text=="" && El("ResetLootFilters").IsVisible,"clearing loot search preserves the selected area");
-            Box("LootQuery").Text="rat";Press("ResetLootFilters");
+            Box("LootQuery").Text="rat";string selectedArea=lootArea;
+            Press("ToTracker");PressShortcut("loot");
+            Pass(lootArea==selectedArea && Box("LootQuery").Text=="rat" && filtersOpen,"loot journal restores its search and selected area after returning from the tracker");
+            Press("ResetLootFilters");
             Pass(lootArea==null && Box("LootQuery").Text=="rat","resetting loot filters preserves the typed search");
             Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
             click(LootRows.Children.OfType<Button>().Last());click(LootActions.Children.OfType<Button>().ElementAt(1));
@@ -813,6 +816,28 @@ namespace GorgonProdigy {
             Press("WorkspaceSize");
             Pass(El("Frame").Width==690 && El("SectionRail").IsVisible && Box("ToolSearch").Text=="soup" && trackerAnchor==anchor,
                 "expand restores the previous workspace width without moving the tracker anchor");
+            Press("ToolsHome");click(tile("Crafting"));click(link("recipes"));
+            Pass(Box("ToolSearch").Text=="soup","returning to Crafting restores the recipe search");
+            Press("ClearTool");Press("ToolsHome");click(tile("Windows"));click(link("layouts"));
+            var originalLayout=CaptureLayout("Original");
+            var dashboard=prefs.Field.Window("Dashboard");
+            var oldKeys=defaults.Take(17).ToArray();oldKeys[1]=defaults[17];
+            Pass(BindingsFor(new Settings{Hotkeys=oldKeys})[17]==0,"an existing custom key wins a layout shortcut conflict");
+            RunHotkey(17);
+            Pass(prefs.Field.CurrentLayout=="Combat" && prefs.TargetEnabled && prefs.ShowCombatClock &&
+                FieldEnabled("Loot ticker") && !FieldEnabled(CraftWindow),"layout hotkey selects Combat");
+            RunHotkey(17);
+            Pass(FieldEnabled(CraftWindow) && FieldEnabled(StockWindow) && FieldEnabled(PlanWindow) &&
+                !prefs.TargetEnabled,"Crafting layout shows all three companions");
+            RunHotkey(17);
+            Pass(FieldEnabled(ZoneWindow) && FieldEnabled(VendorWindow) && FieldEnabled(TodoWindow) &&
+                prefs.ShowLootGoals,"Exploring layout selects field and wishlist windows");
+            dashboard.X=589;dashboard.Pass=!dashboard.Pass;
+            ApplyLayout(originalLayout);
+            var expected=originalLayout.Windows.First(x=>x.Name=="Dashboard");
+            Pass(dashboard==prefs.Field.Window("Dashboard") && dashboard.Pass==expected.Pass && dashboard.X.Equals(expected.X) &&
+                NearEdge(305,100,90,300,double.NaN,false)==306 && double.IsNaN(NearEdge(35,100,0,800,double.NaN,true)),
+                "layout restores live option references and snaps only within ten pixels");
             Press("ToolsHome");Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
             Pass(firstGuideMatch!=null && firstGuideMatch.Title=="Great Phlogiston","menu search prioritizes an exact game item");
             click(LootRows.Children.OfType<Button>().First(b=>b.Tag as string=="›"));
@@ -1000,6 +1025,7 @@ namespace GorgonProdigy {
             click(LootRows.Children.OfType<Button>().Single(b=>(b.Content as string??"").StartsWith("Add 4 batches")));
             Pass(Plans.Shopping.Single()==d.Key && ProjectLists().Count==projects+1 && ProjectLists().Last().Quantity==4,
                 "order supplies and four missing fillets carry over to shopping lists");
+            Pass(!ShoppingShortages().Any(s=>s.Id==d.Goods.Single()),"gathering list counts saved recipe ingredients instead of ordering finished fillets twice");
             prefs.Field.Shopping.Remove(ProjectLists().Last());
             FavorPage("",true);
             var favor=LootRows.Children.OfType<DockPanel>().Single();
@@ -1029,9 +1055,12 @@ namespace GorgonProdigy {
             add.Children.OfType<TextBox>().Single().Text="Visit town";
             click(add.Children.OfType<Button>().Single());
             Pass(Plans.Tasks.Count==2 && Plans.Tasks[1].Label=="Visit town","custom notes and quest pins share the checklist");
-            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow}){
+            var removed=Plans.Tasks[0];RemoveTask(removed);Press("UndoButton");
+            Pass(Plans.Tasks[0]==removed && Plans.Tasks.Count==2,"Undo restores a task in its original position");
+            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow,StockWindow,PlanWindow}){
                 DisplayField(name,true,"adventure",p=>{
-                    if(name==ZoneWindow)DrawZone(p);else if(name==TodoWindow)DrawTodo(p);else DrawTimers(p);
+                    if(name==ZoneWindow)DrawZone(p);else if(name==TodoWindow)DrawTodo(p);else if(name==StockWindow)DrawStockCard(p);
+                    else if(name==PlanWindow)DrawPlanCard(p);else DrawTimers(p);
                 });
                 var p2=panels[name];p2.Host.UpdateLayout();
                 Pass(p2.Host.IsVisible && !p2.Host.IsActive && p2.Body.Children.Count>0,name+" displays activities without stealing focus");
@@ -1059,7 +1088,7 @@ namespace GorgonProdigy {
             Pass(page==0 && win.Left==anchor.X && win.Top==anchor.Y,"save restores original tracker coordinates after nested settings");
             var old=defaults.Take(10).ToArray();old[1]=defaults[13];
             var migrated=BindingsFor(new Settings{Hotkeys=old});
-            Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==17 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
+            Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==18 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
             VerifyMenu();Press("OpenTools");Pass(InMenu,"feature menu opens from the tracker");
             ItemSearch();Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
@@ -1101,6 +1130,12 @@ namespace GorgonProdigy {
                     if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);
                 });
                 var field=panels[name];field.Host.UpdateLayout();
+                if(name=="Dashboard"){
+                    bool on=field.Option.Visible;field.Option.Visible=true;
+                    TickDashboard();var first=field.Body.Children[0];TickDashboard();
+                    Pass(field.Body.Children[0]==first && refreshDashboard!=null,"dashboard refresh reuses its controls between changes");
+                    field.Option.Visible=on;
+                }
                 Pass(field.Host.IsVisible && !field.Host.IsActive && field.Frame.ActualHeight>40,name+" renders without taking focus");
                 field.Option.Pass=true;PanelInput(field);
                 Pass(!field.Frame.IsHitTestVisible && (GetStyle(new WindowInteropHelper(field.Host).Handle,-20)&0x20)!=0,name+" supports independent click-through");

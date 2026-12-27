@@ -132,19 +132,36 @@ namespace GorgonProdigy {
     }
     internal sealed class Delivery {
         internal GuideQuest Quest;
-        internal long Owned;
+        internal long Owned,Carried;
+        internal readonly Dictionary<int,long> Reserved=new Dictionary<int,long>();
+        internal bool InBag {get{return Carried>=Quest.Units;}}
+        internal static GearReport Available(GearReport stock,IEnumerable<Delivery> orders){
+            if(stock==null)return null;
+            var result=new GearReport{At=stock.At};
+            foreach(var p in stock.Owned)result.Owned[p.Key]=p.Value;
+            foreach(var d in orders)foreach(var p in d.Reserved)
+                result.Owned[p.Key]=Math.Max(0,result.Count(p.Key)-p.Value);
+            return result;
+        }
         internal int Missing {get{return (int)Math.Max(0,Quest.Units-Math.Max(0,Owned));}}
         internal bool Ready {get{return Owned>=Quest.Units;}}
         internal int Item {get{return Quest.Goods.Length==1?Quest.Goods[0]:0;}}
         internal static IEnumerable<Delivery> For(IEnumerable<GuideQuest> orders,GearReport stock){
             // Allocate overlapping requests once, even when filtering to one zone.
             var left=stock==null?null:new Dictionary<int,long>(stock.Owned);
+            var carried=new Dictionary<int,long>();
+            if(stock!=null)foreach(var entry in stock.Places){
+                long n;if(entry.Value.TryGetValue("Inventory",out n))carried[entry.Key]=n;
+            }
             foreach(var q in orders.Where(x=>x!=null && x.Order).OrderBy(x=>x.Goods.Length).ThenBy(x=>x.Id)){
                 var d=new Delivery{Quest=q};
                 if(left==null || q.Goods.Length==0)d.Owned=-1;
-                else foreach(int id in q.Goods){
+                else foreach(int id in q.Goods.OrderByDescending(i=>carried.ContainsKey(i)?carried[i]:0)){
                     long available;if(!left.TryGetValue(id,out available))continue;
-                    long take=Math.Min(available,d.Missing);d.Owned+=take;left[id]-=take;
+                    long take=Math.Min(available,d.Missing);if(take<=0)continue;
+                    long bag;carried.TryGetValue(id,out bag);
+                    long used=Math.Min(take,bag);carried[id]=bag-used;d.Carried+=used;
+                    d.Owned+=take;d.Reserved[id]=take;left[id]-=take;
                     if(d.Ready)break;
                 }
                 yield return d;

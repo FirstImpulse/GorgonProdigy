@@ -150,7 +150,7 @@ namespace GorgonProdigy {
             if(active==null)return;
             bool on=Plans.Pinned(kind,key);
             LootAction(on?"✓  Pinned":"Pin to To Do",on,()=>{
-                Plans.Toggle(kind,key,label);AdventureChanged();
+                ToggleTaskPin(kind,key,label);
             });
         }
         void OpenErrand(Errand t){
@@ -187,7 +187,7 @@ namespace GorgonProdigy {
                 LootAction("Window",FieldEnabled(TodoWindow),()=>WindowSettings(TodoWindow,-1));
                 LootAction(Plans.HideDone?"Show done":"Hide done",Plans.HideDone,()=>{Plans.HideDone=!Plans.HideDone;AdventureChanged();});
                 bool on=Plans.Pinned("Shopping","lists");
-                LootAction(on?"Unpin lists":"Pin lists",on,()=>{Plans.Toggle("Shopping","lists","Shopping lists");AdventureChanged();});
+                LootAction(on?"Unpin lists":"Pin lists",on,()=>{ToggleTaskPin("Shopping","lists","Shopping lists");});
                 var add=new DockPanel{Margin=new Thickness(0,3,0,6)};
                 var note=new TextBox{Text=draft,MaxLength=100,Padding=new Thickness(5,4,5,4),ToolTip="New task"};
                 note.TextChanged+=delegate{draft=note.Text;};
@@ -204,7 +204,7 @@ namespace GorgonProdigy {
                     var line=new DockPanel{Margin=new Thickness(0,2,0,2)};
                     var check=new CheckBox{IsChecked=t.Done,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(3,0,6,0),ToolTip="Mark done"};
                     check.Click+=delegate{ToggleTask(t);};line.Children.Add(check);
-                    var remove=Chip("×",false,()=>{Plans.Tasks.Remove(t);AdventureChanged();});
+                    var remove=Chip("×",false,()=>{RemoveTask(t);AdventureChanged();});
                     remove.ToolTip="Remove from To Do";DockPanel.SetDock(remove,Dock.Right);line.Children.Add(remove);
                     var move=Chip("↑",false,()=>{Plans.Tasks.Remove(t);Plans.Tasks.Insert(0,t);AdventureChanged();});
                     move.ToolTip="Move to top";DockPanel.SetDock(move,Dock.Right);line.Children.Add(move);
@@ -271,23 +271,13 @@ namespace GorgonProdigy {
             p.Body.Children.Add(PanelButton("View timers",DueCount()+" due",()=>TimerPage("",false)));
         }
         List<Supply> LocalNeeds(string area){
-            var missing=new List<Supply>();
-            if(storage==null || active==null)return missing;
-            foreach(var s in MaterialPlan.Build(ProjectLists(),storage,Crafts).Parts.Where(x=>x.Missing>0 && x.Id>0)){
-                string[] places;
-                if(World.Places.TryGetValue(s.Id.ToString(),out places) && places.Contains(area))missing.Add(s);
-            }
-            foreach(var d in Deliveries().Where(x=>Plans.Shopping.Contains(x.Quest.Key) && x.Missing>0 && x.Item>0)){
-                string[] places;
-                if(World.Places.TryGetValue(d.Item.ToString(),out places) && places.Contains(area))
-                    missing.Add(new Supply{Id=d.Item,Missing=d.Missing});
-            }
-            return missing;
+            if(storage==null || active==null)return new List<Supply>();
+            return ShoppingShortages().Where(s=>s.Id>0 && SupplyPlaces(s.Id).ContainsKey(area)).ToList();
         }
         void SupplyPage(string area){
             Navigate("Local supplies",()=>{
                 if(!HaveBook())return;
-                LootHeading(area,"Shortages with local NPC or quest sources");
+                LootHeading(area,"Shortages with local sources");
                 ToolList(LocalNeeds(area),s=>LootRow(PartName(s),"×"+Num(s.Missing),"View sources",()=>ItemDetails(s.Id),s.Id),"No known local shortages.");
                 Foot(Snapshot(true));
             });
@@ -297,7 +287,7 @@ namespace GorgonProdigy {
             var orders=Deliveries().Where(d=>d.Quest.DropArea==area).ToList();
             var due=Vendors().Count(n=>n.Area==area && n.Reset<=DateTime.UtcNow);
             row("Active quests",MyJourney.HasQuests?Num(quests):"Unknown",()=>JournalPage(area));
-            row("Work orders",!MyJourney.HasOrders?"Unknown":storage==null?orders.Count+" listed":orders.Count(d=>d.Ready)+" / "+orders.Count+" ready",()=>OrdersPage(area,false));
+            row("Work orders",!MyJourney.HasOrders?"Unknown":storage==null?orders.Count+" listed":orders.Count(d=>d.InBag)+" ready · "+orders.Count(d=>d.Ready && !d.InBag)+" stored",()=>OrdersPage(area,false));
             row("NPCs with gifts",!MyJourney.HasPeople || storage==null?"Unknown":Num(MyJourney.People.Values.Count(n=>n.Area==area && n.GiftIdeas(storage).Any())),()=>FavorPage(area,true));
             row("Vendor resets due",MyJourney.HasPeople?Num(due):"Unknown",()=>TimerPage(area,true));
             row("Shopping list",storage==null?"Unknown":Num(LocalNeeds(area).Count),()=>SupplyPage(area));

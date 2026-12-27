@@ -121,6 +121,8 @@ namespace GorgonProdigy {
                         "See which hunts paid the most.","Loot rates","loot rates value farming councils money",()=>LootSection(2)),
                     new Destination("areas","Places visited","M2,5 L7,2 13,5 18,2 V15 L13,18 7,15 2,18 Z M7,2 V15 M13,5 V18",
                         "See past fights and drops in each area.","Area guide","area guide zones locations",Areas),
+                    new Destination("places","Compare places","M2,3 V17 H18 M6,14 V8 M11,14 V4 M16,14 V10",
+                        "Compare two areas side by side.","Compare","areas loot farming XP kills per hour",ComparePlaces),
                     new Destination("ranking","Best places for XP","M3,3 H17 V8 Q16,12 10,13 Q4,12 3,8 Z M3,6 H1 Q1,10 5,10 M17,6 H19 Q19,10 15,10 M10,13 V17 M6,18 H14",
                         "Rank areas by XP or tokens earned.","Best areas","area rankings farming locations zones",()=>FarmSection(2))),
                 new MenuGroup("Combat","Enemies & timers",Ink("FB978D"),
@@ -141,6 +143,8 @@ namespace GorgonProdigy {
                     "M2,3 H14 V6 M2,3 V13 H5 M7,8 H18 V17 H7 Z M8,11 H17 M3,6 H11",
                     new Destination("windows","All windows","M2,3 H14 V6 M2,3 V13 H5 M7,8 H18 V17 H7 Z M8,11 H17",
                         "Show, hide or resize floating windows.","Windows","overlays opacity scale loot goals click through",WindowsPage),
+                    new Destination("layouts","Window layouts","M2,3 H18 V17 H2 Z M8,3 V17 M8,10 H18",
+                        "Save positions and switch activities.","Layouts","snap reset align profile overlay presets",LayoutsPage,17),
                     new Destination("alerts","Create alerts","M3,14 L5,11 V8 A5,5 0 0 1 15,8 V11 L17,14 Z M8,17 Q10,19 12,17 M10,1 V3",
                         "Choose when to get a message.","Alerts","custom alerts notifications records",AlertsPage),
                     new Destination("dashboard","Dashboard","M2,3 H8 V9 H2 Z M12,3 H18 V6 H12 Z M2,13 H8 V17 H2 Z M12,10 H18 V17 H12 Z",
@@ -163,6 +167,8 @@ namespace GorgonProdigy {
                         "Choose keys to open tools faster.","Hotkeys","hotkeys key bindings",()=>OpenSettingsEditor(true)),
                     new Destination("logs","Game logs","M4,2 H12 L16,6 V18 H4 Z M11,2 V7 H16 M7,11 H13 M7,14 H12",
                         "Find the folder with your game history.","Logs","chatlogs character sheet folder status",()=>OptionsSection("Logs")),
+                    new Destination("diagnostics","Diagnostics","M2,10 H6 L9,3 12,17 15,10 H18 M2,19 H18",
+                        "Check logs, reports and local backups.","Diagnostics","health status restore issues data",DiagnosticsPage),
                     new Destination("updates","Check for updates","M10,2 V13 L6,9 M10,13 L14,9 M2,13 V17 H18 V13",
                         "Look for a newer version of the app.","Updates","github download release",()=>OptionsSection("Updates")))
             };
@@ -172,7 +178,7 @@ namespace GorgonProdigy {
             RenderShortcuts();
         }
         void RunSection(string name){OpenSession();RunTab(name);}
-        void LootSection(int index){OpenLoot();LootHome(index);}
+        void LootSection(int index){OpenLoot(null,null,index);}
         void FarmSection(int index){OpenFarm();FarmTab(index);}
         void OptionsSection(string name){OpenOptions();SettingsTab(name);}
         bool directSettingsEditor;
@@ -227,10 +233,12 @@ namespace GorgonProdigy {
             changingShortcuts=null;DrawTool();return true;
         }
         void ClearMenu(){
+            RememberBrowser();
             inventoryRequested=false;section=null;foundLinks.Clear();
             parentTool=null;changingShortcuts=null;pages.Clear();tool=null;
         }
         void LeavingTools(int index){
+            if(page==9 && index!=9)RememberJournal();
             if(index==0){ClearMenu();return;}
             if(page!=10 || index==10 || tool==null)return;
             tool.Scroll=F<ScrollViewer>("ToolScroll").VerticalOffset;
@@ -293,10 +301,14 @@ namespace GorgonProdigy {
             OpenTask(link);
         }
         void OpenTask(Destination link){
+            if(ResumeBrowser(link))return;
             openingGroup=groups.First(g=>g.Links.Contains(link));
             try{link.Open();}finally{openingGroup=null;}
             if(page==10 && tool!=null && !InMenu){
                 // Keep the same heading on return from a detail view.
+                if(returnPages.Contains(link.Id)){
+                    tool.Browser=link.Id;browsers[link.Id]=tool;
+                }
                 tool.Caption=link.Label;
                 Tx("Subtitle").Text=tool.Caption;
             }

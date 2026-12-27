@@ -82,13 +82,14 @@ namespace GorgonProdigy {
                 LootAction("Find a recipe",false,RecipeSearch);LootAction("Refresh",false,ReadInventory);
                 if(!HasPlayer())return;
                 LootMessage(StorageLabel);
+                ReservationControls();
                 OrderShopping();
                 var lists=ProjectLists();
                 if(lists.Count>0){
                     LootAction("Combine all",true,CombinedShopping);
                     LootAction("Make or buy",Crafts.BreakDown,PlanSettings);
-                    LootAction("Where to gather",false,SupplyStops);
                 }
+                if(lists.Count>0 || Plans.Shopping.Count>0)LootAction("Where to gather",false,SupplyStops);
                 ToolList(lists,l=>{
                     var recipe=FieldGuide.Data.Recipes[l.Recipe];
                     LootRow(recipe.Name,Num(l.Quantity)+(l.Quantity==1?" craft":" crafts"),RecipeSkill(recipe)+(Crafts.Project==recipe.Id?"   ·   Tracked":""),()=>Materials(recipe,0));
@@ -126,9 +127,8 @@ namespace GorgonProdigy {
                         message=tracked?"Tracker hidden.":"List saved. Drag the tracker by its title.";DrawTool();
                     });
                     if(existing!=null)remove=()=>{
-                        prefs.Field.Shopping.Remove(existing);existing=null;
-                        if(Crafts.Project==recipe.Id || ProjectLists().Count==0)Crafts.Project=0;
-                        CraftChanged();message="List removed.";DrawTool();
+                        RemoveRecipe(existing);existing=null;
+                        CraftChanged();message="";DrawTool();
                     };
                 }
                 CraftRate rate;World.ByRecipe.TryGetValue(recipe.Id,out rate);
@@ -138,7 +138,7 @@ namespace GorgonProdigy {
                     active==null?null:Option("Refresh storage",()=>{if(AcceptNumbers())ReadInventory();}),
                     remove==null?null:Option("Remove saved list",remove));
                 LootHeading(recipe.Name,RecipeSkill(recipe)+(recipe.Cost==""?"":"   ·   "+recipe.Cost+" per craft"),output);
-                var supply=Supply.List(recipe,runs,choices,storage);
+                var supply=Supply.List(recipe,runs,choices,CraftStock);
                 ToolNumber(batch>0?"Quantity to make":"Crafts",runs*Math.Max(1,batch),1,99999*Math.Max(1,batch),
                     n=>{runs=(int)Math.Ceiling(n/(double)Math.Max(1,batch));message="";},"Set",true);
                 Detail(Num(runs)+(runs==1?" craft":" crafts")+"    ·    "+String.Join(", ",recipe.Products.Select(p=>ItemName(p.Id)+" ×"+Num((long)p.Quantity*runs)+
@@ -147,7 +147,7 @@ namespace GorgonProdigy {
                 if(active!=null && supply.Any(x=>x.Missing>0)){
                     LootRows.Children.Add(Chip(storage==null?"Add full list to wishlist":"Add missing to wishlist",true,()=>{
                         if(!AcceptNumbers())return;
-                        var missing=Supply.List(recipe,runs,choices,storage).Where(x=>x.Missing>0).ToList();
+                        var missing=Supply.List(recipe,runs,choices,CraftStock).Where(x=>x.Missing>0).ToList();
                         if(missing.Any(x=>x.Id<=0)){message="Choose a specific item for each missing group first.";DrawTool();return;}
                         foreach(var g in missing.GroupBy(x=>x.Id))Wish(g.Key,g.Sum(x=>(long)x.Missing));
                         message=missing.Count==0?"All materials available.":"Wishlist updated. Existing progress was kept.";DrawTool();
@@ -170,7 +170,7 @@ namespace GorgonProdigy {
                 }
                 if(recipe.Description!="")Detail(recipe.Description);
                 Detail("Available counts reserve earlier ingredients. Chance-based costs use the maximum. Check tool wear and special requirements in game.");
-                Foot(StorageLabel);
+                Foot(CraftStockNote);
             });
         }
         void ChooseMaterial(Material part,Action<int> pick){

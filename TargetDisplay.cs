@@ -327,6 +327,8 @@ namespace GorgonProdigy {
                 return;
             }
             string key=source+"|"+shown+"|"+(kill==null?"":kill.Id+"/"+kill.Stamp)+"|"+(book==null?0:book.Recorded)+"|"+prefs.Scale;
+            var eligible=feed==null?new string[0]:feed.Data.Clock.Eligible(now).ToArray();
+            key+="|"+String.Join(",",eligible);
             if(shown==null && kill==null)key+="|"+idleReason;
             if(NeedsCombatLog)key+="|no-hits";
             if(prefs.TargetLoot && active!=null)key+="|loot"+active.Loot.Last;
@@ -334,7 +336,7 @@ namespace GorgonProdigy {
             SetTargetInput(prefs.TargetLoot && !locked && !prefs.Field.Window("Target XP").Pass && !confirmingExit && (page==0 || page==9) &&
                 (System.Windows.Forms.Control.ModifierKeys&~System.Windows.Forms.Keys.Shift)==System.Windows.Forms.Keys.Alt);
             if(key!=floatKey){
-                var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
+                var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown,eligible);
                 DrawCard(prediction,source,kill);
                 floatKey=key;
             }
@@ -451,7 +453,8 @@ namespace GorgonProdigy {
             RightCell(columns,CardLabel("Kills left",11,HintInk,true),67);
             RightCell(columns,CardLabel(actual?"XP earned":"XP / kill",11,HintInk,true),94);
             columns.Children.Add(CardLabel("Skill",11,HintInk,true));floatBody.Children.Add(columns);
-            foreach(var reward in rewards.OrderByDescending(g=>g.XP)){
+            var current=new HashSet<string>(feed==null?new string[0]:feed.Data.Clock.Eligible(SecondsAt(DateTime.Now)),StringComparer.OrdinalIgnoreCase);
+            foreach(var reward in rewards.OrderByDescending(g=>current.Contains(g.Skill)).ThenByDescending(g=>g.XP)){
                 var row=new DockPanel{Height=22};
                 string rgb;Symbol(reward.Skill,out rgb);
                 var value=CardLabel((actual?"+":"≈ ")+Num(reward.XP),13.5,actual?green:Surface("TextInk"),true);
@@ -470,7 +473,9 @@ namespace GorgonProdigy {
                 var labelRow=new Grid{HorizontalAlignment=HorizontalAlignment.Left};
                 labelRow.ColumnDefinitions.Add(new ColumnDefinition());
                 labelRow.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-                var name=CardLabel(reward.Skill,12.5,Surface("SoftInk"),false);
+                bool live=current.Contains(reward.Skill);
+                var name=CardLabel(reward.Skill,12.5,live?green:Surface("SoftInk"),live);
+                if(!actual)row.ToolTip=reward.Skill+"   ·   Median of "+reward.Samples+" matched kills"+(live?"   ·   Active":"");
                 var rank=CardLabel("",11.5,HintInk,true);
                 rank.Margin=new Thickness(6,0,0,0);
                 Grid.SetColumn(rank,1);labelRow.Children.Add(name);labelRow.Children.Add(rank);row.Children.Add(labelRow);

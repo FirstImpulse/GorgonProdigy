@@ -18,6 +18,7 @@ namespace GorgonProdigy {
                 PriceSwitch();
                 LootAction(all?"Saved prices":"Find item",false,()=>{all=!all;tool.Index=0;DrawTool();});
                 LootAction("Profit",false,Profits);
+                LootAction(Crafts.LootPrices?"Loot: my prices":"Loot: base",Crafts.LootPrices,ToggleLootPrices);
                 var quotes=Crafts.Prices.GroupBy(x=>x.Item).ToDictionary(g=>g.Key,g=>g.Last().Amount);
                 LootMessage(Num(quotes.Count)+" saved prices   ·   "+(Crafts.Personal?"Missing prices use base values.":"Using catalog values."));
                 ToolList(LootItem.All.Where(i=>(all || quotes.ContainsKey(i.Id)) && MatchesTool(i.Name))
@@ -43,7 +44,7 @@ namespace GorgonProdigy {
                     if(!decimal.TryParse(input,NumberStyles.AllowDecimalPoint,US,out n) || n<0 || n>999999999 || n!=Math.Round(n,2)){
                         Foot("Enter a price from 0 to 999999999 with up to two decimal places.");return;
                     }
-                    Crafts.Quote(id,(double)n,DateTime.Now);input="";Remember();DrawTool();
+                    Crafts.Quote(id,(double)n,DateTime.Now);ResetLootPrices();input="";Remember();DrawTool();
                 };
                 field.KeyDown+=(s,e)=>{if(e.Key==System.Windows.Input.Key.Enter){e.Handled=true;save();}};
                 Detail("Councils per item");
@@ -134,7 +135,7 @@ namespace GorgonProdigy {
                     }
                     return;
                 }
-                var plan=MaterialPlan.Build(ProjectLists(),storage,Crafts);
+                var plan=MaterialPlan.Build(ProjectLists(),CraftStock,Crafts);
                 var rows=StockRow.From(storage,new Market(Crafts),place,plan.Parts)
                     .Where(x=>(filter==0 || (filter==1?x.Stacks>1:x.Required!=0)) && (MatchesTool(x.Name) || MatchesTool(x.Places)))
                     .OrderByDescending(x=>sort==1?x.Quantity:sort==2?x.Total??-1:0).ThenBy(x=>x.Name).ToList();

@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         sealed class ToolPage {
-            internal string Title,Caption,Hint,Query="";
+            internal string Title,Caption,Hint,Browser,Query="";
             internal Action Draw,Dismiss;
             internal MenuGroup Group;
             internal readonly HashSet<string> Folds=new HashSet<string>();
@@ -43,7 +43,8 @@ namespace GorgonProdigy {
             };
         }
         void ResetTools(){
-            storage=null;storageRead++;storageStatus=null;ClearMenu();
+            storage=null;storageRead++;storageStatus=null;ClearMenu();browsers.Clear();journalViews.Clear();
+            removals.Clear();ShowUndo();
             storageStamp=null;readingStorage=false;nextStorageCheck=0;storageRevision++;
             ResetFields();
             if(page==10)OpenTools();
@@ -79,12 +80,12 @@ namespace GorgonProdigy {
                 DrawTool(false);
             }
         }
-        readonly string[] inventoryPages={"Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
+        readonly string[] inventoryPages={"Diagnostics","Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
             "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow,
             "My quests","Work orders","Order details","NPC favor","Friendship","Zone assistant","To Do","Local supplies","NPC details",
             "Inventory","Find a gift","Gift ideas","Make or buy","Where to gather","XP planner"};
         string StorageLabel {get{return storage==null?storageStatus??"Owned quantities unknown. Export a storage JSON report in the game’s VIP panel.":
-            "Storage snapshot  ·  "+storage.At.ToString("MMM d, yyyy  HH:mm",US);}}
+            StockAge;}}
         void Navigate(string title,Action draw,string hint=null){
             if(page!=10){ClearMenu();Panel(10);}
             if(tool!=null){
@@ -103,6 +104,7 @@ namespace GorgonProdigy {
         bool ToolBack(){
             if(MenuBack())return true;
             if(tool!=null && tool.Dismiss!=null){tool.Dismiss();return true;}
+            RememberBrowser();
             if(pages.Count==0){tool=null;return false;}
             ShowTool(pages.Pop());return true;
         }
@@ -179,7 +181,7 @@ namespace GorgonProdigy {
                 prefs.LootGoals.Add(goal);
             }
             goal.Amount=(int)Math.Min(int.MaxValue,Math.Max(goal.Amount,active.Loot.Count(goal)+amount));
-            goalRevision=-1;Remember();
+            InvalidateGoals();goalRevision=-1;Remember();
         }
         static string ItemName(int id){string name=BaseName(id);return name==""?"Item #"+id:name;}
     }

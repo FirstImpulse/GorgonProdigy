@@ -56,7 +56,7 @@ namespace GorgonProdigy {
         }
         BitmapSource RenderCard(LoginSummary run,DateTime stamp){
             var rows=sessionLines.Select(l=>l.Gain).ToList();
-            var loot=active==null?null:new LootStats(VerifiedRows.Where(x=>x.Session==run.AfterId));
+            var loot=active==null?null:new LootStats(VerifiedRows.Where(x=>x.Session==run.AfterId),0,LootMarket);
             bool include=loot!=null && loot.Kills>0;
             int height=456+rows.Count*58+(include?92:0);
             var visual=new DrawingVisual();
@@ -97,7 +97,7 @@ namespace GorgonProdigy {
                     dc.DrawLine(border,new Point(48,height-118),new Point(912,height-118));
                     PrintCard(dc,"SESSION LOOT",48,height-98,275,21,gold,true);
                     PrintCard(dc,Num(loot.Kills)+" kills     ·     "+Num(loot.Units)+" items     ·     ≈ "+CoinText(loot.Coins)+" councils",250,height-98,660,23,paper,true,true);
-                    PrintCard(dc,"All matched mob pickups in this session, valued at base prices.",48,height-62,864,18,muted);
+                    PrintCard(dc,"All matched mob pickups in this session. "+LootPriceNote,48,height-62,864,18,muted);
                 }
             }
             var bitmap=new RenderTargetBitmap(960,height,96,96,PixelFormats.Pbgra32);

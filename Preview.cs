@@ -114,8 +114,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.24','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.24.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.24/GorgonProdigy-v1.24.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.25','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.25.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25/GorgonProdigy-v1.25.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Field.ToolWidth=0;prefs.Width=normalWidth;Refresh();
@@ -324,7 +324,10 @@ namespace GorgonProdigy {
             foreach(var skill in active.Skills.Keys)active.RecordLevel(skill,true,++sampleLevel%17,time.ToString("yy-MM-dd HH:mm:ss",US));
             journal.Orders.UnionWith(new[]{"Gardening_Potatoes","Gardening_Onions","Gardening_Daisies","Fishing_Cavefish","Fishing_GrapefishFillets"});
             int i=0;
-            foreach(var d in Deliveries())storage.Owned[d.Item]=i++<2?d.Quest.Units:6;
+            foreach(var d in Deliveries()){
+                storage.Owned[d.Item]=i++<2?d.Quest.Units:6;
+                storage.Places[d.Item]=new System.Collections.Generic.Dictionary<string,long>{{i==1?"Inventory":"Serbule Bank",storage.Owned[d.Item]}};
+            }
             i=0;
             foreach(var npc in World.People.Where(n=>n.Area=="Serbule" && n.Gifts.Length>0).OrderBy(n=>n.Name).Take(18)){
                 int rank=i++%4;
@@ -349,6 +352,22 @@ namespace GorgonProdigy {
                 p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ","")+"Card");
             }
             active.Hunt.Reset(original);
+            OpenTools();OpenTask(destinations["layouts"]);Shot(dir,"Layouts");
+            var logFile=feed.FilePath;int read=feed.FilesRead;
+            feed.FilePath="Chat-26-12-01.log";feed.FilesRead=4;
+            OpenTools();OpenTask(destinations["diagnostics"]);Shot(dir,"Diagnostics");
+            OpenTools();OpenTask(destinations["places"]);Shot(dir,"PlaceCompare");
+            OpenTools();SupplyStops();Shot(dir,"Stops24");
+            prefs.Field.ToolWidth=326;OpenTools();OpenTask(destinations["layouts"]);Shot(dir,"LayoutsNarrow");
+            OpenTools();OpenTask(destinations["places"]);Shot(dir,"PlacesNarrow");
+            OpenTools();OpenTask(destinations["diagnostics"]);Shot(dir,"DiagNarrow");
+            feed.FilePath=logFile;feed.FilesRead=read;
+            prefs.Field.ToolWidth=690;
+            foreach(string name in new[]{StockWindow,PlanWindow}){
+                var card=MakeField(name);ApplyFloatingStyle(card.Frame);
+                if(name==StockWindow)DrawStockCard(card);else DrawPlanCard(card);
+                card.Host.Content=null;SaveUI(card.Frame,dir,name==StockWindow?"StockCard":"PlannerCard");
+            }
             prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();OrdersPage("",false);Shot(dir,"OrdersNarrow");
             FavorPage("",false);Shot(dir,"FavorNarrow");TimerPage("",false);Shot(dir,"TimersNarrow");
         }

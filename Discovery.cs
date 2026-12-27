@@ -106,8 +106,8 @@ namespace GorgonProdigy {
     }
     internal sealed class Market {
         readonly Dictionary<int,double> quotes=new Dictionary<int,double>();
-        internal Market(CraftProfile profile){
-            if(profile.Personal)foreach(var p in profile.Prices)quotes[p.Item]=p.Amount;
+        internal Market(CraftProfile profile,bool loot=false){
+            if(loot?profile.LootPrices:profile.Personal)foreach(var p in profile.Prices)quotes[p.Item]=p.Amount;
         }
         internal double? Unit(int id){
             double price;

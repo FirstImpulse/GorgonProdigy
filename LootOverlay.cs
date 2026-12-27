@@ -97,7 +97,7 @@ namespace GorgonProdigy {
             var title=CardLabel("Loot goals",14,gold,true);title.FontFamily=gorgon?serif:sans;title.Cursor=Cursors.SizeAll;
             title.MouseLeftButtonDown+=delegate{
                 if(!locked && Mouse.LeftButton==MouseButtonState.Pressed){
-                    goalWindow.DragMove();prefs.LootLeft=goalWindow.Left;prefs.LootTop=goalWindow.Top;PlaceGoals();Remember();
+                    goalWindow.DragMove();SnapHost(goalWindow);prefs.LootLeft=goalWindow.Left;prefs.LootTop=goalWindow.Top;PlaceGoals();Remember();
                 }
             };
             header.Children.Add(title);body.Children.Add(header);

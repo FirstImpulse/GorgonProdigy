@@ -88,25 +88,27 @@ namespace GorgonProdigy {
         void FieldPickup(Character player,LootEvent item){
             if(!item.Verified || !item.Pickup || !LiveNotice(player,item.At))return;
             var goal=prefs.LootGoals.FirstOrDefault(g=>g!=null && g.Player==player.Key && g.Type==item.Type && g.After<item.Id);
-            TickerLine.Push(pickups,item,goal!=null,prefs.Field);fieldSecond=-1;
+            var prices=LootMarket;
+            double value=item.Worth(prices);
+            TickerLine.Push(pickups,item,goal!=null,prefs.Field,prices);fieldSecond=-1;
             string info=item.Name+"  ×"+Num(item.Quantity);
             if(goal!=null){
                 FireRule(1,info);
                 long n=player.Loot.Count(goal);
                 if(n>=goal.Amount && n-item.Quantity<goal.Amount)FireRule(2,info);
             }
-            FireRule(3,info+"    ≈ "+CoinText(item.Value)+"c",r=>item.Value>=r.Threshold);
+            FireRule(3,info+"    ≈ "+CoinText(value)+"c",r=>value>=r.Threshold);
             FireRule(7,info,r=>r.Item==item.Type);
-            if(item.Value>0 && prefs.Field.Rules.Any(r=>r.Enabled && r.Kind==ruleLabels[6])){
+            if(value>0 && prefs.Field.Rules.Any(r=>r.Enabled && r.Kind==ruleLabels[6])){
                 if(valueDay!=item.Date.Date){
                     valueDay=item.Date.Date;
                     var prior=player.Loot.Entries.Where(x=>x.Verified && x.Pickup && x.Id<item.Id).GroupBy(x=>x.Date.Date)
-                        .ToDictionary(g=>g.Key,g=>g.Sum(x=>x.Value));
+                        .ToDictionary(g=>g.Key,g=>g.Sum(x=>x.Worth(prices)));
                     previousBest=prior.Where(p=>p.Key<valueDay).Select(p=>p.Value).DefaultIfEmpty(0).Max();
                     prior.TryGetValue(valueDay,out todayValue);
                 }
                 bool behind=previousBest>0 && todayValue<=previousBest;
-                todayValue+=item.Value;
+                todayValue+=value;
                 if(behind && todayValue>previousBest)FireRule(6,"Daily loot    "+CoinText(todayValue)+" councils");
             }
         }

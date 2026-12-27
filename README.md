@@ -1,6 +1,6 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.24 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.24/GorgonProdigy-v1.24.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.24)
+[**Download Gorgon Prodigy v1.25 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25/GorgonProdigy-v1.25.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.25)
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, estimate your next token, and see which mobs and areas yielded the most loot.
 
@@ -9,9 +9,9 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## Local preview · v1.25
+## Activity tracking and trip planning in v1.25
 
-The download above is the published v1.24 release. Build the preview from this branch using [BUILD.md](BUILD.md).
+Coming from v1.24? Open **Settings → Updates → Check now** and choose **Download & restart**. After the tracker reopens, check for **v1.25** in Settings.
 
 - **My XP → Combat Wisdom** tracks earnings and lets you set estimated boss timers. **Combat → Death recap** shows incoming hits and heals before a death.
 - **Crafting → My collection → History** groups recipe uses and matching XP. Tracked projects count down as you craft.
@@ -29,7 +29,7 @@ See [the v1.25 guide](Quick-start.md#tracking-activity-in-v125) for setup, data 
 
 ## Window layouts, XP estimates and farming in v1.24
 
-Coming from v1.23? Open **Settings → Updates → Check now** and choose **Download & restart**. The [window layouts guide](Quick-start.md#window-layouts) covers the new presets and shortcuts.
+The [window layouts guide](Quick-start.md#window-layouts) covers presets and shortcuts.
 
 - **Windows → Window layouts** saves a copy of your starting setup. Press **Ctrl + Alt + J** on the tracker to cycle through Combat, Crafting, Exploring and your own layouts. Hold **Shift** when moving a window to skip snapping.
 - **Settings → XP tracking** can exclude long gaps for each skill. Hover over a Prodigy bar for the strength of its estimate. Target XP favors active skills and learns from up to eight recent awards for each skill.
@@ -143,7 +143,7 @@ Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.24.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.25.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
@@ -151,11 +151,11 @@ You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a
 
 To update from **v1.23**, open **Settings → Updates → Check now** and choose **Download & restart**. The same steps work from v1.10.1 onward. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.24. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.25. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.24 once to enable one-click updates.
+If you have v1.9 or earlier, download and run v1.25 once to enable one-click updates.
 
 ## While playing
 

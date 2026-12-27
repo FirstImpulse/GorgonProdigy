@@ -70,6 +70,8 @@ namespace GorgonProdigy {
         void NpcPage(GuideNpc npc){
             Navigate("NPC details",()=>{
                 LootHeading(npc.Name,npc.Area);
+                if(MyJourney!=null && MyJourney.People.ContainsKey(npc.Key))
+                    LootAction("My favor",true,()=>FriendPage(npc.Key));
                 if(npc.Roles.Length>0)Detail(String.Join("  ·  ",npc.Roles),gold);
                 if(npc.Notes!="")Detail(npc.Notes);
                 if(Fold("Gifts",npc.Gifts.Length)){
@@ -124,15 +126,16 @@ namespace GorgonProdigy {
             Navigate("Quests",()=>{
                 ToolList(World.Quests.Where(q=>!q.Hidden && (MatchesTool(q.Name) || MatchesTool(q.Area) || q.Rewards.Any(MatchesTool) ||
                     MatchesTool(Sheet.ShowName(q.Npc.Replace("NPC_",""))))).OrderBy(q=>q.Name),QuestRow);
-                Foot("Catalog listings do not indicate which quests your character has completed.");
+                Foot("Open a quest for your status, requirements and next steps.");
             },"Quest, area, NPC or reward");
         }
         void QuestPage(GuideQuest q){
             Navigate("Quest details",()=>{
-                LootHeading(q.Name,q.Area);
+                QuestHeader(q);
                 foreach(var n in World.People.Where(x=>x.Key==q.Npc || x.Key==q.Favor))
                     LootRow(n.Name,"",n.Key==q.Npc?"Quest NPC":"Favor contact",()=>NpcPage(n));
                 if(q.Notes!="")Detail(q.Notes);
+                QuestLinks(q);
                 if(Fold("Objectives",q.Steps.Length))foreach(string step in q.Steps)Detail(step);
                 if(Fold("Rewards",q.Rewards.Length))foreach(string reward in q.Rewards)Detail(reward,gold);
                 if(q.Rewards.Length==0)Detail("No itemized rewards listed.");

@@ -766,8 +766,8 @@ namespace GorgonProdigy {
             Pass(bar.Children.OfType<Button>().All(b=>((StackPanel)b.Content).Children.OfType<TextBlock>().Any(t=>t.Text.Length>0)),
                 "tracker shortcuts have visible names");
             Press("OpenTools");
-            Pass(AtMenuStart && groups.Length==8 && ((UniformGrid)LootRows.Children[0]).Children.Count==8 &&
-                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu starts with eight tiles and a tracker button");
+            Pass(AtMenuStart && groups.Length==9 && ((UniformGrid)LootRows.Children[0]).Children.Count==9 &&
+                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu starts with nine tiles and a tracker button");
             foreach(var group in groups){
                 click(tile(group.Title));
                 Pass(foundLinks.SequenceEqual(group.Links) && Tx("MenuTitle").Text==group.Title && foundLinks.Count<=7,
@@ -780,9 +780,16 @@ namespace GorgonProdigy {
                     if(!InMenu || section!=group || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
                 }
                 Press("Back");
-                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all eight sections");
+                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all nine sections");
             }
             Pass(pages.Count==0 && parentTool==null,"every destination returns to its original category");
+            click(tile("Adventure"));
+            click(((DockPanel)link("zone").Content).Children.OfType<Button>().Single());
+            Pass(InMenu && prefs.Field.StarPages.Contains("zone"),"star an Adventure page without opening it");
+            Press("Back");
+            click(LootRows.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().First());
+            Pass(tool.Title=="Zone assistant","favorite goes straight to zone activities");
+            Press("Back");prefs.Field.StarPages.Clear();DrawTool();
             click(tile("Combat"));
             Box("ToolSearch").Text="bestiary";
             Pass(foundLinks.Single().Id=="beasts","older names still find the same tool");
@@ -798,7 +805,7 @@ namespace GorgonProdigy {
             Press("ClearTool");
             Pass(foundLinks.SequenceEqual(section.Links) && section.Title=="Combat","clear search returns to the same section");
             click(link("timer"));Press("ToolsHome");
-            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all eight sections");
+            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all nine sections");
             Press("EditShortcuts");Box("ToolSearch").Text="item search";
             click(link("items"));
             Pass(changingShortcuts.Count==3 && !changingShortcuts.Contains("items"),"full shortcut bar never overwrites another choice");
@@ -932,6 +939,74 @@ namespace GorgonProdigy {
             RunHotkey(16);Pass(page==0,"repeat inventory shortcut returns to XP");
             OpenTools();
         }
+        void VerifyAdventure(Action<Button> click){
+            var original=active.Report;var originalStock=storage;
+            active.Report=new Sheet{At=DateTime.Now,Player=active.Name};
+            var j=active.Report.Journal=new Journey{HasQuests=true,HasOrders=true,HasPeople=true,HasTitles=true,Host="Fainor",Activity="Cooking",Seconds=600};
+            j.Active.Add("Tomb1_CollectSpiderLegs");j.Orders.Add("Fishing_GrapefishFillets");
+            var npc=new Contact{Key="NPC_Braigon",Level="Friends",Favor=450,Gifts=2,Reset=DateTime.UtcNow.AddHours(1)};
+            j.People.Add(npc.Key,npc);
+            var d=Journey.Quest(j.Orders.Single());
+            storage=new GearReport{At=DateTime.Now};
+            storage.Owned[d.Goods.Single()]=6;storage.Owned[5011]=3;
+            Action<string> act=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            JournalPage("");Box("ToolSearch").Text="Their Hairy Legs";
+            click(LootRows.Children.OfType<Button>().Single());act("Pin to To Do");
+            Pass(Plans.Pinned("Quest",j.Active.Single()),"quest search opens its details and pins the result");
+            Press("Back");Pass(tool.Query=="Their Hairy Legs","journal remembers search on return");
+            OrdersPage("Serbule",false);
+            click(LootRows.Children.OfType<Button>().Single(b=>b.Tag as string=="›"));
+            act("Add supplies to list");
+            int projects=ProjectLists().Count;
+            click(LootRows.Children.OfType<Button>().Single(b=>(b.Content as string??"").StartsWith("Add 4 batches")));
+            Pass(Plans.Shopping.Single()==d.Key && ProjectLists().Count==projects+1 && ProjectLists().Last().Quantity==4,
+                "order supplies and four missing fillets carry over to shopping lists");
+            prefs.Field.Shopping.Remove(ProjectLists().Last());
+            FavorPage("",true);
+            var favor=LootRows.Children.OfType<DockPanel>().Single();
+            click(favor.Children.OfType<Button>().First());
+            click(LootRows.Children.OfType<DockPanel>().Single().Children.OfType<Button>().Last());
+            Pass(Plans.Favorites.Single()==npc.Key && tool.Title=="Friendship" && adventureClocks.Count==1,"favorite an NPC with a gift on hand and inspect its live reset");
+            TimerPage("",false);
+            Pass(adventureClocks.Count==2,"vendor and hangout clocks update together");
+            long now=SecondsAt(DateTime.Now);
+            ClearFloating();Plans.VendorAlerts=true;lastAdventureTick=now-2;npc.Reset=DateTime.UtcNow.AddSeconds(-1);
+            AdventureNotices(now);AdventureNotices(now);
+            Pass(floating.Count==1 && adventureNotice,"vendor due notice only fires once per reset");
+            ClearFloating();Plans.HangoutAlerts=true;j.Seconds=0;
+            AdventureNotices(now);AdventureNotices(now);
+            Pass(floating.Count==1,"hangout notice fires once when remaining time reaches zero");ClearFloating();
+            Plans.LoginReminder=true;long login=feed.Data.LoginSecond;
+            feed.Data.LoginSecond=now;AdventureNotices(now);AdventureNotices(now);
+            Pass(floating.Count==1,"optional login reminder fires once");ClearFloating();feed.Data.LoginSecond=login;
+            ZonePage("Serbule");
+            Pass(LootRows.Children.OfType<Button>().Count(b=>b.Tag as string=="›")==5,"zone assistant links all five activities");
+            click(LootRows.Children.OfType<Button>().First());Pass(tool.Title=="My quests","zone quest row opens the filtered journal");
+            CompletionPage();var cards=(UniformGrid)LootRows.Children[0];
+            Pass(cards.Children.Count==6,"progress dashboard links six personal milestones");
+            click((Button)cards.Children[3]);Pass(tool.Title=="Unlocked titles","open unlocked titles from the dashboard");
+            TodoPage();
+            var add=LootRows.Children.OfType<DockPanel>().First();
+            add.Children.OfType<TextBox>().Single().Text="Visit town";
+            click(add.Children.OfType<Button>().Single());
+            Pass(Plans.Tasks.Count==2 && Plans.Tasks[1].Label=="Visit town","custom notes and quest pins share the checklist");
+            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow}){
+                DisplayField(name,true,"adventure",p=>{
+                    if(name==ZoneWindow)DrawZone(p);else if(name==TodoWindow)DrawTodo(p);else DrawTimers(p);
+                });
+                var p2=panels[name];p2.Host.UpdateLayout();
+                Pass(p2.Host.IsVisible && !p2.Host.IsActive && p2.Body.Children.Count>0,name+" displays activities without stealing focus");
+                if(name==TodoWindow){
+                    var check=p2.Body.Children.OfType<DockPanel>().First().Children.OfType<CheckBox>().Single();
+                    check.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                    Pass(Plans.Tasks[0].Done,"check off a pinned quest in the floating window");
+                }
+                p2.Option.Pass=true;PanelInput(p2);
+                Pass(!p2.Frame.IsHitTestVisible,name+" honors independent click-through");
+                p2.Host.Hide();
+            }
+            prefs.Field.Adventures.Remove(Plans);active.Report=original;storage=originalStock;ResetAdventure();OpenTools();
+        }
         void VerifyTools(){
             var anchor=new Point(win.Left,win.Top);
             Press("Gear");
@@ -971,6 +1046,7 @@ namespace GorgonProdigy {
             Pass(MyGoals().Single(g=>g.Type==5010).Amount==5 && !MyGoals().Any(g=>g.Type==5001),
                 "shopping action adds only missing materials from the export");
             VerifyCrafting(click);
+            VerifyAdventure(click);
             NewRule(7,goal.Type);click(LootActions.Children.OfType<Button>().First());
             long now=SecondsAt(DateTime.Now);pickups.Clear();alertQueue.Clear();
             var drop=new LootEvent{Id=30000,At=now,Source=87,Type=goal.Type,Name=goal.Name,Quantity=2};

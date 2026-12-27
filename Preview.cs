@@ -304,8 +304,50 @@ namespace GorgonProdigy {
             var toggle=LootRows.Children.OfType<DockPanel>().Last().Children.OfType<Button>().First();
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"CraftTree");
             GuideSamples(dir,now);
+            AdventureSamples(dir,now);
             prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
             Materials(recipes[1114],0);Shot(dir,"RecipeNarrow");
+        }
+        void AdventureSamples(string dir,DateTime time){
+            prefs.Width=422;OpenTools();
+            var journal=active.Report.Journal=new Journey{HasQuests=true,HasOrders=true,HasPeople=true,HasTitles=true,Host="Fainor",Activity="Cooking lesson",Seconds=9650};
+            journal.Active.UnionWith(World.Quests.Where(q=>!q.Order && !q.Hidden && Place(q)=="Serbule")
+                .OrderByDescending(q=>Prize(q)!="").Take(12).Select(q=>q.Key));
+            journal.Completed.UnionWith(World.Quests.Where(q=>!q.Order && !q.Hidden && !journal.Active.Contains(q.Key)).Take(42).Select(q=>q.Key));
+            journal.Titles.UnionWith(World.Titles.Keys.Take(32));
+            int sampleLevel=0;
+            foreach(var skill in World.Skills.Where(s=>s.Levels.Length>25).Take(52))
+                active.Report.Skills[skill.Name]=new SheetSkill{Name=skill.Name,Level=(sampleLevel++*7)%26};
+            foreach(var skill in active.Skills.Keys)active.RecordLevel(skill,true,++sampleLevel%17,time.ToString("yy-MM-dd HH:mm:ss",US));
+            journal.Orders.UnionWith(new[]{"Gardening_Potatoes","Gardening_Onions","Gardening_Daisies","Fishing_Cavefish","Fishing_GrapefishFillets"});
+            int i=0;
+            foreach(var d in Deliveries())storage.Owned[d.Item]=i++<2?d.Quest.Units:6;
+            i=0;
+            foreach(var npc in World.People.Where(n=>n.Area=="Serbule" && n.Gifts.Length>0).OrderBy(n=>n.Name).Take(18)){
+                int rank=i++%4;
+                journal.People[npc.Key]=new Contact{Key=npc.Key,Level=Contact.Ranks[rank+4],Favor=new[]{65,173,490,850}[rank],
+                    Reset=DateTime.UtcNow.AddHours(i*3-7),Spent=100*i,Gifts=i%4};
+                foreach(int gift in npc.Gifts.Where(g=>g.Wanted).SelectMany(g=>g.Items).Take(2))storage.Owned[gift]=3;
+            }
+            Plans.Favorites.Add(journal.People.Keys.First());
+            var first=Journey.Quest(journal.Active.First());
+            Plans.Toggle("Quest",first.Key,first.Name);Plans.Toggle("Order","Fishing_Cavefish","Cavefish");
+            Plans.Toggle("Note","one","Visit the bank");Plans.Toggle("Shopping","lists","Shopping lists");
+            Plans.Tasks.Last().Done=true;
+            JournalPage("");Shot(dir,"Journal");QuestPage(first);Shot(dir,"Quest23");
+            OrdersPage("",false);Shot(dir,"Orders");OrderPage(Journey.Quest("Fishing_GrapefishFillets"));Shot(dir,"OrderDetails");
+            FavorPage("",false);Shot(dir,"Favor");FriendPage(journal.People.Keys.First());Shot(dir,"Friend");
+            TimerPage("",false);Shot(dir,"VendorTimes");CompletionPage();Shot(dir,"Completion");
+            TodoPage();Shot(dir,"Todo");ZonePage("Serbule");Shot(dir,"Zone");
+            string original=active.Hunt.Area;active.Hunt.Reset("Serbule");
+            foreach(var name in new[]{TodoWindow,ZoneWindow,VendorWindow}){
+                var p=MakeField(name);ApplyFloatingStyle(p.Frame);
+                if(name==TodoWindow)DrawTodo(p);else if(name==ZoneWindow)DrawZone(p);else DrawTimers(p);
+                p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ","")+"Card");
+            }
+            active.Hunt.Reset(original);
+            prefs.Width=326;OpenTools();OrdersPage("",false);Shot(dir,"OrdersNarrow");
+            FavorPage("",false);Shot(dir,"FavorNarrow");TimerPage("",false);Shot(dir,"TimersNarrow");
         }
         void GuideSamples(string dir,DateTime time){
             foreach(var pair in storage.Owned){

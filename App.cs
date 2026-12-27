@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.22.0.0")]
-[assembly:AssemblyFileVersion("1.22.0.0")]
+[assembly:AssemblyVersion("1.23.0.0")]
+[assembly:AssemblyFileVersion("1.23.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;

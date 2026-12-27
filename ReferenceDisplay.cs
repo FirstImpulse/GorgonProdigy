@@ -81,6 +81,7 @@ namespace GorgonProdigy {
                 LootAction("Find a recipe",false,RecipeSearch);LootAction("Refresh",false,ReadInventory);
                 if(!HasPlayer())return;
                 LootMessage(StorageLabel);
+                OrderShopping();
                 var lists=ProjectLists();
                 if(lists.Count>0){
                     LootAction("Combine all",true,CombinedShopping);
@@ -90,7 +91,7 @@ namespace GorgonProdigy {
                 ToolList(lists,l=>{
                     var recipe=FieldGuide.Data.Recipes[l.Recipe];
                     LootRow(recipe.Name,Num(l.Quantity)+(l.Quantity==1?" craft":" crafts"),RecipeSkill(recipe)+(Crafts.Project==recipe.Id?"   ·   Tracked":""),()=>Materials(recipe,0));
-                },"Choose a recipe, set a quantity and save the list here.");
+                },Plans.Shopping.Count==0?"Choose a recipe, set a quantity and save the list here.":"No saved crafting projects.");
             });
         }
         void Materials(Recipe recipe,int product){

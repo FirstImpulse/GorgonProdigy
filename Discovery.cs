@@ -14,11 +14,16 @@ namespace GorgonProdigy {
     }
     internal sealed class GuideNpc {
         public string Key{get;set;} public string Name{get;set;} public string Area{get;set;} public string Notes{get;set;}
+        public string[] Unlocks{get;set;}
         public string[] Roles{get;set;} public GuideGift[] Gifts{get;set;} public string[] Abilities{get;set;}
     }
     internal sealed class GuideQuest {
         public int Id{get;set;} public string Name{get;set;} public string Area{get;set;} public string Notes{get;set;}
         public string Npc{get;set;} public string Favor{get;set;} public bool Hidden{get;set;}
+        public string Key{get;set;} public string[] Previous{get;set;} public string[] Next{get;set;} public string[] Requirements{get;set;}
+        public string Delivery{get;set;} public string DropArea{get;set;} public string Trade{get;set;}
+        public int[] Goods{get;set;} public int Pay{get;set;} public int Units{get;set;}
+        internal bool Order {get{return Units>0;}}
         public string[] Steps{get;set;} public string[] Rewards{get;set;}
     }
     internal sealed class GuideSkill {
@@ -38,6 +43,10 @@ namespace GorgonProdigy {
         public Lesson[] Lessons{get;set;}
         public CraftRate[] Rates{get;set;}
         public Dictionary<string,string[]> Places{get;set;}
+        public Dictionary<string,string> Titles{get;set;}
+        public Dictionary<string,string> Areas{get;set;}
+        internal Dictionary<string,GuideQuest> ByQuest;
+        internal Dictionary<string,GuideNpc> ByNpc;
         public Dictionary<string,string> Vaults{get;set;}
         internal static string Vault(string name){
             string label;return Data.Vaults.TryGetValue(name,out label)?label:name;
@@ -52,6 +61,8 @@ namespace GorgonProdigy {
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Discovery.gz"))
             using(var reader=new StreamReader(new GZipStream(stream,CompressionMode.Decompress))){
                 var d=new JavaScriptSerializer{MaxJsonLength=33554432}.Deserialize<Discovery>(reader.ReadToEnd());
+                d.ByQuest=d.Quests.ToDictionary(q=>q.Key);
+                d.ByNpc=d.People.ToDictionary(n=>n.Key);
                 d.BySkill=d.Skills.ToDictionary(x=>x.Key);
                 d.ByRecipe=d.Rates.ToDictionary(x=>x.Id);
                 d.Sources=d.Lessons.ToLookup(x=>x.Id);

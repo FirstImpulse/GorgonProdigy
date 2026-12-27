@@ -80,6 +80,7 @@ namespace GorgonProdigy {
         }
         readonly string[] inventoryPages={"Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
             "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow,
+            "My quests","Work orders","Order details","NPC favor","Friendship","Zone assistant","To Do","Local supplies","NPC details",
             "Inventory","Find a gift","Gift ideas","Make or buy","Where to gather","XP planner"};
         string StorageLabel {get{return storage==null?storageStatus??"Owned quantities unknown. Export a storage JSON report in the game’s VIP panel.":
             "Storage snapshot  ·  "+storage.At.ToString("MMM d, yyyy  HH:mm",US);}}
@@ -112,7 +113,7 @@ namespace GorgonProdigy {
             SizeMenu(SystemParameters.WorkArea.Height*100/prefs.Scale);
             Btn("Back").ToolTip=pages.Count==0?"Back to tracker":"Back to "+(pages.Peek().Caption??pages.Peek().Title);
             LootActions.Children.Clear();LootRows.Children.Clear();LootSummary.Children.Clear();Foot("");
-            numberChecks.Clear();
+            numberChecks.Clear();adventureClocks.Clear();
             Vis("ToolSearchBar",tool.Hint!=null);
             Tx("ToolHint").Text=tool.Query==""?tool.Hint:"";
             if(top){F<ScrollViewer>("ToolScroll").ScrollToTop();F<ScrollViewer>("Secondary").ScrollToTop();}

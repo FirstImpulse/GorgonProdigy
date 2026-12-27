@@ -83,6 +83,22 @@ namespace GorgonProdigy {
                         "Combine lists and check what’s missing.","Lists","inventory missing ingredients projects",Shopping),
                     new Destination("project","Crafting tracker","M2,2 H18 V18 H2 Z M5,7 L7,9 11,5 M5,14 H15",
                         "Keep your project on screen.","Craft tracker","floating window project",()=>WindowSettings(CraftWindow,-1))),
+                new MenuGroup("Adventure","Quests & favor",Ink("82DEC8"),
+                    "M10,1 L18,10 10,19 2,10 Z M13,6 L11,11 7,14 9,9 Z",
+                    new Destination("zone","Zone assistant","M10,18 Q3,10 4,7 A6,6 0 1 1 16,7 Q17,10 10,18 Z M12,7 A2,2 0 1 1 8,7 A2,2 0 1 1 12,7",
+                        "See what you can do here.","Zone","nearby local area activities",()=>ZonePage("")),
+                    new Destination("journal","My quests","M3,4 H17 V18 H3 Z M7,4 V2 H13 V4 M6,9 H14 M6,13 H12",
+                        "Find active quests, rewards and next steps.","My quests","journal completed chains prerequisites",()=>JournalPage("")),
+                    new Destination("orders","Work orders","M2,6 L10,2 18,6 V15 L10,19 2,15 Z M2,6 L10,10 18,6 M10,10 V19",
+                        "Check supplies, payouts and deliveries.","Orders","councils industry crafting profit",()=>OrdersPage("",false)),
+                    new Destination("favor","NPC favor","M10,17 L3,10 C-2,3 6,0 10,6 C14,0 22,3 17,10 Z",
+                        "See your friendships and gifts on hand.","Favor","npc relationships gifts",()=>FavorPage("",false)),
+                    new Destination("timers","Vendors & hangouts","M17,11 A7,7 0 1 1 3,11 A7,7 0 1 1 17,11 M10,7 V11 L13,12 M8,1 H12",
+                        "See reset times and set reminders.","Timers","vendor shop merchant hangout offline countdown",()=>TimerPage("",false)),
+                    new Destination("progress","Character progress","M2,18 H18 M4,15 V10 H7 V15 M9,15 V6 H12 V15 M14,15 V2 H17 V15",
+                        "Review milestones and unlocked titles.","Progress","completion dashboard achievements",CompletionPage),
+                    new Destination("todo","To Do","M2,5 L4,7 8,2 M10,5 H18 M2,14 L4,16 8,11 M10,14 H18",
+                        "Keep a checklist beside the game.","To Do","tasks pin notes checklist",TodoPage)),
                 new MenuGroup("World Guide","NPCs & quests",Ink("87C9F2"),
                     "M2,4 L7,2 13,5 18,3 V16 L13,18 7,15 2,17 Z M7,2 V15 M13,5 V18",
                     new Destination("universal","Search everything","M13,13 L18,18 M15,8 A7,7 0 1 1 1,8 A7,7 0 1 1 15,8",
@@ -321,12 +337,12 @@ namespace GorgonProdigy {
         }
         Button CategoryTile(MenuGroup group){
             var content=new StackPanel{HorizontalAlignment=HorizontalAlignment.Center};
-            content.Children.Add(MenuIcon(group.Icon,group.Color,29));
-            var title=CardLabel(group.Title,17,Surface("TextInk"),true);
+            content.Children.Add(MenuIcon(group.Icon,group.Color,25));
+            var title=CardLabel(group.Title,14.5,Surface("TextInk"),true);
             title.HorizontalAlignment=HorizontalAlignment.Center;title.Margin=new Thickness(0,4,0,1);
             content.Children.Add(title);
             var hint=CardLabel(group.Hint,12.5,HintInk);
-            hint.HorizontalAlignment=HorizontalAlignment.Center;content.Children.Add(hint);
+            hint.HorizontalAlignment=HorizontalAlignment.Center;if(PanelWidth>=405)content.Children.Add(hint);
             var button=new Button{Style=(Style)win.FindResource("MenuChoice"),Content=content,Tag=group.Title,
                 Background=Surface("CardBrush"),Margin=new Thickness(4),Padding=new Thickness(3,11,3,11)};
             AutomationProperties.SetName(button,group.Title+", "+group.Hint);
@@ -364,10 +380,16 @@ namespace GorgonProdigy {
             foundLinks.Clear();
             if(AtMenuStart){
                 Btn("Back").ToolTip=editingBar?"Cancel shortcut changes":"Back to tracker";
-                var grid=new UniformGrid{Columns=2,Margin=new Thickness(-4,-4,-4,0)};
+                var grid=new UniformGrid{Columns=3,Margin=new Thickness(-4,-4,-4,0)};
                 foreach(var group in groups)grid.Children.Add(CategoryTile(group));
                 LootRows.Children.Add(grid);
                 if(!editingBar){
+                    var starred=prefs.Field.StarPages.Where(destinations.ContainsKey).Select(k=>destinations[k]).ToList();
+                    if(Fold("★   Favorites",starred.Count)){
+                        var bar=new WrapPanel();
+                        foreach(var link in starred)bar.Children.Add(Chip(link.Label,false,()=>ChooseLink(link)));
+                        LootRows.Children.Add(bar);
+                    }
                     var resume=new CheckBox{Content="Remember my last section",IsChecked=prefs.Field.ResumeSection,
                         Foreground=HintInk,Margin=new Thickness(2,7,0,0),FontSize=12};
                     resume.Click+=delegate{prefs.Field.ResumeSection=resume.IsChecked==true;Remember();};
@@ -390,7 +412,16 @@ namespace GorgonProdigy {
                             name.Margin=new Thickness(2,2,0,6);LootRows.Children.Add(name);
                         }
                     }
-                    first=false;foundLinks.Add(link);LootRows.Children.Add(TaskButton(group,link));
+                    first=false;foundLinks.Add(link);
+                    var task=TaskButton(group,link);
+                    if(!editingBar){
+                        var star=CraftStar(prefs.Field.StarPages,link.Id,link.Label);
+                        var row=(DockPanel)task.Content;DockPanel.SetDock(star,Dock.Right);
+                        star.Margin=new Thickness(3,0,0,0);
+                        star.Click+=delegate(object sender,RoutedEventArgs e){e.Handled=true;};
+                        row.Children.RemoveAt(1);row.Children.Insert(1,star);
+                    }
+                    LootRows.Children.Add(task);
                 }
             }
             if(searching && !editingBar)LootAction("Search the game catalog  ›",true,()=>Universal(tool.Query));

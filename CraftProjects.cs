@@ -193,7 +193,7 @@ namespace GorgonProdigy {
                 craftSheet=active.Report;
                 if(tool.Dismiss==null && !F<ScrollViewer>("ToolScroll").IsKeyboardFocusWithin)DrawTool(false);
             }
-            if((show || reading) && now>=nextStorageCheck && !readingStorage){
+            if((show || reading || WatchAdventureInventory(now)) && now>=nextStorageCheck && !readingStorage){
                 nextStorageCheck=now+5;ReadInventory(true);
             }
             DisplayField(CraftWindow,show,show?active.Key+"|"+Crafts.Project+"|"+storageRevision:"",DrawCraft);

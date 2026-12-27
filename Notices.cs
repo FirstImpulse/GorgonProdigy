@@ -93,7 +93,7 @@ namespace GorgonProdigy {
             combatSecond=-1;reminders.Clear();
         }
         void ClearFloating(){
-            floating.Clear();noticeOwner=null;headline=null;demoNotice=false;
+            floating.Clear();adventureNotice=false;noticeOwner=null;headline=null;demoNotice=false;
             if(noticeWin!=null)noticeWin.Hide();
         }
         bool LiveNotice(Character ch,long at){
@@ -122,7 +122,7 @@ namespace GorgonProdigy {
             recordAfter=DateTime.Now.AddMinutes(1);
         }
         void QueueNotice(string title,string body){
-            headline=headline==null || headline==title?title:"Farming updates";
+            headline=headline==null || headline==title?title:"Tracker updates";
             floating.Add(body);
         }
         void TickFloating(DateTime now){
@@ -133,7 +133,7 @@ namespace GorgonProdigy {
                     if(run!=null && run.Live && run.FirstFive(view,time) && time-run.Start<=302)BestArrived(active,view.Mode,time);
                 }
             }
-            if(!demoNotice && noticeOwner!=null && (noticeOwner!=active || feed==null || !feed.Data.Online || feed.NeedReload || allHidden)){
+            if(!demoNotice && noticeOwner!=null && (noticeOwner!=active || feed==null || (!feed.Data.Online && !adventureNotice) || feed.NeedReload || allHidden)){
                 ClearFloating();return;
             }
             if(floating.Count>0 && now>=customUntil){

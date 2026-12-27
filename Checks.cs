@@ -917,6 +917,66 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void AdventureTests(string dir){
+            var s=Sheet.Parse(@"{
+                'Report':'CharacterSheet','Character':'Mira','ServerName':'Local','Timestamp':'2026-12-10 13:00:00Z',
+                'MostRecentArea':'AreaSerbule','Skills':{},'ActiveQuests':['Tomb1_CollectSpiderLegs','LaterVersion'],
+                'CompletedQuests':['KillPanthers'],'ActiveWorkOrders':['Fishing_Cavefish','Fishing_GrapefishFillets'],
+                'CompletedWorkOrders':['Unknown_RatTeeth'],'HangoutDescription':'Listen','HangoutNpc':'Fainor',
+                'HangoutSecondsRemaining':240,'TitleIds':[1,2,2],'NPCs':{
+                    'NPC_Braigon':{'FavorLevel':'Friends','Favor':465.5,'GiftsThisWeek':4,'CouncilsSpent':350,'VendorResetTime':'2026-12-12 23:34:00Z'},
+                    'Unknown':{'FavorLevel':'Custom','VendorResetTime':'bad'}}}".Replace('\'','"'));
+            var j=s.Journal;
+            Verify(j.Active.Count==2 && j.Titles.Count==2 && j.Completed.Contains("KillPanthers") && j.Delivered.Contains("Unknown_RatTeeth"),
+                "character report keeps separate quest and order histories and unique titles");
+            Verify(j.Status(Journey.Quest("Fishing_Cavefish"))=="Active" && Journey.Quest("LaterVersion")==null &&
+                j.Status(Journey.Quest("Unknown_RatTeeth"))=="Completed","identify work orders by catalog key, preserving unknown keys");
+            var npc=j.People["NPC_Braigon"];
+            Verify(npc.Reset.Kind==DateTimeKind.Utc && npc.Reset.Hour==23 && npc.Spent==350 && npc.Gifts==4 &&
+                j.People["Unknown"].Reset==default(DateTime) && j.People["Unknown"].Fraction<0,"NPC reset timestamps use UTC and tolerate missing fields");
+            Verify(Math.Abs(npc.Fraction-165.5/300)<.00001 && npc.Gap==135 && npc.Next=="Close Friends","decimal favor progress is relative to current tier");
+            Verify(new Contact{Level="Tolerated",Favor=-50}.Fraction==.5 && new Contact{Level="SoulMates",Favor=4500}.Fraction==1,
+                "favor progress includes negative ranks and capped relationships");
+            var stock=new GearReport();
+            stock.Owned[5011]=1;
+            Verify(npc.GiftIdeas(stock).Contains(5011) && !npc.GiftIdeas(null).Any(),"gift ideas require real stock and a positive preference");
+            var catalog=Discovery.Data;
+            Verify(catalog.Quests.Count(q=>q.Order)==1326 && catalog.Quests.Where(q=>q.Order).All(q=>q.Pay>0 && q.DropArea!="" && q.Goods.Length>0),
+                "all 1326 work orders link to delivery zones, reward and item choices");
+            Verify(catalog.Quests.Any(q=>q.Previous.Any(k=>Journey.Quest(k)!=null && Journey.Quest(k).Next.Contains(q.Key))) &&
+                catalog.People.Any(n=>n.Unlocks.Any(u=>u.Contains("storage slots"))),"quest chains have reverse links and NPCs include favor unlocks");
+            var fish=Journey.Quest("Fishing_Cavefish");
+            Verify(fish.Pay==968 && fish.Units==10 && fish.DropArea=="Serbule" && fish.Delivery=="Fitz the Boatman","delivery metadata includes recipient and payout");
+            stock.Owned[fish.Goods.Single()]=14;
+            var deliveries=Delivery.For(new[]{fish,fish},stock).ToList();
+            Verify(deliveries[0].Ready && deliveries[1].Missing==6 && Delivery.For(new[]{fish},null).Single().Owned==-1,
+                "orders reserve each stack once and distinguish a missing snapshot");
+            var d=Delivery.For(new[]{Journey.Quest("Fishing_GrapefishFillets")},stock).Single();
+            var r=MaterialPlan.Routes(d.Item).First();
+            int runs=d.Batches(r,false);
+            Verify(runs>0 && runs*r.Yield(d.Item)>=10 && (runs-1)*r.Yield(d.Item)<10,"order batches round up to guaranteed yield");
+            Verify(d.Cost(r,new Market(new CraftProfile()),null)==90,"whole-order cost uses all guaranteed batches, including stock on hand");
+            var settings=new Settings();
+            Delivery.AddProject(settings.Field.Shopping,"Mira",r,runs+1);
+            Delivery.AddProject(settings.Field.Shopping,"Mira",r,runs);
+            Verify(settings.Field.Shopping.Single().Quantity==runs+1,"adding the same order preserves a larger shopping list");
+            long at=s.At.Ticks/TimeSpan.TicksPerSecond;
+            var away=new OfflineClock();
+            away.Logout(at-40);away.Login(at+60);away.Logout(at+200);
+            Verify(away.Remaining(s,at+250)==130,"hangouts count logged out time after the snapshot only");
+            away.Login(at+300);
+            Verify(away.Remaining(s,at+500)==80,"hangout timer pauses on login");
+            away.Logout(at+510);
+            Verify(away.Remaining(s,at+620)==0 && away.Remaining(new Sheet(),at+620)==-1,"hangout completion clamps to zero without inventing missing activities");
+            var pref=settings.Field.Adventure("Mira");
+            pref.Toggle("Quest",fish.Key,fish.Name);pref.Tasks[0].Done=true;pref.Favorites.Add(npc.Key);pref.VendorAlerts=true;
+            settings.Field.StarPages.Add("journal");
+            var file=Path.Combine(dir,"adventure.xml");
+            Verify(settings.Save(file),"save adventure options");
+            var saved=Settings.Read(file).Field;
+            Verify(saved.Adventure("Mira").Tasks.Single().Done && saved.Adventure("Mira").VendorAlerts && saved.Adventure("Mira").Favorites.Single()==npc.Key &&
+                !saved.Adventure("Other").Tasks.Any() && saved.StarPages.Contains("journal"),"checklist, favorites and alerts round trip with character isolation");
+        }
         static void DiscoveryTests(){
             var guide=Discovery.Data;
             Verify(guide.People.Length==345 && guide.Quests.Length==3145 && guide.Skills.Length==189 &&
@@ -1202,6 +1262,7 @@ namespace GorgonProdigy {
             Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
         }
         public static void Main(string[] args) {
+            AdventureTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             GearTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LootTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ListTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
@@ -1227,7 +1288,14 @@ namespace GorgonProdigy {
             Verify(ch.Report.Skills.Values.Where(x=>x.ProdigyReady).All(x=>ch.Skills.ContainsKey(x.Name) && !ch.Leveling(x.Name)) &&
                 ch.Regular.Earned.Keys.All(name=>ch.Leveling(name)!=ch.Skills.ContainsKey(name)),
                 "local skill bars are exclusive and include eligible caps before the first Prodigy award");
+            var journal=ch.Report.Journal;
+            var matched=journal.Active.Concat(journal.Orders).Count(k=>Journey.Quest(k)!=null);
+            Console.WriteLine("Adventure   {0} quests, {1} orders, {2} catalog matches, {3} relationships, {4} vendor resets, {5} titles",
+                journal.Active.Count,journal.Orders.Count,matched,journal.People.Count,journal.People.Values.Count(x=>x.Reset!=default(DateTime)),journal.Titles.Count);
             var snapshot=GearReport.Latest(r.Folder,ch);
+            var deliveries=Delivery.For(journal.Orders.Select(Journey.Quest),snapshot).ToList();
+            Console.WriteLine("Adventure   {0} matched orders, {1} councils, {2} NPCs with possible gifts in inventory",
+                deliveries.Count,deliveries.Sum(x=>x.Quest.Pay),journal.People.Values.Count(x=>x.GiftIdeas(snapshot).Any()));
             if(snapshot!=null){
                 Console.WriteLine("Saved equipment and augments   "+snapshot.Items.Count);
                 Verify(snapshot.Items.All(g=>!String.IsNullOrWhiteSpace(g.Name) && g.Enchantments.All(p=>p.Effects.Length>0)

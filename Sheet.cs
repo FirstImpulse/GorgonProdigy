@@ -17,6 +17,7 @@ namespace GorgonProdigy {
     }
     public class Sheet {
         public string Area,Player,Server;
+        internal Journey Journal=new Journey();
         public DateTime At;
         public readonly Dictionary<string,int> RecipeCompletions=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string,SheetSkill> Skills=new Dictionary<string,SheetSkill>(StringComparer.OrdinalIgnoreCase);
@@ -38,6 +39,7 @@ namespace GorgonProdigy {
             if(String.IsNullOrWhiteSpace(s.Player))return null;
             if(!DateTime.TryParse((string)root["Timestamp"],CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out s.At))return null;
             s.At=s.At.ToLocalTime();
+            s.Journal=Journey.Read(root);
             s.Area=root.ContainsKey("MostRecentArea")?ShowName(Regex.Replace((string)root["MostRecentArea"],"^Area","")):"";
             object history;
             if(root.TryGetValue("RecipeCompletions",out history) && history is Dictionary<string,object>){

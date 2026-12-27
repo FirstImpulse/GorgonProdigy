@@ -336,6 +336,7 @@ namespace GorgonProdigy {
         public readonly Hunt Hunt=new Hunt();
         public readonly Effects Effects=new Effects();
         public Sheet Report;
+        internal readonly OfflineClock Away=new OfflineClock();
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
         public Character(string player,string server) {Name=player;Server=server;Key=player+" @ "+server;}
         internal Skill TrackProdigy(string name,Settings options){
@@ -436,6 +437,7 @@ namespace GorgonProdigy {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
                     if(currentSession!=null && Online){
                         long end=Skill.TimeCode(stamp);
+                        Player.Away.Logout(end);
                         foreach(var view in Player.Views){
                             view.Areas.Enter("",end);
                             view.Sessions[0].FirstFive(view,end);
@@ -472,6 +474,7 @@ namespace GorgonProdigy {
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
                 LoginSecond=Skill.TimeCode(stamp);
+                Player.Away.Login(LoginSecond);
                 ClearCorpses();BeginLogin(id);
                 Session++;Online=true;Version++;return;
             }

@@ -29,7 +29,7 @@ namespace GorgonProdigy {
         FarmPeriod farmTotal;
         long farmRevision=-1,farmStart;
         void ResetFields(){
-            pickups.Clear();observedArea=null;observedVisit=-1;areaEnd=0;farmRevision=-1;
+            ResetAdventure();pickups.Clear();observedArea=null;observedVisit=-1;areaEnd=0;farmRevision=-1;
             ResetRules();HideFields();
         }
         void HideFields(){foreach(var p in panels.Values)p.Host.Hide();}
@@ -69,6 +69,7 @@ namespace GorgonProdigy {
                 case "Area summary":prefs.Field.AutoArea=on;areaEnd=on?SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds:0;break;
                 default:prefs.Field.Window(name).Visible=on;break;
             }
+            if(name==ZoneWindow)zoneUntil=on?SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds:0;
             SaveWindows();
             if(page==10 && tool!=null && (tool.Title==name || tool.Title=="Windows"))DrawTool(false);
         }
@@ -85,6 +86,8 @@ namespace GorgonProdigy {
                     string name=actions[i];
                     LootRow(name,FieldEnabled(name)?"On":"Off",KeyLabel(bindings[i])+(i==12?"   ·   Automatic on entry":""),()=>WindowSettings(name,i));
                 }
+                foreach(string label in new[]{ZoneWindow,TodoWindow,VendorWindow})
+                    LootRow(label,FieldEnabled(label)?"On":"Off",label==ZoneWindow?"Show activities when entering an area":label==TodoWindow?"Pinned tasks and notes":"Vendor resets and hangouts",()=>WindowSettings(label,-1));
                 LootRow(CraftWindow,FieldEnabled(CraftWindow)?"On":"Off","Materials for your project",()=>WindowSettings(CraftWindow,-1));
                 Foot("Select a window to edit its visibility, opacity, scale and mouse behavior. Drag its heading to move it. Position Target XP in target settings.");
             });
@@ -107,10 +110,11 @@ namespace GorgonProdigy {
             var opt=prefs.Field.Window(name);
             Navigate(name,()=>{
                 bool on=FieldEnabled(name);
-                LootAction((key==12?"On entry   ":"Visible   ")+(on?"On":"Off"),on,()=>ToggleField(name));
+                LootAction((key==12 || name==ZoneWindow?"On entry   ":"Visible   ")+(on?"On":"Off"),on,()=>ToggleField(name));
                 if(key==12)LootAction("Show now",false,()=>{areaEnd=SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds;fieldSecond=-1;});
                 if(key>=0)LootMessage(KeyLabel(bindings[key]));
-                else ProjectSettings();
+                else if(name==CraftWindow)ProjectSettings();
+                else AdventureWindowSettings(name);
                 WindowSlider("Opacity",key==3?prefs.CombatAlpha:key==4?prefs.TargetAlpha:opt.Alpha,10,100,n=>{
                     if(key==3)prefs.CombatAlpha=n;else if(key==4)prefs.TargetAlpha=n;else opt.Alpha=n;
                 });
@@ -141,7 +145,7 @@ namespace GorgonProdigy {
             p.Body=new StackPanel();
             var stack=new StackPanel();var header=new DockPanel{Height=27};
             var close=new Button{Content="\uE8BB",Style=(Style)win.FindResource("Icon"),Width=22,Height=22,FontSize=11,Foreground=HintInk,Focusable=false,ToolTip="Hide "+name};
-            Action hide=()=>{if(name=="Area summary")areaEnd=0;else ToggleField(name);p.Host.Hide();};
+            Action hide=()=>{if(name=="Area summary")areaEnd=0;else if(name==ZoneWindow)zoneUntil=0;else ToggleField(name);p.Host.Hide();};
             close.Click+=delegate{hide();};DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);
             p.Label=CardLabel(name,14,gold,true);p.Label.Cursor=Cursors.SizeAll;
             p.Label.MouseLeftButtonDown+=(s,e)=>{
@@ -151,7 +155,7 @@ namespace GorgonProdigy {
                 p.Option.X=p.Host.Left;p.Option.Y=p.Host.Top;PlaceField(p);Remember();
             };
             header.Children.Add(p.Label);stack.Children.Add(header);stack.Children.Add(p.Body);
-            p.Frame=new Border{Child=stack,Padding=new Thickness(11,5,9,10),Width=name=="Area summary"?300:266,BorderThickness=new Thickness(1)};
+            p.Frame=new Border{Child=stack,Padding=new Thickness(11,5,9,10),Width=name=="Area summary" || name==ZoneWindow?300:266,BorderThickness=new Thickness(1)};
             p.Host=new Window{Title="Gorgon "+name,WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,
                 Content=p.Frame,ResizeMode=ResizeMode.NoResize,SizeToContent=SizeToContent.WidthAndHeight,WindowStartupLocation=WindowStartupLocation.Manual,
                 ShowInTaskbar=false,ShowActivated=false,FontFamily=sans};
@@ -176,8 +180,8 @@ namespace GorgonProdigy {
             var dpi=src.CompositionTarget.TransformToDevice;
             var screen=Forms.Screen.FromHandle(handle).WorkingArea;
             double w=p.Frame.Width*p.Option.Scale/100.0,h=Math.Max(40,p.Host.ActualHeight);
-            double x=IsCoordinate(p.Option.X)?p.Option.X:screen.Left/dpi.M11+(p.Option.Name==CraftWindow?340:25);
-            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name=="Dashboard" || p.Option.Name==CraftWindow?60:p.Option.Name=="Loot ticker"?345:645);
+            double x=IsCoordinate(p.Option.X)?p.Option.X:screen.Left/dpi.M11+(p.Option.Name==CraftWindow?340:p.Option.Name==ZoneWindow?650:p.Option.Name==TodoWindow || p.Option.Name==VendorWindow?Math.Max(20,screen.Width/dpi.M11-w-24):25);
+            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name==TodoWindow || p.Option.Name==ZoneWindow || p.Option.Name=="Dashboard" || p.Option.Name==CraftWindow?60:p.Option.Name==VendorWindow?460:p.Option.Name=="Loot ticker"?345:645);
             var area=Forms.Screen.FromRectangle(new System.Drawing.Rectangle((int)(x*dpi.M11),(int)(y*dpi.M22),(int)(w*dpi.M11),(int)(h*dpi.M22))).WorkingArea;
             p.Host.Left=Math.Max(area.Left/dpi.M11,Math.Min(x,area.Right/dpi.M11-w));
             p.Host.Top=Math.Max(area.Top/dpi.M22,Math.Min(y,area.Bottom/dpi.M22-h));
@@ -263,11 +267,14 @@ namespace GorgonProdigy {
             if(active!=null && (active.Visit!=observedVisit || active.Hunt.Area!=observedArea)){
                 if(prefs.Field.AutoArea && !String.IsNullOrEmpty(active.Hunt.Area) && feed!=null && feed.Data.Online &&
                     now-active.LastVisitAt<=15 && now>=active.LastVisitAt-2)areaEnd=now+prefs.Field.AreaSeconds;
+                zoneUntil=FieldEnabled(ZoneWindow) && !String.IsNullOrEmpty(active.Hunt.Area) && feed!=null && feed.Data.Online &&
+                    now-active.LastVisitAt<=15 && now>=active.LastVisitAt-2?now+prefs.Field.AreaSeconds:0;
                 observedVisit=active.Visit;observedArea=active.Hunt.Area;
             }
             CheckRules(now);
             if(testing)return;
             TickCraft(now);
+            TickAdventure(now);
             DisplayField("Dashboard",FieldEnabled("Dashboard"),now.ToString(),DrawDashboard);
             pickups.RemoveAll(x=>now-x.At>=prefs.Field.FadeSeconds);
             string key=pickups.Count==0?"empty":pickups.Count+"/"+pickups[0].At+"/"+pickups[0].Quantity+"/"+pickups[0].Type;

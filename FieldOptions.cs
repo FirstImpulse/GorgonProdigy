@@ -20,6 +20,13 @@ namespace GorgonProdigy {
         public List<int> Choices=new List<int>();
     }
     public sealed class FieldOptions {
+        public List<string> StarPages=new List<string>();
+        public List<AdventurePrefs> Adventures=new List<AdventurePrefs>();
+        internal AdventurePrefs Adventure(string key){
+            var a=Adventures.FirstOrDefault(x=>x.Player==key);
+            if(a==null){a=new AdventurePrefs{Player=key};Adventures.Add(a);}
+            return a;
+        }
         public string LastSection="";
         public int ToolHeight=440;
         public double ToolWidth;
@@ -41,6 +48,10 @@ namespace GorgonProdigy {
             return w;
         }
         internal void Normalize(){
+            if(StarPages==null)StarPages=new List<string>();
+            if(Adventures==null)Adventures=new List<AdventurePrefs>();
+            Adventures.RemoveAll(x=>x==null || x.Player==null);
+            foreach(var a in Adventures)a.Normalize();
             if(Crafting==null)Crafting=new List<CraftProfile>();
             ToolHeight=Settings.Clip(ToolHeight,180,950);
             if(!(ToolWidth>=326 && ToolWidth<=1100))ToolWidth=0;

@@ -9,7 +9,21 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## New in v1.22
+## v1.23 local preview
+
+Open **Menu → Adventure** to plan your next stop. The [Adventure guide](Quick-start.md#adventure) explains how to enable the zone assistant, pin a quest, check work orders and see which gifts you have in storage. The download above is the current public release.
+
+- **My quests** shows your active and completed quests, unlocks, requirements and follow-ups.
+- **Work orders** groups deliveries by place and recipient. Open an order to check missing goods, compare costs and save shopping lists.
+- **NPC favor** shows progress and gift ideas. **Vendors & hangouts** has reset timers and optional reminders.
+- **Character progress** opens six panels. Star pages for quick access and use **To Do** to keep a movable checklist.
+
+<p>
+  <img src="docs/screenshots/Adventure.png" alt="Adventure tools and page favorites" width="335" align="top">
+  <img src="docs/screenshots/ZoneassistantCard.png" alt="Zone assistant for Serbule" width="300" align="top">
+</p>
+
+## World Guide and crafting in v1.22
 
 This release adds [**World Guide**](Quick-start.md#world-guide), [**Crafting → XP planner**](Quick-start.md#planning-crafting-xp) and [**Items → Inventory**](Quick-start.md#inventory-and-prices).
 
@@ -41,14 +55,14 @@ Choose **Track** on a recipe to keep its ingredients in view. For multiple recip
 
 ## Getting around
 
-Choose the gold [**Menu**](Quick-start.md#feature-menu) button to see **My XP**, **Items**, **Crafting**, **World Guide**, **Loot**, **Combat**, **Windows** and **Settings**. Use **Back** for the previous screen or **Tracker** for your XP bars.
+Choose the gold [**Menu**](Quick-start.md#feature-menu) button to see **My XP**, **Items**, **Crafting**, **Adventure**, **World Guide**, **Loot**, **Combat**, **Windows** and **Settings**. Use **Back** for the previous screen or **Tracker** for your XP bars.
 
 **Loot**, **Plan a hunt** and **Session** sit below the skill bars. Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to pick up to three favorites. Search all tasks from any section. Existing hotkeys still work.
 
 Skills move from Skill XP to [**Prodigy XP → All**](Quick-start.md#choosing-an-xp-tab) when the tracker detects an unlock. Stars follow the skill. **Sync XP** marks a missing balance. Older regular XP stays in session history.
 
 <p>
-  <img src="docs/screenshots/Tools.png" alt="The eight menu sections" width="360" align="top">
+  <img src="docs/screenshots/Tools.png" alt="The nine menu sections" width="360" align="top">
   <img src="docs/screenshots/MenuCrafting.png" alt="Crafting menu including recipe search and shopping lists" width="360" align="top">
 </p>
 

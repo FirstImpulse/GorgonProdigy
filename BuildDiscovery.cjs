@@ -12,8 +12,11 @@ const itemName=names(items),recipeName=names(recipes),abilityName=names(abilitie
 const shortNpc=x=>x?.split('/').pop()||'';
 const present=k=>npcs[k]?.Name && !/AdminTest|^TestNpc/.test(k);
 const skillTable=new Map(Object.values(read('xptables')).map(t=>[t.InternalName,t.XpAmounts]));
-const world={People:[],Quests:[],Skills:[],Lessons:[],Rates:[],Places:{},Vaults:{}};
-for(const [key,vault] of Object.entries(read('storagevaults'))){
+const world={People:[],Quests:[],Skills:[],Lessons:[],Rates:[],Places:{},Vaults:{},Titles:{},Areas:{}};
+for(const [key,title] of Object.entries(read('playertitles')))world.Titles[key.split('_')[1]]=text(title.Title);
+for(const [key,area] of Object.entries(read('areas')))world.Areas[key]=text(area.FriendlyName);
+const vaults=read('storagevaults');
+for(const [key,vault] of Object.entries(vaults)){
     if(vault.NpcFriendlyName)world.Vaults[words(key.replace(/^\*+/,''))]=text(vault.NpcFriendlyName);
 }
 const training=new Map(),teaching=read('sources_abilities');
@@ -38,7 +41,10 @@ for(const [k,n] of Object.entries(npcs)){
         const ids=[...keywords.get(pos[0])||[]].filter(i=>list(p.Keywords).every(t=>t.startsWith('!')?!keywords.get(t.slice(1))?.has(i):keywords.get(t)?.has(i)));
         return {Name:text(p.Name||pos.map(words).join(', ')),Like:p.Desire,Favor:words(p.Favor),Items:ids};
     });
-    world.People.push({Key:k,Name:text(n.Name),Area:text(n.AreaFriendlyName||words(n.AreaName)),Notes:text(n.Desc),Roles:roles,Gifts:gifts,Abilities:unique(training.get(k)||[]).sort()});
+    const unlocks=unique((n.Services||[]).filter(s=>s.Favor && s.Favor!=='Despised').map(s=>
+        words(s.Favor)+' · '+words(s.Type)+(s.Skills?' · '+list(s.Skills).map(skill).join(', '):'')));
+    for(const [rank,count] of Object.entries(vaults[k]?.Levels||{}))if(count)unlocks.push(words(rank)+' · '+count+' storage slots');
+    world.People.push({Unlocks:unlocks,Key:k,Name:text(n.Name),Area:text(n.AreaFriendlyName||words(n.AreaName)),Notes:text(n.Desc),Roles:roles,Gifts:gifts,Abilities:unique(training.get(k)||[]).sort()});
 }
 function reward(r){
     if(r.Recipe)return 'Recipe · '+(recipeName.get(r.Recipe)||words(r.Recipe));
@@ -47,19 +53,43 @@ function reward(r){
     if(r.Currency)return r.Amount+' '+(r.Currency==='Gold'?'Councils':words(r.Currency));
     return [r.Credits,words(r.T)].filter(Boolean).join(' ');
 }
+const codes=new Map(Object.entries(items).map(([k,v])=>[v.InternalName,+k.slice(5)]));
+const questNames=names(quests);
+function requirement(e){
+    if(Array.isArray(e))return e.map(requirement).join(' or ');
+    if(e.T==='Or')return list(e.List).map(requirement).join(' or ');
+    if(e.T==='MinFavorLevel')return (npcs[shortNpc(e.Npc)]?.Name||words(shortNpc(e.Npc)))+' · '+words(e.Level);
+    if(e.T==='MinSkillLevel')return skill(e.Skill)+' level '+e.Level;
+    if(e.Quest)return words(e.T)+' · '+(questNames.get(e.Quest)||words(e.Quest));
+    return [words(e.T),e.Race,e.DisallowedRace?'except '+e.DisallowedRace:'',e.Flag,e.Level,e.Event,e.Skill].filter(Boolean).join(' ');
+}
 for(const [k,q] of Object.entries(quests)){
     if(!q.Name)continue;
     const npc=shortNpc(q.QuestNpc),favor=shortNpc(q.FavorNpc);
     const prizes=[...list(q.Rewards).map(reward),...list(q.Rewards_Items).map(x=>(itemName.get(x.Item)||words(x.Item))+' ×'+(x.StackSize||1))];
-    if(q.Reward_Favor)prizes.push(text(q.Reward_Favor)+' favor · '+(npcs[favor]?.Name||words(favor)));
+    if(q.Reward_Favor||q.Rewards_Favor)prizes.push(text(q.Reward_Favor||q.Rewards_Favor)+' favor · '+(npcs[favor]?.Name||words(favor)));
     if(q.Rewards_Description)prizes.push(text(q.Rewards_Description));
-    world.Quests.push({Id:+k.slice(6),Name:text(q.Name),Notes:text(q.Description),Area:text(q.DisplayedLocation||npcs[npc]?.AreaFriendlyName),
+    const req=list(q.Requirements);
+    const prev=req.filter(e=>e.T==='QuestCompleted').map(e=>e.Quest);
+    const next=list(q.FollowUpQuests);
+    const extra=req.filter(e=>e.T!=='QuestCompleted').map(requirement).filter(Boolean);
+    const order=q.WorkOrderSkill,collect=list(q.Objectives).find(x=>x.Type==='Collect');
+    const deliver=order?list(q.Objectives).find(x=>x.Type==='Scripted')?.Description?.replace(/^Deliver to /,''):'';
+    const destination=deliver && world.People.find(p=>p.Name===deliver);
+    const orderFields=order?{Delivery:text(deliver),DropArea:destination?.Area||(deliver==='Ogamboe'?'Fae Realm':''),
+        Units:collect?.Number||1,Goods:collect?.ItemName?[codes.get(collect.ItemName)].filter(Boolean):[...keywords.get(collect?.Target)||[]],
+        Pay:list(q.Rewards).find(x=>x.T==='WorkOrderCurrency')?.Amount||0,Trade:skill(order)}:{};
+    world.Quests.push({...orderFields,Key:q.InternalName,Previous:prev,Next:next,Requirements:extra,Id:+k.slice(6),Name:text(q.Name),Notes:text(q.Description),Area:text(q.DisplayedLocation||npcs[npc]?.AreaFriendlyName),
         Npc:npc,Favor:favor,Rewards:unique(prizes),Hidden:list(q.Keywords).includes('Lint_NotObtainable'),
         Steps:list(q.Objectives).map(o=>text(o.Description||words(o.Type))+(o.Number>1?' ×'+o.Number:''))});
 }
 for(const [k,s] of Object.entries(skills)){
     world.Skills.push({Key:k,Name:skill(k),Notes:text(s.Description),Levels:skillTable.get(s.XpTable)||[],
         Hints:Object.entries(s.AdvancementHints||{}).map(([lv,h])=>'Level '+lv+' · '+text(h))});
+}
+const lookup=new Map(world.Quests.map(q=>[q.Key,q]));
+for(const q of world.Quests){
+    for(const key of q.Previous){const prev=lookup.get(key);if(prev && !prev.Next.includes(q.Key))prev.Next.push(q.Key);}
 }
 const sources=read('sources_recipes');
 for(const [k,r] of Object.entries(recipes)){

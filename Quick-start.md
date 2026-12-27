@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.22
+# Gorgon Prodigy 1.23
 
-Run **GorgonProdigy-v1.22.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.23.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.22. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+Close the older tracker before launching v1.23. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
 
 ## Feature menu
 
@@ -12,6 +12,7 @@ Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tab
 | --- | --- |
 | See the XP I earned today | **My XP → Daily history** |
 | Search for an NPC or quest | [**World Guide → Search everything**](docs/screenshots/Universal.png) |
+| See what's nearby or pin a quest | [**Adventure → Zone assistant**](#adventure) |
 | Find duplicate stacks | [**Items → Inventory → Filter**](docs/screenshots/Inventory.png) |
 | Plan crafting levels | [**Crafting → XP planner**](docs/screenshots/CraftXP.png) |
 | Find out how to make an item | [**Crafting → Find a recipe**](docs/screenshots/MenuCrafting.png) |
@@ -20,9 +21,9 @@ Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tab
 | Show or hide a floating window | **Windows → All windows** |
 | Change the size of the app | **Settings → Appearance** |
 
-**Back** goes one step back. **Menu** takes you to all eight sections. **Tracker** goes straight to your XP bars. Choose **Save settings** before you leave Settings to keep your edits.
+**Back** goes one step back. **Menu** takes you to all nine sections. **Tracker** goes straight to your XP bars. Choose **Save settings** before you leave Settings to keep your edits.
 
-Choose **Tracker** to return to XP without losing your section. When you open the menu again, **Back** returns to the eight sections. To start there every time, turn off **Remember my last section**. Drag either edge of a tool to change its width or drag the bottom to resize the results list. These sizes are independent of the XP tracker.
+Choose **Tracker** to return to XP without losing your section. When you open the menu again, **Back** returns to the nine sections. To start there every time, turn off **Remember my last section**. Drag either edge of a tool to change its width or drag the bottom to resize the results list. These sizes are independent of the XP tracker.
 
 Press **Ctrl + F** in the menu to [search every section](docs/screenshots/MenuSearch.png). Try **timer**, **recipe** or **wishlist**. Previous names like **Bestiary** also work. Press **Enter** to open a single match. **Clear** or **Esc** takes you back to the section you were browsing.
 
@@ -43,6 +44,22 @@ Estimates assume your observed pace continues. Small samples and shared kills ca
 - [**My XP → Progress charts**](docs/screenshots/Trends.png) shows combined XP, loot value and kills per minute by session, calendar day, Monday-based week or month. Hover over bars for values. Use **Refresh** for a current snapshot. **Routes** compares recent sessions with the latest one. XP charts rely on available daily logs. Archived loot can extend further back.
 - **Session → Skills → Share** adds a separate line for all verified mob loot in the session. Skill filters apply to the XP breakdown. Shared cards omit character, server and session names.
 
+### Adventure
+
+Open [**Menu → Adventure**](docs/screenshots/Adventure.png). Use the star beside any menu task to put it in **Favorites** on the main menu. Stars on the favor page are for NPCs.
+
+Use the latest character sheet and storage report for the same character and server. The bottom of each personal list shows report times. Export again after accepting quests, giving gifts or moving items. Missing reports leave the corresponding information unknown. You can still add your own tasks to **To Do** after the tracker identifies your character in the game logs.
+
+- [**Zone assistant**](docs/screenshots/ZoneassistantCard.png) shows relevant quests, deliveries, gift recipients, vendor timers and missing supplies with known local sources. Pick a zone to plan a trip or use **My zone** to follow area messages. Click a row to open the filtered list. Choose **Window → On entry** to see this panel automatically. **Show now** previews it. The × hides the current visit. This panel shares its display time with Area summary.
+- [**My quests**](docs/screenshots/Journal.png) searches quest names, objectives, NPCs, zones and rewards. Combine the status, zone, NPC and reward filters. A diamond marks a pin. Open a quest for reported status, prerequisites, next quests and rewards. **Pin to To Do** keeps it on your checklist. Catalog conditions can be incomplete.
+- [**Work orders**](docs/screenshots/Orders.png) groups orders by delivery location and recipient. **Ready** counts items across all reported storage locations. Collect the items from storage before you deliver them. **Add supplies to list** puts the requested goods in **Crafting → Shopping lists**. Open a guaranteed recipe to check ingredients, or add the missing batches directly. A saved larger quantity takes priority. Profit uses the full order's estimated material cost and your current pricing mode. Random outputs and extra fees can leave costs unknown.
+- [**NPC favor**](docs/screenshots/Favor.png) filters by area, rank, favorites or available gifts. Open a name for the reported weekly count, gifts in storage and known service or storage unlocks. Loved categories appear first. Item keywords suggest possible matches, so check restrictions in game. [Favor thresholds](https://wiki.projectgorgon.com/wiki/Favor#Relationship_levels) determine progress within the reported rank.
+- [**Vendors & hangouts**](docs/screenshots/VendorTimes.png) shows spending and local reset times. A due timer is an estimate until a new report arrives. Expand **Reminders** to enable reset alerts, hangout completion estimates or a login reminder. The hangout clock uses [offline time](https://wiki.projectgorgon.com/wiki/Favor#Hanging_Out) after the report. It pauses on login and needs recorded logout messages. A missing logout or a changed activity can affect the estimate.
+- [**Character progress**](docs/screenshots/Completion.png) links to quests, crafting, friendships, unlocked titles, skills and Prodigy milestones. Rings use only reported entries. Friendships use recognized NPCs with a known rank. Title and Prodigy counts have no assumed maximum.
+- [**To Do**](docs/screenshots/ToDoCard.png) combines pinned quests, orders, NPCs, your current hangout, shopping lists and custom notes for this character. Use **↑** to move a task to the top, check a box to mark it done and **×** to remove it. Checkmarks are yours to control, independent of game progress.
+
+The three new floating windows and reminders start off. Use **Windows → All windows** to adjust visibility, scale, opacity and click-through. Drag the title to move a panel. Disable click-through to use its buttons.
+
 ### World Guide
 
 Open the [World Guide menu](docs/screenshots/MenuWorld.png) to start with an NPC, quest, gift or catalog search.
@@ -51,7 +68,7 @@ Type in the menu and select **Search the game catalog**, or open [**World Guide 
 
 - Select [**How to learn**](docs/screenshots/Learning.png) on a recipe to find trainers, books, quests, hangouts, NPC gifts and automatic skill rewards when listed. The v494 catalog has sources for 4,448 recipes. Missing data leaves the source unknown.
 - **Find an NPC** accepts a name, area, service or skill. Open a [trainer](docs/screenshots/Trainer.png) and expand the headings for abilities, recipes, gift preferences and related quests. **Find a gift** starts from an item and lists [possible recipients](docs/screenshots/Gifts.png). These suggestions use item keywords. Check individual requirements and favor in game.
-- **Quests** searches names, areas, NPCs and rewards. Select a [quest](docs/screenshots/Quest.png) for objectives and rewards. The catalog does not track personal quest completion.
+- **Quests** searches names, areas, NPCs and rewards. Select a [quest](docs/screenshots/Quest.png) for objectives and rewards. A matching character sheet adds personal quest status to quest details.
 
 ### Planning crafting XP
 

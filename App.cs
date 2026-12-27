@@ -88,7 +88,7 @@ namespace GorgonProdigy {
             On("Sync",Sync);On("Reset",()=>{
                 if(editing==null || !ValidEdit())return;
                 editing.Clear(prefs);
-                if(editing.LastId==0 && !editing.FromSheet) {
+                if(editing.LastId==0 && !editing.FromSheet && !active.HasProdigyRecord(editing.Name)) {
                     active.Skills.Remove(editing.Name);prefs.Skills.Remove(editing.Pref);
                 }
                 Remember();Back();
@@ -502,7 +502,7 @@ namespace GorgonProdigy {
             var others=F<UniformGrid>("SkillChoices");
             capped.Children.Clear();others.Children.Clear();
             foreach(string name in Hunt.ProdigySkills.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase)){
-                if(active.Skills.ContainsKey(name) || name.IndexOf(query,StringComparison.OrdinalIgnoreCase)<0)continue;
+                if(!CanSyncNew(name) || name.IndexOf(query,StringComparison.OrdinalIgnoreCase)<0)continue;
                 SheetSkill info=null;
                 if(report!=null)report.Skills.TryGetValue(name,out info);
                 var rank=active.Levels(name);
@@ -526,7 +526,7 @@ namespace GorgonProdigy {
         }
         void DetailStats(Skill s) {
             long gained=s.Session==feed.Data.Session?s.LoginXP:0;int tokens=s.Session==feed.Data.Session?s.LoginTokens:0;
-            string source=s.FromSheet?"Character sheet":s.Synced?"Manually synced":s.Exact?"Log balance":s.Minimum?"Minimum logged XP":"Log estimate";
+            string source=s.NeedsBalance?"Prodigy XP":s.FromSheet?"Character sheet":s.Synced?"Manually synced":s.Exact?"Log balance":s.Minimum?"Minimum logged XP":"Log estimate";
             var rank=active.Levels(s.Name);
             string level="   ·   Level "+rank.Text;
             bool regular=rank.Regular<0 || rank.RegularManual,prodigy=rank.Prodigy<0 || rank.Manual;
@@ -536,7 +536,7 @@ namespace GorgonProdigy {
             var pace=s.Measure(feed.Data,rateTime,prefs.RateMinutes);
             string rate=pace.Seconds==0?"— XP/h":RateText(pace.PerHour,true);
             string eta=EtaText(pace.EtaSeconds,s.Minimum);
-            Tx("Stats").Text=source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens")+
+            Tx("Stats").Text=s.NeedsBalance?source+level+"\nCurrent XP unknown":source+level+"\n"+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\nThis login    +"+Num(gained)+" XP   ·   "+tokens+(tokens==1?" token":" tokens")+
                 "\n"+Period+"    "+rate+"\nNext token at this pace    "+eta;
         }
         void SaveRank(){
@@ -576,11 +576,11 @@ namespace GorgonProdigy {
             Box("Balance").Text=s.Exact?Num(s.Current):"";
             Box("Threshold").Text=Num(s.Target);
             Tx("Explain").Text=s.Exact?"Tracked from the last known value.":s.Minimum?"Earlier XP is unknown. The bar shows the minimum logged amount.":"Possible range from the logs   "+Num(s.Low)+" – "+Num(s.High);
-            bool adding=!active.Skills.ContainsKey(s.Name);
+            bool adding=s.NeedsBalance;
             Btn("Sync").Content=adding?"Sync and pin":"Sync XP";
             if(adding) {
                 Tx("Stats").Text=active.Name+"   ·   "+active.Server+(rank.Regular<0 && rank.Prodigy<0?"":"   ·   Level "+rank.Text);
-                Tx("Explain").Text="Enter 0 only if you are starting a new bar.";
+                Tx("Explain").Text="Enter your current Prodigy XP from the game. Enter 0 only for a new bar.";
             }
             Tx("Validation").Text=s.Conflict?"A token award disagreed with the synced amount. Check the current in-game value.":"";
             Vis("Validation",s.Conflict);Vis("Reset",s.Pref.SyncTicks!=0 || s.Pref.Target>0);
@@ -616,10 +616,11 @@ namespace GorgonProdigy {
                 Tx("Validation").Text="Enter XP from 0 to "+Num(target-1)+".";Vis("Validation",true);return;
             }
             if(!ApplyLevels())return;
+            bool firstBalance=editing.NeedsBalance;
             editing.Calibrate(prefs,now,target);
-            if(!active.Skills.ContainsKey(editing.Name)) {
+            if(firstBalance) {
                 editing.Pref.Pinned=true;
-                active.Skills.Add(editing.Name,editing);
+                active.Skills[editing.Name]=editing;
                 Choose(1);
             }
             Remember();Back();

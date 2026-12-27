@@ -101,7 +101,7 @@ namespace GorgonProdigy {
                         if(regular){
                             var progress=ch.NextLevel(name);
                             value=progress.HasValue?progress.Value/(double)ch.Report.Skills[name].RegularTarget:double.NaN;
-                        }else value=ch.Skills[name].Current/(double)ch.Skills[name].Target;
+                        }else value=ch.Skills[name].NeedsBalance?double.NaN:ch.Skills[name].Current/(double)ch.Skills[name].Target;
                         break;
                     case SkillOrder.Level: value=ch.Levels(name).Regular;break;
                     case SkillOrder.Rank: value=ch.Levels(name).Prodigy;break;

@@ -969,7 +969,7 @@ namespace GorgonProdigy {
                         double h=win.ActualHeight;Press("Compact");Pass(prefs.Compact && El("Footer").Visibility==Visibility.Collapsed &&
                             ((TextBlock)bars[1].Row.FindName("Levels")).Text=="110 [46]","compact mode preserves level pair");Press("Compact");
                         Press("All");
-                        var button=(Button)bars[1].Row.FindName("Pin");
+                        var button=(Button)bars.Single(b=>b.Skill.Name=="Priest").Row.FindName("Pin");
                         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Press("Pinned");Pass(bars.Count==1 && bars[0].Skill.Name=="Priest" && bars[0].Skill.Pref.Pinned,"star and filter a skill");
                         var s=bars[0].Skill;
@@ -1039,7 +1039,15 @@ namespace GorgonProdigy {
                         Pass(historyIndex==0 && Tx("SessionTotal").Text=="119","next login and Latest return to this session");
                         Press("Back");win.Opacity=0;
                         Pass(mode==1 && bars.Count==1,"session panel returns to the existing skill filter");
-                        Press("All");Press("AddSkill");
+                        feed.Data.Parse("[Status] You earned 50 XP in Fire Magic.",20001,DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
+                        Refresh();Press("RegularTab");Press("All");
+                        Pass(active.Regular.Earned["Fire Magic"].Total>0 && !earningLabels.ContainsKey(active.Regular.Earned["Fire Magic"]) &&
+                            !categorySource.Contains("Fire Magic"),"a capped skill with earlier regular gains stays out of Skill XP and its filters");
+                        Press("ProdigyTab");Press("All");
+                        var fire=bars.Single(b=>b.Skill.Name=="Fire Magic");
+                        Pass(((TextBlock)fire.Row.FindName("Percent")).Text=="Sync XP" && !fire.Skill.Synced,
+                            "Prodigy All offers sync instead of showing an invented zero balance");
+                        Press("AddSkill");
                         Pass(page==3 && F<UniformGrid>("Candidates").Children.Count==1,"zone sheet offers capped skills");
                         ((Button)F<UniformGrid>("Candidates").Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Box("Balance").Text="1,321";Press("Sync");win.Opacity=0;

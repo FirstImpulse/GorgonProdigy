@@ -14,7 +14,7 @@ namespace GorgonProdigy {
         public long? KillsLeft(Character character){
             Skill skill;
             if(!Prodigy || XP<=0 || character==null || !character.Skills.TryGetValue(Skill,out skill) ||
-                skill.Conflict || skill.Target<=skill.Current)return null;
+                skill.NeedsBalance || skill.Conflict || skill.Target<=skill.Current)return null;
             return 1+(skill.Target-skill.Current-1)/XP;
         }
     }
@@ -58,6 +58,7 @@ namespace GorgonProdigy {
         internal static readonly Regex Hit=new Regex(@"^.+? on (.+?) #(\d+)(?:!| \(CRIT!\))\s+Dmg:\s+(.+)$",RegexOptions.Compiled);
         static readonly Regex Ordinary=new Regex(@"^\[Status\] You earned ([\d,]+) XP (?:and reached level (?<rank>[\d,]+) )?in (.+?)[.!]$",RegexOptions.Compiled);
         internal static IEnumerable<string> ProdigySkills {get{return Eligible;}}
+        internal static bool SupportsProdigy(string name){return Eligible.Contains(name);}
         static readonly HashSet<string> Eligible=new HashSet<string>(("Animal Handling|Archery|Armor Patching|Bard|Battle Chemistry|Cow|Crossbow|Deer|Druid|Endurance|Fairy Magic|Fire Magic|First Aid|Giant Bat|Hammer|Hardcore Living|Ice Magic|Knife Fighting|Mentalism|Necromancy|Pig|Priest|Psychology|Rabbit|Shield|Sigil Scripting|Spider|Spirit Fox|Staff|Survival Instincts|Sword|Unarmed|Vampirism|Warden|Weather Witching|Lycanthropy").Split('|'),StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,List<Kill>> samples=new Dictionary<string,List<Kill>>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string,string> known=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);

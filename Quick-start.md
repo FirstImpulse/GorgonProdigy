@@ -79,7 +79,9 @@ Some portions copyright 2026 Elder Game, LLC.
 
 **Prodigy XP** shows token progress, level and Prodigy rank, XP per hour and the next token estimate. Percentage alerts stay on this tab.
 
-[**Skill XP**](docs/screenshots/SkillXP.png) shows ordinary XP earned in combat, gathering, crafting and other skills. Use **Recent** for the latest gains, **Pinned** for your stars and **All** to include skills with a known next-level balance even before they earn XP in your logs. Once a skill earns Prodigy XP, its previous regular gains remain in session history.
+[**Skill XP**](docs/screenshots/SkillXP.png) shows ordinary XP earned in combat, gathering, crafting and other skills. Use **Recent** for the latest gains, **Pinned** for your stars and **All** to include skills with a known next-level balance even before they earn XP in your logs. A skill appears on only one tracker tab at a time. Earlier regular gains stay in session history when it moves to Prodigy XP.
+
+A matching character sheet can move a supported skill to [**Prodigy XP → All**](docs/screenshots/Unlocked.png) before its first Prodigy award. The sheet must show a base level of at least 100 after subtracting bonus levels and explicitly report no next regular level. An actual Prodigy award, a recorded Prodigy rank or a manual sync also moves the skill. Stars carry over. If the balance is missing, select **Sync XP** and enter the number shown in game. Until you sync or earn XP, look in **All** or **Pinned**.
 
 - A gold bar shows progress toward the next level from the character sheet plus later logged gains. Hover for exact values. After a level-up, the next report can supply the new target.
 - A green bar shows the skill’s share of regular XP this login when the balance is unavailable. The number labeled **logged** covers the available daily files for this character and server.

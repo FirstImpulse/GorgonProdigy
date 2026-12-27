@@ -98,6 +98,11 @@ namespace GorgonProdigy {
             }
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
             if(!real){
+                var hero=feed.Data.Player;
+                hero.Report.Skills["Cow"]=new SheetSkill{Name="Cow",Level=108,BonusLevels=8,Capped=true};
+                hero.TrackProdigy("Cow",prefs);
+                Choose(2);Shot(dir,"Unlocked");
+                hero.Report.Skills.Remove("Cow");hero.Skills.Remove("Cow");Choose(0);
                 int rows=prefs.Rows;prefs.Rows=2;
                 ListView.Sort(SkillOrder.Rate);ListView.ActiveOnly=true;Refresh();MenuShot(dir,"Sort","SortList");
                 prefs.Width=326;ListView.Sort(SkillOrder.Gained);Refresh();Shot(dir,"SortNarrow");

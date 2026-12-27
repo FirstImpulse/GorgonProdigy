@@ -268,6 +268,7 @@ namespace GorgonProdigy {
             SaveSetting(settings);
         }
         public bool Exact {get{return Synced || Low==High;}}
+        internal bool NeedsBalance {get{return LastId==0 && !Exact;}}
         public bool Minimum {get{return !Exact && (Tokens==0 || (High-Low)>Target/10);}}
         public long Current {get{return Exact || Minimum || startPossible ? Low : Low+(High-Low)/2;}}
         public string Prefix {get{return Exact?"":Minimum?"≥":"≈";}}
@@ -337,9 +338,23 @@ namespace GorgonProdigy {
         public Sheet Report;
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
         public Character(string player,string server) {Name=player;Server=server;Key=player+" @ "+server;}
+        internal Skill TrackProdigy(string name,Settings options){
+            Skill skill;
+            if(Skills.TryGetValue(name,out skill))return skill;
+            Skills[name]=skill=new Skill(name,Key,options);
+            SheetSkill meta;
+            if(Report!=null && Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Report.At);
+            return skill;
+        }
+        internal bool HasProdigyRecord(string name){
+            LoggedLevels logged;
+            SheetSkill sheet;
+            return (levels.TryGetValue(name,out logged) && logged.Prodigy>=0) ||
+                (Report!=null && Report.Skills.TryGetValue(name,out sheet) && sheet.ProdigyReady);
+        }
         public List<Skill> Select(int mode,int count) {
             var rows=Skills.Values.AsEnumerable();
-            if(mode==0) rows=rows.OrderByDescending(x=>x.LastId).Take(count);
+            if(mode==0) rows=rows.Where(x=>!x.NeedsBalance).OrderByDescending(x=>x.LastId).Take(count);
             if(mode==1) rows=rows.Where(x=>x.Pref.Pinned);
             return rows.OrderBy(x=>x.Name,StringComparer.OrdinalIgnoreCase).ToList();
         }
@@ -411,6 +426,9 @@ namespace GorgonProdigy {
             if(!HasDetailedXP){HasDetailedXP=true;Version++;}
             string id=key.Groups[1].Value,name;
             if(!levelNames.TryGetValue(id,out name))levelNames[id]=name=Sheet.ShowName(id);
+            // Rank zero also means the skill has entered Prodigy. Only the
+            // English award below is allowed to credit XP or award a token.
+            if(prodigy)Player.TrackProdigy(name,Options);
             if(Player.RecordLevel(name,prodigy,value,stamp))Version++;
         }
         public void Parse(string body, long id,string stamp) {
@@ -444,7 +462,7 @@ namespace GorgonProdigy {
                 var ch=new Character(l.Groups[1].Value,l.Groups[2].Value);
                 if(!Players.TryGetValue(ch.Key,out Player)) {
                     Players[ch.Key]=Player=ch;
-                    foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && s.Anchor==0 && s.SyncTicks>0))
+                    foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && (s.SyncTicks>0 || s.ManualProdigy>=0)))
                         ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
                 }
                 Player.Hunt.Reset("");
@@ -491,12 +509,7 @@ namespace GorgonProdigy {
             if(m.Groups["rank"].Success && Int32.TryParse(m.Groups["rank"].Value.Replace(",",""),out rank))
                 Player.RecordLevel(name,true,rank,stamp);
             Player.Hunt.Collect(name,xp,true,stamp,currentSession.Ordinal);
-            Skill skill;
-            if(!Player.Skills.TryGetValue(name,out skill)) {
-                Player.Skills[name]=skill=new Skill(name,Player.Key,Options);
-                SheetSkill meta;
-                if(Player.Report!=null && Player.Report.Skills.TryGetValue(name,out meta))skill.ApplySheet(meta,Player.Report.At);
-            }
+            Skill skill=Player.TrackProdigy(name,Options);
             bool token=m.Groups[3].Success;
             if(token)Player.TokenLevel(name,stamp);
             skill.Add(id,stamp,xp,token,Session);

@@ -15,6 +15,8 @@ Choose the gold [**Menu**](Quick-start.md#feature-menu) button. Six tiles take y
 
 **Loot**, **Plan a hunt** and **Session** sit below the skill bars. Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to pick up to three favorites. Search all 34 tasks from any section. Existing hotkeys still work.
 
+Skills move from Skill XP to [**Prodigy XP → All**](Quick-start.md#choosing-an-xp-tab) when the tracker detects an unlock. Stars follow the skill. **Sync XP** marks a missing balance. Older regular XP stays in session history.
+
 <p>
   <img src="docs/screenshots/Tools.png" alt="Six sections in the new menu" width="360" align="top">
   <img src="docs/screenshots/MenuItems.png" alt="Items with short descriptions for item search, gear, recipes and shopping lists" width="360" align="top">

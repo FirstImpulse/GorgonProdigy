@@ -11,6 +11,7 @@ namespace GorgonProdigy {
         public string Name;
         public int Level,BonusLevels;
         public bool Capped;
+        internal bool ProdigyReady {get{return Current>=0 || (Capped && Hunt.SupportsProdigy(Name));}}
         public long Current=-1,Target;
         internal long RegularXP=-1,RegularTarget;
     }
@@ -41,7 +42,11 @@ namespace GorgonProdigy {
                 var row=new Dictionary<string,object>((Dictionary<string,object>)x.Value,StringComparer.OrdinalIgnoreCase);
                 var sk=new SheetSkill {Name=ShowName(x.Key),Level=(int)Number(row,"Level"),BonusLevels=Math.Max(0,(int)Number(row,"BonusLevels"))};
                 long target=sk.Name=="Endurance"?250000:250000000;
-                sk.Capped=sk.Level-sk.BonusLevels>=100 && Number(row,"XpNeededForNextLevel")==-1;
+                // Missing fields also read as -1. Only an explicit cap counts.
+                long need=Number(row,"XpNeededForNextLevel"),earned=Number(row,"XpTowardNextLevel");
+                object next;
+                sk.Capped=sk.Level-sk.BonusLevels>=100 && row.TryGetValue("XpNeededForNextLevel",out next) &&
+                    Convert.ToString(next,CultureInfo.InvariantCulture)=="-1";
                 long explicitTarget=Number(row,"ProdigyXpNeededForNextLevel","ProdigyXpNeededForNextToken");
                 long value=Number(row,"ProdigyXpTowardNextLevel","ProdigyXpTowardNextToken","CurrentProdigyXp","ProdigyXp");
                 object nested;
@@ -52,10 +57,8 @@ namespace GorgonProdigy {
                 }
                 if(explicitTarget>0 && explicitTarget<=10000000000L)target=explicitTarget;
                 // Normal capped skills export 0 / -1. Never take that for zero Prodigy XP.
-                if(value<0 && sk.Level-sk.BonusLevels>=100 && Number(row,"XpNeededForNextLevel")==target)
-                    value=Number(row,"XpTowardNextLevel");
+                if(value<0 && sk.Level-sk.BonusLevels>=100 && need==target)value=earned;
                 if(value>=0 && value<target){sk.Current=value;sk.Target=target;}
-                long need=Number(row,"XpNeededForNextLevel"),earned=Number(row,"XpTowardNextLevel");
                 if(need>0 && earned>=0 && earned<need && sk.Current<0){sk.RegularXP=earned;sk.RegularTarget=need;}
                 s.Skills[sk.Name]=sk;
             }
@@ -95,8 +98,15 @@ namespace GorgonProdigy {
                     if(x.RegularTarget>0 && !ch.Regular.Earned.ContainsKey(x.Name))ch.Regular.Earned[x.Name]=new Earnings();
                     Skill sk;
                     if(!ch.Skills.TryGetValue(x.Name,out sk)) {
-                        if(x.Current<0)continue;
+                        if(!x.ProdigyReady)continue;
                         ch.Skills[x.Name]=sk=new Skill(x.Name,ch.Key,Data.Options);
+                    }
+                    // A corrected normal level bar can reverse a sheet-only inference.
+                    // Never drop logged Prodigy progress, a rank or a manual sync.
+                    else if(x.RegularTarget>0 && sk.NeedsBalance && sk.Pref.SyncTicks==0 &&
+                        sk.ManualLevel<0 && !ch.HasProdigyRecord(x.Name)){
+                        ch.Skills.Remove(x.Name);
+                        continue;
                     }
                     sk.ApplySheet(x,sheet.At);
                 }

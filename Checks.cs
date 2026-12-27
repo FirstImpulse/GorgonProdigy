@@ -184,8 +184,9 @@ namespace GorgonProdigy {
                 L("[JSON:EarnedXP] {\"Skill\": \"FirstAid\", \"NewLevel\": 109}")+X("Necromancy",20));
             var reader=new Reader(opt);reader.Load();var hero=reader.Data.Player;
             Verify(hero.Levels("First Aid").Text=="109 [47]" && hero.Levels("Lycanthropy").Text=="— [0]" &&
-                !hero.Skills.ContainsKey("Lycanthropy") && reader.Data.Awards==2 && hero.Skills["First Aid"].Total==500,
-                "only Prodigy is bracketed, including zero, and level metadata never creates XP");
+                hero.Skills["Lycanthropy"].NeedsBalance && hero.Skills["Lycanthropy"].Total==0 &&
+                reader.Data.Awards==2 && hero.Skills["First Aid"].Total==500,
+                "a zero Prodigy rank selects the skill without inventing XP or a balance");
             hero.Report=new Sheet{At=new DateTime(2026,12,5,17,1,2)};
             hero.Report.Skills["First Aid"]=new SheetSkill{Level=110,BonusLevels=10};
             Verify(hero.Levels("First Aid").Text=="110 [47]","newer sheet supplies total skill level including bonuses");
@@ -792,6 +793,51 @@ namespace GorgonProdigy {
                 ch.Regular.Earned["Gardening"].Total==0 && !ch.Leveling("Endurance") && ch.Combined.Sessions[0].XP==985,
                 "pinnable report-only skills add no XP and capped skills stay out of Skill XP");
         }
+        static void UnlockTests(string root){
+            string logs=Path.Combine(root,"ChatLogs"),reports=Path.Combine(root,"Reports");
+            Directory.CreateDirectory(logs);Directory.CreateDirectory(reports);
+            string file=Path.Combine(logs,"Chat-26-12-05.log");
+            string sheet=Path.Combine(reports,"Character_Tester_Local.json");
+            var prefs=new Settings{Folder=logs};
+            File.WriteAllText(file,L(Header)+L("[Status] You earned 125 XP in Cow.")+
+                L("[Status] You earned 30 XP in Ice Magic.")+L("[Status] You earned 5 XP in Fishing.")+
+                L("[Status] You earned 11 XP in Fire Magic.")+L("[Status] You earned 6 XP in Shield."));
+            var reader=new Reader(prefs);reader.Load();var ch=reader.Data.Player;
+            ch.Pin("Cow",true,prefs);
+            Verify(ch.Leveling("Cow") && !ch.Skills.Any(),"regular skill is pinnable before unlocking");
+            string json=@"{'Report':'CharacterSheet','Character':'Tester','ServerName':'Local',
+                'Timestamp':'2026-12-05 17:01:01Z','Skills':{
+                'Cow':{'Level':108,'BonusLevels':8,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1},
+                'IceMagic':{'Level':101,'BonusLevels':11,'XpTowardNextLevel':0,'XpNeededForNextLevel':10000},
+                'Fishing':{'Level':115,'BonusLevels':15,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1},
+                'FireMagic':{'Level':107,'BonusLevels':7},
+                'Shield':{'Level':109,'BonusLevels':10,'XpNeededForNextLevel':-1}}}";
+            File.WriteAllText(sheet,json.Replace('\'','"'));reader.CheckSheet(true);
+            Verify(!ch.Leveling("Cow") && ch.Skills.Count==1 && ch.Skills["Cow"].NeedsBalance &&
+                ch.Select(1,5).Single().Name=="Cow" && ch.Select(2,5).Count==1 && ch.Select(0,5).Count==0,
+                "eligible cap moves a pin to Prodigy All before the first Prodigy award");
+            Verify(ch.Leveling("Ice Magic") && ch.Leveling("Fishing") && ch.Leveling("Shield") && ch.Leveling("Fire Magic"),
+                "bonus levels, unrelated caps, temporary caps and missing fields do not promote skills");
+            File.WriteAllText(sheet,json.Replace("'XpNeededForNextLevel':-1","'XpNeededForNextLevel':9000").Replace('\'','"'));
+            reader.CheckSheet(true);
+            Verify(ch.Leveling("Cow") && ch.Pinned("Cow",prefs),"a confirmed normal bar reverses a sheet-only cap without losing a star");
+            File.WriteAllText(sheet,json.Replace('\'','"'));reader.CheckSheet(true);
+            File.AppendAllText(file,L("[JSON:ParagonXP] {\"Skill\":\"FireMagic\",\"NewLevel\":0,\"XP\":50}",2));
+            reader.Poll(true);
+            Verify(!ch.Leveling("Fire Magic") && ch.Skills["Fire Magic"].NeedsBalance && reader.Data.Awards==0 &&
+                ch.Regular.Sessions[0].XP==177 && ch.Combined.Sessions[0].XP==177,"rank-only unlock keeps regular session history");
+            ch.Skills["Cow"].Calibrate(prefs,750,250000000);
+            File.AppendAllText(file,X("Cow",40,false,3)+X("Fire Magic",50,false,4));
+            reader.Poll(true);
+            Verify(ch.Skills["Cow"].Current==790 && ch.Skills["Fire Magic"].Total==50 &&
+                ch.Sessions[0].XP==90 && ch.Combined.Sessions[0].XP==267,"first awards count once after a sheet or rank unlock");
+            var replay=new Reader(prefs);replay.Load();ch=replay.Data.Player;
+            Verify(ch.Skills["Cow"].Current==790 && ch.Skills["Cow"].Pref.Pinned && ch.Skills.Count==2 &&
+                ch.Regular.Earned.Keys.Count(ch.Leveling)==3 && ch.Combined.Sessions[0].XP==267,"replay restores one tab per skill, pins and synced XP");
+            replay.Data.Parse(Header.Replace("Tester","Alt"),555,"26-12-05 17:02:00");
+            replay.Data.Parse("[Status] You earned 10 XP in Cow.",556,"26-12-05 17:02:01");
+            Verify(replay.Data.Player.Leveling("Cow") && !ch.Leveling("Cow"),"a Prodigy unlock stays with its character");
+        }
         static void ListTests(string root){
             var settings=new Settings();var data=new Ledger(settings);
             var start=new DateTime(2026,12,5,17,1,0);var now=start.AddMinutes(8);
@@ -1033,6 +1079,7 @@ namespace GorgonProdigy {
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             BasicChatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LevelTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
+            UnlockTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             EffectTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             Test(Path.Combine(args[0],Guid.NewGuid().ToString()));
             if(args.Length<2)return;
@@ -1042,6 +1089,9 @@ namespace GorgonProdigy {
             Console.WriteLine("{0} skills for {1} in {2}",ch.Skills.Count,ch.Key,ch.Report==null?"?":ch.Report.Area);
             foreach(var sk in ch.Select(2,1))Console.WriteLine("{0,-20} {1,4} {2,4} {3,13} to {4,-13} {5} {6}",sk.Name,sk.Tokens,sk.SheetData==null?0:sk.SheetData.Level,sk.Low,sk.High,sk.Prefix,sk.Current);
             Verify(r.Issue==null && ch.Report!=null && r.Data.Awards>0,"local history and report recognized");
+            Verify(ch.Report.Skills.Values.Where(x=>x.ProdigyReady).All(x=>ch.Skills.ContainsKey(x.Name) && !ch.Leveling(x.Name)) &&
+                ch.Regular.Earned.Keys.All(name=>ch.Leveling(name)!=ch.Skills.ContainsKey(name)),
+                "local skill bars are exclusive and include eligible caps before the first Prodigy award");
             var snapshot=GearReport.Latest(r.Folder,ch);
             if(snapshot!=null){
                 Console.WriteLine("Saved equipment and augments   "+snapshot.Items.Count);

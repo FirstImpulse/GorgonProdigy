@@ -130,7 +130,7 @@ namespace GorgonProdigy {
             Btn("All").Content="All  "+leveling.Count;Btn("All").ToolTip="Skills with regular XP or a next-level balance";
             Btn("Pinned").ToolTip="Starred skills with ordinary XP";
             Btn("Recent").ToolTip="Latest ordinary skill gains";
-            long total=log.Values.Where(x=>x.Session==feed.Data.Session).Sum(x=>x.Login);
+            long total=leveling.Select(name=>log[name]).Where(x=>x.Session==feed.Data.Session).Sum(x=>x.Login);
             var visible=names.OrderBy(x=>x).ToList();
             categorySource=visible;
             int before=visible.Count;

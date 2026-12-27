@@ -157,6 +157,10 @@ namespace GorgonProdigy {
                 Part<Path>("Trend").Stroke=hasRate?accent:faint;
                 eta.Foreground=hasRate?host.win.Foreground:host.HintInk;
                 var rank=host.active.Levels(s.Name);
+                if(s.NeedsBalance){
+                    Row.ToolTip=s.Name+"  "+rank.Text+"\nCurrent Prodigy XP unknown. Click to enter it.";
+                    return;
+                }
                 string tooltip=s.Name+"  "+rank.Text+"    "+s.Prefix+Num(s.Current)+" / "+Num(s.Target)+" XP\n";
                 tooltip+="Skill level [Prodigy level]"+(rank.Manual?"   ·   Manually set":rank.Prodigy<0?"   ·   Select to set missing level":"")+"\n";
                 if(s.AtThreshold(host.prefs.ActiveThreshold))tooltip+="At or above the "+host.prefs.ShowAtText+"% auto-show threshold.\n";
@@ -186,12 +190,13 @@ namespace GorgonProdigy {
                 levels.FontSize=compact||side?12:13;
                 pin.Content=s.Pref.Pinned?"\uE735":"\uE734";pin.Foreground=s.Pref.Pinned?gold:host.gorgon?host.HintInk:faint;
                 pin.ToolTip=s.Pref.Pinned?"Unpin "+s.Name:"Pin "+s.Name;
-                percent.Text=s.PercentText;
+                percent.Text=s.NeedsBalance?"Sync XP":s.PercentText;
                 bool matched=s.AtThreshold(host.prefs.ActiveThreshold);
                 Part<Path>("AutoMark").Visibility=matched && !s.Unread?Visibility.Visible:Visibility.Collapsed;
                 Part<Button>("Acknowledge").Visibility=matched && s.Unread?Visibility.Visible:Visibility.Collapsed;
-                count.Text=Num(s.Current);goal.Text=" / "+Num(s.Target)+" XP";
-                left.Text=(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
+                count.Text=s.NeedsBalance?"Current XP unknown":Num(s.Current);
+                goal.Text=s.NeedsBalance?"":" / "+Num(s.Target)+" XP";
+                left.Text=s.NeedsBalance?"":(s.Minimum?"≤ ":"")+Short(s.Target-s.Current)+" left";
                 ShowPace();
                 SizeBar();
             }
@@ -245,9 +250,13 @@ namespace GorgonProdigy {
         }
         readonly ThresholdList priority=new ThresholdList();
         Character active;
+        bool CanSyncNew(string name){
+            Skill existing;
+            return !active.Skills.TryGetValue(name,out existing) || existing.NeedsBalance;
+        }
         bool CanAdd() {
             return active!=null && feed!=null && feed.Issue==null && !feed.NeedReload &&
-                Hunt.ProdigySkills.Any(name=>!active.Skills.ContainsKey(name));
+                Hunt.ProdigySkills.Any(CanSyncNew);
         }
         int mode;
         int SavedView(Character ch) {
@@ -325,7 +334,7 @@ namespace GorgonProdigy {
             ShowAlerts(ch,tag);
             Btn("Matches").Content=tag;
             Btn("Matches").ToolTip="Show only skills at "+prefs.ShowAtText+"% or higher. Change the threshold in Settings.";
-            Btn("All").ToolTip="All skills with recorded Prodigy XP";
+            Btn("All").ToolTip="All Prodigy skills, including those waiting for a balance";
             Btn("Pinned").ToolTip=prefs.AutoShow?"Starred skills with a separate "+tag+" column":"Skills you starred";
             Btn("Recent").ToolTip=prefs.AutoShow?"Recently active skills plus "+tag+" skills":"Most recently active skills";
             var names=new[]{"Recent","Pinned","All","Matches"};
@@ -344,6 +353,8 @@ namespace GorgonProdigy {
             Tx("Empty").Text=loading?"Reading XP history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
                 "Enable Chat Log under GUI in the game.\nLog in again to start tracking.":n==0?
                 "No Prodigy gains yet for "+ch.Name+".\nAdd a skill below or earn Prodigy XP in game.":"Star skills in Recent or All to keep them here.";
+            if(mode==0 && n>0 && empty && issue==null)
+                Tx("Empty").Text="Choose All to see your Prodigy skills and enter their current XP.";
             if(mode==3 && ch!=null && empty && issue==null)
                 Tx("Empty").Text="No skills at "+prefs.ShowAtText+"% yet.\nSkills appear here automatically.";
             if(mode==1 && empty && sideBars.Count>0)Tx("Empty").Text="No other pinned skills.\nStars return here below "+prefs.ShowAtText+"%.";

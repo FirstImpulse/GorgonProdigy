@@ -1,6 +1,6 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.19 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.19/GorgonProdigy-v1.19.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.19)
+[**Download Gorgon Prodigy v1.20 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.20/GorgonProdigy-v1.20.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.20)
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, estimate your next token, and see which mobs and areas yielded the most loot.
 
@@ -9,7 +9,7 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## Local v1.20 preview
+## New in v1.20
 
 Choose the gold [**Menu**](Quick-start.md#feature-menu) button. Six tiles take you to **My XP**, **Items**, **Loot**, **Combat**, **Windows** and **Settings**. Each choice has a short explanation. Use **Back** for the previous screen or **Tracker** for your XP bars.
 
@@ -22,16 +22,16 @@ Skills move from Skill XP to [**Prodigy XP → All**](Quick-start.md#choosing-an
   <img src="docs/screenshots/MenuItems.png" alt="Items with short descriptions for item search, gear, recipes and shopping lists" width="360" align="top">
 </p>
 
-## Farming tools in v1.19
+## Farming tools and overlays
 
-In v1.19, open **Tools** to plan a hunt, browse your bestiary and area history, compare routes, or turn a recipe into a shopping list. **Ctrl + Alt + I** searches the offline item catalog. **Ctrl + Alt + D** toggles the farm dashboard. Compare equipment from your latest storage export. Configure the dashboard, loot ticker and area summary under **Tools → Windows** and make custom rules under **Tools → Alerts**.
+Choose **Menu → Loot → Plan a hunt** to find sources for your wishlist. Open **Combat → Monster guide** for sightings and drops or **My XP → Progress charts** to compare routes. **Ctrl + Alt + I** searches the offline item catalog. Use **Items** to compare equipment or turn recipes into shopping lists. Under **Windows**, choose **All windows** to configure the overlays or **Create alerts** to set up notifications. **Ctrl + Alt + D** toggles the farming dashboard.
 
 <p>
   <img src="docs/screenshots/Planner.png" alt="Farm planner with sample hunting locations" width="360" align="top">
   <img src="docs/screenshots/Trends.png" alt="Example session graphs for XP, loot value and kills per minute" width="360" align="top">
 </p>
 
-The tracker now returns to its original position after you leave Settings. Session images include a separate total for verified mob loot. The first time v1.19 upgrades a v1.18 loot archive, it keeps a local backup.
+The tracker returns to its original position after you leave Settings. Session images include a separate total for verified mob loot. The first upgrade from a v1.18 loot archive keeps a local backup.
 
 ## Loot journal in v1.18
 
@@ -64,19 +64,19 @@ Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.19.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.20.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
-In **v1.10.1 or later**, open **Settings → Updates → Check now** and choose **Download & restart**. In v1.10, **Check now** is on the main Settings page.
+To update from **v1.19**, open **Settings → Updates → Check now** and choose **Download & restart**. The same steps work from v1.10.1 onward. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.19. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.20. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.19 once to enable one-click updates.
+If you have v1.9 or earlier, download and run v1.20 once to enable one-click updates.
 
 ## While playing
 

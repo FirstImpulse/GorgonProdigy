@@ -84,8 +84,8 @@ namespace GorgonProdigy {
             gains.Enqueue(new Gain(0,xp,false,when));
             Revision++;
         }
-        public List<CombatActivity> Active(long now,bool showGains=false){
-            var rows=timers.Values.Where(t=>t.Used<=now && now<t.Used+60)
+        public List<CombatActivity> Active(long now,bool showGains=false,Func<string,bool> expired=null){
+            var rows=timers.Values.Where(t=>t.Used<=now && (now<t.Used+60 || (now<t.Used+68 && expired!=null && expired(t.Skill))))
                 .OrderBy(t=>t.Started).ThenBy(t=>t.Skill).ToList();
             // Without combat records we can still display the last minute of XP.
             // Never infer an ability use or extend an expired timer from a gain.
@@ -94,7 +94,7 @@ namespace GorgonProdigy {
                     CombatActivity timer;
                     long after=now-60;
                     if(timers.TryGetValue(pair.Key,out timer)){
-                        if(timer.Used+60>now)continue;
+                        if(timer.Used+60>now || rows.Contains(timer))continue;
                         after=Math.Max(after,timer.Used+59);
                     }
                     if(pair.Value.Any(g=>g.When>after && g.When<=now))

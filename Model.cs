@@ -14,6 +14,8 @@ namespace GorgonProdigy {
         public long Target, Anchor, AnchorXP, AnchorGain;
         public long SyncTicks;
         public int ManualProdigy=-1,ManualRegular=-1;
+        public int GoalTokens;
+        public long GoalAfter;
         public long LevelAfter;
         public int AlertThreshold;
         public long AlertToken;
@@ -22,6 +24,7 @@ namespace GorgonProdigy {
     }
 
     public class Settings {
+        public int XpMode;
         public int Recent=4, Alpha=97, Rows=6, Scale=100, RateMinutes=15;
         public int TargetAlpha=100, CombatAlpha=100;
         public double X=double.NaN,Y=double.NaN,Width=422;
@@ -57,11 +60,17 @@ namespace GorgonProdigy {
         }
         public string Folder=Reader.DefaultFolder;
         public List<SkillSetting> Skills = new List<SkillSetting>();
+        public List<PinProfile> Profiles=new List<PinProfile>();
+        public bool FloatTokens,FloatBest,FloatGoals=true,EventSound;
+        public int NoticeCorner=1,NoticeAlpha=96,NoticeSeconds=6;
+        public bool WarnTen,WarnFive,PulseTimer,ShowExpired;
+        public List<string> ReminderSkills=new List<string>();
         public List<SessionStart> SessionStarts = new List<SessionStart>();
         public List<SessionName> SessionNames = new List<SessionName>();
         public bool PauseIdle,TokenBanner,TokenSound;
         public int DailyGoal;
         public List<string> ShowPins = new List<string>();
+        public List<string> ShowSkillPins=new List<string>();
         public static string FileName {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GorgonProdigy","settings.xml"); }
         }
@@ -77,6 +86,10 @@ namespace GorgonProdigy {
                     x.Recent=Clip(x.Recent,2,20);
                     x.Rows=Clip(x.Rows,1,30);
                     x.DailyGoal=Clip(x.DailyGoal,0,9999);
+                    x.XpMode=Clip(x.XpMode,0,1);
+                    x.NoticeCorner=Clip(x.NoticeCorner,0,3);
+                    x.NoticeAlpha=Clip(x.NoticeAlpha,20,100);
+                    x.NoticeSeconds=Clip(x.NoticeSeconds,2,20);
                     x.Scale=Clip(x.Scale,80,150);
                     if(!new[]{0,5,15,60}.Contains(x.RateMinutes))x.RateMinutes=15;
                     if(x.ShowAtTenths<1 || x.ShowAtTenths>999)x.ShowAtTenths=900;
@@ -109,7 +122,7 @@ namespace GorgonProdigy {
         public double EtaSeconds {get{return XP>0 && Seconds>0?Remaining*(double)Seconds/XP:double.NaN;}}
     }
 
-    public sealed class Skill {
+    public sealed partial class Skill {
         public readonly string Name,Player;
         public SkillSetting Pref;
         public long Target,Low,High,LastId,LastXP,Total,LoginXP;
@@ -183,6 +196,7 @@ namespace GorgonProdigy {
             LastStamp=stamp; LastId=id;LastXP=amount;
             Total+=amount;LoginXP+=amount;
             if(token){Tokens++;LoginTokens++;LastTokenId=id;}
+            if(token && Pref.GoalTokens>0 && id>Pref.GoalAfter)GoalEarned++;
             if(token && ManualLevel>=0 && id>Pref.LevelAfter)ManualLevel++;
             long when=TimeCode(stamp);
             Gain g=new Gain(id,amount,token,when);
@@ -256,7 +270,7 @@ namespace GorgonProdigy {
         public string Text {get{return (Regular<0?"—":Regular.ToString(CultureInfo.InvariantCulture))+
             " ["+(Prodigy<0?"—":Prodigy.ToString(CultureInfo.InvariantCulture))+"]";}}
     }
-    public sealed class Character {
+    public sealed partial class Character {
         sealed class LoggedLevels {
             public int Regular=-1,Prodigy=-1;
             public long RegularAt;
@@ -307,8 +321,6 @@ namespace GorgonProdigy {
         }
         public string Name,Server,Key;
         public readonly Hunt Hunt=new Hunt();
-        internal readonly List<LoginSummary> Sessions=new List<LoginSummary>();
-        internal readonly DailyHistory Days=new DailyHistory();
         public readonly Effects Effects=new Effects();
         public Sheet Report;
         public Dictionary<string,Skill> Skills=new Dictionary<string,Skill>(StringComparer.OrdinalIgnoreCase);
@@ -349,7 +361,7 @@ namespace GorgonProdigy {
         public Character Player;
         public bool Online;
         public int Version, Session, Awards;
-        public int LoginAwards;
+        public int LoginAwards,RegularAwards,LoginRegular;
         public bool HasCombat,HasDetailedXP;
         public long LoginSecond;
         public byte[] CombatPrefix,Recipient;
@@ -362,8 +374,12 @@ namespace GorgonProdigy {
             if(attack.IndexOf('#')<0){Player.Hunt.Break();return;}
             var hit=Player.Hunt.Combat(attack,stamp);
             if(hit==null)return;
-            currentSession.Activity(hit.At);
-            if(hit.Gains.Count>0 && lastAwardSession!=null && lastAwardSession.AddKill(hit))Version++;
+            foreach(var view in Player.Views){
+                view.Sessions[0].Activity(hit.At);
+                if(hit.Gains.Count==0 || lastAwardSession==null)continue;
+                var run=view.Sessions.FirstOrDefault(s=>s.Ordinal==lastAwardSession.Ordinal);
+                if(run!=null && run.AddKill(hit,view.Mode))Version++;
+            }
         }
         public readonly Settings Options;
         static readonly Regex Login=new Regex(@"^\*+\s+Logged In As (.+?)\. Server (.+?)\.(?:\s|$)",RegexOptions.Compiled);
@@ -387,16 +403,29 @@ namespace GorgonProdigy {
         public void Parse(string body, long id,string stamp) {
             if(body[0]=='*') {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
-                    if(currentSession!=null && Online)currentSession.Finish(Skill.TimeCode(stamp));
+                    if(currentSession!=null && Online){
+                        long end=Skill.TimeCode(stamp);
+                        foreach(var view in Player.Views){
+                            view.Areas.Enter("",end);
+                            view.Sessions[0].FirstFive(view,end);
+                            view.Sessions[0].Finish(end);
+                        }
+                    }
                     if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
                     Clock.Clear();Online=false;Version++;return;
                 }
                 const string area="Entering Area: ";
                 int idx=body.IndexOf(area,StringComparison.Ordinal);
-                if(idx>=0 && Player!=null && Online) {Player.Hunt.Reset(body.Substring(idx+area.Length).Trim());return;}
+                if(idx>=0 && Player!=null && Online) {
+                    string place=body.Substring(idx+area.Length).Trim();
+                    Player.Hunt.Reset(place);
+                    long entered=Skill.TimeCode(stamp);
+                    foreach(var view in Player.Views)view.Areas.Enter(place,entered);
+                    Version++;return;
+                }
                 var l=Login.Match(body);
                 if(!l.Success)return;
-                if(currentSession!=null && Online)currentSession.Finish(0);
+                if(currentSession!=null && Online)foreach(var view in Player.Views){view.Areas.Enter("",0);view.Sessions[0].Finish(0);}
                 var ch=new Character(l.Groups[1].Value,l.Groups[2].Value);
                 if(!Players.TryGetValue(ch.Key,out Player)) {
                     Players[ch.Key]=Player=ch;
@@ -405,7 +434,7 @@ namespace GorgonProdigy {
                 }
                 Player.Hunt.Reset("");
                 Player.Effects.Clear();
-                LoginAwards=0;HasCombat=HasDetailedXP=false;
+                LoginAwards=LoginRegular=0;HasCombat=HasDetailedXP=false;
                 Clock.Clear();
                 Recipient=Encoding.UTF8.GetBytes(" on "+Player.Name+"!");
                 CombatPrefix=Encoding.UTF8.GetBytes("[Combat] "+Player.Name+": ");
@@ -425,7 +454,11 @@ namespace GorgonProdigy {
                 return;
             }
             if(body.IndexOf(" Prodigy XP ",StringComparison.Ordinal)<0) {
-                if(Player.Hunt.OrdinaryAward(body,stamp,Recent(stamp)?Clock:null,Player))Version++;
+                string normal;long amount;
+                if(Player.Hunt.OrdinaryAward(body,stamp,Recent(stamp)?Clock:null,Player,currentSession.Ordinal,out normal,out amount)){
+                    RecordAward(normal,amount,false,false,id,Skill.TimeCode(stamp));
+                    LoginRegular++;RegularAwards++;Version++;
+                }
                 return;
             }
             var m=Award.Match(body);
@@ -446,12 +479,8 @@ namespace GorgonProdigy {
             if(token)Player.TokenLevel(name,stamp);
             skill.Add(id,stamp,xp,token,Session);
             long when=Skill.TimeCode(stamp);
-            lastAwardSession=currentSession;
-            currentSession.Activity(when);
-            currentSession.Record(skill.Name,xp,token);
-            Player.Days.Add(when,xp,token);
+            RecordAward(skill.Name,xp,true,token,id,when);
             if(token && TokenEarned!=null)TokenEarned(Player,skill.Name,when);
-            CheckSessionStart(id);
             if(Recent(stamp))Clock.Award(name,xp,when);
             LoginAwards++;Awards++;Version++;
         }
@@ -559,7 +588,7 @@ namespace GorgonProdigy {
                 return;
             }
             if(src[p]!='*') {
-                if(last-p<Start.Length+16)return;
+                if(last-p<Start.Length+10)return;
                 for(int j=0;j<Start.Length;j++) if(src[p+j]!=Start[j])return;
                 if(Array.IndexOf(src,(byte)'P',p+Start.Length,last-p-Start.Length)<0)return;
             }

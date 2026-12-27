@@ -211,7 +211,7 @@
             <DockPanel Margin="0,4,0,0" TextElement.FontSize="12">
               <TextBlock Name="Share" DockPanel.Dock="Right" Margin="5,0,0,0" FontWeight="SemiBold"/>
               <TextBlock Name="Hourly" Foreground="{DynamicResource HintInk}"/>
-              <TextBlock Text="·" Foreground="#71849F" Margin="7,0"/>
+              <TextBlock Name="TokenSeparator" Text="·" Foreground="#71849F" Margin="7,0"/>
               <TextBlock Name="Tokens" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
           </StackPanel>
@@ -316,17 +316,24 @@
           <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel>
-          <Grid Name="Tabs" Height="37" Background="{DynamicResource TabBrush}">
-            <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1"/>
-            <DockPanel Margin="11,0,10,0">
+            <DockPanel Margin="10,6,10,4">
               <Button Name="OpenSession" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,0,0,0"
                       Padding="5,4" ToolTip="View session totals and history" AutomationProperties.Name="Session totals">
                 <StackPanel Orientation="Horizontal">
                   <Path Name="SessionIcon" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                         Data="M1,12 V7 M6,12 V2 M11,12 V5" VerticalAlignment="Center" Margin="0,0,6,1"/>
-                  <TextBlock Text="Session" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Name="SessionWord" Text="Session" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
                 </StackPanel>
               </Button>
+              <Button Name="OpenFarm" DockPanel.Dock="Right" Content="Farm" Padding="4,4" Foreground="{StaticResource Accent}" ToolTip="Farming goals, XP pace, areas and loadouts"/>
+              <UniformGrid Columns="2" Margin="0,0,6,0">
+                <Button Name="ProdigyTab" Content="Prodigy XP" Style="{StaticResource Choice}"/>
+                <Button Name="RegularTab" Content="Skill XP" Style="{StaticResource Choice}" ToolTip="Regular skill gains, including crafting and gathering"/>
+              </UniformGrid>
+            </DockPanel>
+          <Grid Name="Tabs" Height="37" Background="{DynamicResource TabBrush}">
+            <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1"/>
+            <DockPanel Margin="11,0,10,0">
               <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                 <Border Name="T0" BorderThickness="0,0,0,2"><Button Name="Recent" Content="Recent" ToolTip="Most recently active skills" Padding="6,0"/></Border>
                 <Border Name="T1" BorderThickness="0,0,0,2" Margin="7,0"><Button Name="Pinned" Content="Pinned" ToolTip="Skills you starred" Padding="6,0"/></Border>
@@ -352,6 +359,9 @@
           <TextBlock Name="Empty" Margin="22,27" Foreground="{DynamicResource HintInk}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21" Text="Reading Prodigy history…"/>
           <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel Name="List"/>
+          </ScrollViewer>
+          <ScrollViewer Name="SkillLog" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Name="SkillGains" Margin="9,4"/>
           </ScrollViewer>
           </StackPanel>
           <Border Grid.Column="1" Name="ThresholdColumn" Width="304" BorderBrush="{DynamicResource Separator}" BorderThickness="1,0,0,0" Background="{DynamicResource TabBrush}" Visibility="Collapsed">
@@ -399,12 +409,137 @@
               </StackPanel>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
+            <StackPanel Name="FarmPanel" Visibility="Collapsed">
+              <Border Background="{DynamicResource FieldBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,12">
+                <UniformGrid Columns="4"><Button Name="FarmGoals" Content="Goals" Style="{StaticResource Choice}"/><Button Name="FarmPace" Content="Pace" Style="{StaticResource Choice}"/><Button Name="FarmAreas" Content="Areas" Style="{StaticResource Choice}"/><Button Name="FarmProfiles" Content="Loadouts" Style="{StaticResource Choice}"/></UniformGrid>
+              </Border>
+              <UniformGrid Name="FarmScope" Columns="3" Margin="0,0,0,10">
+                <Button Name="FarmScope0" Content="Prodigy XP" Style="{StaticResource Choice}"/>
+                <Button Name="FarmScope1" Content="Skill XP" Style="{StaticResource Choice}"/>
+                <Button Name="FarmScope2" Content="All XP" Style="{StaticResource Choice}"/>
+              </UniformGrid>
+              <TextBlock Name="FarmEmpty" Style="{StaticResource OptionHint}" Margin="4,15" TextAlignment="Center"/>
+              <StackPanel Name="GoalsPage">
+                <Border Name="GoalSummary" Style="{StaticResource StatsCard}" Margin="0,0,0,12">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock Name="GoalPercent" DockPanel.Dock="Right" FontSize="19" Foreground="{StaticResource Accent}"/>
+                      <TextBlock Name="GoalProgress" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Grid Margin="0,9" Background="{DynamicResource TrackBrush}" Height="6">
+                      <Border Name="GoalFill" Background="{StaticResource Accent}"/>
+                    </Grid>
+                    <TextBlock Name="GoalForecast" TextWrapping="Wrap" Foreground="{DynamicResource SoftInk}"/>
+                  </StackPanel>
+                </Border>
+                <StackPanel Name="GoalRows"/>
+                <Button Name="NewFarmGoal" Content="+ Set a skill goal" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" Padding="6,8" Margin="0,5"/>
+                <Border Name="GoalEditor" Style="{StaticResource StatsCard}" Visibility="Collapsed" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="Choose a tracked skill" Style="{StaticResource OptionHeading}"/>
+                    <WrapPanel Name="GoalSkills"/>
+                    <DockPanel Margin="0,10,0,4">
+                      <TextBox Name="FarmTarget" Width="64" MaxLength="4" DockPanel.Dock="Right" TextAlignment="Center" AutomationProperties.Name="Number of tokens to earn"/>
+                      <TextBlock Text="Tokens to earn" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <TextBlock Name="FarmGoalHelp" Style="{StaticResource OptionHint}" Margin="0,2,0,6"/>
+                    <DockPanel>
+                      <Button Name="SetFarmGoal" Content="Set goal" Style="{StaticResource Action}" DockPanel.Dock="Right" Padding="9,6"/>
+                      <Button Name="CloseGoal" Content="Cancel" DockPanel.Dock="Right" Margin="0,0,4,0"/>
+                      <StackPanel Orientation="Horizontal">
+                        <Button Name="ClearGoal" Content="Remove" Foreground="#FFAC98" Padding="3,4"/>
+                        <Button Name="RestartGoal" Content="Restart" Padding="5,4"/>
+                      </StackPanel>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource OptionHint}" Margin="0,6,0,0" Text="Earn tokens across logins. Select a goal to edit it. Finish time assumes you train the skills together."/>
+              </StackPanel>
+              <StackPanel Name="PacePage">
+                <UniformGrid Columns="4"><Button Name="Span5" Content="5 min" Style="{StaticResource Choice}"/><Button Name="Span15" Content="15 min" Style="{StaticResource Choice}"/><Button Name="Span30" Content="30 min" Style="{StaticResource Choice}"/><Button Name="Span60" Content="60 min" Style="{StaticResource Choice}"/></UniformGrid>
+                <Border Style="{StaticResource StatsCard}" Margin="0,10,0,8">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock Name="PaceScope" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <TextBlock Name="PaceRate" FontSize="21" Margin="0,3" FontWeight="SemiBold"/>
+                    <TextBlock Name="PaceBest" Style="{StaticResource OptionHint}"/>
+                    <Grid Name="Plot" Height="176" Margin="0,12,0,3" Background="Transparent" ClipToBounds="True">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="48"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <StackPanel Name="ScaleMarks"/>
+                      <Canvas Name="PaceChart" Grid.Column="1" Margin="0,8,4,8" Background="Transparent" AutomationProperties.Name="Hourly XP by skill, based on the last minute"/>
+                    </Grid>
+                    <DockPanel Margin="48,0,4,0">
+                      <TextBlock Name="XAxisEnd" Style="{StaticResource OptionHint}" DockPanel.Dock="Right"/>
+                      <TextBlock Name="XAxisStart" Style="{StaticResource OptionHint}"/>
+                    </DockPanel>
+                    <TextBlock Name="PaceReadout" Foreground="{DynamicResource HintInk}" TextWrapping="Wrap" FontSize="12" Margin="0,7,0,0"/>
+                  </StackPanel>
+                </Border>
+                <WrapPanel Name="PaceLegend"/>
+                <Border Style="{StaticResource OptionRule}"/>
+                <DockPanel>
+                  <Button Name="EarlierPace" Content="‹" FontSize="17" Padding="8,0" ToolTip="Older comparison"/>
+                  <Button Name="LaterPace" Content="›" FontSize="17" Padding="8,0" DockPanel.Dock="Right" ToolTip="Newer comparison"/>
+                  <Button Name="TogglePace" Background="{DynamicResource ButtonBrush}" FontSize="12" Padding="4,6"/>
+                </DockPanel>
+                <TextBlock Name="PaceCompare" Style="{StaticResource OptionHint}" Margin="0,6,0,0"/>
+              </StackPanel>
+              <StackPanel Name="AreasPage">
+                <DockPanel>
+                  <Button Name="AreaFilter" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" DockPanel.Dock="Right" Padding="7,5"/>
+                  <TextBlock Text="Area rankings" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <WrapPanel Name="AreaSkills" Margin="0,7,0,0" Visibility="Collapsed"/>
+                <UniformGrid Name="AreaSort" Columns="2" Margin="0,10,0,4">
+                  <Button Name="AreaXP" Content="XP / hour ↓" Style="{StaticResource Choice}"/>
+                  <Button Name="AreaTokens" Content="Tokens / hour ↓" Style="{StaticResource Choice}"/>
+                </UniformGrid>
+                <StackPanel Name="AreaRows"/>
+                <TextBlock Style="{StaticResource OptionHint}" Margin="0,10,0,0" Text="Rates use total time in each area, including breaks. Visits without usable zone times are excluded."/>
+              </StackPanel>
+              <StackPanel Name="ProfilesPage">
+                <TextBlock Name="ProfileHelp" Style="{StaticResource OptionHint}" Margin="0,0,0,8"/>
+                <StackPanel Name="ProfileRows"/>
+                <Button Name="CreateProfile" Content="+ New loadout" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" Padding="6,8" Margin="0,6"/>
+                <Border Name="ProfileEditor" Style="{StaticResource StatsCard}" Visibility="Collapsed" Margin="0,6,0,0">
+                  <StackPanel>
+                    <TextBlock Text="Loadout name" Style="{StaticResource OptionHeading}"/>
+                    <TextBox Name="ProfileName" AutomationProperties.Name="Loadout name" MaxLength="32"/>
+                    <DockPanel Margin="0,9,0,5">
+                      <Button Name="FromPins" Content="Use current pins" Foreground="{StaticResource Accent}" DockPanel.Dock="Right"/>
+                      <TextBlock Text="Pinned skills" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto"><WrapPanel Name="ProfileSkills"/></ScrollViewer>
+                    <TextBlock Name="ProfileStatus" Style="{StaticResource OptionHint}" Margin="0,8"/>
+                    <DockPanel>
+                      <Button Name="SaveProfile" Style="{StaticResource Action}" Content="Save &amp; use" DockPanel.Dock="Right" Padding="8,6"/>
+                      <Button Name="CloseProfile" Content="Cancel" DockPanel.Dock="Right" Margin="0,0,4,0"/>
+                      <Button Name="DeleteProfile" Content="Delete" Foreground="#FFAC98" HorizontalAlignment="Left" Padding="4,4"/>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Name="SharePanel" Visibility="Collapsed">
+              <Image Name="SharePreview" Stretch="Uniform" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock Name="ShareStatus" Style="{StaticResource OptionHint}" Margin="0,10,0,8"/>
+              <UniformGrid Columns="2">
+                <Button Name="ShareSave" Background="{DynamicResource ButtonBrush}" Content="Save PNG…" Margin="0,0,4,0"/>
+                <Button Name="ShareCopy" Style="{StaticResource Action}" Content="Copy image" Margin="4,0,0,0"/>
+              </UniformGrid>
+            </StackPanel>
             <StackPanel Name="SessionPanel" Visibility="Collapsed">
+              <UniformGrid Columns="3" Margin="0,0,0,8">
+                <Button Name="Scope0" Content="Prodigy XP" Style="{StaticResource Choice}"/>
+                <Button Name="Scope1" Content="Skill XP" Style="{StaticResource Choice}"/>
+                <Button Name="Scope2" Content="All XP" Style="{StaticResource Choice}"/>
+              </UniformGrid>
               <Border Background="{DynamicResource FieldBrush}" CornerRadius="7" Padding="3" Margin="0,0,0,11">
                 <UniformGrid Columns="4">
                   <Button Name="RunSkills" Content="Skills" Style="{StaticResource Choice}"/>
                   <Button Name="RunCompare" Content="Compare" Style="{StaticResource Choice}" ToolTip="Compare two sessions"/>
-                  <Button Name="RunEnemies" Content="Enemies" Style="{StaticResource Choice}" ToolTip="Rank enemies by Prodigy XP"/>
+                  <Button Name="RunEnemies" Content="Enemies" Style="{StaticResource Choice}" ToolTip="Rank enemies by matched combat XP"/>
                   <Button Name="RunHistory" Content="History" Style="{StaticResource Choice}" ToolTip="Daily totals and token progress"/>
                 </UniformGrid>
               </Border>
@@ -433,7 +568,7 @@
                   <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,0,10,0" MaxHeight="144">
                     <Grid Width="144" Height="144">
                       <Ellipse Width="117" Height="117" StrokeThickness="19" Stroke="{DynamicResource TrackBrush}"/>
-                      <Canvas Name="SessionChart" Width="144" Height="144" AutomationProperties.Name="Share of session Prodigy XP by skill"/>
+                      <Canvas Name="SessionChart" Width="144" Height="144" AutomationProperties.Name="Share of session XP by skill"/>
                       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False" Width="93">
                         <TextBlock Name="SessionCenter" FontWeight="SemiBold" Foreground="White" FontSize="24" TextAlignment="Center"/>
                         <TextBlock Name="SessionCenterNote" FontSize="11" Foreground="{DynamicResource Muted}" FontWeight="SemiBold" TextAlignment="Center"/>
@@ -441,7 +576,7 @@
                     </Grid>
                   </Viewbox>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,1,0,1">
-                    <TextBlock Text="PRODIGY XP" FontSize="11.5" Foreground="{DynamicResource HintInk}" FontWeight="SemiBold"/>
+                    <TextBlock Name="SessionUnit" Text="PRODIGY XP" FontSize="11.5" Foreground="{DynamicResource HintInk}" FontWeight="SemiBold"/>
                     <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="30" Margin="0,0,0,7">
                       <TextBlock Name="SessionTotal" FontSize="23" FontWeight="SemiBold"/>
                     </Viewbox>
@@ -453,7 +588,7 @@
                       <Path Data="M1,13 L6,8 L9,11 L15,4 M10,4 H15 V9" Stroke="#62D9AD" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
                       <TextBlock Name="SessionRate" Foreground="#62D9AD" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </DockPanel>
-                    <DockPanel Height="23">
+                    <DockPanel Height="23" Name="SessionTokenLine">
                       <Path Data="M8,1 L15,7 L8,16 L1,7 Z M1,7 H15 M8,1 L5,7 L8,16 L11,7 Z" Stroke="{StaticResource Accent}" Fill="#594831" StrokeThickness="1.25" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0"/>
                       <TextBlock Name="SessionTokens" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </DockPanel>
@@ -461,6 +596,7 @@
                 </Grid>
               </Border>
               <DockPanel Name="SessionOrder" Margin="0,14,0,4">
+                <Button Name="OpenShare" DockPanel.Dock="Right" Content="Share" Margin="3,0,0,0" Foreground="{StaticResource Accent}" ToolTip="Preview a session image to copy or save"/>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                   <Button Name="OrderXP" Content="XP ↓" Padding="9,4" ToolTip="Most XP earned first"/>
                   <Button Name="OrderTokens" Content="Tokens ↓" Padding="9,4" Margin="3,0" ToolTip="Most tokens earned first"/>
@@ -539,7 +675,7 @@
                 </ScrollViewer>
               </StackPanel>
               <StackPanel Name="HistoryView" Visibility="Collapsed">
-                <Border Style="{StaticResource StatsCard}" Margin="0,2,0,12">
+                <Border Name="DailyTokenCard" Style="{StaticResource StatsCard}" Margin="0,2,0,12">
                   <StackPanel>
                     <DockPanel>
                       <Button Name="EditGoal" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Padding="3,2" Content="Set goal" ToolTip="Open session settings"/>
@@ -562,7 +698,7 @@
                 </DockPanel>
                 <Border Style="{StaticResource StatsCard}">
                   <StackPanel>
-                    <UniformGrid Columns="2">
+                    <UniformGrid Name="GraphMode" Columns="2">
                       <Button Name="GraphXP" Style="{StaticResource Choice}"/>
                       <Button Name="GraphTokens" Style="{StaticResource Choice}"/>
                     </UniformGrid>
@@ -688,6 +824,36 @@
               </DockPanel>
             </StackPanel>
             <StackPanel Name="Options">
+              <StackPanel Name="AlertSettings" Visibility="Collapsed">
+                <TextBlock Text="Floating notifications" Style="{StaticResource OptionHeading}"/>
+                <CheckBox Name="FloatTokens" Content="Prodigy tokens earned" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="FloatGoals" Content="Skill goals reached" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="FloatBest" Content="New personal best over 5 minutes" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="EventSound" Content="Play a sound for floating alerts" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <TextBlock Text="Screen corner" Style="{StaticResource OptionHeading}" Margin="0,11,0,4"/>
+                <UniformGrid Columns="4"><Button Name="Corner0" Content="Top left" Style="{StaticResource Choice}"/><Button Name="Corner1" Content="Top right" Style="{StaticResource Choice}"/><Button Name="Corner2" Content="Lower left" Style="{StaticResource Choice}"/><Button Name="Corner3" Content="Lower right" Style="{StaticResource Choice}"/></UniformGrid>
+                <Grid Margin="0,8,0,4">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="31"/><RowDefinition Height="31"/></Grid.RowDefinitions>
+                  <TextBlock Text="Duration" VerticalAlignment="Center"/>
+                  <Slider Name="NoticeSeconds" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="2" Maximum="20" AutomationProperties.Name="Notification duration"/>
+                  <TextBlock Name="NoticeSecondsVal" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Row="1" Text="Opacity" VerticalAlignment="Center"/>
+                  <Slider Name="NoticeAlpha" Grid.Row="1" Grid.Column="1" Style="{StaticResource SettingSlider}" Minimum="20" Maximum="100" AutomationProperties.Name="Notification opacity"/>
+                  <TextBlock Name="NoticeAlphaVal" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                </Grid>
+                <Button Name="TestNotice" Content="Preview notification" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}"/>
+                <Border Style="{StaticResource OptionRule}"/>
+                <TextBlock Text="Combat XP reminders" Style="{StaticResource OptionHeading}"/>
+                <CheckBox Name="WarnTen" Content="Sound at 10 seconds left" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="WarnFive" Content="Sound at 5 seconds left" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="PulseTimer" Content="Pulse the border for the final 5 seconds" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <CheckBox Name="ShowExpired" Content="Highlight expired skills for 8 seconds" Foreground="{DynamicResource TextInk}" Margin="0,5"/>
+                <Button Name="PickTimers" Foreground="{StaticResource Accent}" HorizontalAlignment="Left" Padding="0,6"/>
+                <WrapPanel Name="TimerChoices" Visibility="Collapsed"/>
+                <TextBlock Text="Applies to logged ability timers in Combat XP. Leave the selection empty for all skills." Style="{StaticResource OptionHint}"/>
+                <Button Name="AlertsBack" Content="←  Session" HorizontalAlignment="Left" Padding="0,8"/>
+              </StackPanel>
               <StackPanel Name="HotkeyPanel" Visibility="Collapsed">
                 <TextBlock Name="KeyHelp" Style="{StaticResource OptionHint}" MinHeight="38" Margin="0,0,0,6"/>
                 <StackPanel Name="KeyRows"/>
@@ -778,9 +944,11 @@
                 </TabItem>
                 <TabItem Name="SessionTab" Header="Session">
                   <StackPanel Style="{StaticResource SettingsBody}">
+                    <Button Name="OpenAlerts" Content="Floating alerts &amp; combat reminders    →" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" Padding="4,8"/>
+                    <Border Style="{StaticResource OptionRule}"/>
                     <TextBlock Text="Session timer" Style="{StaticResource OptionHeading}"/>
                     <CheckBox Name="IdleCheck" Foreground="{DynamicResource TextInk}" Content="Pause after 5 minutes of inactivity"/>
-                    <TextBlock Text="Resumes on a logged hit or Prodigy gain. Applies to session history and comparisons only." Style="{StaticResource OptionHint}" Margin="0,6,0,0"/>
+                    <TextBlock Text="Session time resumes on a logged hit or XP gain in the selected view." Style="{StaticResource OptionHint}" Margin="0,6,0,0"/>
                     <Border Style="{StaticResource OptionRule}"/>
                     <DockPanel>
                       <TextBox Name="GoalBox" DockPanel.Dock="Right" Width="72" TextAlignment="Center" MaxLength="4" AutomationProperties.Name="Daily token goal"/>

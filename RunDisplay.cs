@@ -131,7 +131,7 @@ namespace GorgonProdigy {
                 new DateTime(run.Start*TimeSpan.TicksPerSecond).ToString("MMM d, h:mm:ss tt",US);
         }
         void DrawComparison(){
-            var history=active.Sessions;
+            var history=Book.Sessions;
             baseline=baseIndex>historyIndex && baseIndex<history.Count?history[baseIndex]:null;
             Vis("CompareEmpty",baseline==null);
             Vis("Comparison",baseline!=null);
@@ -154,8 +154,8 @@ namespace GorgonProdigy {
             for(int i=0;i<comparing.Count;i++){
                 var pair=comparing[i];var row=compareRows[i];
                 Field(row,"Label").Text=pair.Name;
-                Field(row,"NowTokens").Text=TokenCount(pair.Current.Tokens);
-                Field(row,"ThenTokens").Text=TokenCount(pair.Earlier.Tokens);
+                Field(row,"NowTokens").Text=scope==1?"":TokenCount(pair.Current.Tokens);
+                Field(row,"ThenTokens").Text=scope==1?"":TokenCount(pair.Earlier.Tokens);
                 row.ToolTip=pair.Name+"\n"+RunLabel(displayedLogin)+"   "+Num(pair.Current.XP)+" XP\n"+
                     RunLabel(baseline)+"   "+Num(pair.Earlier.XP)+" XP";
             }
@@ -172,8 +172,8 @@ namespace GorgonProdigy {
         }
         void UpdateRunTotals(string prefix,LoginSummary run,long? elapsed){
             Tx(prefix+"Rate").Text=SessionPace(run.XP,elapsed);
-            Tx(prefix+"Totals").Text=Short(run.XP)+" XP\n"+TokenCount(run.Tokens)+"\n"+(elapsed.HasValue?SessionDuration(elapsed.Value):"—");
-            Tx(prefix+"Totals").ToolTip=Num(run.XP)+" Prodigy XP";
+            Tx(prefix+"Totals").Text=Short(run.XP)+" XP\n"+(scope==1?"":TokenCount(run.Tokens)+"\n")+(elapsed.HasValue?SessionDuration(elapsed.Value):"—");
+            Tx(prefix+"Totals").ToolTip=Num(run.XP)+" "+ScopeName;
         }
         void RefreshComparison(DateTime now){
             if(baseline==null)return;
@@ -216,7 +216,7 @@ namespace GorgonProdigy {
             Tx("MatchTotal").Text=kills==0?"No matched kills":KillCount(kills)+"  ·  "+Short(matched)+" XP";
             Tx("MatchShare").Text=kills==0?"":ShareText(matched,login.XP)+" of run";
             Tx("MatchTotal").ToolTip=Tx("MatchShare").ToolTip=Num(matched)+" of "+Num(login.XP)+" session XP matched to kills.";
-            Tx("MatchHint").Text=kills==0?"Enemy totals need a combat log hit that matches a Prodigy award. Skill totals only need XP messages.":
+            Tx("MatchHint").Text=kills==0?"Enemy totals need a combat log hit that matches an XP award. Skill totals only need XP messages.":
                 Num(timed)+" of "+Num(kills)+" timed. XP/min uses the time from first hit to final blow. XP/kill includes one-hit kills.";
             PrepareRows("EnemyLine","EnemyRows",enemyRows,rows.Count);
             if(rows.Count==0)return;
@@ -233,7 +233,7 @@ namespace GorgonProdigy {
                 Field(row,"Average").Foreground=enemySort==EnemySort.PerKill?green:dim;
                 ((Border)row.FindName("Meter")).Background=enemySort==EnemySort.Kills?gold:green;
                 SetMeter((Grid)row.FindName("Track"),highest==0?0:item.Value(enemySort)/highest);
-                row.ToolTip=item.Name+"  ·  "+item.Area+"\n"+Num(item.XP)+" Prodigy XP from "+KillCount(item.Kills)+
+                row.ToolTip=item.Name+"  ·  "+item.Area+"\n"+Num(item.XP)+" "+ScopeName+" from "+KillCount(item.Kills)+
                     (item.Timed==0?"\nNo timed kills.":"\n"+Num(item.TimedXP)+" XP over "+SessionDuration(item.Seconds)+" of observed fights.");
             }
         }
@@ -249,9 +249,14 @@ namespace GorgonProdigy {
             if(active==null)return;
             if(graphOwner!=active || graphThrough!=through || chosenDay<=through.AddDays(-graphDays))chosenDay=through;
             graphOwner=active;graphThrough=through;
-            var days=active.Days.Ending(through,graphDays);
+            var days=Book.Days.Ending(through,graphDays);
+            if(scope==1)graphTokens=false;
+            Vis("GraphTokens",scope!=1);
+            Vis("DayTokens",scope!=1);
+            F<UniformGrid>("GraphMode").Columns=scope==1?1:2;
+            Vis("DailyTokenCard",scope!=1);
             var today=days.Last();
-            int goal=prefs.DailyGoal;
+            int goal=scope==1?0:prefs.DailyGoal;
             bool met=goal>0 && today.Tokens>=goal;
             Vis("GoalTrack",goal>0);
             Btn("EditGoal").Content=goal==0?"Set goal":"Edit goal";
@@ -266,7 +271,7 @@ namespace GorgonProdigy {
             ChooseButton("GraphTokens",graphTokens);
             Btn("GraphXP").Content=Short(days.Sum(x=>x.XP))+" XP";
             Btn("GraphTokens").Content=TokenCount(days.Sum(x=>x.Tokens));
-            Btn("GraphXP").ToolTip=Num(days.Sum(x=>x.XP))+" Prodigy XP over "+graphDays+" days";
+            Btn("GraphXP").ToolTip=Num(days.Sum(x=>x.XP))+" "+ScopeName+" over "+graphDays+" days";
             Btn("GraphTokens").ToolTip="Tokens over "+graphDays+" days";
             Tx("GraphStart").Text=days[0].Date.ToString("MMM d",US);
             var bars=F<UniformGrid>("DailyBars");
@@ -292,7 +297,7 @@ namespace GorgonProdigy {
                 bar.Height=value==0?2:Math.Max(4,128.0*value/peak);
                 point.Background=selected?chosen:Brushes.Transparent;
                 point.Tag=info.Date;
-                point.ToolTip=info.Date.ToString("ddd, MMM d",US)+"\n"+Num(info.XP)+" XP  ·  "+TokenCount(info.Tokens);
+                point.ToolTip=info.Date.ToString("ddd, MMM d",US)+"\n"+Num(info.XP)+" "+ScopeName+(scope==1?"":"  ·  "+TokenCount(info.Tokens));
                 System.Windows.Automation.AutomationProperties.SetName(point,(string)point.ToolTip);
                 ToolTipService.SetInitialShowDelay(point,100);
                 if(selected){
@@ -311,6 +316,7 @@ namespace GorgonProdigy {
             tokenSkills.Clear();tokenOwner=null;Vis("TokenToast",false);
         }
         void TokenArrived(Character owner,string skill,long at){
+            FloatToken(owner,skill,at);
             if(!prefs.TokenBanner && !prefs.TokenSound)return;
             long age=DateTime.Now.Ticks/TimeSpan.TicksPerSecond-at;
             if(age< -2 || age>30)return;

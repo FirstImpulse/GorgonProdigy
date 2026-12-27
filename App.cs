@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("Local multi-skill Prodigy XP overlay for Project Gorgon")]
-[assembly:AssemblyVersion("1.14.0.0")]
-[assembly:AssemblyFileVersion("1.14.0.0")]
+[assembly:AssemblyVersion("1.15.0.0")]
+[assembly:AssemblyFileVersion("1.15.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -59,6 +59,7 @@ namespace GorgonProdigy {
             SetupBuffs();
             SetupUpdates();
             SetupSessions();
+            SetupFarm();SetupReminders();SetupShare();
             On("Exit",AskToClose);
             On("CancelExit",CancelExit);
             On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
@@ -141,7 +142,7 @@ namespace GorgonProdigy {
                 BindHotkeys();
                 Refresh();
             };
-            win.Closed+=delegate{closed=true;ticker.Stop();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();UnbindHotkeys();Remember();};
+            win.Closed+=delegate{closed=true;ticker.Stop();if(noticeWin!=null)noticeWin.Close();if(floatWin!=null)floatWin.Close();if(combatWin!=null)combatWin.Close();UnbindHotkeys();Remember();};
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
             Layout();
@@ -149,7 +150,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickNotices(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
+            ticker.Tick+=delegate{Tick();TickNotices(DateTime.Now);TickFloating(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
         }
         // The main X asks first. Automatic restarts use the normal close path.
         void AskToClose(){
@@ -219,10 +220,12 @@ namespace GorgonProdigy {
             El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433));
             El("CompareScroll").MaxHeight=Math.Max(150,Math.Min(400,available-460));
             El("EnemyScroll").MaxHeight=Math.Max(175,Math.Min(432,available-340));
-            Vis("Player",prefs.Width>=414);
-            Vis("SessionIcon",prefs.Width>=368);
+            Vis("Player",prefs.Width>=368);
+            Vis("SessionIcon",prefs.Width>=362);
+            Vis("SessionWord",true);
             double row=BarHeight;
-            double space=available-130-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
+            El("SkillLog").MaxHeight=Math.Max(90,Math.Min(space,prefs.Rows*(prefs.Compact?46:77)+10));
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
             El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;
             El("ColumnHeading").Height=prefs.Compact?30:36;
@@ -286,6 +289,7 @@ namespace GorgonProdigy {
             Vis("TargetOptions",index==4);
             Vis("BuffOptions",index==5);
             Vis("SessionPanel",index==6);
+            Vis("FarmPanel",index==7);Vis("SharePanel",index==8);
             Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
@@ -293,7 +297,9 @@ namespace GorgonProdigy {
             Layout();
         }
         void Back(){
+            if(page==8){F<System.Windows.Controls.Image>("SharePreview").Source=null;Tx("Subtitle").Text="Session";Panel(6);ShowSession();return;}
             if(page==2){
+                ShowReminders(false);
                 ShowHotkeys(false);
                 ApplyAppearance(prefs.GorgonTheme);
             }
@@ -341,6 +347,7 @@ namespace GorgonProdigy {
             editing=null;
             backToHistory=false;
             LoadRunOptions();
+            LoadReminders();
             BeginHotkeyEdit();
             SettingsTab("Display");
             Tx("Subtitle").Text="Settings";
@@ -365,9 +372,11 @@ namespace GorgonProdigy {
             bool ready=active!=null && data!=null && feed.Issue==null && !feed.NeedReload;
             Tx("LogHeading").Text=ready?active.Name+"  ·  "+(data.Online?"This login":"Last login"):"Chat log setup";
             Tx("LogStatus").Text=feed==null?"Reading log history…":feed.Issue??(!ready?"Waiting for a login record.":
-                data.LoginAwards==0?"No Prodigy XP messages yet.":Num(data.LoginAwards)+" Prodigy XP "+(data.LoginAwards==1?"message":"messages")+" read.");
+                (data.LoginAwards==0?"No Prodigy XP messages yet.":Num(data.LoginAwards)+" Prodigy XP "+(data.LoginAwards==1?"message":"messages")+" read.")+
+                "   ·   "+Num(data.LoginRegular)+" regular gains");
             Tx("LogGuide").Text=!ready?"In Project Gorgon, enable Chat Log under GUI, then log in again. Basic tracking works without VIP.":
                 !data.Online?"Tracking resumes when the game logs your next login.":
+                data.LoginAwards==0 && data.LoginRegular>0?"Skill XP is active. Prodigy tokens and progress use separate awards.":
                 data.LoginAwards==0?"Keep English XP status messages on. Use All → Add skill to enter your current bar before the first gain.":
                 "XP tracking is active. Select a skill to sync its balance or use All → Add skill to start another.";
             Tx("ExtraStatus").Text=ready?(data.HasCombat?"Combat records found.":"No combat records yet. Kill estimates need matching hits.")+
@@ -388,6 +397,7 @@ namespace GorgonProdigy {
         }
         class Owner:Forms.IWin32Window {public IntPtr Handle{get;private set;}public Owner(IntPtr h){Handle=h;}}
         void SaveOptions() {
+            ShowReminders(false);
             if(capturing>=0)StopCapture();
             ShowHotkeys(false);
             bool auto=F<CheckBox>("AutoShow").IsChecked==true;
@@ -412,6 +422,7 @@ namespace GorgonProdigy {
             }
             if(!SaveHotkeys())return;
             prefs.GorgonTheme=gorgon;
+            SaveReminders();
             prefs.DailyGoal=goal;
             prefs.PauseIdle=F<CheckBox>("IdleCheck").IsChecked==true;
             prefs.TokenBanner=F<CheckBox>("BannerCheck").IsChecked==true;
@@ -571,7 +582,8 @@ namespace GorgonProdigy {
         }
         async void Load(){
             int id=++loadId;
-            if(feed!=null)feed.Data.TokenEarned-=TokenArrived;
+            if(feed!=null){feed.Data.TokenEarned-=TokenArrived;feed.Data.RecordBroken-=BestArrived;}
+            ClearFloating();
             ClearNotices();
             loading=true;feed=null;version=-1;
             if(page==1 || page==3)Back();
@@ -581,14 +593,20 @@ namespace GorgonProdigy {
             await Task.Run(()=>next.Load());
             if(closed || id!=loadId)return;
             feed=next;loading=false;building=null;
+            // Establish any already completed opening windows before enabling live alerts.
+            if(feed.Data.Online && feed.Data.Player!=null){
+                long now=SecondsAt(DateTime.Now);
+                foreach(var view in feed.Data.Player.Views)view.Sessions[0].FirstFive(view,now);
+            }
             feed.Data.TokenEarned+=TokenArrived;
+            feed.Data.RecordBroken+=BestArrived;
             version=feed.Data.Version;
             retry=DateTime.UtcNow.AddSeconds(5);
             Refresh();
         }
         void Tick(){
             if(loading){
-                if(building!=null)Tx("Empty").Text="Reading Prodigy history…   "+building.Progress+"%";
+                if(building!=null)Tx("Empty").Text="Reading XP history…   "+building.Progress+"%";
                 return;
             }
             if(feed==null)return;

@@ -706,7 +706,89 @@ namespace GorgonProdigy {
             Verify(data.Player.Days.Ending(start.AddDays(1),28).All(x=>x.XP==0) && data.Player.Sessions.Single().Name=="",
                 "keep daily data and run names separate across servers");
         }
+        static void FarmingTests(string root){
+            var folder=Path.Combine(root,"ChatLogs");
+            Directory.CreateDirectory(folder);
+            string file=Path.Combine(folder,"Chat-26-12-05.log"),xml=Path.Combine(root,"farm.xml");
+            const string gain="[Status] You earned ";
+            var start=new DateTime(2026,12,5,17,1,0);
+            long t=start.Ticks/TimeSpan.TicksPerSecond;
+            var opt=new Settings{Folder=folder};
+            File.WriteAllText(file,L(Header)+L("*** Entering Area: Farm")+
+                L(gain+"1 XP in Cow.",1)+L(gain+"1,000 XP and reached level 25 in Foraging.",2)+
+                L("[JSON:EarnedXP] {\"Skill\":\"Mycology\",\"XP\":50,\"NewLevel\":16}",3)+
+                L(gain+"50 XP in Mycology!",3)+L("[Party] You earned 100 XP in Cooking.",4)+L(gain+"0 XP in Cooking.",4));
+            var reader=new Reader(opt);reader.Load();
+            var data=reader.Data;var ch=data.Player;
+            Verify(data.RegularAwards==3 && data.Awards==0 && ch.Regular.Sessions[0].XP==1051 && ch.Skills.Count==0 &&
+                ch.Levels("Mycology").Regular==16 && ch.Levels("Foraging").Regular==25 && !ch.Regular.Earned.ContainsKey("Cooking"),
+                "ordinary gains include short lines, trades and level-ups, ignoring chat, zero and duplicate metadata");
+            var harvest=ch.Regular.Earned["Foraging"];
+            Verify(harvest.Rate(data,t+60,5)==60000 && harvest.Rate(data,t+303,5)==0 &&
+                harvest.Since(t)==1000 && harvest.Since(t+2)==0,"regular rates age out and sheet deltas start strictly after the report");
+            Verify(data.NewSession(start.AddSeconds(5),()=>true) && ch.Views.All(v=>v.Sessions.Count==2 && v.Sessions[0].Manual),
+                "regular-only manual reset splits all views together");
+            File.AppendAllText(file,L(gain+"20 XP in Foraging.",6)+X("Cow",40,true,7)+X("Endurance",500,false,8));
+            reader.Poll(true);
+            Verify(ch.Sessions[0].XP==540 && ch.Regular.Sessions[0].XP==20 && ch.Combined.Sessions[0].XP==560 &&
+                ch.Combined.Sessions[0].Tokens==1 && !ch.Leveling("Cow") && ch.Leveling("Foraging") &&
+                ch.Regular.Earned["Foraging"].Login==1020,"graduated skills retain their leveling history without duplicating the live bar");
+            var skill=ch.Skills["Endurance"];
+            skill.Calibrate(opt,249800,250000);skill.SetGoal(opt,2,true);
+            Verify(skill.GoalETA(data,start.AddSeconds(10),5)==5004,"goal ETA counts the partial bar and remaining whole tokens");
+            var profile=new PinProfile{Name="Harvest",Player=ch.Key,Pins={"Foraging","Endurance"}};
+            opt.Profiles.Add(profile);
+            Verify(profile.Apply(ch,opt) && profile.Matches(ch,opt) && !profile.Apply(new Character(ch.Name,"Other"),opt) &&
+                !ch.Skills.ContainsKey("Foraging"),"mixed pins are scoped to their owner and leave regular skills out of Prodigy");
+            Verify(ch.Regular.Sessions[0].Rename(opt,ch,"Harvest run",()=>true) && ch.Views.All(v=>v.Sessions[0].Name=="Harvest run") &&
+                opt.Save(xml),"session name and settings survive switching XP views");
+            File.AppendAllText(file,X("Endurance",300,true,12)+L("*** Entering Area: Docks",20)+
+                L(gain+"125 XP in Fishing.",21)+L("*** Logged Out",40));
+            opt=Settings.Read(xml);reader=new Reader(opt);reader.Load();data=reader.Data;ch=data.Player;
+            skill=ch.Skills["Endurance"];
+            Verify(skill.GoalDone==1 && skill.Current==100 && opt.Profiles.Single().Matches(ch,opt) &&
+                ch.Views.All(v=>v.Sessions[0].Name=="Harvest run" && !v.Sessions[0].Live) &&
+                ch.Regular.Sessions[1].XP==1051 && ch.Combined.Sessions[0].XP==985 && ch.Combined.Days.Ending(start,1)[0].XP==2036,
+                "replay restores regular reset, name, offline token, balance, mixed presets and daily total once");
+            var areas=ch.Combined.Areas.Rank(t+80,null,true);
+            Verify(areas.Count==2 && areas[0].Name=="Farm" && areas[0].Seconds==20 && areas[0].XP==1911 &&
+                areas[0].TokenRate==360 && areas[1].Rate==22500 && ch.Regular.Areas.Rank(t+80,"Fishing",false).Single().Name=="Docks",
+                "area visits cross manual splits, separate modes and stop at logout");
+            skill.SetGoal(opt,3,false);
+            Verify(skill.GoalDone==1 && double.IsNaN(skill.GoalETA(data,start.AddMinutes(1),5)),"editing a goal retains credit and offline ETA is unknown");
+            skill.SetGoal(opt,1,true);
+            Verify(skill.GoalDone==0 && skill.Pref.GoalAfter==skill.LastId,"restarting a goal moves the replay boundary");
+            var live=new Ledger(new Settings());long id=0;
+            Action<int,string> log=(sec,line)=>live.Parse(line,++id,start.AddSeconds(sec).ToString("yy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture));
+            log(0,Header);log(1,"*** Entering Area: Lost");log(2,gain+"40 XP in Cooking.");
+            log(10,Header);log(11,"*** Entering Area: Lodge");log(12,gain+"70 XP in Cooking.");log(15,gain+"55 XP in Cooking.");
+            var book=live.Player.Regular;
+            Verify(book.Areas.Rank(t+21,null,false).Single().Rate==45000 && book.Earned["Cooking"].Login==125 &&
+                book.Earned["Cooking"].Total==165,"unfinished visits are discarded at login and active rates use elapsed time");
+            var current=book.Sessions[0];
+            Verify(!current.FirstFive(book,t+309) && current.FirstFive(book,t+310) && book.Best("Cooking")==125 &&
+                !current.FirstFive(book,t+311),"first complete five-minute window counts sparse gains once");
+            log(320,gain+"160 XP in Cooking.");log(320,gain+"40 XP in Cooking.");log(330,gain+"30 XP in First Aid.");
+            var points=current.Trend("Cooking").Points(t+330,5);
+            Verify(points.Length==121 && points[120]==12000 && points[0]==7500 && book.Best("Cooking")==200 &&
+                book.BestFive==230 && current.Trend(null).Points(t+390,60).Last()==0,
+                "graphs group same-second XP, expire old points and preserve individual five-minute bests");
+            var trace=new LoginSummary.Trace();
+            for(int i=0;i<9900;i++)trace.Add(t+i,10,t);
+            Verify(trace.Points(t+9899,60).All(p=>p==36000) && trace.Peak==3000,"bounded graph retains a full hour plus the leading minute");
+            string reports=Path.Combine(root,"Reports");
+            Directory.CreateDirectory(reports);
+            File.WriteAllText(Path.Combine(reports,"Character_Tester_Local.json"),
+                ("{'Report':'CharacterSheet','Character':'Tester','ServerName':'Local','Timestamp':'2026-12-05 17:01:42Z','Skills':{"+
+                "'Gardening':{'Level':35,'XpTowardNextLevel':4321,'XpNeededForNextLevel':9000},"+
+                "'Endurance':{'Level':110,'BonusLevels':10,'XpTowardNextLevel':0,'XpNeededForNextLevel':-1}}}").Replace('\'','"'));
+            reader.CheckSheet(true);
+            Verify(ch.Leveling("Gardening") && ch.Report.Skills["Gardening"].RegularXP==4321 &&
+                ch.Regular.Earned["Gardening"].Total==0 && !ch.Leveling("Endurance") && ch.Combined.Sessions[0].XP==985,
+                "pinnable report-only skills add no XP and capped skills stay out of Skill XP");
+        }
         public static void Main(string[] args) {
+            FarmingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             RunTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ManualSessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             SessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
@@ -724,6 +806,12 @@ namespace GorgonProdigy {
             Console.WriteLine("{0} skills for {1} in {2}",ch.Skills.Count,ch.Key,ch.Report==null?"?":ch.Report.Area);
             foreach(var sk in ch.Select(2,1))Console.WriteLine("{0,-20} {1,4} {2,4} {3,13} to {4,-13} {5} {6}",sk.Name,sk.Tokens,sk.SheetData==null?0:sk.SheetData.Level,sk.Low,sk.High,sk.Prefix,sk.Current);
             Verify(r.Issue==null && ch.Report!=null && r.Data.Awards>0,"local history and report recognized");
+            Verify(ch.Views.All(view=>view.Sessions.Count==ch.Sessions.Count) && ch.Sessions.Select((run,i)=>
+                ch.Combined.Sessions[i].XP==run.XP+ch.Regular.Sessions[i].XP && ch.Combined.Sessions[i].Tokens==run.Tokens &&
+                ch.Combined.Sessions[i].Start==run.Start && ch.Regular.Sessions[i].End==run.End).All(ok=>ok),
+                "local history reconciles Prodigy, regular and combined XP at every session boundary");
+            Console.WriteLine("Regular XP records {0} / skills {1} / XP {2}",r.Data.RegularAwards,
+                ch.Regular.Earned.Values.Count(e=>e.Total>0),ch.Regular.Earned.Values.Sum(e=>e.Total));
             var fights=ch.Sessions.SelectMany(s=>s.Enemies(EnemySort.Kills)).ToList();
             Console.WriteLine("Enemy totals for {0} sessions / {1} matched kills / {2} timed",ch.Sessions.Count,
                 fights.Sum(x=>x.Kills),fights.Sum(x=>x.Timed));

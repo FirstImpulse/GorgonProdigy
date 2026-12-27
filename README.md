@@ -9,6 +9,14 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several s
   <img src="docs/screenshots/CombatXP.png" alt="Combat XP window with four independent countdowns" width="306" align="top">
 </p>
 
+## Local v1.15 preview
+
+The public download above is v1.14. To try the changes in this source tree, follow the [build instructions](BUILD.md).
+
+**Prodigy XP** tracks progress toward tokens. [**Skill XP**](docs/screenshots/SkillXP.png) tracks regular leveling, including gathering, crafting and combat. Each tab has Recent, Pinned and All views. Open **Session → All XP** to combine both kinds of earnings or export a [session image](docs/screenshots/SessionCard.png).
+
+Open [**Farm**](Quick-start.md#farming) for per-skill token goals, an XP/hour graph, area rankings and pin loadouts. Configure floating notifications and timer reminders under **Settings → Session**.
+
 ## Getting started
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.

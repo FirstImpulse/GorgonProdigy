@@ -43,8 +43,10 @@ namespace GorgonProdigy {
         DateTime rateTime;
         void RefreshRates(DateTime now) {
             rateTime=now;
-            if(page==0)foreach(var bar in bars.Concat(sideBars))bar.ShowPace();
+            if(page==0 && prefs.XpMode==1)RefreshSkillRates(now);
+            else if(page==0)foreach(var bar in bars.Concat(sideBars))bar.ShowPace();
             if(page==6)UpdateSessionTime(now);
+            if(page==7)UpdateFarm(now);
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
         }
         static SolidColorBrush Ink(string hex) {
@@ -220,7 +222,7 @@ namespace GorgonProdigy {
             Tx("AlertCount").Text=unread.Count+(unread.Count==1?" unread alert":" unread alerts");
             Vis("PastAlerts",mode==3 && earlier.Count>0);
             Tx("PastAlerts").Text="Earlier alerts   ·   "+String.Join(", ",earlier);
-            var column=enabled && mode==1?priority.Rows(3,prefs.Recent):new List<Skill>();
+            var column=enabled && mode==1 && prefs.XpMode==0?priority.Rows(3,prefs.Recent):new List<Skill>();
             Vis("ThresholdColumn",column.Count>0);
             Tx("ColumnTitle").Text=tag+"   ·   "+column.Count+(column.Count==1?" skill":" skills");
             Vis("ReadColumn",column.Any(s=>s.Unread));
@@ -235,24 +237,29 @@ namespace GorgonProdigy {
         int mode;
         int SavedView(Character ch) {
             if(ch==null)return 0;
+            if(prefs.XpMode==1)return prefs.ShowSkillPins.Contains(ch.Key)?1:0;
             if(prefs.AutoShow && prefs.ThresholdViews.Contains(ch.Key))return 3;
             return prefs.ShowPins.Contains(ch.Key)?1:0;
         }
         void Choose(int index){
-            if(index==3 && !prefs.AutoShow)return;
+            if(index==3 && (!prefs.AutoShow || prefs.XpMode==1))return;
             mode=index;
-            if(active!=null){
+            if(active!=null && prefs.XpMode==1){
+                if(index==1 && !prefs.ShowSkillPins.Contains(active.Key))prefs.ShowSkillPins.Add(active.Key);
+                if(index==0)prefs.ShowSkillPins.Remove(active.Key);
+            }
+            if(active!=null && prefs.XpMode==0){
                 if(index==1 && !prefs.ShowPins.Contains(active.Key))prefs.ShowPins.Add(active.Key);
                 if(index==0)prefs.ShowPins.Remove(active.Key);
                 if(index==3 && !prefs.ThresholdViews.Contains(active.Key))prefs.ThresholdViews.Add(active.Key);
                 if(index==0 || index==1)prefs.ThresholdViews.Remove(active.Key);
             }
-            F<ScrollViewer>("Scroll").ScrollToTop();Remember();Refresh();
+            F<ScrollViewer>("Scroll").ScrollToTop();F<ScrollViewer>("SkillLog").ScrollToTop();Remember();Refresh();
         }
         void FitTitle(){
             var title=Tx("TitleText");
             string name=active==null?null:active.Name;
-            string caption=String.IsNullOrWhiteSpace(name)?"Prodigy XP":name+" - Prodigy XP";
+            string caption=String.IsNullOrWhiteSpace(name)?MainUnit:name+" - "+MainUnit;
             title.ToolTip=caption;
             title.Text=caption;
             title.FontSize=17;
@@ -266,7 +273,7 @@ namespace GorgonProdigy {
             }
             // Keep the controls reachable at minimum width. Long names retain a full tooltip.
             title.FontSize=13;
-            if(!String.IsNullOrWhiteSpace(name))title.Text=name+"\nProdigy XP";
+            if(!String.IsNullOrWhiteSpace(name))title.Text=name+"\n"+MainUnit;
         }
         void Refresh() {
             rateTime=DateTime.Now;
@@ -274,9 +281,11 @@ namespace GorgonProdigy {
             var ch=data==null?null:data.Player;
             if(active!=ch) {
                 active=ch;
+                ResetFarm();
                 FitTitle();
                 mode=SavedView(ch);
                 F<ScrollViewer>("Scroll").ScrollToTop();
+                F<ScrollViewer>("SkillLog").ScrollToTop();
             }
             if(page==2 || returnToSettings)RefreshSheetStatus();
             if(mode==3 && !prefs.AutoShow)mode=SavedView(ch);
@@ -291,11 +300,13 @@ namespace GorgonProdigy {
                 (ch.Report==null?"":"\n"+ch.Report.Area+"  ·  Sheet "+ch.Report.At.ToString("MMM d, HH:mm",US));
             F<Ellipse>("Light").Fill=issue!=null?gold:ch!=null && data.Online?green:faint;
             Btn("All").Content="All"+(n>0?"  "+n:"");
-            Vis("T3",prefs.AutoShow);
+            ChooseButton("ProdigyTab",prefs.XpMode==0);ChooseButton("RegularTab",prefs.XpMode==1);
+            Vis("T3",prefs.AutoShow && prefs.XpMode==0);
             string tag=prefs.ShowAtText+"%+";
             ShowAlerts(ch,tag);
             Btn("Matches").Content=tag;
             Btn("Matches").ToolTip="Show only skills at "+prefs.ShowAtText+"% or higher. Change the threshold in Settings.";
+            Btn("All").ToolTip="All skills with recorded Prodigy XP";
             Btn("Pinned").ToolTip=prefs.AutoShow?"Starred skills with a separate "+tag+" column":"Skills you starred";
             Btn("Recent").ToolTip=prefs.AutoShow?"Recently active skills plus "+tag+" skills":"Most recently active skills";
             var names=new[]{"Recent","Pinned","All","Matches"};
@@ -304,10 +315,10 @@ namespace GorgonProdigy {
                 F<Border>("T"+i).Background=gorgon && mode==i?Ink("3B2C21"):Brushes.Transparent;
                 F<Border>("T"+i).BorderBrush=mode==i?gold:Brushes.Transparent;
             }
-            var list=priority.Rows(mode,prefs.Recent);
+            var list=prefs.XpMode==1?new List<Skill>():priority.Rows(mode,prefs.Recent);
             bool empty=list.Count==0;
             Vis("Empty",empty);Vis("Scroll",!empty);
-            Tx("Empty").Text=loading?"Reading Prodigy history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
+            Tx("Empty").Text=loading?"Reading XP history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
                 "Enable Chat Log under GUI in the game.\nLog in again to start tracking.":n==0?
                 "No Prodigy gains yet for "+ch.Name+".\nAdd a skill below or earn Prodigy XP in game.":"Star skills in Recent or All to keep them here.";
             if(mode==3 && ch!=null && empty && issue==null)
@@ -331,13 +342,20 @@ namespace GorgonProdigy {
             Vis("AddSkill",canAdd);
             if(canAdd)msg=((approx?"≈ Estimated    ":"")+(min?"≥ Minimum":"")).Trim();
             if(canAdd && msg.Length==0)msg="Choose a skill to sync XP";
+            if(ch!=null && mode==1 && prefs.Profiles.Count>0){
+                var current=Profiles().FirstOrDefault(p=>p.Matches(ch,prefs));
+                if(current!=null)msg=current.Name+"   ·   "+Period;
+            }
             if(locked)msg="Click-through on   ·   "+KeyLabel(bindings[0])+" to unlock";
             if(issue!=null)msg=issue;
             if(saveError)msg="Settings could not be saved";
             Tx("Hint").Text=msg;Tx("Hint").ToolTip=msg;
             Tx("Hint").Foreground=saveError||issue!=null||locked?gold:HintInk;
             Vis("Footer",!prefs.Compact||locked||issue!=null||saveError||canAdd);
+            if(prefs.XpMode==1)DrawSkillGains(ch,issue);
+            else Vis("SkillLog",false);
             if(page==6)ShowSession();
+            if(page==7)UpdateFarm(rateTime);
             if(page==1 && editing!=null && active!=null && active.Skills.ContainsKey(editing.Name))DetailStats(editing);
             Layout();
         }

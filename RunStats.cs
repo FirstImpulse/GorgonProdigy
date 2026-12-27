@@ -78,7 +78,7 @@ namespace GorgonProdigy {
             Name=mark==null?"":mark.Name??"";
         }
         internal bool Rename(Settings settings,Character owner,string text,Func<bool> save){
-            if(!owner.Sessions.Contains(this))return false;
+            if(!owner.Views.Any(v=>v.Sessions.Contains(this)))return false;
             string name=text.Trim();
             if(name.Length>40 || name.Any(Char.IsControl))return false;
             var original=settings.SessionNames;
@@ -94,16 +94,16 @@ namespace GorgonProdigy {
             bool saved=false;
             try{saved=save();}
             finally{if(!saved)settings.SessionNames=original;}
-            if(saved)Name=name;
+            if(saved)foreach(var view in owner.Views)foreach(var run in view.Sessions)if(run.Ordinal==Ordinal)run.Name=name;
             return saved;
         }
 
         // XP precedes its fatality. A saved reset can fall between those lines
         // on replay. Credit the earning run, excluding batches split across runs.
-        internal bool AddKill(Kill hit){
+        internal bool AddKill(Kill hit,int mode=0){
             long amount=0;
             foreach(var gain in hit.Gains){
-                if(!gain.Prodigy)continue;
+                if(mode!=2 && gain.Prodigy!=(mode==0))continue;
                 if(gain.Run!=Ordinal)return false;
                 amount+=gain.XP;
             }

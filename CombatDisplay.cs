@@ -63,6 +63,8 @@ namespace GorgonProdigy {
                     color=mark.Stroke=Ink(rgb);
                 }
                 int remaining=row.Remaining(now);
+                bool expired=remaining==0 && row.Used!=0;
+                Body.Background=expired?Ink("45A53C24"):Brushes.Transparent;
                 level.Text=player==null?"— [—]":player.Levels(row.Skill).Text;
                 xp.Text=row.XP>0?"+"+Short(row.XP):"—";
                 xp.Foreground=row.XP>0?green:faint;
@@ -74,7 +76,8 @@ namespace GorgonProdigy {
                     Body.ToolTip=row.Skill+"  "+level.Text+"\n"+Num(row.XP)+" XP in the last minute. No logged ability use for a timer.";
                     return;
                 }
-                seconds.Text=remaining+"s";
+                seconds.Text=expired?"Ended":remaining+"s";
+                if(expired)seconds.FontSize=11;
                 seconds.Foreground=remaining<=10?urgent:name.Foreground;
                 fill.Background=remaining<=10?urgent:color;
                 scale.ScaleX=remaining/60d;
@@ -174,7 +177,7 @@ namespace GorgonProdigy {
             combatSecond=-1;
         }
         void DrawCombat(List<CombatActivity> rows,long now,string idle){
-            combatCount.Text=rows.Count>0?rows.Count+(rows.Exists(r=>r.Used==0)?" recent":" active"):"";
+            combatCount.Text=rows.Count>0?rows.Count+(rows.Exists(r=>r.Used==0 || r.Remaining(now)==0)?" recent":" active"):"";
             combatXP.Visibility=rows.Count>0?Visibility.Visible:Visibility.Collapsed;
             combatIdle.Visibility=rows.Count>0?Visibility.Collapsed:Visibility.Visible;
             combatIdle.Text=idle;
@@ -201,7 +204,13 @@ namespace GorgonProdigy {
             combatWin.Topmost=prefs.OnTop;
             string status=loading?"Reading chat logs…":feed==null || feed.Issue!=null?"Waiting for the chat log":
                 !ledger.Online?"Waiting for login":ledger.HasCombat?"Use a combat ability to start a timer":"Waiting for skill XP or an ability";
-            DrawCombat(ledger==null?new List<CombatActivity>():ledger.Clock.Active(now,!ledger.HasCombat),now,status);
+            var rows=ledger==null?new List<CombatActivity>():ledger.Clock.Active(now,!ledger.HasCombat,s=>prefs.ShowExpired && ReminderClock.Watches(prefs,s));
+            int cue=reminders.Check(prefs,rows,now);
+            if(cue>0)Chime(cue==5);
+            bool pulse=prefs.PulseTimer && rows.Exists(r=>r.Used>0 && r.Remaining(now)>0 && r.Remaining(now)<=5 && ReminderClock.Watches(prefs,r.Skill));
+            if(pulse && now%2==1)combatFrame.BorderBrush=loss;
+            else if(combatFrame.BorderBrush==loss)ApplyFloatingStyle(combatFrame);
+            DrawCombat(rows,now,status);
             if(!combatWin.IsVisible){PlaceCombat(true);combatWin.Show();}
         }
     }

@@ -76,8 +76,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.15','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.15.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.15/GorgonProdigy-v1.15.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.16','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.16.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.16/GorgonProdigy-v1.16.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -149,7 +149,58 @@ namespace GorgonProdigy {
                 Back();OpenOptions();SettingsTab("Logs");
                 Box("PathBox").Text=@"C:\Users\Player\AppData\LocalLow\Elder Game\Project Gorgon\ChatLogs";
                 Shot(dir,"BasicLogs");Back();
+                FarmSamples(dir);
             }
+        }
+        void FarmSamples(string dir){
+            feed=new Reader(prefs);
+            long id=0;
+            var now=DateTime.Now;
+            Action<int,string> log=(offset,line)=>feed.Data.Parse(line,++id,now.AddSeconds(offset).ToString("yy-MM-dd HH:mm:ss",US));
+            const string login="*** Logged In As Mira. Server Sample.";
+            const string award="[Status] You earned ";
+            for(int d=1;d>=0;d--){
+                int start=-1800-d*3600;
+                log(start,login);
+                log(start,"*** Entering Area: "+(d==1?"Serbule":"Eltibule"));
+                for(int i=0;i<120;i++){
+                    int t=start+15*i;
+                    if(i==44)log(t,"*** Entering Area: "+(d==1?"Eltibule":"Rahu"));
+                    if(i==72)log(t,"*** Entering Area: "+(d==1?"Serbule":"Sun Vale"));
+                    if(i%17==7 || (i>88 && i<93))continue;
+                    int amount=(int)(651000+300000*Math.Sin(i*.18+d*3)+125000*Math.Sin(i*2.1));
+                    log(t,award+amount+" Prodigy XP in Priest"+(i==37 || i==94?" and gained a Prodigy Token":"")+".");
+                    log(t,award+(int)(190000+120000*Math.Cos(i*.27))+" Prodigy XP in First Aid"+(i==100?" and gained a Prodigy Token":"")+".");
+                    if(i%3==0)log(t,award+"154100 Prodigy XP in Endurance.");
+                    if(i%2==0)log(t,award+"3,540 XP in Archery.");
+                    if(i%4==0)log(t,award+"5,215 XP in Foraging.");
+                    if(i%3==0)log(t,award+"730 XP in Mycology.");
+                    if(i%8==0)log(t,award+"1,500 XP in Gardening.");
+                    if(i==0 && d==0){
+                        foreach(var sk in feed.Data.Player.Skills.Values){
+                            sk.SetGoal(prefs,sk.Name=="Priest"?4:sk.Name=="First Aid"?1:2,true);
+                            sk.Calibrate(prefs,1400,sk.Target);
+                        }
+                    }
+                }
+                if(d==1)log(start+1800,"*** Logged Out");
+            }
+            var ch=feed.Data.Player;
+            ch.Report=new Sheet{At=now,Player="Mira",Area="Sun Vale"};
+            ch.Report.Skills["Foraging"]=new SheetSkill{Name="Foraging",Level=48,RegularXP=71850,RegularTarget=85000};
+            ch.Report.Skills["Archery"]=new SheetSkill{Name="Archery",Level=74,RegularXP=145100,RegularTarget=400000};
+            ch.Pin("Archery",true,prefs);
+            Refresh();OpenFarm();FarmTab(0);Shot(dir,"Goals");
+            FarmTab(1);showPrevious=true;DrawPace(now);Shot(dir,"Pace");
+            FarmTab(2);Shot(dir,"Areas");FarmTab(3);EditProfile(null);Shot(dir,"Loadouts");Back();
+            SwitchXP(1);Choose(0);Shot(dir,"SkillXP");OpenSession();Shot(dir,"SkillSession");
+            Btn("Scope2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Combined");
+            Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Share");
+            File.WriteAllBytes(Path.Combine(dir,"SessionCard.png"),EncodeCard((BitmapSource)F<Image>("SharePreview").Source));
+            Back();Back();OpenOptions();SettingsTab("Session");ShowReminders(true);Shot(dir,"Alerts");Back();
+            StyleNotice("Goal reached","First Aid   ·   1 token");SaveUI(noticeFrame,dir,"FloatingAlert");
+            prefs.Width=326;Refresh();Shot(dir,"SkillNarrow");OpenFarm();
+            FarmTab(1);Shot(dir,"PaceNarrow");FarmTab(2);Shot(dir,"AreasNarrow");
         }
         void SessionSamples(string dir,bool real){
             var original=feed;
@@ -201,7 +252,7 @@ namespace GorgonProdigy {
                     if(tab=="History"){Graph(28,true);Shot(dir,"MonthNarrow");Graph(7,false);}
                     prefs.Width=width;Layout();
                 }
-                OpenOptions();SettingsTab("Session");Shot(dir,"RunSettings");Back();
+                OpenOptions();Shot(dir,"SessionDisplay");SettingsTab("Session");Shot(dir,"RunSettings");Back();
                 TokenArrived(active,"Priest",DateTime.Now.Ticks/TimeSpan.TicksPerSecond);
                 TickNotices(DateTime.Now);Shot(dir,"TokenNotice");ClearNotices();
                 prefs.DailyGoal=0;prefs.TokenBanner=false;OpenSession();

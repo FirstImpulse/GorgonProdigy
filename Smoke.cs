@@ -164,7 +164,7 @@ namespace GorgonProdigy {
             Press("Cancel");win.Opacity=0;
             Pass(gorgon && El("BronzeTrim").IsVisible,"cancel rolls back the preview");
             Press("Gear");win.Opacity=0;Press("ThemeClassic");Press("HotkeyOpen");
-            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==7 &&
+            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==10 &&
                 keyButtons[1].Content.ToString()=="Ctrl + Alt + G","window shortcuts appear on a separate settings page");
             keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             AssignKey(bindings[1]);
@@ -466,6 +466,87 @@ namespace GorgonProdigy {
             Pass(active.Levels("Archery").Text=="— [3]" && active.Skills["Archery"].Current==46323,
                 "clearing one manual level leaves the XP sync and the other level intact");
         }
+        void VerifyFarm(){
+            var old=defaults.Take(7).ToArray();old[3]=defaults[7];
+            var migrated=BindingsFor(new Settings{Hotkeys=old});
+            Pass(migrated.Take(7).SequenceEqual(old) && migrated[7]==0 && migrated[8]==defaults[8],
+                "adding farm shortcuts retains old assignments including a conflict");
+            if(page!=0)Press("Back");
+            string stamp=DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US);
+            feed.Data.Parse("*** Entering Area: Serbule",20002,stamp);
+            feed.Data.Parse("[Status] You earned 120 XP and reached level 2 in Gardening.",20003,stamp);
+            feed.Data.Parse("[Status] You earned 450 XP in Mycology.",20004,stamp);
+            Refresh();Press("RegularTab");Press("All");
+            Pass(El("SkillLog").IsVisible && !El("Scroll").IsVisible && !El("T3").IsVisible && !El("AddSkill").IsVisible &&
+                earningLabels.Count==2 && earningLabels.Values.All(x=>x.Text.Length>0) && !active.Skills.ContainsKey("Gardening"),
+                "regular dashboard shows each non-Prodigy skill and its pace without token controls");
+            Press("OpenSession");
+            Pass(scope==1 && displayedLogin.XP==570 && !El("OrderTokens").IsVisible && !El("SessionTokenLine").IsVisible,
+                "session from Skill XP starts on regular gains");
+            Press("Scope0");
+            Pass(displayedLogin.XP==4200 && El("OrderTokens").IsVisible,"Prodigy view keeps separate totals");
+            Press("Scope2");Press("OpenShare");
+            var image=(System.Windows.Media.Imaging.BitmapSource)F<Image>("SharePreview").Source;
+            var bytes=EncodeCard(image);
+            var clip=ForClipboard(image,bytes);
+            Pass(page==8 && displayedLogin.XP==4770 && displayedLogin.Count==3 && image.PixelWidth==960 &&
+                bytes.Length>4000 && bytes[0]==137 && clip.ContainsImage() && clip.GetDataPresent("PNG"),
+                "combined share preview creates both bitmap and PNG data without changing the clipboard");
+            Press("Back");Press("Scope1");Press("Back");win.Opacity=0;
+            SimulateKey(7);Press("FarmPace");Press("Span30");Press("FarmScope2");
+            Pass(page==7 && span==30 && series.Count==3 && series.Sum(x=>x.Item2.Last())==4770*60,
+                "farm shortcut and live graph include every skill once");
+            Press("FarmAreas");Press("AreaTokens");Press("FarmScope1");Press("AreaFilter");
+            Pass(!El("AreaTokens").IsVisible && F<WrapPanel>("AreaSkills").Children.Count==3,
+                "regular area filters hide token sorting");
+            Press("FarmProfiles");Press("CreateProfile");Box("ProfileName").Text="Garden";
+            selections.Clear();selections.Add("Gardening");Press("SaveProfile");win.Opacity=0;
+            Pass(page==0 && mode==1 && prefs.XpMode==1 && earningLabels.Count==1 && active.Pinned("Gardening",prefs),
+                "save a loadout and apply regular pins");
+            Press("OpenFarm");Press("FarmProfiles");Press("CreateProfile");Box("ProfileName").Text="Bow";
+            selections.Clear();selections.Add("Archery");Press("SaveProfile");win.Opacity=0;
+            Pass(prefs.XpMode==0 && mode==1 && active.Pinned("Archery",prefs),"a Prodigy-only loadout opens Prodigy XP");
+            SimulateKey(8);Pass(prefs.XpMode==1 && !active.Pinned("Archery",prefs),"next loadout wraps around without changing XP");
+            SimulateKey(9);Pass(prefs.XpMode==0 && active.Skills["Archery"].Current==46323,"previous loadout restores the Prodigy balance");
+            Press("RegularTab");Pass(mode==1 && El("Empty").IsVisible,"regular pins remain separate from Prodigy after switching");
+            Press("Recent");Press("ProdigyTab");Pass(mode==1 && bars.Count==1,"regular Recent preserves the Prodigy pinned view");
+            for(int i=0;i<110;i++)active.Regular.Earned["Test skill "+i]=new Earnings();
+            Press("RegularTab");Press("All");
+            var viewer=F<ScrollViewer>("SkillLog");viewer.ScrollToVerticalOffset(620);win.UpdateLayout();
+            var first=F<StackPanel>("SkillGains").Children[0];
+            Refresh();win.UpdateLayout();
+            Pass(first==F<StackPanel>("SkillGains").Children[0] && earningLabels.Count==112 && viewer.VerticalOffset>0 &&
+                viewer.ActualHeight<=viewer.MaxHeight+1,"long regular lists retain controls and scroll position across updates");
+            Press("Recent");Press("ProdigyTab");
+            Press("OpenFarm");Press("FarmGoals");Press("NewFarmGoal");Box("FarmTarget").Text="0";Press("SetFarmGoal");
+            Pass(El("GoalEditor").IsVisible && active.Skills["Archery"].Pref.GoalTokens==0,"reject empty skill goals");
+            Box("FarmTarget").Text="1";Press("SetFarmGoal");Press("Back");win.Opacity=0;
+            Pass(active.Skills["Archery"].Pref.GoalTokens==1,"goal editor saves the target");
+            Press("Gear");win.Opacity=0;SelectSettings("Session");Press("OpenAlerts");Press("Corner2");Press("TestNotice");
+            Pass(noticeWin.IsVisible && !noticeWin.IsActive && (GetStyle(new WindowInteropHelper(noticeWin).Handle,-20)&0x20)!=0,
+                "floating alert preview passes input through and never takes focus");
+            Press("Cancel");win.Opacity=0;
+            Pass(!noticeWin.IsVisible && prefs.NoticeCorner!=2,"cancel closes preview and reverts its corner");
+            Press("Gear");win.Opacity=0;SelectSettings("Session");Press("OpenAlerts");Press("Corner2");
+            F<CheckBox>("WarnTen").IsChecked=true;F<CheckBox>("WarnFive").IsChecked=true;F<CheckBox>("ShowExpired").IsChecked=true;
+            F<CheckBox>("FloatGoals").IsChecked=true;
+            watches.Add("First Aid");Press("Save");win.Opacity=0;
+            Pass(prefs.NoticeCorner==2 && prefs.WarnTen && prefs.WarnFive && prefs.ShowExpired && !ReminderClock.Watches(prefs,"Priest"),
+                "save alert position and per-skill combat options");
+            var timer=new CombatClock();long t=SecondsAt(DateTime.Now);
+            timer.Use(CombatAbility.FromId("FirstAid7"),t,true);timer.Use(CombatAbility.FromId("CorruptHate11"),t,true);
+            timer.Award("Endurance",45,t+45);
+            Func<long,int> cue=at=>reminders.Check(prefs,timer.Active(t+at,true),t+at);
+            Pass(cue(49)==0 && cue(50)==10 && cue(51)==0 && cue(54)==0 && cue(55)==5 && cue(55)==0 &&
+                timer.Active(t+60,false,s=>ReminderClock.Watches(prefs,s)).Single().Skill=="First Aid" && timer.Active(t+68,false,s=>true).Count==0,
+                "warn once at 10 and 5 seconds and highlight selected expired timers for eight seconds");
+            ClearFloating();ClearNotices();
+            feed.Data.Parse("[Status] You earned 249953700 Prodigy XP in Archery and gained a Prodigy Token.",20005,DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
+            Refresh();TickFloating(DateTime.Now);
+            Pass(noticeWin.IsVisible && noticeHead.Text=="Goal reached" && active.Skills["Archery"].GoalDone==1,
+                "live goal completion appears when the token arrives");
+            TickFloating(DateTime.Now.AddSeconds(30));Pass(!noticeWin.IsVisible,"floating notification clears automatically");
+        }
         public void SmokeTest(Application app,string file) {
             Func<string,string> line=message=>DateTime.Now.ToString("yy-MM-dd HH:mm:ss")+"\t"+message+"\r\n";
             File.WriteAllText(file,line("***** Logged In As Test. Server Local.")+
@@ -712,6 +793,7 @@ namespace GorgonProdigy {
                         VerifySessionHistory();
                         VerifyRunPanels();
                         VerifyBasic();
+                        VerifyFarm();
                         updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
                         updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
                         updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;

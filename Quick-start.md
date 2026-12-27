@@ -1,13 +1,23 @@
-# Gorgon Prodigy 1.14
+# Gorgon Prodigy 1.15
 
-Run **GorgonProdigy-v1.14.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.15.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-For a manual upgrade, close the older tracker and launch v1.14. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+Close the older tracker and launch v1.15. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+
+## Choosing an XP tab
+
+**Prodigy XP** shows token progress, level and Prodigy rank, XP per hour and the next token estimate. Percentage alerts stay on this tab.
+
+[**Skill XP**](docs/screenshots/SkillXP.png) shows ordinary XP earned in combat, gathering, crafting and other skills. Use **Recent** for the latest gains, **Pinned** for your stars and **All** to include skills with a known next-level balance even before they earn XP in your logs. Once a skill earns Prodigy XP, its previous regular gains remain in session history.
+
+- A gold bar shows progress toward the next level from the character sheet plus later logged gains. Hover for exact values. After a level-up, the next report can supply the new target.
+- A green bar shows the skill’s share of regular XP this login when the balance is unavailable. The number labeled **logged** covers the available daily files for this character and server.
+- A session can start partway through a login. Check **Session → Skill XP** for totals since the last reset, or **Session → All XP** to combine both categories.
 
 ## Tracking without VIP
 
 1. In Project Gorgon, enable **Chat Log** under **GUI** and keep English XP status messages enabled. [The April update moved chat logging to GUI](https://wiki.projectgorgon.com/wiki/Game_updates/2026-04-14). Log in again so the daily file identifies your character and server.
-2. Open **Settings → Logs** in the tracker. Check the character and the number of Prodigy XP messages. Earn some Prodigy XP and look for the count to increase. Ordinary XP does not affect that count.
+2. Open **Settings → Logs** in the tracker. Check the character and the counts for regular and Prodigy XP. Earn some XP and look for the matching count to increase. Regular skills appear automatically.
 3. Choose [**All → + Add skill**](docs/screenshots/AddSkill.png), search for an unlocked skill and [enter the current bar](docs/screenshots/BasicEdit.png). Both levels are optional. Choose **Sync and pin**. For a skill already listed, select its row and choose **Sync XP**.
 4. Keep your daily logs. The tracker can catch up on recorded XP and tokens while closed. If the message count stays at zero after a gain, check the log folder and XP messages. You can correct balances by hand. Gains missing from the log cannot be included in rates, history or session totals.
 
@@ -26,6 +36,9 @@ The shortcuts work while the game has focus. They also work in other apps while 
 | **Ctrl + Alt + C** | Toggle the Combat XP timer. |
 | **Ctrl + Alt + T** | Toggle Target XP. Mark a name area in the crosshair menu for estimates before attacking. |
 | **Ctrl + Alt + S** | Open Session or return to the skill bars. |
+| **Ctrl + Alt + F** | Open Farm or return to the tracker. |
+| **Ctrl + Alt + L** | Apply the next pin loadout from the tracker. |
+| **Ctrl + Alt + Shift + L** | Apply the previous loadout. |
 | **Ctrl + Alt + M** | Switch between compact and detailed skill bars. |
 | **Ctrl + Alt + P** | Lock the tracker and combat timer for click-through, or unlock them. |
 
@@ -35,21 +48,36 @@ In **Settings → Display → Hotkeys**, click the shortcut you want to change. 
 
 If another app has already registered a shortcut, the tracker flags it as unavailable. Change or disable that shortcut. Click-through requires an available unlock key. Close settings or skill editors to use the session, compact and floating window controls. The tracker starts unlocked and visible each time.
 
+## Farming
+
+Open **Farm** or press **Ctrl + Alt + F**.
+
+- [**Goals**](docs/screenshots/Goals.png) counts new tokens for each selected skill across sessions. Choose a goal to change its target, start counting again or remove it. The estimate uses your current rate and progress toward the next token. The overall estimate assumes you keep training those skills together.
+- [**Pace**](docs/screenshots/Pace.png) shows the latest 5, 15, 30 or 60 minutes of the current session. Each line shows the XP earned in the trailing minute at an hourly rate. The headline averages the selected window or the elapsed session if shorter. Select a skill to isolate it, then select it again to restore the others. Compare an earlier session’s final minutes using the dashed line. The personal best uses a full five-minute window across the available logs.
+- [**Areas**](docs/screenshots/Areas.png) ranks areas by XP/hour or tokens/hour. Filter by skill to plan your next route. Rates include breaks and repeat visits. Visits need a logged area entry and a reliable end, or a current login. Short visits can give unusually high rates.
+- **Loadouts** saves named sets of pins per character and server. Start with your current pins or pick skills from either XP tab. Applying a set replaces the stars and keeps your XP, balances and goals.
+
+Under **Settings → Session → Floating alerts & combat reminders**, preview a corner notification. Choose its position, duration, opacity and sound. Skill goal notifications start enabled. You can also enable token and personal best notifications. Best alerts follow the active XP tab and appear at most once per minute.
+
+Combat reminders can sound at 10 and 5 seconds, pulse the border during the last 5 seconds and highlight expired skills for 8 seconds. Choose specific skills or leave the list empty for all timers. XP-only rows have no countdown.
+
 ## Session totals
 
-Choose **Session** on the right of the skill tabs. Each game login starts a new session. Changing zones, crossing midnight or restarting the tracker keeps that session together. The panel includes all skills that earned Prodigy XP, even when your current view only shows pinned skills.
+Choose **Session** beside the skill tabs. Each game login starts a session. Changing zones, crossing midnight or restarting the tracker keeps it together. Choose **Prodigy XP**, **Skill XP** or **All XP** to filter the breakdown, comparisons, enemies and daily history. Pins do not limit these totals.
+
+Choose **Share** on the Skills page to preview a [session image](docs/screenshots/SessionCard.png). Use **Copy image** to paste it into Discord or **Save PNG** to create a file. The preview captures the selected run and XP view at that moment. It omits character, server and custom session names. Nothing is posted automatically.
 
 To start another run without logging out, select **New session** next to **Live**. The tracker keeps the previous results in history and resets the timer, XP, token totals and chart. If the session is still empty, the button restarts its timer without adding a blank entry. Click **Latest** first if you’re viewing an older session.
 
 Your skill balances, pins, combat timers and dashboard rates stay unchanged. The **Login** rate on the dashboard still covers your entire game login.
 
-- The ring shows each skill’s share of all Prodigy XP earned during the session. Hover over a slice or skill row to highlight its match. Click a slice to scroll to that skill.
+- The ring shows each skill’s share of XP in the selected view. Hover over a slice or skill row to highlight its match. Click a slice to scroll to that skill.
 - The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to change the order.
 - Use the arrows beside the date to review up to 20 recent sessions for this character and server. **Latest** jumps back. The back arrow returns to your previous skill view.
 
 Use the **pencil** beside the date to name any run, such as a dungeon or a skill combination. Choose **Save** or press Enter. Save a blank name to clear it. Esc discards an unfinished name.
 
-Session rates include breaks by default. They stop at logout or when you start another session. If a new login appears without a recorded logout, the earlier session retains its XP and tokens but shows dashes for duration and rates. Keep your ChatLogs and tracker settings to restore session history after restarting. Only logged Prodigy awards contribute to totals. XP corrections, character reports, ordinary XP and token spending have no effect.
+Session rates include breaks by default. They stop at logout or when you start another session. If a new login appears without a recorded logout, the earlier session retains its XP and tokens but shows dashes for duration and rates. Keep your ChatLogs and tracker settings to restore session history after restarting. Only logged awards contribute to totals. Corrections, character reports and token spending have no effect.
 
 ### Compare two runs
 
@@ -59,7 +87,7 @@ Open **Session → Compare**. The top arrows select the run in green. The second
 
 Open **Session → Enemies**. Choose **XP / kill**, **XP / min** or **Kills** to sort. Enemies are grouped by name and area. The percentage at the top shows the share of all session XP matched to direct finishing blows. Hover over a row to see the exact XP and timed sample.
 
-The tracker matches nearby Prodigy awards to your finishing blow in the same log second. Other players’ finishing blows and ambiguous matches can leave XP unassigned. All logged Prodigy XP still counts on the Skills tab. Target XP and screen reading can stay off.
+The tracker matches nearby combat skill awards to your finishing blow in the same log second. Other players’ finishing blows and ambiguous matches can leave XP unassigned. All logged XP still counts on the Skills tab. Target XP and screen reading can stay off.
 
 XP per kill includes one-hit kills. XP per minute estimates combat pace using only matched fights with a distinct earlier hit. It divides those awards by the combined time from first hit to final blow for each enemy. A gap over 60 seconds between hits starts a fresh measurement. Travel, looting and time between fights are excluded. Overlapping fights can share time. Use **Compare** for the actual pace of the whole run.
 
@@ -73,7 +101,7 @@ Choose **Set goal** or **Edit goal** to set a daily token target. The same targe
 
 Under **Settings → Session**, choose which options to enable. They start off.
 
-- **Pause after 5 minutes of inactivity** freezes session time five minutes after your last logged enemy hit or Prodigy gain. The next hit or gain resumes it. This is an estimate based on log activity. It also recalculates past runs and comparisons. XP keeps counting, and the dashboard and combat clocks keep their usual behavior.
+- **Pause after 5 minutes of inactivity** freezes session time five minutes after your last logged enemy hit or XP gain in the selected view. The next hit or gain resumes it. This also recalculates past runs and comparisons. XP keeps counting, and the dashboard and combat clocks keep their usual behavior.
 - **Show a banner** displays a new token on the tracker for six seconds. **Play the Windows notification sound** works independently. The tracker skips startup history and awards over 30 seconds old. Tokens in the same update share an alert.
 
 ## Getting updates

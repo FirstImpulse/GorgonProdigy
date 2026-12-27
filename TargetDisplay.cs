@@ -331,7 +331,7 @@ namespace GorgonProdigy {
             if(NeedsCombatLog)key+="|no-hits";
             if(prefs.TargetLoot && active!=null)key+="|loot"+active.Loot.Last;
             EnsureCard();
-            SetTargetInput(prefs.TargetLoot && !locked && !confirmingExit && (page==0 || page==9) &&
+            SetTargetInput(prefs.TargetLoot && !locked && !prefs.Field.Window("Target XP").Pass && !confirmingExit && (page==0 || page==9) &&
                 (System.Windows.Forms.Control.ModifierKeys&~System.Windows.Forms.Keys.Shift)==System.Windows.Forms.Keys.Alt);
             if(key!=floatKey){
                 var prediction=shown==null?null:book==null?new Prediction{Name=shown}:book.Estimate(shown);
@@ -341,7 +341,7 @@ namespace GorgonProdigy {
             foreach(var update in killLabels)update();
             foreach(var update in levelLabels)update();
             var device=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice;
-            double scale=prefs.Scale/100.0;
+            double scale=prefs.Field.Window("Target XP").Scale/100.0;
             var previous=floatFrame.LayoutTransform as ScaleTransform;
             if(previous==null || previous.ScaleX!=scale)floatFrame.LayoutTransform=new ScaleTransform(scale,scale);
             floatFrame.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
@@ -397,7 +397,7 @@ namespace GorgonProdigy {
                 PutStyle(hwnd,-20,GetStyle(hwnd,-20)|0x080000A0);
             };
         }
-        static TextBlock CardLabel(string text,double size,Brush color,bool bold) {
+        static TextBlock CardLabel(string text,double size,Brush color,bool bold=false) {
             return new TextBlock{Text=text,Foreground=color,FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,
                 TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center};
         }

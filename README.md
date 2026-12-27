@@ -9,7 +9,18 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## New in v1.18
+## Local v1.19 preview
+
+Open [**Tools**](Quick-start.md#field-tools) to plan a hunt, see your bestiary, compare routes, or turn a recipe into a shopping list. **Ctrl + Alt + I** searches the offline item catalog. **Ctrl + Alt + D** toggles the farm dashboard. Configure the floating windows under **Tools → Windows** and make custom rules under **Tools → Alerts**.
+
+<p>
+  <img src="docs/screenshots/Tools.png" alt="Tools menu" width="360" align="top">
+  <img src="docs/screenshots/Trends.png" alt="Example session graphs for XP, loot value and kills per minute" width="360" align="top">
+</p>
+
+The download above is the published v1.18 release. To try this preview from source, follow the [build instructions](BUILD.md).
+
+## Loot journal in v1.18
 
 Open the [**Loot** journal](Quick-start.md#loot-journal) to search your pickups by mob or item, compare farming runs and set collection goals. Hover over an item for its icon, requirements, effects and value. Click it to keep the details open and see where you collected it.
 

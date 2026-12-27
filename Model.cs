@@ -24,6 +24,7 @@ namespace GorgonProdigy {
     }
 
     public class Settings {
+        public FieldOptions Field=new FieldOptions();
         public List<LootGoal> LootGoals=new List<LootGoal>();
         public bool ShowLootGoals,TargetLoot=true;
         public double LootLeft=double.NaN,LootTop=double.NaN;
@@ -87,6 +88,8 @@ namespace GorgonProdigy {
                     x.TargetAlpha=Clip(x.TargetAlpha,10,100);
                     x.CombatAlpha=Clip(x.CombatAlpha,10,100);
                     if(x.LootGoals==null)x.LootGoals=new List<LootGoal>();
+                    if(x.Field==null)x.Field=new FieldOptions();
+                    x.Field.Normalize();
                     x.Width=Math.Max(326,Math.Min(860,x.Width));
                     x.Recent=Clip(x.Recent,2,20);
                     x.Rows=Clip(x.Rows,1,30);
@@ -381,6 +384,7 @@ namespace GorgonProdigy {
             if(attack.IndexOf('#')<0){Player.Hunt.Break();return;}
             var hit=Player.Hunt.Combat(attack,stamp);
             if(hit==null)return;
+            Player.Loot.Observe(hit.Enemy,hit.Area,hit.At,hit.At);
             foreach(var view in Player.Views){
                 view.Sessions[0].Activity(hit.At);
                 if(hit.Gains.Count==0 || lastAwardSession==null)continue;
@@ -426,7 +430,9 @@ namespace GorgonProdigy {
                 if(idx>=0 && Player!=null && Online) {
                     string place=body.Substring(idx+area.Length).Trim();
                     ClearCorpses();Player.Hunt.Reset(place);
+                    Player.Visit++;
                     long entered=Skill.TimeCode(stamp);
+                    Player.LastVisitAt=entered;
                     foreach(var view in Player.Views)view.Areas.Enter(place,entered);
                     Version++;return;
                 }

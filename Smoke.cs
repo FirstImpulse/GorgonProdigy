@@ -165,7 +165,7 @@ namespace GorgonProdigy {
             Press("Cancel");win.Opacity=0;
             Pass(gorgon && El("BronzeTrim").IsVisible,"cancel rolls back the preview");
             Press("Gear");win.Opacity=0;Press("ThemeClassic");Press("HotkeyOpen");
-            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==10 &&
+            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==15 &&
                 keyButtons[1].Content.ToString()=="Ctrl + Alt + G","window shortcuts appear on a separate settings page");
             keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             AssignKey(bindings[1]);
@@ -751,6 +751,72 @@ namespace GorgonProdigy {
             Pass(floatWin.IsHitTestVisible && floatBody.Children.OfType<StackPanel>().Any(),"target history can be inspected while Alt is held");
             SetTargetInput(false);Pass(!floatWin.IsHitTestVisible,"target returns to click-through");
             VerifyGearCards();
+            VerifyTools();
+        }
+        void VerifyTools(){
+            var anchor=new Point(win.Left,win.Top);
+            Press("Gear");
+            var edge=new Rect(anchor.X-1200,anchor.Y-1200,win.ActualWidth+1100,win.ActualHeight+1000);
+            FitTracker(edge);RememberPosition();
+            Pass(win.Left<anchor.X && win.Top<anchor.Y && prefs.X==anchor.X && prefs.Y==anchor.Y,
+                "fitting a panel to the bottom right edge never persists its temporary position");
+            Press("Cancel");
+            Pass(page==0 && win.Left==anchor.X && win.Top==anchor.Y && trackerAnchor==null,"cancel restores tracker after temporary settings displacement");
+            Press("Gear");win.Top-=240;ShowHotkeys(true);ShowHotkeys(false);Press("Save");
+            Pass(page==0 && win.Left==anchor.X && win.Top==anchor.Y,"save restores original tracker coordinates after nested settings");
+            var old=defaults.Take(10).ToArray();old[1]=defaults[13];
+            var migrated=BindingsFor(new Settings{Hotkeys=old});
+            Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==15 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
+            Press("OpenTools");Pass(page==10 && tool.Title=="Tools","tools open from the tracker");
+            ItemSearch();Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
+            Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
+            click(LootRows.Children.OfType<Button>().First());
+            Pass(tool.Title=="Item details" && LootActions.Children.Count>=2,"catalog selection opens sources, plan and alert");
+            Press("Back");Pass(Box("ToolSearch").Text=="Great Phlogiston","back retains catalog search");
+            var goal=MyGoals().Single();Wish(goal.Type,9);Wish(goal.Type,9);
+            Pass(goal.Amount==active.Loot.Count(goal)+9 && MyGoals().Count()==1,"wishlist top-up keeps progress and is idempotent");
+            Planner();PlanItem(goal.Type);win.UpdateLayout();
+            Pass(LootRows.Children.OfType<Button>().Count()>=2,"planner links verified sources");
+            AreaDetail(active.Hunt.Area);Beast("Jungle Rat");win.UpdateLayout();
+            Pass(LootRows.Children.OfType<Button>().Any(),"area and enemy history connect to collected items");
+            Trends();click(LootActions.Children.OfType<Button>().Last());
+            Pass(LootRows.Children.Count>0,"route comparison opens for the current session");
+            Materials(FieldGuide.Data.Recipes[1],5011);
+            var materialCount=LootRows.Children.OfType<DockPanel>().First().Children.OfType<TextBox>().Single();
+            materialCount.Text="10";
+            click(LootActions.Children.OfType<Button>().Single(b=>(string)b.Content=="Save list"));
+            Pass(prefs.Field.Shopping.Single().Player==active.Key && prefs.Field.Shopping.Single().Quantity==4,
+                "shopping list belongs to the active character and rounds output up to whole crafts");
+            var snap=new GearReport();snap.Owned[5010]=3;snap.Owned[5001]=10;storage=snap;DrawTool();
+            click(LootRows.Children.OfType<Button>().Single(b=>b.Content as string=="Add missing to wishlist"));
+            Pass(MyGoals().Single(g=>g.Type==5010).Amount==5 && !MyGoals().Any(g=>g.Type==5001),
+                "shopping action adds only missing materials from the export");
+            NewRule(7,goal.Type);click(LootActions.Children.OfType<Button>().First());
+            long now=SecondsAt(DateTime.Now);pickups.Clear();alertQueue.Clear();
+            var drop=new LootEvent{Id=30000,At=now,Source=87,Type=goal.Type,Name=goal.Name,Quantity=2};
+            FieldPickup(active,drop);FieldPickup(active,drop);
+            Pass(alertQueue.Count==2 && pickups.Single().Quantity==4,"live specific-item alerts and combined ticker update together");
+            var rule=new AlertRule{Kind=ruleLabels[0]};
+            alertQueue.Clear();Crossing(rule,"Priest",true,"old");Crossing(rule,"Priest",false,"reset");
+            Crossing(rule,"Priest",true,"new");Crossing(rule,"Priest",true,"repeat");
+            Pass(alertQueue.Count==1 && alertQueue.Peek().Item2=="new","custom thresholds fire on crossings without replay spam");
+            ResetRules();prefs.Field.Rules.Clear();Press("ToolsHome");Press("Back");win.Opacity=0;
+            foreach(string name in new[]{"Dashboard","Loot ticker","Area summary"}){
+                DisplayField(name,true,"test",p=>{
+                    if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);
+                });
+                var field=panels[name];field.Host.UpdateLayout();
+                Pass(field.Host.IsVisible && !field.Host.IsActive && field.Frame.ActualHeight>40,name+" renders without taking focus");
+                field.Option.Pass=true;PanelInput(field);
+                Pass(!field.Frame.IsHitTestVisible && (GetStyle(new WindowInteropHelper(field.Host).Handle,-20)&0x20)!=0,name+" supports independent click-through");
+                field.Host.Hide();
+            }
+            OpenSession();RunTab("History");RunTab("Skills");
+            if(displayedLogin!=null && sessionLines.Count>0){
+                var png=RenderCard(displayedLogin,DateTime.Now);
+                Pass(png.PixelHeight==548+sessionLines.Count*58,"session PNG includes session-wide loot");
+            }
+            Press("Back");win.Opacity=0;
         }
         void VerifyGearCards(){
             Press("OpenLoot");Press("LootItems");

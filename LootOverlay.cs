@@ -62,7 +62,8 @@ namespace GorgonProdigy {
             var hwnd=new WindowInteropHelper(goalWindow).Handle;
             if(hwnd==IntPtr.Zero)return;
             int style=GetStyle(hwnd,-20)|0x08000080;
-            PutStyle(hwnd,-20,locked?style|0x20:style&~0x20);goalFrame.IsHitTestVisible=!locked;
+            bool pass=locked || prefs.Field.Window("Loot goals").Pass;
+            PutStyle(hwnd,-20,pass?style|0x20:style&~0x20);goalFrame.IsHitTestVisible=!pass;
         }
         void PlaceGoals(){
             if(goalWindow==null || testing)return;
@@ -86,7 +87,8 @@ namespace GorgonProdigy {
         }
         void DrawGoalWindow(){
             ApplyFloatingStyle(goalFrame);
-            goalFrame.LayoutTransform=new ScaleTransform(prefs.Scale/100.0,prefs.Scale/100.0);
+            double scale=prefs.Field.Window("Loot goals").Scale/100.0;
+            goalFrame.LayoutTransform=new ScaleTransform(scale,scale);
             var body=new StackPanel();
             var header=new DockPanel{Height=27};
             var close=new Button{Style=(Style)win.FindResource("Icon"),Content="\uE8BB",FontSize=11,Width=23,Height=23,Foreground=HintInk,
@@ -129,8 +131,9 @@ namespace GorgonProdigy {
                 return;
             }
             if(goalWindow==null)CreateGoalWindow();
-            goalWindow.Topmost=prefs.OnTop;goalWindow.Opacity=CombatOpacity;
-            if(goalRevision!=feed.Data.LootRevision || gorgon!=lastGoalTheme || goalFrame.LayoutTransform.Value.M11!=prefs.Scale/100.0)DrawGoalWindow();
+            var option=prefs.Field.Window("Loot goals");
+            goalWindow.Topmost=prefs.OnTop;goalWindow.Opacity=option.Alpha/100.0;
+            if(goalRevision!=feed.Data.LootRevision || gorgon!=lastGoalTheme || goalFrame.LayoutTransform.Value.M11!=option.Scale/100.0)DrawGoalWindow();
             if(!goalWindow.IsVisible){PlaceGoals();goalWindow.Show();}
         }
     }

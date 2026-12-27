@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace GorgonProdigy {
+    public sealed class WindowOption {
+        public string Name;
+        public int Alpha=95,Scale=100;
+        public bool Visible,Pass;
+        public double X=double.NaN,Y=double.NaN;
+    }
+    public sealed class AlertRule {
+        public string Kind,Skill="";
+        public int Threshold,Seconds=5,Color,Sound,Item;
+        public bool Enabled=true;
+    }
+    public sealed class ShoppingList {
+        public string Player;
+        public int Recipe,Quantity=1;
+        public List<int> Choices=new List<int>();
+    }
+    public sealed class FieldOptions {
+        public List<WindowOption> Windows=new List<WindowOption>();
+        public List<AlertRule> Rules=new List<AlertRule>();
+        public List<ShoppingList> Shopping=new List<ShoppingList>();
+        public int FadeSeconds=12,MinimumValue,DashboardRows=255,AreaSeconds=12;
+        public bool OnlyWishlist,AutoArea=true;
+        internal WindowOption Window(string name){
+            var w=Windows.FirstOrDefault(x=>x.Name==name);
+            if(w==null){w=new WindowOption{Name=name};Windows.Add(w);}
+            return w;
+        }
+        internal void Normalize(){
+            if(Windows==null)Windows=new List<WindowOption>();
+            if(Shopping==null)Shopping=new List<ShoppingList>();
+            if(Rules==null)Rules=new List<AlertRule>();
+            Windows.RemoveAll(x=>x==null);
+            foreach(var w in Windows){w.Alpha=Settings.Clip(w.Alpha,10,100);w.Scale=Settings.Clip(w.Scale,60,175);}
+            Rules.RemoveAll(r=>r==null || r.Kind==null);
+            foreach(var r in Rules){
+                r.Color=Settings.Clip(r.Color,0,4);r.Sound=Settings.Clip(r.Sound,0,3);
+                r.Seconds=Settings.Clip(r.Seconds,2,30);r.Skill=r.Skill??"";
+            }
+            Shopping.RemoveAll(x=>x==null || x.Choices==null);
+            FadeSeconds=Settings.Clip(FadeSeconds,3,120);AreaSeconds=Settings.Clip(AreaSeconds,3,120);
+        }
+    }
+}

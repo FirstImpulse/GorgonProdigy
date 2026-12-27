@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.18.0.0")]
-[assembly:AssemblyFileVersion("1.18.0.0")]
+[assembly:AssemblyVersion("1.19.0.0")]
+[assembly:AssemblyFileVersion("1.19.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -60,7 +60,7 @@ namespace GorgonProdigy {
             SetupUpdates();
             SetupSessions();
             SetupFarm();SetupReminders();SetupShare();
-            SetupListTools();SetupLoot();
+            SetupListTools();SetupLoot();SetupTools();
             On("Exit",AskToClose);
             On("CancelExit",CancelExit);
             On("ConfirmExit",()=>{if(confirmingExit)win.Close();});
@@ -147,7 +147,7 @@ namespace GorgonProdigy {
             win.Closed+=delegate{
                 closed=true;ticker.Stop();if(noticeWin!=null)noticeWin.Close();if(floatWin!=null)floatWin.Close();
                 if(combatWin!=null)combatWin.Close();if(goalWindow!=null)goalWindow.Close();
-                UnbindHotkeys();Remember();if(archive!=null)archive.Save(feed,true);
+                CloseFields();UnbindHotkeys();Remember();if(archive!=null)archive.Save(feed,true);
             };
             win.SizeChanged+=delegate{KeepOnScreen();};
             AddHandles();
@@ -156,7 +156,7 @@ namespace GorgonProdigy {
             win.Left=double.IsNaN(prefs.X)?area.Right-prefs.Width*prefs.Scale/100.0-26:prefs.X;
             win.Top=double.IsNaN(prefs.Y)?area.Top+64:prefs.Y;
             ticker.Interval=TimeSpan.FromMilliseconds(320);
-            ticker.Tick+=delegate{Tick();TickLoot();TickNotices(DateTime.Now);TickFloating(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
+            ticker.Tick+=delegate{Tick();TickLoot();TickNotices(DateTime.Now);TickField();TickFloating(DateTime.Now);TickTarget();TickBuffs();if(!testing)TickCombat();};
         }
         // The main X asks first. Automatic restarts use the normal close path.
         void AskToClose(){
@@ -191,8 +191,11 @@ namespace GorgonProdigy {
             var scale=src.CompositionTarget.TransformToDevice;
             var rect=new System.Drawing.Rectangle((int)(win.Left*scale.M11),(int)(win.Top*scale.M22),Math.Max(1,(int)(win.ActualWidth*scale.M11)),Math.Max(1,(int)(win.ActualHeight*scale.M22)));
             var bounds=Forms.Screen.FromRectangle(rect).WorkingArea;
-            win.Left=Math.Max(bounds.Left/scale.M11,Math.Min(win.Left,bounds.Right/scale.M11-win.ActualWidth));
-            win.Top=Math.Max(bounds.Top/scale.M22,Math.Min(win.Top,bounds.Bottom/scale.M22-win.ActualHeight));
+            FitTracker(new Rect(bounds.Left/scale.M11,bounds.Top/scale.M22,bounds.Width/scale.M11,bounds.Height/scale.M22));
+        }
+        void FitTracker(Rect bounds){
+            win.Left=Math.Max(bounds.Left,Math.Min(win.Left,bounds.Right-win.ActualWidth));
+            win.Top=Math.Max(bounds.Top,Math.Min(win.Top,bounds.Bottom-win.ActualHeight));
         }
         void AddHandles() {
             var handles=F<Grid>("Handles");
@@ -231,8 +234,9 @@ namespace GorgonProdigy {
             Vis("SortLabel",!icons);Vis("FilterLabel",!icons);
             Vis("SortIcon",icons);Vis("FilterIcon",icons);
             Vis("Player",prefs.Width>=(threshold?421:365));
-            Vis("SessionIcon",prefs.Width>=408 || prefs.Width<371);
-            Vis("SessionWord",prefs.Width>=371);
+            Vis("SessionIcon",prefs.Width>=454 || prefs.Width<417);
+            Vis("SessionWord",prefs.Width>=417);
+            El("ToolScroll").MaxHeight=Math.Max(176,Math.Min(440,available-335));
             El("LootScroll").MaxHeight=Math.Max(160,Math.Min(430,available-400));
             double row=BarHeight;
             double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
@@ -249,9 +253,13 @@ namespace GorgonProdigy {
             El("Drag").Height=prefs.Compact && page==0?38:46;
             El("Tabs").Height=prefs.Compact?31:37;
         }
+        void RememberPosition(){
+            if(trackerAnchor.HasValue){prefs.X=trackerAnchor.Value.X;prefs.Y=trackerAnchor.Value.Y;}
+            else if(win.WindowState==WindowState.Normal && !Double.IsNaN(win.Left)) {prefs.X=win.Left;prefs.Y=win.Top;}
+        }
         void Remember() {
             if(testing)return;
-            if(win.WindowState==WindowState.Normal && !Double.IsNaN(win.Left)) {prefs.X=win.Left;prefs.Y=win.Top;}
+            RememberPosition();
             saveError=!prefs.Save(Settings.FileName);
         }
         IntPtr Hook(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled) {
@@ -271,6 +279,7 @@ namespace GorgonProdigy {
             PutStyle(handle,-20,locked?flags|mask:flags&~mask);
             El("Frame").IsHitTestVisible=!locked;
             CombatLock();GoalLock();
+            foreach(var field in panels.Values)PanelInput(field);
             Refresh();
         }
         void SetupSlider(string name,string suffix,Action preview=null){
@@ -284,7 +293,12 @@ namespace GorgonProdigy {
         }
         double TargetOpacity {get{return (page==2?F<Slider>("TargetAlpha").Value:prefs.TargetAlpha)/100.0;}}
         double CombatOpacity {get{return (page==2?F<Slider>("CombatAlpha").Value:prefs.CombatAlpha)/100.0;}}
+        // Taller panels can be pushed up by KeepOnScreen. Save the dashboard's
+        // position once, across nested panels, including intervening saves.
+        Point? trackerAnchor;
         void Panel(int index){
+            if(page==0 && index!=0 && !double.IsNaN(win.Left) && !double.IsNaN(win.Top))
+                trackerAnchor=new Point(win.Left,win.Top);
             CloseSkillMenu();
             if(index!=6)renaming=false;
             bool leavingSettings=page==2 && index!=2;
@@ -303,13 +317,20 @@ namespace GorgonProdigy {
             Vis("SessionPanel",index==6);
             Vis("FarmPanel",index==7);Vis("SharePanel",index==8);
             Vis("LootPanel",index==9);
+            Vis("ToolsPanel",index==10);Vis("ToolsHome",index==6 || index==7 || index==9);
             Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
             win.Opacity=index==0?prefs.Alpha/100.0:1;
             Layout();
+            if(index==0 && trackerAnchor.HasValue){
+                win.UpdateLayout();
+                win.Left=trackerAnchor.Value.X;win.Top=trackerAnchor.Value.Y;
+                trackerAnchor=null;KeepOnScreen();
+            }
         }
         void Back(){
+            if(page==10 && ToolBack())return;
             if(page==9 && LootBack())return;
             if(page==8){F<System.Windows.Controls.Image>("SharePreview").Source=null;Tx("Subtitle").Text="Session";Panel(6);ShowSession();return;}
             if(page==2){

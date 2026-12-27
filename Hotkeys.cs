@@ -10,8 +10,9 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         // The low byte stores the Windows virtual key, the next byte the
         // Alt, Control and Shift flags accepted by RegisterHotKey.
-        static readonly string[] actions={"Click-through","All windows","Main tracker","Combat timer","Target XP","Session panel","Compact bars","Farming","Next loadout","Prev. loadout"};
-        static readonly int[] defaults="PGXCTSMFL".Select(c=>0x300+(int)c).Concat(new[]{0x700+(int)'L'}).ToArray();
+        static readonly string[] actions={"Click-through","All windows","Main tracker","Combat timer","Target XP","Session panel","Compact bars","Farming","Next loadout","Prev. loadout",
+            "Dashboard","Loot ticker","Area summary","Item search","Loot goals"};
+        static readonly int[] defaults="PGXCTSMFL".Select(c=>0x300+(int)c).Concat(new[]{0x700+(int)'L'}).Concat("DBAIW".Select(c=>0x300+(int)c)).ToArray();
         readonly bool[] registered=new bool[actions.Length];
         readonly Button[] keyButtons=new Button[actions.Length];
         readonly TextBlock[] keyStates=new TextBlock[actions.Length];
@@ -35,9 +36,9 @@ namespace GorgonProdigy {
         }
         static int[] BindingsFor(Settings settings){
             var codes=settings.Hotkeys;
-            if(codes!=null && codes.Length==7){
+            if(codes!=null && (codes.Length==7 || codes.Length==10)){
                 var old=codes;
-                codes=old.Concat(defaults.Skip(7).Select(key=>old.Contains(key)?0:key)).ToArray();
+                codes=old.Concat(defaults.Skip(old.Length).Select(key=>old.Contains(key)?0:key)).ToArray();
             }
             if(codes==null || codes.Length!=actions.Length || codes.Any(x=>x!=0 && !AllowedKey(x)) ||
                 codes.Where(x=>x!=0).GroupBy(x=>x).Any(g=>g.Count()>1))codes=defaults;
@@ -55,7 +56,7 @@ namespace GorgonProdigy {
             On("HotkeyBack",()=>ShowHotkeys(false));
             On("HotkeyReset",()=>{pendingKeys=(int[])defaults.Clone();StopCapture();RefreshKeys();});
             var list=F<StackPanel>("KeyRows");
-            foreach(int i in new[]{1,2,3,4,5,6,7,8,9,0}){
+            foreach(int i in Enumerable.Range(1,actions.Length-1).Concat(new[]{0})){
                 int index=i;
                 var line=new DockPanel{Margin=new Thickness(0,3,0,3)};
                 var button=new Button{Width=142,Height=32,Padding=new Thickness(1),FontSize=12};
@@ -188,10 +189,12 @@ namespace GorgonProdigy {
                 return;
             }
             if(command==0){ToggleLock();return;}
+            if(command>=10){FieldKey(command);return;}
             if(command==1){
                 allHidden=!allHidden;
                 if(allHidden){
                     ClearFloating();
+                    HideFields();
                     trackerOnlyHidden=win.WindowState==WindowState.Minimized;
                     ResetSight();
                     if(combatWin!=null)combatWin.Hide();

@@ -882,6 +882,24 @@ namespace GorgonProdigy {
             File.WriteAllText(Path.Combine(reports,"Scout_Local_items_2026-12-06-00-00-00Z.json"),json.Replace("Scout","Other"));
             var report=GearReport.Latest(logs,owner);
             var gear=report.Items.First();var item=LootItem.Find(gear.TypeID);
+            Verify(report.Count(28107)==3 && report.Count(41208)==2 && report.Places[28107].Values.Single()==3,
+                "storage retains non-gear, stacks and locations separately from saved copies");
+            var metrics=GearMetric.Compare(gear,report.Items[1]).ToList();
+            Verify(metrics.Any(x=>x.Name=="Song of Discord Damage" && x.Left==29.5 && x.Right==0) &&
+                metrics.Any(x=>x.Name=="Max Armor" && x.Left==x.Right) && !metrics.Any(x=>x.Name=="Durability"),
+                "gear changes include augments and skip unknown durability");
+            var guide=FieldGuide.Data;
+            Verify(guide.Recipes.Count==5152 && guide.Making(5011).Any(x=>x.Yield(5011)==3) && guide.Sources.Count>1000,
+                "load offline recipes, outputs and acquisition sources");
+            var supply=Supply.List(guide.Recipes[1],3,new System.Collections.Generic.Dictionary<int,int>(),report);
+            Verify(supply[0].Need==6 && supply[0].Missing==6 && supply[2].Need==3,"material list scales batches and optional consumption");
+            var blend=new Recipe();
+            blend.Ingredients.Add(new Material{Quantity=3,Chance=1,Options=new[]{28107,41208}});
+            blend.Ingredients.Add(new Material{Quantity=2,Chance=1,Id=28107});
+            blend.Ingredients.Add(new Material{Quantity=1,Chance=0,Id=41208});
+            supply=Supply.List(blend,1,new System.Collections.Generic.Dictionary<int,int>(),report);
+            Verify(supply[0].Missing==1 && supply[1].Missing==0 && supply[2].Missing==0 && supply[2].Part.Needed(7)==1,
+                "pool alternatives only after reserving fixed stacks and reusable tools");
             Verify(gear.Name=="Test leggings" && report.Items.Count==3 && report.Items[1].Name==item.Name &&
                 gear.Durability==.2 && gear.Value==1150 && gear.CraftPoints==0 && !report.Items[1].CraftPoints.HasValue,
                 "latest matching storage export keeps distinct copies, zeroes and unknown values separate");
@@ -917,6 +935,28 @@ namespace GorgonProdigy {
                 stats.Longest==2 && stats.Dry==0,"verified loot groups repeated stacks by corpse and includes shared kills only on pickup");
             Verify(stats.Coins==756 && stats.Seconds==6 && stats.PerKill==189 && stats.PerHour==453600,"farm values exclude no-resell stacks and preserve fight time and XP");
             Verify(book.Entries.Count(x=>!x.Verified)==3,"name mismatch, unknown ID and a new zone cannot credit a kill");
+            var remaining=new System.Collections.Generic.Dictionary<int,long>{{28107,24}};
+            var estimate=FarmEstimate.Rank(book.Entries,remaining,false).Single();
+            Verify(estimate.ExpectedXP==460 && estimate.Kills==8 && estimate.Seconds==12 && estimate.PerHour==7200,
+                "planner projects kills, XP and observed time from verified receipts only");
+            var period=FarmPeriod.Bins(ch.Journal,book.Entries,0,long.MaxValue,1).Single();
+            Verify(period.XP==ch.Combined.Sessions[0].XP && period.Kills==4 && period.Units==12 && period.Value==756,
+                "trends use all XP and distinct verified corpses");
+            var sample=new Character("Tester","Example");
+            sample.Journal.Add(new FieldGain{Area="A",Skill="One",XP=400,At=100,Visit=1});
+            sample.Journal.Add(new FieldGain{Area="A",Skill="Two",XP=200,At=200,Visit=1});
+            sample.Journal.Add(new FieldGain{Area="A",Skill="Three",XP=500,At=201,Visit=2});
+            var intel=AreaIntel.Build(sample,"A",new LootGoal[0]);
+            Verify(intel.Best==600 && intel.Loadout.SequenceEqual(new[]{"One","Two"}),"area loadouts use co-occurring skills without merging different visits");
+            var bins=FarmPeriod.Bins(sample.Journal,book.Entries,101,100,2);
+            Verify(bins[0].XP==200 && bins[1].XP==500,"charts handle the start and end of time intervals");
+            var ticker=new System.Collections.Generic.List<TickerLine>();
+            var pickup=book.Entries.First(x=>x.Verified && x.Pickup);
+            TickerLine.Push(ticker,pickup,true,prefs.Field);TickerLine.Push(ticker,pickup,true,prefs.Field);
+            prefs.Field.OnlyWishlist=true;TickerLine.Push(ticker,pickup,false,prefs.Field);
+            Verify(ticker.Count==1 && ticker[0].Quantity==pickup.Quantity*2,"ticker combines consecutive pickups and respects wishlist-only filtering");
+            prefs.Field.Window("Dashboard").Scale=118;prefs.Field.Rules.Add(new AlertRule{Kind="Specific item",Item=28107});
+            prefs.Field.Shopping.Add(new ShoppingList{Player=ch.Key,Recipe=1,Quantity=4});
             var goal=new LootGoal{Player=ch.Key,Type=28107,Amount=6,After=book.Last,Notify=true};
             prefs.LootGoals.Add(goal);
             var now=new DateTime(2026,12,5,17,1,15);
@@ -930,6 +970,9 @@ namespace GorgonProdigy {
             File.AppendAllText(file,L(item,18));
             var replay=new Reader(Settings.Read(xml));replay.Load();archive.Restore(replay);
             var after=replay.Data.Player.Loot;
+            var field=replay.Data.Options.Field;
+            Verify(field.Window("Dashboard").Scale==118 && field.Rules.Single().Item==28107 && field.Shopping.Single().Quantity==4,
+                "window options, shopping lists and custom rules survive restart");
             Verify(!archive.Failed && after.Count(replay.Data.Options.LootGoals.Single())==6 && after.Entries.Count==book.Entries.Count+1 &&
                 after.Select(replay.Data.Player.Sessions[0].AfterId,null,null,true).Count()==3,
                 "offline catch-up reconciles the archive without double counting after a restart");
@@ -937,6 +980,28 @@ namespace GorgonProdigy {
             File.WriteAllText(file,L(Header)+L(zone));
             var fresh=new Reader(prefs);fresh.Load();archive.Restore(fresh);
             Verify(!archive.Failed && fresh.Data.Player.Loot.Entries.Count==after.Entries.Count,"history survives removal of earlier log entries");
+            Verify(fresh.Data.Player.Loot.Entries.Where(x=>x.Grants!=null).SelectMany(x=>x.Grants).Sum(g=>g.XP)==230,
+                "archived enemies keep per-skill XP after original logs roll off");
+            var legacy=Path.Combine(dir,"old");Directory.CreateDirectory(legacy);
+            var path=Path.Combine(legacy,Path.GetFileName(Directory.GetFiles(Path.Combine(dir,"history"),"*.loot").Single()));
+            using(var raw=File.Create(path))
+            using(var gz=new System.IO.Compression.GZipStream(raw,System.IO.Compression.CompressionMode.Compress))
+            using(var writer=new BinaryWriter(gz)){
+                writer.Write("GP-Loot-1");writer.Write(1);
+                writer.Write(pickup.Id);writer.Write(pickup.At);writer.Write(pickup.Session);writer.Write(pickup.Start);
+                writer.Write(pickup.Source);writer.Write(pickup.XP);writer.Write(pickup.Seconds);
+                writer.Write(pickup.Area);writer.Write(pickup.Mob);writer.Write(pickup.Type);writer.Write(pickup.Quantity);
+                writer.Write(pickup.Name);writer.Write(pickup.Flags);writer.Write("End");
+            }
+            var migrated=new Reader(prefs);migrated.Load();
+            var oldArchive=new LootArchive(legacy);oldArchive.Restore(migrated);
+            Verify(!oldArchive.Failed && migrated.Data.Player.Loot.Entries.Single().Quantity==pickup.Quantity &&
+                migrated.Data.Player.Loot.Entries.Single().Grants==null,"v1.18 archive loads without inventing missing skill awards");
+            migrated.Data.Parse("[Combat] Tester: Bite on Wild Boar #13! Dmg: 25 health.",90000,"26-12-05 19:10:02");
+            oldArchive.Save(migrated,true);
+            var reader2=new Reader(prefs);reader2.Load();new LootArchive(legacy).Restore(reader2);
+            Verify(File.Exists(path+".v1") && reader2.Data.Player.Loot.Sightings.Values.Single().Name=="Wild Boar" &&
+                reader2.Data.Player.Loot.Entries.Count==1,"archive migration keeps a v1 backup and preserves nonfatal sightings without crediting kills");
             var isolated=new Reader(prefs);isolated.Data.Parse(Header.Replace("Local","Other"),1,"26-12-05 17:01:00");archive.Restore(isolated);
             Verify(isolated.Data.Player.Loot.Entries.Count==0,"archives are isolated by character and server");
             var late=new LootArchive(Path.Combine(dir,"history"));

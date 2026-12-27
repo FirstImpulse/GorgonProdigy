@@ -400,6 +400,7 @@
                   <TextBlock Name="SessionWord" Text="Session" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
                 </StackPanel>
               </Button>
+              <Button Name="OpenTools" DockPanel.Dock="Right" Content="Tools" Padding="4,4" Foreground="{StaticResource Accent}" ToolTip="Item search, planner, bestiary, trends, windows and alerts"/>
               <Button Name="OpenFarm" DockPanel.Dock="Right" Content="Farm" Padding="4,4" Foreground="{StaticResource Accent}" ToolTip="Farming goals, XP pace, areas and loadouts"/>
               <Button Name="OpenLoot" DockPanel.Dock="Right" Content="Loot" Padding="5,4" Foreground="{StaticResource Accent}" ToolTip="Loot journal, farming comparisons and item goals"/>
               <UniformGrid Columns="2" Margin="0,0,6,0">
@@ -501,8 +502,24 @@
                 <Button Name="NewSession" Content="New session" Background="#383229" Foreground="{StaticResource Accent}" Padding="7,5" Margin="9,0,0,0" Visibility="Collapsed"
                         ToolTip="Start the timer and session totals at zero. Keep the previous results in history."/>
               </StackPanel>
+              <Button Name="ToolsHome" Visibility="Collapsed" DockPanel.Dock="Right" Content="All tools" Foreground="{StaticResource Accent}"/>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
+            <StackPanel Name="ToolsPanel" Visibility="Collapsed">
+              <DockPanel Name="ToolSearchBar" Margin="0,0,0,7">
+                <Button Name="ClearTool" DockPanel.Dock="Right" Content="Clear" Foreground="{StaticResource Accent}" Padding="6,3" Margin="4,0,0,0"/>
+                <Grid>
+                  <TextBox Name="ToolSearch" MaxLength="128" Padding="8,5" AutomationProperties.Name="Search tools"/>
+                  <TextBlock Name="ToolHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+              </DockPanel>
+              <WrapPanel Name="ToolActions" Margin="0,0,0,4"/>
+              <StackPanel Name="ToolSummary"/>
+              <ScrollViewer Name="ToolScroll" MaxHeight="440" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Name="ToolRows"/>
+              </ScrollViewer>
+              <TextBlock Name="ToolNote" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource HintInk}" Margin="0,7,0,0"/>
+            </StackPanel>
             <StackPanel Name="LootPanel" Visibility="Collapsed">
               <Border Background="{DynamicResource FieldBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,9">
                 <UniformGrid Columns="4">

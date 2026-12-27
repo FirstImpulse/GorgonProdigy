@@ -22,9 +22,9 @@ namespace GorgonProdigy {
         readonly string[] lootTabs={"LootMobs","LootItems","LootRates","LootGoals"};
         readonly string[] lootSortLabels={"Value / hr","Value / kill","XP / hr","Total value"};
         string lootQuery="";
-        StackPanel LootRows {get{return F<StackPanel>("LootRows");}}
-        StackPanel LootSummary {get{return F<StackPanel>("LootSummary");}}
-        WrapPanel LootActions {get{return F<WrapPanel>("LootActions");}}
+        StackPanel LootRows {get{return F<StackPanel>(page==10?"ToolRows":"LootRows");}}
+        StackPanel LootSummary {get{return F<StackPanel>(page==10?"ToolSummary":"LootSummary");}}
+        WrapPanel LootActions {get{return F<WrapPanel>(page==10?"ToolActions":"LootActions");}}
         static DateTime LootTime(long t){return new DateTime(t*TimeSpan.TicksPerSecond);}
         void SetupLoot(){
             On("OpenLoot",()=>OpenLoot());
@@ -425,6 +425,7 @@ namespace GorgonProdigy {
             Remember();goalRevision=-1;LootHome(3);TickLoot();
         }
         void LootArrived(Character player,LootEvent item){
+            FieldPickup(player,item);
             var goal=prefs.LootGoals.FirstOrDefault(x=>x!=null && x.Notify && x.Player==player.Key && x.Type==item.Type && item.Id>x.After);
             if(goal==null || !LiveNotice(player,item.At))return;
             long n=player.Loot.Count(goal);

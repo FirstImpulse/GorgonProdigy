@@ -109,8 +109,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.19','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.19.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.19/GorgonProdigy-v1.19.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.20','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.20.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.20/GorgonProdigy-v1.20.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -208,6 +208,7 @@ namespace GorgonProdigy {
                         ",\"Flags\":[],\"FromName\":\""+mob+"\",\"FromEntityId\":"+(i+1)+"}");
                 }
             }
+            foreach(var view in feed.Data.Player.Views)view.Sessions[0].Finish(SecondsAt(time));
             Refresh();OpenLoot();Shot(dir,"Loot");
             ShowMobLoot(mobs[0]);Shot(dir,"MobLoot");
             var gear=LootItem.Find(44671);
@@ -237,6 +238,28 @@ namespace GorgonProdigy {
             EnsureCard();DrawCard(active.Hunt.Estimate(mobs[0]),"SELECTED TARGET",null);SaveUI(floatFrame,dir,"TargetLoot");
             prefs.Width=326;Refresh();LootHome(0);ShowMobLoot(mobs[0]);Shot(dir,"MobLootNarrow");
             ShowLootItem(28107,BaseName(28107),"");Shot(dir,"LootDetailNarrow");
+            prefs.Width=422;Panel(0);Refresh();Shot(dir,"Tracker19");OpenTools();Shot(dir,"Tools");
+            var spare=new SavedGear{TypeID=41208,Name=BaseName(41208),Level=110,Rarity="Rare",Slot="Legs",Durability=.95,CraftPoints=15,StorageVault="Vault",Exported=time,
+                TSysPowers=sample.TSysPowers.Take(2).ToList()};
+            storage=new GearReport{At=time,Items=new System.Collections.Generic.List<SavedGear>{sample,spare}};
+            storage.Owned[5010]=3;storage.Owned[5001]=1;
+            Planner();Shot(dir,"Planner");PlanItem(28107);Shot(dir,"Estimate");
+            Bestiary();Shot(dir,"Bestiary");Beast(mobs[0]);Shot(dir,"Beast");
+            AreaDetail(active.Hunt.Area);Shot(dir,"Area");
+            Trends();Shot(dir,"Trends");
+            ItemSearch();Box("ToolSearch").Text="phlogiston";Shot(dir,"Items19");
+            ItemDetails(28107);Shot(dir,"Item19");
+            Materials(FieldGuide.Data.Recipes[1],5011);Shot(dir,"Materials");
+            CompareGear(sample,spare);Shot(dir,"CompareGear");
+            WindowsPage();Shot(dir,"Windows19");WindowSettings("Dashboard",10);Shot(dir,"DashboardOptions");
+            NewRule(0,0);Shot(dir,"Rule");
+            foreach(var pick in VerifiedRows.Where(x=>x.Pickup).Take(6))TickerLine.Push(pickups,pick,false,prefs.Field);
+            foreach(string name in new[]{"Dashboard","Loot ticker","Area summary"}){
+                var p=MakeField(name);ApplyFloatingStyle(p.Frame);
+                if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);
+                p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ",""));
+            }
+            prefs.Width=326;OpenTools();Shot(dir,"ToolsNarrow");
         }
         void FarmSamples(string dir){
             feed=new Reader(prefs);

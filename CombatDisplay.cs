@@ -98,8 +98,11 @@ namespace GorgonProdigy {
             var hwnd=new WindowInteropHelper(combatWin).Handle;
             if(hwnd==IntPtr.Zero)return;
             int style=GetStyle(hwnd,-20)|0x08000080; // tool window, no keyboard focus
-            PutStyle(hwnd,-20,locked?style|0x20:style&~0x20);
-            combatFrame.IsHitTestVisible=!locked;
+            var option=prefs.Field.Window("Combat timer");
+            bool pass=locked || option.Pass;
+            PutStyle(hwnd,-20,pass?style|0x20:style&~0x20);
+            combatFrame.IsHitTestVisible=!pass;
+            combatFrame.LayoutTransform=new ScaleTransform(option.Scale/100.0,option.Scale/100.0);
         }
         void PlaceCombat(bool initial){
             if(testing || combatDragging)return;
@@ -107,16 +110,17 @@ namespace GorgonProdigy {
             if(src==null)return;
             var dpi=src.CompositionTarget.TransformToDevice;
             double x=initial?prefs.CombatLeft:combatWin.Left,y=initial?prefs.CombatTop:combatWin.Top;
+            double width=CombatWidth*prefs.Field.Window("Combat timer").Scale/100.0;
             if(!IsCoordinate(x) || !IsCoordinate(y)){
                 var screen=Forms.Screen.FromHandle(handle).WorkingArea;
-                x=win.Left-CombatWidth-10;
+                x=win.Left-width-10;
                 if(x<screen.Left/dpi.M11)x=win.Left+win.ActualWidth+10;
                 y=win.Top;
             }
             double height=Math.Max(52,combatWin.ActualHeight);
             var area=Forms.Screen.FromRectangle(new System.Drawing.Rectangle((int)(x*dpi.M11),(int)(y*dpi.M22),
-                (int)(CombatWidth*dpi.M11),(int)(height*dpi.M22))).WorkingArea;
-            combatWin.Left=Math.Max(area.Left/dpi.M11,Math.Min(x,area.Right/dpi.M11-CombatWidth));
+                (int)(width*dpi.M11),(int)(height*dpi.M22))).WorkingArea;
+            combatWin.Left=Math.Max(area.Left/dpi.M11,Math.Min(x,area.Right/dpi.M11-width));
             combatWin.Top=Math.Max(area.Top/dpi.M22,Math.Min(y,area.Bottom/dpi.M22-height));
         }
         static bool IsCoordinate(double n){return !double.IsNaN(n) && Math.Abs(n)<100000;}

@@ -297,6 +297,7 @@ namespace GorgonProdigy {
             if(active!=ch) {
                 active=ch;
                 ResetLoot();
+                ResetTools();
                 prefs.ProdigyView.Query=prefs.RegularView.Query="";
                 CloseSkillMenu();ResetRunFilter();
                 ResetFarm();

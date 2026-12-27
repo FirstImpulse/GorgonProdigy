@@ -113,6 +113,10 @@ namespace GorgonProdigy {
             else QueueNotice("Prodigy token earned",who+"   ·   +1 token");
         }
         void BestArrived(Character owner,int kind,long when){
+            if(kind==2 && owner==active && DateTime.Now>=customBestAfter && LiveNotice(owner,when)){
+                FireRule(6,RateText(owner.Combined.BestFive*12,false));
+                customBestAfter=DateTime.Now.AddMinutes(1);
+            }
             if(!prefs.FloatBest || kind!=prefs.XpMode || DateTime.Now<recordAfter || !LiveNotice(owner,when))return;
             QueueNotice("New personal best",units[kind]+"   ·   "+RateText(owner.Views[kind].BestFive*12,false));
             recordAfter=DateTime.Now.AddMinutes(1);
@@ -132,7 +136,7 @@ namespace GorgonProdigy {
             if(!demoNotice && noticeOwner!=null && (noticeOwner!=active || feed==null || !feed.Data.Online || feed.NeedReload || allHidden)){
                 ClearFloating();return;
             }
-            if(floating.Count>0){
+            if(floating.Count>0 && now>=customUntil){
                 PresentNotice(headline,String.Join("\n",floating.Take(5))+(floating.Count>5?"\n+"+(floating.Count-5)+" more":""),false);
                 floating.Clear();headline=null;
                 if(prefs.EventSound && !testing && !(prefs.TokenSound && tokenOwner!=null))Chime(false);
@@ -163,7 +167,7 @@ namespace GorgonProdigy {
         }
         void StyleNotice(string title,string detail){
             BuildNotice();ApplyFloatingStyle(noticeFrame);
-            noticeHead.FontFamily=gorgon?serif:sans;noticeHead.Text=title;noticeText.Text=detail;
+            noticeHead.Foreground=gold;noticeHead.FontFamily=gorgon?serif:sans;noticeHead.Text=title;noticeText.Text=detail;
         }
         void PresentNotice(string title,string detail,bool preview){
             StyleNotice(title,detail);demoNotice=preview;

@@ -1,8 +1,43 @@
-# Gorgon Prodigy 1.18
+# Gorgon Prodigy 1.19
 
-Run **GorgonProdigy-v1.18.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.19.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker and launch v1.18. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files.
+Close the older tracker before launching v1.19. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+
+## Field tools
+
+Open [**Tools**](docs/screenshots/Tools.png) beside Farm. The back arrow returns to the previous page and restores your search. **All tools** returns to the menu.
+
+### Plan a hunt
+
+1. Press **Ctrl + Alt + I** to search by name, ID, category or skill. Hover for a card or select an item for recorded sources, catalog sources, recipes and storage locations.
+2. Choose **Plan / wishlist**, enter how many more items you want, then select **Estimate**. **Add to wishlist** counts future verified mob receipts. Manage those goals under **Loot → Wishlist**.
+3. Open [**Farm planner**](docs/screenshots/Planner.png) to compare areas for several goals. It ranks by number of goals covered, then by the time needed to finish the slowest of those goals. Pick an item to compare mobs by location, sample size, items per hour, kills needed, expected XP and estimated finish.
+
+Estimates assume your observed pace continues. Small samples and shared kills can skew them. Missing times stay unknown. Only your own logged kills supply timed XP. Detailed pickup features require matching mob receipts as described in the [loot journal](#loot-journal).
+
+### Review your results
+
+- **Area guide** lists previous sessions, top mobs by total base value, past pickups and wishlist sources. Save the leading skills from your best five-minute stretch as a pin loadout under **Farm → Loadouts**. This leaves your active pins unchanged. The recommendation uses earned XP and cannot identify your equipped skill bars.
+- [**Bestiary**](docs/screenshots/Beast.png) shows first and last sightings, locations, verified kills, looted corpses, recorded XP by skill, timed fights and dry streaks. The app keeps a .loot.v1 backup when it upgrades an existing archive. A nonfatal hit records a sighting without adding a kill. Older archive records lack per-skill XP and timing unless their chat logs are still available. A one-hit kill has no measurable duration.
+- [**Trends**](docs/screenshots/Trends.png) shows combined XP, loot value and kills per minute by session, calendar day, Monday-based week or month. Hover over bars for values. Use **Refresh** for a current snapshot. **Routes** compares recent sessions with the latest one. XP charts rely on available daily logs. Archived loot can extend further back.
+- **Session → Skills → Share** adds a separate line for all verified mob loot in the session. Skill filters apply to the XP breakdown. Shared cards omit character, server and session names.
+
+### Crafting and equipment
+
+Export a JSON storage report from the game's VIP panel and select **Refresh**. Tools reads the newest matching character and server snapshot. Check the timestamp after moving, buying or using items.
+
+- **Recipes** searches by product, skill or recipe name. Select one to see the materials and crafting requirements. For guaranteed products enter your desired quantity. The app rounds up to whole batches. Random recipes take a number of crafts.
+- [**Shopping lists**](docs/screenshots/Materials.png) saves quantities and ingredient choices per character. Fixed ingredients reserve their stacks before interchangeable materials. Select a group to choose an item or pool compatible stock. Verify special conditions in game. Costs use maximum consumption and assume tools start with full durability.
+- **Add missing to wishlist** raises each remaining goal to cover the shortage while keeping earlier progress. Choose specific items for missing groups first. Each list is calculated separately. Without an export, ownership stays unknown and **Add full list** explicitly requests all materials.
+- [**Equipment**](docs/screenshots/CompareGear.png) finds gear across storage locations by skill, ability, slot or name. Use **Damaged** to find copies below full durability. Pick two pieces and compare stats, enchantments and augments. Green highlights bigger bonuses or lower costs. Check the full tooltips for conditional effects and missing details.
+
+### Floating windows and alerts
+
+- **Tools → Windows** controls each window’s scale, opacity and click-through. Drag a heading while unlocked. The [dashboard](docs/screenshots/Dashboard.png) combines regular and Prodigy XP and shows up to three wishlist goals. Select which rows to display. Start fresh with **Session → New session**.
+- The **Loot ticker** groups matching consecutive receipts and fades them after a configurable delay. Set a minimum total base value or limit it to the wishlist. Hover over a row for the item card.
+- The **Area summary** appears briefly on live zone entry. Turn off **On entry** to show it only with its shortcut.
+- **Tools → Alerts** supports Prodigy progress, wishlist pickups, collection goals, valuable stacks, low session XP per hour, expiring skill timers, five-minute XP records and daily loot records. Choose **Alert** on any item for a specific pickup. Set a sound, color and duration, preview the rule and save. Alerts skip replayed history. Pace checks begin after one minute and threshold rules trigger on a crossing.
 
 ## Loot journal
 
@@ -15,7 +50,7 @@ Open **Loot** next to Farm. To record mob loot, enable chat logs, combat logging
 - Saved gear shows available durability, craft points, maker, attunement, value and enchantments. For augmented equipment the last exported power is treated as the augment. The app derives requirements from the catalog and skill prerequisites of the exported enchantments. Older powers without a catalog entry show the name and tier. Individual crafting bonuses, current dyes and changes since export may be missing. Ordinary receipt tooltips show [base stats](docs/screenshots/BaseGearTip.png) because a pickup cannot uniquely identify a saved copy.
 - On the [target card](docs/screenshots/TargetLoot.png), the three most frequently collected items appear for the current area when available. Hold **Alt** with the tracker unlocked on the dashboard or journal to hover over an item or click **View loot history**. Release Alt for normal click-through. Turn this section off under the crosshair.
 - In [**Compare**](docs/screenshots/LootRates.png), choose mobs or areas. Rank them by value per hour, value per kill, XP per hour or total value. Estimates use base councils and exclude unknown prices and no-resell receipts. Actual vendor offers can vary. Time includes travel between your kills in the same area and session. The first kill and gaps over five minutes use the observed fight duration. A dash means there was no measurable time. XP includes regular and Prodigy awards matched to your own kills.
-- **Wishlist → Find item → Set goal** starts counting future verified pickups. Edit a goal to enable notifications, change its quantity, start over or remove it. **Show overlay** opens a [movable progress display](docs/screenshots/GoalOverlay.png). Drag its title to reposition it. It shares the combat window opacity and the tracker’s lock and hide controls.
+- **Wishlist → Find item → Set goal** starts counting future verified pickups. Edit a goal to enable notifications, change its quantity, start over or remove it. **Show overlay** opens a [movable progress display](docs/screenshots/GoalOverlay.png). Drag its title to reposition it. Adjust its opacity under **Tools → Windows → Loot goals**.
 
 Matching requires both a mob name and entity ID from a kill in the same area visit within ten minutes. Another player’s finishing blow counts when you collect from that corpse. **Other sources** keeps named receipts without a confirmed kill separate. Anonymous inventory additions are ignored.
 
@@ -52,7 +87,7 @@ Open [**Filter → Categories**](docs/screenshots/Categories.png) on either XP t
 - The menu lists categories found in the current view, plus any you already selected. Choose **All** on the dashboard to include skills outside Recent or Pinned. Counts beside the categories are taken before filters. The bottom count shows the result after all filters.
 - A skill can belong to more than one group. Selecting Combat and Weapons counts Archery once. Search and the other switches narrow the combined selection.
 - Use **‹ Filters** or **Esc** to return to the other filters. **All categories** removes only the category selection. **Clear filters** also clears the search and switches.
-- Each XP tab saves its own categories. Session filters last until you reopen the session panel or switch characters. Totals, charts and shared images include matching skills only. Saved XP and session history stay intact.
+- Each XP tab saves its own categories. Session filters last until you reopen the session panel or switch characters. XP totals, charts and shared XP breakdowns include matching skills only. The loot line covers the whole session. Saved XP and session history stay intact.
 
 The tracker groups skills from the v494 catalog by activity. Combat includes all Prodigy skills. Weapons, Magic, Animal forms and Support offer narrower combat groups. The other groups are Crafting, Gathering, Knowledge, Exploration, Social & arts, and Other. New or unrecognized skills appear under Other.
 
@@ -79,6 +114,11 @@ The shortcuts work while the game has focus. They also work in other apps while 
 | **Ctrl + Alt + T** | Toggle Target XP. Mark a name area in the crosshair menu for estimates before attacking. |
 | **Ctrl + Alt + S** | Open Session or return to the skill bars. |
 | **Ctrl + Alt + F** | Open Farm or return to the tracker. |
+| **Ctrl + Alt + D** | Toggle the farming dashboard. |
+| **Ctrl + Alt + B** | Toggle the loot ticker. |
+| **Ctrl + Alt + A** | Show or dismiss the current area summary. |
+| **Ctrl + Alt + I** | Open item search or return to the tracker. |
+| **Ctrl + Alt + W** | Toggle the wishlist window. At least one goal is required. |
 | **Ctrl + Alt + L** | Apply the next pin loadout from the tracker. |
 | **Ctrl + Alt + Shift + L** | Apply the previous loadout. |
 | **Ctrl + Alt + M** | Switch between compact and detailed skill bars. |
@@ -107,7 +147,7 @@ Combat reminders can sound at 10 and 5 seconds, pulse the border during the last
 
 Choose **Session** beside the skill tabs. Each game login starts a session. Changing zones, crossing midnight or restarting the tracker keeps it together. Choose **Prodigy XP**, **Skill XP** or **All XP** to filter the breakdown, comparisons, enemies and daily history. Pins do not limit these totals.
 
-Choose **Share** on the Skills page to preview a [session image](docs/screenshots/SessionCard.png). Use **Copy image** to paste it into Discord or **Save PNG** to create a file. The preview captures the selected run and XP view at that moment. It omits character, server and custom session names. Nothing is posted automatically.
+Choose **Share** on the Skills page to preview a [session image](docs/screenshots/SessionCard.png). Use **Copy image** to paste it into Discord or **Save PNG** to create a file. The preview captures the selected run and XP view at that moment, plus session-wide mob loot when available. It omits character, server and custom session names. Nothing is posted automatically.
 
 To start another run without logging out, select **New session** next to **Live**. The tracker keeps the previous results in history and resets the timer, XP, token totals and chart. If the session is still empty, the button restarts its timer without adding a blank entry. Click **Latest** first if you’re viewing an older session.
 

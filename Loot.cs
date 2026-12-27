@@ -46,6 +46,8 @@ namespace GorgonProdigy {
     // kill enters the ledger only when a receipt identifies its corpse.
     internal sealed class LootEvent {
         internal long Id,At,Session,Start,Source,XP,Seconds;
+        internal long Fight;
+        internal Reward[] Grants;
         internal string Area,Mob,Name="",Flags="";
         internal int Type,Quantity;
         internal bool Pickup {get{return Type>0;}}
@@ -59,7 +61,25 @@ namespace GorgonProdigy {
         }
         internal DateTime Date {get{return new DateTime(At*TimeSpan.TicksPerSecond);}}
     }
+    internal struct EnemySight {
+        internal string Name,Area;
+        internal long First,Last;
+    }
     internal sealed class LootBook {
+        // Hits establish a sighting only. They never create a kill, stack or dry streak.
+        internal readonly Dictionary<string,EnemySight> Sightings=new Dictionary<string,EnemySight>();
+        internal int SightRevision;
+        internal void Observe(string name,string area,long first,long last){
+            if(first<=0 || last<first || last>DateTime.MaxValue.Ticks/TimeSpan.TicksPerSecond)return;
+            if(String.IsNullOrEmpty(area))area="Unknown area";
+            string key=name+"\t"+area;
+            EnemySight old;
+            if(Sightings.TryGetValue(key,out old)){
+                if(first>=old.First && last<=old.Last)return;
+                first=Math.Min(first,old.First);last=Math.Max(last,old.Last);
+            }
+            Sightings[key]=new EnemySight{Name=name,Area=area,First=first,Last=last};SightRevision++;
+        }
         internal readonly List<LootEvent> Entries=new List<LootEvent>();
         internal long Last {get{return Entries.Count==0?0:Entries[Entries.Count-1].Id;}}
         internal long Count(LootGoal goal){
@@ -140,6 +160,8 @@ namespace GorgonProdigy {
             corpses[hit.Groups[2].Value]=row;
             if(own==null)return;
             row.XP=own.Gains.Sum(g=>g.XP);
+            row.Fight=Math.Max(0,own.At-own.FirstHit);
+            if(own.Gains.Count>0)row.Grants=own.Gains.ToArray();
             // Inter-kill time includes movement. Exclude idle gaps and zone changes.
             row.Seconds=lastFight>0 && row.At>=lastFight && row.At-lastFight<=300?
                 row.At-lastFight:Math.Max(0,row.At-own.FirstHit);

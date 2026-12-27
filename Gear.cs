@@ -17,6 +17,9 @@ namespace GorgonProdigy {
         public string Timestamp {get;set;}
         public List<SavedGear> Items {get;set;}
         internal DateTime At;
+        internal readonly Dictionary<int,long> Owned=new Dictionary<int,long>();
+        internal readonly Dictionary<int,Dictionary<string,long>> Places=new Dictionary<int,Dictionary<string,long>>();
+        internal long Count(int type){long n;return Owned.TryGetValue(type,out n)?n:0;}
         internal static GearReport Latest(string folder,Character owner){
             if(owner==null || String.IsNullOrWhiteSpace(folder))return null;
             var parent=Directory.GetParent(folder.TrimEnd('\\','/'));
@@ -46,6 +49,13 @@ namespace GorgonProdigy {
             if(!DateTime.TryParse(report.Timestamp,CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out at))return null;
             report.At=at.ToLocalTime();
+            foreach(var row in report.Items.Where(x=>x!=null && x.TypeID>0)){
+                long amount=Math.Max(1,row.StackSize);
+                report.Owned[row.TypeID]=report.Count(row.TypeID)+amount;
+                Dictionary<string,long> locations;
+                if(!report.Places.TryGetValue(row.TypeID,out locations))report.Places[row.TypeID]=locations=new Dictionary<string,long>();
+                long previous;locations.TryGetValue(row.Place,out previous);locations[row.Place]=previous+amount;
+            }
             report.Items.RemoveAll(x=>x==null || x.TypeID<=0 || (String.IsNullOrEmpty(x.Slot) && String.IsNullOrEmpty(x.TSysImbuePower)));
             foreach(var item in report.Items){
                 item.Exported=report.At;
@@ -59,6 +69,10 @@ namespace GorgonProdigy {
         }
     }
     internal sealed class SavedGear {
+        public string StorageVault {get;set;}
+        public bool IsInInventory {get;set;}
+        public int StackSize {get;set;}
+        internal string Place {get{return IsInInventory?"Inventory":String.IsNullOrEmpty(StorageVault)?"Unspecified":Sheet.ShowName(StorageVault.TrimStart('*'));}}
         public int TypeID {get;set;}
         public string Name {get;set;}
         public string Rarity {get;set;}

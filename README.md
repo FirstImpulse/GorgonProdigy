@@ -9,6 +9,24 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
+## Local preview · v1.25
+
+The download above is the published v1.24 release. Build the preview from this branch using [BUILD.md](BUILD.md).
+
+- **My XP → Combat Wisdom** tracks earnings and lets you set estimated boss timers. **Combat → Death recap** shows incoming hits and heals before a death.
+- **Crafting → My collection → History** groups recipe uses and matching XP. Tracked projects count down as you craft.
+- **Items → Wallet** separates transactions, balance snapshots and stall sales. **Inventory → Account** finds supplies on other characters and builds transfer checklists.
+- **Adventure → My quests → Changes** follows quests and favor. **World Guide → Plan a trip** groups errands and supplies by destination.
+- **Windows → Create alerts → Chat alerts** can watch trade, group recruitment and custom keywords. It starts off. Message history stays in memory.
+- The tracker reuses local event history on startup. **Settings → Diagnostics** shows cache activity. Keep the daily game logs for recovery.
+
+<p>
+  <img src="docs/screenshots/Wisdom.png" alt="Combat Wisdom by enemy with a boss timer and daily graph" width="390" align="top">
+  <img src="docs/screenshots/Trip.png" alt="A route with shopping, deliveries and quests grouped by zone" width="390" align="top">
+</p>
+
+See [the v1.25 guide](Quick-start.md#tracking-activity-in-v125) for setup, data requirements and estimates. Some tools need detailed log events or exported character and storage reports.
+
 ## Window layouts, XP estimates and farming in v1.24
 
 Coming from v1.23? Open **Settings → Updates → Check now** and choose **Download & restart**. The [window layouts guide](Quick-start.md#window-layouts) covers the new presets and shortcuts.

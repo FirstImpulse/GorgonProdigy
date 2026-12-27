@@ -17,6 +17,7 @@ namespace GorgonProdigy {
     }
     public class Sheet {
         public string Area,Player,Server;
+        internal readonly Dictionary<string,long> Balances=new Dictionary<string,long>();
         internal Journey Journal=new Journey();
         public DateTime At;
         public readonly Dictionary<string,int> RecipeCompletions=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
@@ -42,6 +43,11 @@ namespace GorgonProdigy {
             s.Journal=Journey.Read(root);
             s.Area=root.ContainsKey("MostRecentArea")?ShowName(Regex.Replace((string)root["MostRecentArea"],"^Area","")):"";
             object history;
+            if(root.TryGetValue("Currencies",out history) && history is Dictionary<string,object>)
+                foreach(var entry in (Dictionary<string,object>)history){
+                    long value;
+                    if(long.TryParse(Convert.ToString(entry.Value,CultureInfo.InvariantCulture),out value))s.Balances[entry.Key]=value;
+                }
             if(root.TryGetValue("RecipeCompletions",out history) && history is Dictionary<string,object>){
                 foreach(var entry in (Dictionary<string,object>)history){
                     int count;
@@ -78,8 +84,9 @@ namespace GorgonProdigy {
     }
 
     public sealed partial class Reader {
-        string checkedPlayer,lastAttempt;
-        DateTime checkedDate,checkSheet;
+        readonly Dictionary<string,DateTime> sheetDates=new Dictionary<string,DateTime>();
+        string lastAttempt;
+        DateTime checkSheet;
         public string SheetIssue;
         // Read only the matching report, and retry if we caught the game mid-write.
         public void CheckSheet(bool force) {
@@ -96,12 +103,14 @@ namespace GorgonProdigy {
                 string file=Path.Combine(parent.FullName,"Reports",name);
                 if(!File.Exists(file)){SheetIssue=null;return;}
                 DateTime written=File.GetLastWriteTimeUtc(file);
-                if(!force && written==checkedDate && ch.Key==checkedPlayer){SheetIssue=null;return;}
+                DateTime previous;
+                if(!force && ch.Report!=null && sheetDates.TryGetValue(ch.Key,out previous) && written==previous){SheetIssue=null;return;}
                 Sheet sheet;
                 using(var stream=Open(file))using(var sr=new StreamReader(stream))sheet=Sheet.Parse(sr.ReadToEnd());
                 if(sheet==null || sheet.Player!=ch.Name || sheet.Server!=ch.Server){SheetIssue="Character sheet mismatch";return;}
-                checkedPlayer=ch.Key;checkedDate=written;SheetIssue=null;
+                sheetDates[ch.Key]=written;SheetIssue=null;
                 ch.Report=sheet;
+                ch.Events.Attach(sheet);
                 // A valid level balance makes a skill pinnable before its first logged gain.
                 foreach(var nameOnly in ch.Regular.Earned.Where(e=>e.Value.Total==0).Select(e=>e.Key).ToList())
                     ch.Regular.Earned.Remove(nameOnly);

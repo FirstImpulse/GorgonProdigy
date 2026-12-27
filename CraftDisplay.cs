@@ -185,6 +185,7 @@ namespace GorgonProdigy {
         void Collection(){
             bool starred=false;
             Navigate("My collection",()=>{
+                LootAction("History",false,CraftHistory);
                 var sheet=active==null?null:active.Report;
                 LootAction("★ Skills",starred,()=>{starred=!starred;tool.Index=0;DrawTool();});
                 LootAction("★ Recipes",false,()=>Browse(new CraftFilter{Stars=true}));

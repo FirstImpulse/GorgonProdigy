@@ -1261,6 +1261,116 @@ namespace GorgonProdigy {
             delay.Parse(item,3,"26-12-05 17:11:05");delay.Parse(Header,4,"26-12-05 17:11:06");delay.Parse(item,5,"26-12-05 17:11:07");
             Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
         }
+        static void ActivityTests(string dir){
+            string folder=Path.Combine(dir,"ChatLogs"),cache=Path.Combine(dir,"events"),reports=Path.Combine(dir,"Reports");
+            Directory.CreateDirectory(folder);Directory.CreateDirectory(reports);
+            var file=Path.Combine(folder,"Chat-26-12-05.log");
+            var q=Discovery.Data.Quests.First(x=>!x.Order && x.Id>0);
+            var recipe=FieldGuide.Data.Recipes.Values.First(r=>Discovery.Data.ByRecipe.ContainsKey(r.Id) && Discovery.Data.ByRecipe[r.Id].Skill=="Cooking");
+            string craft="[JSON:RecipeUsage] {\"RecipeName\":\"Sample\",\"RecipeId\":"+recipe.Id+",\"Completions\":1}";
+            var logs=L(Header)+L("***** Entering Area: Serbule")+L("[Trade] Secret: localOnlyTest")+
+                L("[Status] You earned 1,200 Combat Wisdom: Killed Cave Beast",1)+
+                L("[Status] Dung Rat Gang Thief stole 97 Councils!",2)+L("[Status] You recovered 60 Councils stolen by Dung Rat Gang Thief.",3)+
+                L("[Status] Your stall sold Fish for 24 Councils.",3)+L("[Status] You paid 6 Councils.",3)+
+                L("[JSON:StartQuest] {\"QuestId\":"+q.Id+"}",4)+L("[JSON:DeltaFavor] {\"Npc\":\"NPC_Test\",\"Delta\":10}",5)+
+                L(craft,6)+L("[JSON:EarnedXP] {\"Skill\":\"Cooking\",\"XP\":70,\"NewLevel\":22}",6)+L("[Status] You earned 70 XP in Cooking!",6)+
+                L("[Combat] Bear #44: Strike on Tester! Dmg: 1 health",7)+L("[Combat] Wolf #51: Nip on Other! Dmg: 2 health. (FATALITY!)",10)+
+                L("[Combat] Priest: Heal on Tester! Heal: 20 health",40)+L("[Combat] Rune: Healing Aura on Tester!",41)+
+                L("[Combat] Guardian #79: Sword Smash on Tester (CRIT!) Dmg: 82 health, 16 armor. (FATALITY!)",42)+
+                L("[JSON:CompleteQuest] {\"QuestId\":"+q.Id+"}",43)+L("[JSON:DeltaFavor] {broken",43);
+            File.WriteAllText(file,logs+"26-12-05 17:01:50\t[Status] You earned 25 Combat");
+            var settings=new Settings{Folder=folder};
+            Func<Reader> load=()=>{var reader=new Reader(settings){CacheRoot=cache};reader.Load();return reader;};
+            var cold=load();var owner=cold.Data.Player;var book=owner.Events;
+            Verify(cold.Issue==null && cold.CachedFiles==0 && book.DailyWisdom.Single().Value==1200 &&
+                book.Rows.First().Name=="Cave Beast" && book.Rows.First().Area=="Serbule","parse Wisdom by enemy and area without mixing it into skill XP");
+            Verify(book.Rows.Where(x=>x.Kind=="Money").Sum(x=>x.Amount)==-19 && book.Rows.Single(x=>x.Name=="Stall").Description=="Fish",
+                "council transactions keep theft, recovery, spending and stall receipts separate");
+            var fatal=book.Rows.Single(e=>e.Kind=="Death");
+            Verify(fatal.Hits.Count==3 && fatal.Hits[0].Healing==20 && fatal.Hits[1].Heal && fatal.Hits[1].Healing==0 &&
+                fatal.Hits[2].Armor==16 && fatal.Name=="Guardian" && fatal.Description=="Sword Smash",
+                "death buffer keeps only the player's last 30 seconds, with heals separate from unquantified casts");
+            Verify(book.Rows.Single(x=>x.Kind=="Craft").XP==70 && book.LatestUse[recipe.Id].Count==1,
+                "a recipe gains XP once when detailed and English awards agree");
+            Verify(book.Partial.Completed.Contains(q.Key) && !book.Partial.Active.Contains(q.Key),"log-only quest state follows acceptance and completion");
+            long origin=Skill.TimeCode("26-12-05 17:01:00");
+            var sheet=new Sheet{At=new DateTime((origin+2)*TimeSpan.TicksPerSecond)};
+            sheet.Balances.Add("GOLD",75);
+            sheet.Journal.People["NPC_Test"]=new Contact{Level="Neutral",Key="NPC_Test",Favor=95};
+            book.Attach(sheet);owner.Report=sheet;
+            var opt=settings.Field.Adventure(owner.Key).Activity;
+            Verify(sheet.Journal.People["NPC_Test"].Level=="Comfortable" && sheet.Journal.People["NPC_Test"].Favor==105 &&
+                sheet.RecipeCompletions[recipe.Key]==1 && sheet.Journal.Completed.Contains(q.Key),"post-report favor, quest and recipe events update the sheet");
+            Verify(opt.Snapshot(sheet) && !opt.Snapshot(sheet) && opt.Wallet.Count==1,"balance snapshots deduplicate and stay out of transactions");
+            var shop=new Ledger(new Settings());shop.Parse(Header,1,"26-12-05 17:01:00");
+            string sale="Fri Nov 27 18:15 - APlayer bought Royal Jelly x5 at a cost of 10000 per 1 = 50000";
+            var report="[JSON:Book] {\"Title\":\"Tester's Shop Logs\",\"Body\":\""+sale+"\\n\\n"+sale+"\"}";
+            shop.Parse(report,2,"26-12-05 17:01:00");shop.Parse(report,3,"26-12-05 17:01:30");
+            shop.Parse(report.Replace("Tester's","Other's"),4,"26-12-05 17:01:45");
+            Verify(shop.Player.Events.Rows.Count==2 && shop.Player.Events.Rows.All(r=>r.Kind=="Stall" && r.Count==5 && r.Amount==50000 && r.Name=="Royal Jelly")
+                && !shop.ShopSummary(report,"26-12-05 17:01:00").Contains("APlayer"),"overlapping shop books preserve repeated sales without retaining buyers or counting them as collected money");
+            string managed=report.Replace("Tester's","Merchant's").Replace("Fri Nov 27 18:15","Fri Nov 27 18:16")
+                .Replace("Royal Jelly","Bread").Replace("\"Body\":\"","\"Body\":\"Fri Nov 27 18:17 - Tester collected 50000 Councils from customer purchases\\n");
+            shop.Parse(managed,5,"26-12-05 17:01:50");
+            Verify(shop.Player.Events.Rows.Count(r=>r.Name=="Bread")==2,"a shopkeeper title is accepted when the character collected the sale proceeds");
+            var tasks=new List<Errand>{new Errand{Key=q.Key,Kind="Quest"},new Errand{Key=q.Key,Kind="NPC"}};
+            Verify(opt.CompleteTasks(owner,tasks) && tasks[0].Done && !tasks[1].Done,"quest completion checks only corresponding To Do entries");
+            var project=new ShoppingList{Player=owner.Key,Recipe=recipe.Id,Quantity=1};settings.Field.Shopping.Add(project);
+            opt.AdvanceLists(owner,settings.Field,recipe.Id);
+            Verify(project.Quantity==1,"tracking a new list never consumes previous recipe history");
+            File.AppendAllText(file," Wisdom: Defeated Ogre\r\n"+L(craft,51)+L("[Guild] Secret: localOnlyTest",52));
+            var warm=load();owner=warm.Data.Player;
+            Verify(warm.CachedFiles==1 && warm.Issue==null && owner.Events.DailyWisdom.Single().Value==1225 &&
+                owner.Events.Rows.Count==book.Rows.Count+2,"restart replays a cached day and finishes a partial line once");
+            Verify(opt.AdvanceLists(owner,settings.Field,recipe.Id) && project.Quantity==0 && opt.Finished.Single().At>0 && !settings.Field.Shopping.Contains(project) &&
+                !opt.AdvanceLists(load().Data.Player,settings.Field,recipe.Id),"project catch-up advances only tracked recipes, once across restarts");
+            Verify(!Encoding.UTF8.GetString(File.ReadAllBytes(Directory.GetFiles(cache).Single())).Contains("localOnlyTest"),
+                "channel messages are excluded from persistent history");
+            int chats=0;warm.Data.ChatReceived=(ch,tag,line,at)=>chats++;
+            int live=0;warm.Data.ActivityAdded=(ch,e)=>live++;
+            File.AppendAllText(file,L("[Trade] Vendor: skill books",53)+L("[Tell] Secret: hidden",53)+L("[Status] You earned 2 Combat Wisdom: Killed Giant",53));
+            warm.Poll(true);warm.Poll(true);
+            Verify(chats==1 && live==1 && !warm.NeedReload,"only fresh public or group messages and new activity reach callbacks");
+            opt.Words.Add("Shield");opt.Missing=opt.Books=opt.Groups=opt.Wish=true;
+            var wish=new[]{"Copper Ore"};var missing=new[]{"Birch Stick"};
+            Verify(opt.Watch("Trade","Smith: shield",wish,missing)==null,"chat monitoring defaults off");
+            opt.Monitor=true;
+            Verify(opt.Watch("Trade","Smith: shield",wish,missing)=="Shield" && opt.Watch("Global","Tank: LFG",wish,missing)=="Group" &&
+                opt.Watch("Trade","Smith: Copper Ore",wish,missing)=="Wishlist" && opt.Watch("Trade","Wood: Birch Stick",wish,missing)=="Material" &&
+                opt.Watch("Trade","Vendor: Skill Book",wish,missing)=="Skill book" && opt.Watch("Guild","Shield: hi",wish,missing)==null,
+                "watchwords, trade needs and recruitment match message bodies");
+            Verify(warm.Data.NewSession(new DateTime(2026,12,5,17,1,54),()=>true),"an activity-only session can reset without a relog");
+            File.AppendAllText(file,L("[Status] You earned 8 Combat Wisdom: Killed Giant",55));warm.Poll(true);
+            var split=load().Data.Player;
+            Verify(split.Events.History("Wisdom",split.Sessions[0].AfterId).Sum(x=>x.Amount)==8 &&
+                split.Events.DailyWisdom.Single().Value==1235,"manual session boundaries survive replay without clearing historical Wisdom");
+            var day2=Path.Combine(folder,"Chat-26-12-06.log");File.WriteAllText(day2,L(Header));warm.Poll(true);
+            File.AppendAllText(file,L(craft,54));warm.Poll(true);
+            Verify(warm.NeedReload,"editing an older log triggers a rebuild");
+            var rebuilt=load();File.Delete(file);rebuilt.Poll(true);
+            Verify(rebuilt.NeedReload,"missing historical logs trigger a refresh");
+            File.WriteAllBytes(Directory.GetFiles(cache).First(),new byte[]{1,2,3});
+            Verify(load().Issue==null,"incomplete cache artifacts fall back to the source log");
+            string gear=@"{'Report':'Storage','Character':'Alt','ServerName':'Local','Timestamp':'2026-12-05 17:00:00Z','InventoryCapacity':10,
+                'Items':[{'TypeID':5011,'IsInInventory':true,'StackSize':2},{'TypeID':5011,'StorageVault':'Bank','StackSize':5}]}".Replace('\'','"');
+            File.WriteAllText(Path.Combine(reports,"Alt_Local_items_A.json"),gear);
+            File.WriteAllText(Path.Combine(reports,"Alt_Local_items_B.json"),gear.Replace("17:00","18:00").Replace("Size\":2","Size\":8"));
+            File.WriteAllText(Path.Combine(reports,"Alt_Other_items_B.json"),gear.Replace("Local","Other"));
+            var alt=GearReport.Account(folder,"Local").Single();
+            Verify(alt.Count(5011)==13 && alt.Stacks[5011]==2 && alt.Capacity["Inventory"]-alt.UsedSlots["Inventory"]==9,
+                "same-server storage uses the newest report, preserves stacks and respects reported capacity");
+            var vendor=Discovery.Data.People.First(p=>p.Unlocks.Any(u=>u.StartsWith("Friends · ")));
+            var friend=new Contact{Key=vendor.Key,Level="Comfortable",Favor=299};
+            Verify(friend.Change(1).Any() && friend.Level=="Friends" && !friend.Change(1).Any(),"new services appear only on a matching favor rank crossing");
+            var stops=new List<TripStop>{new TripStop{Area="Z",Title="First",Key="1",Hint="",Open=()=>{},Done=false},
+                new TripStop{Area="Base"},new TripStop{Area="A"},new TripStop{Area="Z"}};
+            var route=TripStop.Route(stops,"Base",new[]{"Z"});
+            Verify(route[0].Area=="Base" && route[1].Via=="Teleport" && route[2].Area=="Z" && route[3].Via=="Route unknown",
+                "trip planner groups work at the current stop and uses only selected teleports");
+            string saved=Path.Combine(dir,"prefs.xml");
+            Verify(settings.Save(saved) && Settings.Read(saved).Field.Adventure(owner.Key).Activity.Words.Single()=="Shield",
+                "character alert preferences survive a settings round trip");
+        }
         static void TrackingTests(string dir){
             var folder=Path.Combine(dir,"ChatLogs");Directory.CreateDirectory(folder);
             var path=Path.Combine(folder,"Chat-26-12-05.log");
@@ -1335,6 +1445,7 @@ namespace GorgonProdigy {
                 Directory.GetFiles(LocalBackup.Folder(file),"second.xml.*.bak").Length==1,"backup retention is independent per file");
         }
         public static void Main(string[] args) {
+            ActivityTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             TrackingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             AdventureTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             GearTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

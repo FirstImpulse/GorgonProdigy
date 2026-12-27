@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -1003,6 +1004,46 @@ namespace GorgonProdigy {
             RunHotkey(16);Pass(page==0,"repeat inventory shortcut returns to XP");
             OpenTools();
         }
+        void VerifyActivityTools(Action<Button> click){
+            var opt=ActivityOptions;
+            Action<string> act=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            Pass(!FieldEnabled(WisdomWindow) && !FieldEnabled(TripWindow) && !opt.Monitor,"new floating windows and chat monitoring start off");
+            var now=SecondsAt(DateTime.Now);
+            var timer=new BossClock{Name="Sample",Last=now-61,Minutes=1};
+            opt.Timers.Add(timer);lastTimerTick=0;ClearFloating();TickActivity(now);
+            Pass(floating.Count==0,"a timer that expired before launch sends no replay notice");
+            timer.Last=now-59;TickActivity(now+1);TickActivity(now+2);
+            Pass(floating.Count==1 && timer.Alerted==timer.Last,"boss timer crossing produces a single ready notice");
+            opt.Timers.Clear();ClearFloating();lastTimerTick=0;
+            ChatPage();act("Start watching");opt.Words.Add("jelly");
+            ChatArrived(active,"Trade","Scout: Royal Jelly",now);
+            ChatArrived(active,"Trade","Scout: Bread",now);
+            act("History");Box("ToolSearch").Text="jelly";
+            Pass(chatLines.Count==2 && chatLines.Count(c=>c.Match!=null)==1 && alertQueue.Count==1,"chat watches only subscribed terms and has a separate searchable history");
+            act("Stop watching");Pass(chatLines.Count==0 && !opt.Monitor,"stopping chat clears memory");
+            opt.Words.Clear();alertQueue.Clear();
+            OpenTools();WalletPage();act("Record");
+            LootRows.Children.OfType<TextBox>().Single().Text="Royal Jelly";
+            var controls=LootRows.Children.OfType<DockPanel>().Last();
+            controls.Children.OfType<TextBox>().Single().Text="500";
+            click(controls.Children.OfType<Button>().Single());
+            Pass(tool.Title=="Wallet" && opt.Sales.Single().Amount==500,"wallet records a manual sale and goes back to the ledger");
+            PaymentDetails(opt.Sales[0]);act("Remove entry");Pass(opt.Sales.Count==0,"manual sale entry can be corrected");
+            var g=new GearReport{Character="Scout",ServerName=active.Server,At=DateTime.Now};
+            g.Owned[5011]=7;g.Places[5011]=new Dictionary<string,long>{{"Inventory",7}};g.Stacks[5011]=1;
+            account=new List<GearReport>{g};AccountPage();Box("ToolSearch").Text="Butter";
+            click(LootRows.Children.OfType<Button>().Single());
+            var qty=LootRows.Children.OfType<DockPanel>().Last();
+            qty.Children.OfType<TextBox>().Single().Text="3";click(qty.Children.OfType<Button>().Single());
+            Pass(opt.Transfers.Single().Count==3 && tool.Title=="Account inventory","a transfer checklist keeps the selected quantity");
+            opt.Transfers.Clear();account=null;
+            CraftReview(new List<ActivityEntry>{new ActivityEntry{Code=1,Name="Sample craft",At=now,XP=4}});
+            Pass(tool.Title=="Craft details" && LootRows.Children.Count>2,"craft details render estimated inputs and prices");
+            TripPage();var tick=LootRows.Children.OfType<DockPanel>().SelectMany(b=>b.Children.OfType<CheckBox>()).First();
+            tick.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            Pass(opt.Stops.Count==1,"trip checks persist independently of quest status");act("Reset checks");
+            OpenTools();
+        }
         void VerifyAdventure(Action<Button> click){
             var original=active.Report;var originalStock=storage;
             active.Report=new Sheet{At=DateTime.Now,Player=active.Name};
@@ -1057,10 +1098,10 @@ namespace GorgonProdigy {
             Pass(Plans.Tasks.Count==2 && Plans.Tasks[1].Label=="Visit town","custom notes and quest pins share the checklist");
             var removed=Plans.Tasks[0];RemoveTask(removed);Press("UndoButton");
             Pass(Plans.Tasks[0]==removed && Plans.Tasks.Count==2,"Undo restores a task in its original position");
-            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow,StockWindow,PlanWindow}){
+            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow,StockWindow,PlanWindow,WisdomWindow,TripWindow}){
                 DisplayField(name,true,"adventure",p=>{
                     if(name==ZoneWindow)DrawZone(p);else if(name==TodoWindow)DrawTodo(p);else if(name==StockWindow)DrawStockCard(p);
-                    else if(name==PlanWindow)DrawPlanCard(p);else DrawTimers(p);
+                    else if(name==PlanWindow)DrawPlanCard(p);else if(name==WisdomWindow)DrawWisdom(p);else if(name==TripWindow)DrawTrip(p);else DrawTimers(p);
                 });
                 var p2=panels[name];p2.Host.UpdateLayout();
                 Pass(p2.Host.IsVisible && !p2.Host.IsActive && p2.Body.Children.Count>0,name+" displays activities without stealing focus");
@@ -1073,6 +1114,7 @@ namespace GorgonProdigy {
                 Pass(!p2.Frame.IsHitTestVisible,name+" honors independent click-through");
                 p2.Host.Hide();
             }
+            VerifyActivityTools(click);
             prefs.Field.Adventures.Remove(Plans);active.Report=original;storage=originalStock;ResetAdventure();OpenTools();
         }
         void VerifyTools(){

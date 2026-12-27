@@ -16,8 +16,9 @@ try {
     $ui+=@('Navigation.cs','Workspace.cs','Comparison.cs','Continuity.cs','Layouts.cs','Diagnostics.cs','Supplies.cs','ToolsDisplay.cs','ReferenceDisplay.cs','CraftDisplay.cs','CraftProjects.cs','WorldDisplay.cs','AdventureDisplay.cs','AdventureWindows.cs','EconomyDisplay.cs','PlannerDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
     $ui+=@('LootDisplay.cs','LootArt.cs','LootOverlay.cs','/resource:LootIcons.bin,LootIcons.bin')
     $core+=@('Farming.cs','SkillLists.cs','/resource:SkillCategories.tsv,SkillCategories.tsv')
+    $ui+=@('ActivityDisplay.cs','TravelDisplay.cs')
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')
-    $core+='TargetSignals.cs'
+    $core+=@('TargetSignals.cs','Activity.cs','LogCache.cs','Travel.cs')
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName
     $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs")
     $ui+=@('UpdateDisplay.cs','Appearance.cs','Hotkeys.cs')

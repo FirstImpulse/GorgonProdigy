@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.24
+# Gorgon Prodigy 1.25
 
-Run **GorgonProdigy-v1.24.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.25.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.24. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+Close the older tracker before launching v1.25. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
 
 ## Feature menu
 
@@ -10,6 +10,14 @@ Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tab
 
 | I want to… | Where to go |
 | --- | --- |
+| Follow Combat Wisdom or start a boss timer | **My XP → Combat Wisdom** |
+| Review a death | **Combat → Death recap** |
+| Review my crafts | **Crafting → My collection → History** |
+| Check balances and stall sales | **Items → Wallet** |
+| Find items on other characters | **Items → Inventory → Account** |
+| Check quest and favor changes | **Adventure → My quests → Changes** |
+| Make a route | **World Guide → Plan a trip** |
+| Watch trade or group messages | **Windows → Create alerts → Chat alerts** |
 | See the XP I earned today | **My XP → Daily history** |
 | Search for an NPC or quest | [**World Guide → Search everything**](docs/screenshots/Universal.png) |
 | See what's nearby or pin a quest | [**Adventure → Zone assistant**](#adventure) |
@@ -70,7 +78,7 @@ Use the latest character sheet and storage report for the same character and ser
 - [**Character progress**](docs/screenshots/Completion.png) links to quests, crafting, friendships, unlocked titles, skills and Prodigy milestones. Rings use only reported entries. Friendships use recognized NPCs with a known rank. Title and Prodigy counts have no assumed maximum.
 - [**To Do**](docs/screenshots/ToDoCard.png) combines pinned quests, orders, NPCs, your current hangout, shopping lists and custom notes for this character. Use **↑** to move a task to the top, check a box to mark it done and **×** to remove it. Checkmarks are yours to control, independent of game progress.
 
-The three new floating windows and reminders start off. Use **Windows → All windows** to adjust visibility, scale, opacity and click-through. Drag the title to move a panel. Disable click-through to use its buttons.
+The adventure windows and reminders start off. Use **Windows → All windows** to adjust visibility, scale, opacity and click-through. Drag the title to move a panel. Disable click-through to use its buttons.
 
 ### World Guide
 
@@ -120,6 +128,28 @@ Open [**Menu → Crafting**](docs/screenshots/MenuCrafting.png). Recipe search w
 - The **Loot ticker** groups matching consecutive receipts and fades them after a configurable delay. Set a minimum total loot value or limit it to the wishlist. Hover over a row for the item card.
 - The **Area summary** appears briefly on live zone entry. Turn off **On entry** to show it only with its shortcut.
 - **Windows → Create alerts** supports Prodigy progress, wishlist pickups, collection goals, valuable stacks, low session XP per hour, expiring skill timers, five-minute XP records and daily loot records. Open an item and choose **More → Create pickup alert** to track that specific pickup. Set a sound, color and duration, preview the rule and save. Alerts skip replayed history. Pace checks begin after one minute and threshold rules trigger on a crossing.
+
+## Tracking activity in v1.25
+
+[**Combat Wisdom**](docs/screenshots/Wisdom.png) shows this session’s total and hourly rate. Switch between enemies and zones, or select **Session** to see all recorded awards. Choose an enemy and set a timer in minutes. A new matching award restarts it. A notification appears when a running timer expires while the tracker is open. The timer is an estimate based on the interval you chose. It cannot confirm a respawn or reward eligibility.
+
+[**Death recap**](docs/screenshots/Recap.png) lists fatal hits on your character. Select a death to see the last 10 to 30 seconds of incoming health and armor damage. The game sometimes logs a healing ability without the amount. Those casts appear separately. Damage types come from unambiguous matches in the game catalog.
+
+[**Craft history**](docs/screenshots/Made.png) groups recorded recipe uses, including utility recipes. Choose a recipe to see XP, estimated materials and estimated profit at current prices. A completion count of one marks a first craft. A skill award is matched only within one second. Unmatched XP stays unknown. Save a list and choose **Track** or **Track all** to count down matching recipe uses, including those logged while the tracker was closed. Hiding the window leaves tracking active. Uncheck **Count crafts toward tracked lists** to pause. Completed lists appear under **Projects**.
+
+[**Wallet**](docs/screenshots/Wallet.png) keeps explicit council receipts, spending, theft and recoveries separate from character report balances. The net figure can be incomplete. **Balances** shows currencies reported since you started this version. Check **Vendors** for reported spending and any available remaining budget. Open your own **Shop Logs** in game with detailed logging enabled, then select **Stall sales** and **All time**. Overlapping reports are matched by sale minute, item, quantity and total. For shops labeled with a shopkeeper’s name, the log must also show you managing the shop. Sales and collected money can happen at different times. Use **Record** only for payments missing from the log.
+
+**My quests** and **NPC favor** use your latest character report plus later logged changes. **Changes** shows events by session or across all logs. Without a report, history starts with observed events and ranks can be unknown. A known favor rank can trigger an alert when new services become available. Check any additional requirements in the game. Quest and delivery pins in **To Do** are checked automatically on completion.
+
+[**Chat alerts**](docs/screenshots/ChatAlerts.png) start off. Add words, choose trade or group matches, pick a sound and color, then select **Start watching**. **History** searches the last 500 observed messages from Trade, Global, Party, Guild, Nearby, Help and group channels. Switch between **Matches** and **All messages**. Whispers are excluded. Stopping, switching characters or closing the app clears the in-memory history. Your watchwords and preferences are saved locally.
+
+[**Account inventory**](docs/screenshots/Account.png) uses the latest storage JSON export from each character on the current server. Export each character separately, then select **Refresh**. Reports may include shared storage. Check the owner, location and date before moving items. **Project supplies** finds shortages on alts. Select a stack and quantity to create a transfer checklist. The app never moves items. Fixed vault estimates use the catalog. Other free space requires a reported capacity.
+
+[**Plan a trip**](docs/screenshots/Trip.png) combines active quests, deliveries, missing shopping items and visits to favorite or pinned NPCs. Mark your available teleports under **Teleports**. The planner suggests the nearest remaining stop by zone connections. It cannot check travel restrictions. Export storage again after gathering or moving items. Use the checkboxes for the current trip and **Reset checks** for another trip.
+
+The [Combat Wisdom](docs/screenshots/WisdomCard.png) and [Trip planner](docs/screenshots/TripCard.png) windows start hidden. Use **Window** on either page to show the panel, set opacity and scale or enable click-through.
+
+**Settings → Diagnostics** reports how many daily files were reused. The tracker caches local game events in `%LOCALAPPDATA%\GorgonProdigy\History`. It continues reading new lines, detects changed or missing files, and rebuilds invalid caches from available logs. Keep the original daily logs. After closing the app you can remove that cache folder to force a new scan.
 
 ## Loot journal
 

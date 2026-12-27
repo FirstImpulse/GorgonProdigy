@@ -45,6 +45,13 @@ namespace GorgonProdigy {
         public Dictionary<string,string[]> Places{get;set;}
         public Dictionary<string,string> Titles{get;set;}
         public Dictionary<string,string> Areas{get;set;}
+        public Dictionary<string,string[]> Roads{get;set;}
+        public Dictionary<string,string> Damage{get;set;}
+        public Dictionary<string,int> Slots{get;set;}
+        public string[] Heals{get;set;}
+        public string[] Books{get;set;}
+        internal HashSet<string> Healing;
+        internal Dictionary<int,GuideQuest> QuestIds;
         internal Dictionary<string,GuideQuest> ByQuest;
         internal Dictionary<string,GuideNpc> ByNpc;
         public Dictionary<string,string> Vaults{get;set;}
@@ -61,6 +68,8 @@ namespace GorgonProdigy {
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Discovery.gz"))
             using(var reader=new StreamReader(new GZipStream(stream,CompressionMode.Decompress))){
                 var d=new JavaScriptSerializer{MaxJsonLength=33554432}.Deserialize<Discovery>(reader.ReadToEnd());
+                d.QuestIds=d.Quests.ToDictionary(q=>q.Id);
+                d.Healing=new HashSet<string>(d.Heals,StringComparer.OrdinalIgnoreCase);
                 d.ByQuest=d.Quests.ToDictionary(q=>q.Key);
                 d.ByNpc=d.People.ToDictionary(n=>n.Key);
                 d.BySkill=d.Skills.ToDictionary(x=>x.Key);

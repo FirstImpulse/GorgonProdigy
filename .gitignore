@@ -18,6 +18,7 @@ ChatLogs/
 Reports/
 *.log
 *.log.*
+*.events
 Character_*.json
 settings.xml*
 *.tmp

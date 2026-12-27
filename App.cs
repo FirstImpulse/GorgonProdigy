@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.24.0.0")]
-[assembly:AssemblyFileVersion("1.24.0.0")]
+[assembly:AssemblyVersion("1.25.0.0")]
+[assembly:AssemblyFileVersion("1.25.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -653,6 +653,7 @@ namespace GorgonProdigy {
             loading=true;feed=null;version=-1;
             if(page==1 || page==3)Back();
             building=new Reader(prefs);
+            if(!testing)building.CacheRoot=Path.Combine(Path.GetDirectoryName(Settings.FileName),"History");
             var next=building;
             Refresh();
             var history=testing?null:new LootArchive(Path.Combine(Path.GetDirectoryName(Settings.FileName),"Loot"));
@@ -665,17 +666,18 @@ namespace GorgonProdigy {
                 long now=SecondsAt(DateTime.Now);
                 foreach(var view in feed.Data.Player.Views)view.Sessions[0].FirstFive(view,now);
             }
+            feed.Data.ActivityAdded=ActivityArrived;feed.Data.ChatReceived=ChatArrived;
             feed.Data.TokenEarned+=TokenArrived;
             feed.Data.RecordBroken+=BestArrived;
             feed.Data.PickedUp+=LootArrived;
             version=feed.Data.Version;
             retry=DateTime.UtcNow.AddSeconds(5);
-            Refresh();
+            Refresh();SyncActivity();
         }
         void Tick(){
             TickUndo();
             if(loading){
-                if(building!=null)Tx("Empty").Text="Reading XP history…   "+building.Progress+"%";
+                if(building!=null)Tx("Empty").Text="Reading history…   "+building.Progress+"%"+(building.CachedFiles>0?"  ·  "+building.CachedFiles+" days reused":"");
                 return;
             }
             if(feed==null)return;
@@ -690,7 +692,7 @@ namespace GorgonProdigy {
                 version=feed.Data.Version;
                 if((editing!=null || page==3) && (active!=feed.Data.Player || feed.Issue!=null))Back();
                 if(page==3)ListSkills();
-                Refresh();
+                Refresh();SyncActivity();
             } else {
                 DateTime now=DateTime.Now;
                 if(now.Ticks/TimeSpan.TicksPerSecond!=rateTime.Ticks/TimeSpan.TicksPerSecond)RefreshRates(now);

@@ -1,4 +1,4 @@
-# Build Gorgon Prodigy 1.24
+# Build Gorgon Prodigy 1.25
 
 The application uses the x64 .NET Framework 4.8 C# compiler, WPF, Windows Forms and the system Windows Runtime metadata in System32\WinMetadata. The target reader uses Windows.Media.Ocr. Use Windows 10 or 11 with English OCR installed. No package restore or external service is required.
 
@@ -8,6 +8,9 @@ Run `.\build.ps1 -Test -RestartTest` to exercise replacement, failed startup, ro
 
 Use `-LocalLogs` to test the default Project Gorgon directory and render a preview with local data. Those extra checks assume an existing login, Prodigy gains, a matching sheet and Priest history. They read game files without changing them. The source archive contains no user reports or log lines. Do not distribute local preview images if you want to keep your character private.
 
+- Activity.cs handles Wisdom, incoming combat, recipes, quest and favor deltas, explicit council movements and a character’s own shop receipts. ActivityDisplay.cs and TravelDisplay.cs provide the history views, transfers, chat rules and two optional panels. Travel.cs keeps character-specific preferences and routes using the catalog’s zone adjacency list.
+- LogCache.cs journals filtered game events by day with byte offsets and validates the cached bytes before replay. The cache schema changes when event selection or the binary format changes. Unchanged days reuse the journal. Appended days resume after the last complete line. The cache excludes chat messages, private books and shop buyer names.
+- Checks.ActivityTests covers partial tails, changed files, cache recovery, craft catch-up, reports, trade alerts, quest completion, shop overlaps, transfers and travel. Smoke.VerifyActivityTools exercises the same controls through WPF.
 - Model.cs handles daily files, complete lines, character identities, inferred ranges, manual checkpoints and per-skill rates.
 - Loot.cs matches named AddItem receipts to a recent fatality by entity ID, name and area visit. The reader uses the day and byte offset of each complete record as its replay ID. LootArchive.cs merges missing IDs from a compressed local archive and saves immutable snapshots on a background task. Startup replay runs before live pickup notifications are attached.
 - LootDisplay.cs handles the journal and filters. LootOverlay.cs adds target history and goal progress. LootArt.cs decodes embedded icons on demand. Gear.cs reads the latest matching storage export when a feature needs inventory data, when Saved gear opens or on refresh. It checks the character and server and keeps duplicate copies separate. The build embeds LootItems.tsv, LootPowers.gz and LootIcons.bin so that item cards work offline.

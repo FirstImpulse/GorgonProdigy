@@ -15,6 +15,10 @@ namespace GorgonProdigy {
         public string Character {get;set;}
         public string ServerName {get;set;}
         public string Timestamp {get;set;}
+        public int InventoryCapacity {get;set;}
+        public Dictionary<string,int> StorageCapacities {get;set;}
+        internal readonly Dictionary<string,int> UsedSlots=new Dictionary<string,int>();
+        internal readonly Dictionary<string,int> Capacity=new Dictionary<string,int>();
         public List<SavedGear> Items {get;set;}
         internal DateTime At;
         internal readonly Dictionary<int,long> Owned=new Dictionary<int,long>();
@@ -47,16 +51,47 @@ namespace GorgonProdigy {
             }
             return null;
         }
+        internal static List<GearReport> Account(string folder,string server){
+            var reports=new Dictionary<string,GearReport>(StringComparer.OrdinalIgnoreCase);
+            var parent=Directory.GetParent(folder.TrimEnd('\\','/'));
+            if(parent==null)return reports.Values.ToList();
+            string dir=Path.Combine(parent.FullName,"Reports");
+            if(!Directory.Exists(dir))return reports.Values.ToList();
+            foreach(string path in Directory.GetFiles(dir,"*_items_*.json")){
+                if(Path.GetFileName(path).IndexOf("_"+server+"_items_",StringComparison.OrdinalIgnoreCase)<0)continue;
+                try{
+                    using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+                    using(var reader=new StreamReader(stream)){
+                        if(stream.Length>16777216)continue;
+                        var g=Parse(reader.ReadToEnd(),null);
+                        if(g==null || !String.Equals(g.ServerName,server,StringComparison.OrdinalIgnoreCase))continue;
+                        GearReport old;
+                        if(!reports.TryGetValue(g.Character,out old) || g.At>old.At)reports[g.Character]=g;
+                    }
+                }catch(IOException){continue;}
+                catch(UnauthorizedAccessException){continue;}
+                catch(ArgumentException){continue;}
+                catch(InvalidOperationException){continue;}
+                catch(FormatException){continue;}
+                catch(OverflowException){continue;}
+            }
+            return reports.Values.OrderBy(x=>x.Character).ToList();
+        }
         internal static GearReport Parse(string json,Character owner){
             var report=new JavaScriptSerializer{MaxJsonLength=16777216,RecursionLimit=16}.Deserialize<GearReport>(json);
             if(report==null || report.Report!="Storage" || report.Items==null ||
-                !String.Equals(report.Character,owner.Name,StringComparison.OrdinalIgnoreCase) ||
-                !String.Equals(report.ServerName,owner.Server,StringComparison.OrdinalIgnoreCase))return null;
+                String.IsNullOrEmpty(report.Character) || String.IsNullOrEmpty(report.ServerName) ||
+                owner!=null && (!String.Equals(report.Character,owner.Name,StringComparison.OrdinalIgnoreCase) ||
+                !String.Equals(report.ServerName,owner.Server,StringComparison.OrdinalIgnoreCase)))return null;
             DateTime at;
             if(!DateTime.TryParse(report.Timestamp,CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out at))return null;
             report.At=at.ToLocalTime();
+            if(report.InventoryCapacity>0)report.Capacity["Inventory"]=report.InventoryCapacity;
+            if(report.StorageCapacities!=null)foreach(var slot in report.StorageCapacities)
+                if(slot.Value>0)report.Capacity[Sheet.ShowName(slot.Key.TrimStart('*'))]=slot.Value;
             foreach(var row in report.Items.Where(x=>x!=null && x.TypeID>0)){
+                int used;report.UsedSlots.TryGetValue(row.Place,out used);report.UsedSlots[row.Place]=used+1;
                 long amount=Math.Max(1,row.StackSize);
                 int stacks;report.Stacks.TryGetValue(row.TypeID,out stacks);report.Stacks[row.TypeID]=stacks+1;
                 report.Owned[row.TypeID]=report.Count(row.TypeID)+amount;

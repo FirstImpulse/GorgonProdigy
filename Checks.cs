@@ -917,7 +917,72 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void DiscoveryTests(){
+            var guide=Discovery.Data;
+            Verify(guide.People.Length==345 && guide.Quests.Length==3145 && guide.Skills.Length==189 &&
+                guide.Sources.Count==4448 && guide.Rates.All(r=>guide.BySkill.ContainsKey(r.Skill)),
+                "offline guide links skills, trainer, quest and recipe catalogs");
+            Verify(guide.Sources[113].Any(x=>x.Name=="Fainor" && x.Area=="Serbule") &&
+                guide.Sources[1114].Any(x=>x.Item==3154) && guide.Sources[1].Any(x=>x.Npc=="NPC_Braigon") &&
+                guide.Lessons.Any(x=>x.Quest==19501) && guide.Taught["NPC_Fainor"].Any(x=>x.Id==113),
+                "recipe sources connect to trainers, item books, quests and reverse NPC lookups");
+            Verify(guide.People.Any(n=>n.Key=="NPC_Braigon" && n.Gifts.Any(g=>g.Wanted && g.Items.Contains(5011))) &&
+                guide.People.Any(n=>n.Abilities.Length>0) && guide.Quests.Single(q=>q.Id==19501).Rewards.Any(x=>x.Contains("Onion Omelet")),
+                "gift matches, ability training and named quest rewards survive offline conversion");
+            Verify(guide.BySkill["Cooking"].Levels[29]==3360 && guide.BySkill["Tailoring"].Levels[52]==7650,
+                "XP per earned level matches the cooking and tailoring tables");
+            var rate=guide.ByRecipe[113];
+            Verify(rate.Award(40,false)==120 && rate.Award(41,false)==108 && rate.Award(45,false)==108 &&
+                rate.Award(46,false)==96 && rate.Award(100,false)==0 && rate.Award(100,true)==480,
+                "repeat awards decline in steps and the first award stays intact");
+            long[] levels={120,240,260};
+            Verify(rate.CraftsTo(levels,0,2,0,0,true)==1 && rate.CraftsTo(levels,0,2,0,0,false)==3 &&
+                rate.CraftsTo(levels,0,3,20,120,true)==2 && rate.CraftsTo(levels,0,3,20,120,false)==5 &&
+                rate.CraftsTo(levels,0,4,0,0,false)==null && rate.CraftsTo(Enumerable.Repeat(900L,100).ToArray(),95,100,0,0,false)==null,
+                "target projection carries XP between levels, counts first crafts once and stops on depleted XP");
+            var p=new CraftProfile();var time=new DateTime(2026,7,1);
+            var pie=FieldGuide.Data.Recipes[1114];var prices=new Market(p);
+            p.Quote(5011,50,time);p.Quote(5011,36.5,time.AddDays(1));p.Quote(6324,175,time);
+            var personal=new Market(p);
+            Verify(personal.Sale(pie)==350 && personal.Cost(pie)==216.5 && prices.Cost(pie)==210 &&
+                personal.Unit(5011)==36.5 && personal.Unit(5001)==prices.Unit(5001) && personal.Sale(new Recipe{RandomCount=1})==null,
+                "unit prices override only recorded items, include guaranteed batches and exclude random proceeds");
+            for(int i=0;i<53;i++)p.Quote(1,i,time.AddDays(i));
+            p.Quote(1,-1,time);p.Quote(1,double.NaN,time);
+            Verify(p.Prices.Count(x=>x.Item==1)==50 && new Market(p).Unit(1)==52 && p.Prices.Count(x=>x.Item==5011)==2,
+                "price histories retain the last fifty prices per item and reject invalid values");
+            var vault=new GearReport();vault.Owned[5011]=3;vault.Stacks[5011]=2;
+            vault.Places[5011]=new Dictionary<string,long>{{"Vault",2},{"Inventory",1}};
+            var lists=new List<ShoppingList>{new ShoppingList{Recipe=113,Quantity=4},new ShoppingList{Recipe=1114,Quantity=4}};
+            var basic=MaterialPlan.Build(lists,vault,p);
+            var held=StockRow.From(vault,personal,"Vault",basic.Parts).Single();
+            Verify(held.Quantity==2 && held.Stacks==2 && held.Required==8 && held.Total==73 &&
+                StockRow.From(vault,personal,"",basic.Parts).Single().Total==109.5,
+                "location filter values the selected vault, labels duplicates and preserves shared demand");
+            p.BreakDown=true;
+            var plan=MaterialPlan.Build(lists,vault,p);
+            Verify(plan.Steps.Single(x=>x.Item==5011).Runs==2 && plan.Parts.Single(x=>x.Id==5010).Need==4 &&
+                plan.Parts.Single(x=>x.Id==5011).Used==3 && plan.Parts.Single(x=>x.Id==5001).Need==6 &&
+                plan.Parts.All(x=>x.Used+x.Missing==x.Need) && !plan.Limited,
+                "material breakdown uses stock first, combines sibling recipes and rounds shared batches only once");
+            p.Sources.Add(new SourceChoice{Item=5011});
+            var buy=MaterialPlan.Build(lists,vault,p);
+            Verify(!buy.Steps.Any(x=>x.Item==5011) && buy.Parts.Single(s=>s.Id==5011).Missing==5,
+                "buy override preserves uncrafted shortages");
+            p.Sources[0].Recipe=1;
+            Verify(MaterialPlan.Build(lists,null,p).Steps.Single(x=>x.Item==5011).Runs==3,
+                "manual recipe choice plans the full quantity without a storage report");
+            var more=lists.Concat(new[]{new ShoppingList{Recipe=1,Quantity=1}}).ToList();
+            Verify(MaterialPlan.Build(more,vault,p).Parts.Single(x=>x.Id==5010).Need==6,
+                "explicit butter and the batches needed by other projects both reserve milk");
+            Verify(guide.Sources[10001].Any(x=>x.Skill=="Fletching" && x.Level==3),"automatic lessons include the skill reward level");
+            foreach(var part in pie.Ingredients.Where(i=>i.Id!=5307))vault.Owned[part.Id]=10;
+            var book=new CraftBook(new[]{pie,FieldGuide.Data.Recipes[113]},vault,null);
+            Verify(book.Find("",p,new CraftFilter{Materials=3}).Single().Recipe==pie,
+                "one away counts one missing ingredient type even if multiple units are needed");
+        }
         static void CraftTests(){
+            DiscoveryTests();
             var sheet=Sheet.Parse((@"{'Report':'CharacterSheet','Character':'Scout','ServerName':'Local','Timestamp':'2026-12-05 12:30:00Z',
                 'Skills':{'Cooking':{'Level':40}},'RecipeCompletions':{'Butter':0,'SquashSoup':7,'TurkeyPotPie':-1,'Test':'?'}}").Replace('\'','"'));
             var ch=new Character("Scout","Local"){Report=sheet};
@@ -1064,6 +1129,9 @@ namespace GorgonProdigy {
             prefs.Field.Shopping.Add(new ShoppingList{Player=ch.Key,Recipe=1,Quantity=4});
             var profile=prefs.Field.Profile(ch.Key);
             profile.Project=1;profile.Stars.Add(1);profile.Skills.Add("Cooking");profile.Visit(-1);
+            profile.Quote(5011,12.25,new DateTime(2026,8,5));profile.Sources.Add(new SourceChoice{Item=5011,Recipe=1});
+            profile.BreakDown=true;profile.PlanSkill="Tailoring";profile.PlanGoal=75;
+            prefs.Field.ToolHeight=375;prefs.Field.ToolWidth=591;prefs.Field.LastSection="World Guide";
             profile.Filter=new CraftFilter{Skill="Tailoring",Min=15,Max=100,Sort=4,Materials=2,History=1,Stars=true};
             var goal=new LootGoal{Player=ch.Key,Type=28107,Amount=6,After=book.Last,Notify=true};
             prefs.LootGoals.Add(goal);
@@ -1080,6 +1148,10 @@ namespace GorgonProdigy {
             var after=replay.Data.Player.Loot;
             var field=replay.Data.Options.Field;
             var saved=field.Profile(ch.Key);
+            Verify(saved.PlanGoal==75 && saved.PlanSkill=="Tailoring" && saved.BreakDown && saved.Sources.Single().Recipe==1 &&
+                new Market(saved).Unit(5011)==12.25 && !field.Profile("Other").Prices.Any() &&
+                field.ToolHeight==375 && field.ToolWidth==591 && field.LastSection=="World Guide",
+                "preserve prices, planner, shopping choices and panel sizes across restarts and separate characters");
             Verify(saved.Filter.Skill=="Tailoring" && saved.Filter.Min==15 && saved.Filter.Max==100 && saved.Filter.Sort==4 &&
                 saved.Filter.Materials==2 && saved.Filter.History==1 && saved.Filter.Stars && saved.Project==1 &&
                 saved.Stars.Single()==1 && saved.Skills.Single()=="Cooking" && saved.Recent.Single()==-1 &&

@@ -169,7 +169,7 @@ namespace GorgonProdigy {
             Press("Cancel");win.Opacity=0;
             Pass(gorgon && El("BronzeTrim").IsVisible,"cancel rolls back the preview");
             Press("Gear");win.Opacity=0;Press("ThemeClassic");Press("HotkeyOpen");
-            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==15 &&
+            Pass(El("HotkeyPanel").IsVisible && !El("SettingsTabs").IsVisible && keyButtons.Length==17 &&
                 keyButtons[1].Content.ToString()=="Ctrl + Alt + G","window shortcuts appear on a separate settings page");
             keyButtons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             AssignKey(bindings[1]);
@@ -766,11 +766,11 @@ namespace GorgonProdigy {
             Pass(bar.Children.OfType<Button>().All(b=>((StackPanel)b.Content).Children.OfType<TextBlock>().Any(t=>t.Text.Length>0)),
                 "tracker shortcuts have visible names");
             Press("OpenTools");
-            Pass(AtMenuStart && groups.Length==7 && ((UniformGrid)LootRows.Children[0]).Children.Count==6 &&
-                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu starts with six tiles, Settings and a tracker button");
+            Pass(AtMenuStart && groups.Length==8 && ((UniformGrid)LootRows.Children[0]).Children.Count==8 &&
+                foundLinks.Count==0 && El("ToTracker").IsVisible,"menu starts with eight tiles and a tracker button");
             foreach(var group in groups){
                 click(tile(group.Title));
-                Pass(foundLinks.SequenceEqual(group.Links) && Tx("MenuTitle").Text==group.Title && foundLinks.Count<=6,
+                Pass(foundLinks.SequenceEqual(group.Links) && Tx("MenuTitle").Text==group.Title && foundLinks.Count<=7,
                     group.Title+" shows only its own tasks");
                 foreach(var entry in group.Links){
                     click(link(entry.Id));
@@ -780,7 +780,7 @@ namespace GorgonProdigy {
                     if(!InMenu || section!=group || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
                 }
                 Press("Back");
-                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all seven sections");
+                Pass(AtMenuStart && !foundLinks.Any(),"Back from "+group.Title+" restores all eight sections");
             }
             Pass(pages.Count==0 && parentTool==null,"every destination returns to its original category");
             click(tile("Combat"));
@@ -798,7 +798,7 @@ namespace GorgonProdigy {
             Press("ClearTool");
             Pass(foundLinks.SequenceEqual(section.Links) && section.Title=="Combat","clear search returns to the same section");
             click(link("timer"));Press("ToolsHome");
-            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all seven sections");
+            Pass(AtMenuStart && pages.Count==0,"Menu on a tool goes straight to all eight sections");
             Press("EditShortcuts");Box("ToolSearch").Text="item search";
             click(link("items"));
             Pass(changingShortcuts.Count==3 && !changingShortcuts.Contains("items"),"full shortcut bar never overwrites another choice");
@@ -822,6 +822,13 @@ namespace GorgonProdigy {
             Press("ToTracker");
             Press("OpenTools");click(tile("Items"));click(link("items"));ItemDetails(28107);Press("ToTracker");
             Pass(page==0 && pages.Count==0 && section==null && trackerAnchor==null,"Tracker clears nested pages and restores the XP view");
+            Press("OpenTools");
+            Pass(InMenu && section!=null && section.Title=="Items","reopening the menu remembers the last selected section");
+            Press("Back");Press("ToTracker");
+            var existing=defaults.Take(15).ToArray();existing[13]=defaults[15];
+            var upgraded=BindingsFor(new Settings{Hotkeys=existing});
+            Pass(upgraded.Take(15).SequenceEqual(existing) && upgraded[15]==0 && upgraded[16]==defaults[16],
+                "v1.21 hotkey migration retains conflicts and assigns only unused defaults");
         }
         void VerifyCrafting(Action<Button> click){
             Action<string> action=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
@@ -874,6 +881,56 @@ namespace GorgonProdigy {
             RecentCrafts();
             Pass(LootRows.Children.Count>=2 && Crafts.Recent.Contains(-113) && Crafts.Recent.Contains(5011),
                 "recent items and recipes share one list");
+            VerifyDiscovery(click);
+        }
+        void VerifyDiscovery(Action<Button> click){
+            Action<string> action=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            Action<string> row=label=>click(LootRows.Children.OfType<Button>().Single(b=>b.Content as string==label));
+            Func<Button> first=()=>LootRows.Children.OfType<Button>().First();
+            Universal("Butter");click(first());
+            Pass(tool.Title=="Materials","exact universal search result opens the recipe");
+            Learn(FieldGuide.Data.Recipes[113]);click(first());
+            Pass(tool.Title=="NPC details" && LootRows.Children.OfType<Button>().Any(b=>(b.Content as string??"").Contains("Recipe sources")),
+                "trainer links open the NPC and collapsible lessons");
+            var lesson=LootRows.Children.OfType<Button>().First(b=>(b.Content as string??"").Contains("Recipe sources"));
+            int before=LootRows.Children.Count;click(lesson);
+            Pass(LootRows.Children.Count>before,"expanding lessons reveals the trainer catalog");
+            QuestPage(World.Quests.First(q=>q.Id==19501));
+            Pass(LootRows.Children.OfType<Button>().Any(b=>b.ContextMenu!=null),"quest reward opens recipe actions");
+            GiftFans(5011);click(first());
+            Pass(tool.Title=="NPC details","reverse gift lookup links back to NPC details");
+            var vault=new GearReport{At=DateTime.Now};
+            vault.Owned[5011]=3;vault.Stacks[5011]=2;
+            vault.Places[5011]=new System.Collections.Generic.Dictionary<string,long>{{"Inventory",1},{"Bank",2}};
+            storage=vault;
+            Inventory();action("Sort  ▾");row("Group by location");
+            Pass(LootRows.Children.OfType<Button>().Count()==2,"group inventory by storage location");
+            click(first());
+            var item=LootRows.Children.OfType<Button>().First(b=>b.ContextMenu!=null);
+            var record=item.ContextMenu.Items.OfType<MenuItem>().Single(x=>(string)x.Header=="Record price");
+            record.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));win.UpdateLayout();
+            var input=LootRows.Children.OfType<DockPanel>().First();
+            input.Children.OfType<TextBox>().Single().Text="18.75";
+            click(input.Children.OfType<Button>().Single());
+            Pass(Crafts.Personal && new Market(Crafts).Unit(5011)==18.75,"right-click action records an item price with decimals");
+            action("My prices");Pass(!Crafts.Personal && new Market(Crafts).Unit(5011)==30,"base prices leave price history intact");
+            PlanXP("Cooking");action("Levels");
+            var fields=LootRows.Children.OfType<DockPanel>().SelectMany(p=>p.Children.OfType<TextBox>()).ToArray();
+            fields[0].Text="31";fields[1].Text="30";row("Apply");
+            Pass(tool.Dismiss!=null && Crafts.PlanGoal!=30,"reject a crafting target below the starting level");
+            fields[1].Text="35";row("Apply");action("Sort");row("XP per council");
+            Pass(Crafts.PlanGoal==35 && tool.Dismiss==null && first().ContextMenu!=null,"manual levels and XP efficiency sort open recipe actions");
+            PlanSettings();action("Breakdown off");
+            Pass(Crafts.BreakDown,"make or buy toggles raw materials for shopping lists");
+            Crafts.BreakDown=false;
+            double original=prefs.Width;
+            prefs.Field.ToolWidth=515;Layout();
+            Pass(El("Frame").Width==515 && prefs.Width==original && toolResize.IsVisible,"tool resize stays independent of tracker width");
+            prefs.Field.ToolWidth=0;Layout();
+            RunHotkey(15);Pass(tool.Title=="Recipes","crafting shortcut opens the recipe browser");
+            RunHotkey(16);Pass(tool.Title=="Inventory","inventory shortcut opens storage");
+            RunHotkey(16);Pass(page==0,"repeat inventory shortcut returns to XP");
+            OpenTools();
         }
         void VerifyTools(){
             var anchor=new Point(win.Left,win.Top);
@@ -888,7 +945,7 @@ namespace GorgonProdigy {
             Pass(page==0 && win.Left==anchor.X && win.Top==anchor.Y,"save restores original tracker coordinates after nested settings");
             var old=defaults.Take(10).ToArray();old[1]=defaults[13];
             var migrated=BindingsFor(new Settings{Hotkeys=old});
-            Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==15 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
+            Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==17 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
             VerifyMenu();Press("OpenTools");Pass(InMenu,"feature menu opens from the tracker");
             ItemSearch();Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};

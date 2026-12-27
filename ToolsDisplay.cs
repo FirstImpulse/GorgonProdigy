@@ -10,6 +10,7 @@ namespace GorgonProdigy {
         sealed class ToolPage {
             internal string Title,Caption,Hint,Query="";
             internal Action Draw,Dismiss;
+            internal readonly HashSet<string> Folds=new HashSet<string>();
             internal int Index;
             internal double Scroll;
         }
@@ -26,11 +27,12 @@ namespace GorgonProdigy {
         string storageStatus;
         void SetupTools(){
             SetupNavigation();
+            if(!testing)System.Threading.Tasks.Task.Run(()=>Discovery.Data);
             if(!prefs.Field.Windows.Any(w=>w.Name=="Loot goals")){
                 var option=prefs.Field.Window("Loot goals");option.Scale=prefs.Scale;option.Alpha=prefs.CombatAlpha;
             }
             if(!prefs.Field.Windows.Any(w=>w.Name=="Target XP"))prefs.Field.Window("Target XP").Scale=prefs.Scale;
-            On("OpenTools",()=>OpenTools());
+            On("OpenTools",()=>OpenTools(false,true));
             On("ToolsHome",()=>JumpTo(true));
             On("ToTracker",()=>JumpTo(false));
             On("ClearTool",()=>{Box("ToolSearch").Clear();Box("ToolSearch").Focus();});
@@ -45,8 +47,9 @@ namespace GorgonProdigy {
             ResetFields();
             if(page==10)OpenTools();
         }
-        void OpenTools(bool search=false){
+        void OpenTools(bool search=false,bool resume=false){
             ClearMenu();Panel(10);
+            if(resume && prefs.Field.ResumeSection)section=groups.FirstOrDefault(x=>x.Title==prefs.Field.LastSection);
             Navigate("Menu",ToolsHome,"Search all sections…");
             if(search){ItemSearch();Box("ToolSearch").Focus();}
         }
@@ -76,7 +79,8 @@ namespace GorgonProdigy {
             }
         }
         readonly string[] inventoryPages={"Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
-            "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow};
+            "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow,
+            "Inventory","Find a gift","Gift ideas","Make or buy","Where to gather","XP planner"};
         string StorageLabel {get{return storage==null?storageStatus??"Owned quantities unknown. Export a storage JSON report in the game’s VIP panel.":
             "Storage snapshot  ·  "+storage.At.ToString("MMM d, yyyy  HH:mm",US);}}
         void Navigate(string title,Action draw,string hint=null){
@@ -103,6 +107,7 @@ namespace GorgonProdigy {
         void DrawTool(bool top=true){
             if(page!=10 || tool==null)return;
             Tx("Subtitle").Text=tool.Caption??tool.Title;NavigationBar();
+            if(toolResize!=null)toolResize.Visibility=InMenu?Visibility.Collapsed:Visibility.Visible;
             Vis("ClearTool",!InMenu || tool.Query.Length>0);
             SizeMenu(SystemParameters.WorkArea.Height*100/prefs.Scale);
             Btn("Back").ToolTip=pages.Count==0?"Back to tracker":"Back to "+(pages.Peek().Caption??pages.Peek().Title);
@@ -152,8 +157,10 @@ namespace GorgonProdigy {
                 if(deferred){if(AcceptNumbers())DrawTool(false);}
                 else if(validate())accept(int.Parse(box.Text));
             };
-            box.KeyDown+=(s,e)=>{if(e.Key==System.Windows.Input.Key.Enter){e.Handled=true;apply();}};
-            var set=Chip(button,true,apply);DockPanel.SetDock(set,Dock.Right);row.Children.Add(set);
+            if(button!=null){
+                box.KeyDown+=(s,e)=>{if(e.Key==System.Windows.Input.Key.Enter){e.Handled=true;apply();}};
+                var set=Chip(button,true,apply);DockPanel.SetDock(set,Dock.Right);row.Children.Add(set);
+            }
             DockPanel.SetDock(box,Dock.Right);row.Children.Add(box);
             var title=LootLine(label,13,Surface("TextInk"));title.VerticalAlignment=VerticalAlignment.Center;
             row.Children.Add(title);LootRows.Children.Add(row);

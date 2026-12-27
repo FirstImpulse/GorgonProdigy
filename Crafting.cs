@@ -9,7 +9,7 @@ namespace GorgonProdigy {
         public bool Within,Stars,SkillStars;
         internal void Normalize(){
             Skill=Skill??"";Min=Settings.Clip(Min,0,125);Max=Settings.Clip(Max,Min,125);
-            Materials=Settings.Clip(Materials,0,2);History=Settings.Clip(History,0,3);Sort=Settings.Clip(Sort,0,5);
+            Materials=Settings.Clip(Materials,0,3);History=Settings.Clip(History,0,3);Sort=Settings.Clip(Sort,0,5);
         }
         internal CraftFilter Copy(){return (CraftFilter)MemberwiseClone();}
         internal bool Active {get{return Skill!="" || Max<125 || Min>0 || Within || Stars || SkillStars || Materials!=0 || History!=0;}}
@@ -20,8 +20,25 @@ namespace GorgonProdigy {
         public List<int> Stars=new List<int>(),Recent=new List<int>();
         public List<string> Skills=new List<string>();
         public int Project;
+        public bool Personal,BreakDown;
+        public List<PriceEntry> Prices=new List<PriceEntry>();
+        public List<SourceChoice> Sources=new List<SourceChoice>();
+        public string PlanSkill="Cooking";
+        public int PlanGoal=100;
+        internal void Quote(int item,double amount,DateTime at){
+            if(item<=0 || amount<0 || amount>999999999 || double.IsNaN(amount))return;
+            Prices.Add(new PriceEntry{Item=item,Amount=amount,At=at});
+            var oldest=Prices.Where(x=>x.Item==item).Reverse().Skip(50).ToList();
+            foreach(var x in oldest)Prices.Remove(x);
+            Personal=true;
+        }
         internal void Normalize(){
             if(Filter==null)Filter=new CraftFilter();
+            if(Prices==null)Prices=new List<PriceEntry>();
+            Prices.RemoveAll(x=>x==null || x.Item<=0 || x.Amount<0 || x.Amount>999999999 || double.IsNaN(x.Amount));
+            if(Sources==null)Sources=new List<SourceChoice>();
+            Sources.RemoveAll(x=>x==null || x.Item<=0);
+            PlanSkill=PlanSkill??"Cooking";PlanGoal=Settings.Clip(PlanGoal,1,125);
             Filter.Normalize();
             if(Stars==null)Stars=new List<int>();
             if(Skills==null)Skills=new List<string>();
@@ -38,6 +55,8 @@ namespace GorgonProdigy {
         internal Recipe Recipe;
         internal int Level,Made;
         internal long Missing,Owned;
+        internal int MissingKinds;
+        internal Dictionary<int,int> Choices;
         internal bool Within {get{return Recipe.Level==0 || Level>=Recipe.Level;}}
     }
     internal sealed class CraftBook {
@@ -109,13 +128,16 @@ namespace GorgonProdigy {
         }
         readonly GearReport storage;
         readonly List<CraftResult> entries=new List<CraftResult>();
-        internal CraftBook(IEnumerable<Recipe> recipes,GearReport snapshot,Character owner){
+        internal CraftBook(IEnumerable<Recipe> recipes,GearReport snapshot,Character owner,IEnumerable<ShoppingList> projects=null){
             storage=snapshot;
             var choices=new Dictionary<int,int>();
+            var saved=(projects??Enumerable.Empty<ShoppingList>()).ToLookup(x=>x.Recipe);
             foreach(var r in recipes){
                 var row=new CraftResult{Recipe=r,Level=Level(owner,r),Made=Count(owner==null?null:owner.Report,r)};
-                if(storage!=null)foreach(var s in Supply.List(r,1,choices,storage)){
-                    row.Missing+=s.Missing;row.Owned+=s.Used;
+                var project=saved[r.Id].FirstOrDefault();
+                row.Choices=project==null?choices:Choices(r,project);
+                if(storage!=null)foreach(var s in Supply.List(r,1,row.Choices,storage)){
+                    row.Missing+=s.Missing;row.Owned+=s.Used;if(s.Missing>0)row.MissingKinds++;
                 }
                 entries.Add(row);
             }
@@ -125,7 +147,7 @@ namespace GorgonProdigy {
                 var r=x.Recipe;
                 if(filter.Skill!="" && filter.Skill!=r.Skill || r.Level<filter.Min || r.Level>filter.Max || filter.Within && !x.Within)return false;
                 if(filter.Stars && !profile.Stars.Contains(r.Id) || filter.SkillStars && !profile.Skills.Contains(r.Skill))return false;
-                if(filter.Materials!=0 && (storage==null || (filter.Materials==1)!=(x.Missing==0)))return false;
+                if(filter.Materials!=0 && (storage==null || (filter.Materials==1)!=(x.Missing==0) || filter.Materials==3 && x.MissingKinds!=1))return false;
                 if(filter.History==1 && x.Made<=0 || filter.History==2 && x.Made!=0 || filter.History==3 && x.Made>=0)return false;
                 return query=="" || r.Search.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0;
             });
@@ -134,7 +156,7 @@ namespace GorgonProdigy {
                 case 1:sorted=matches.OrderBy(x=>x.Recipe.Level);break;
                 case 2:sorted=matches.OrderBy(x=>x.Missing);break;
                 case 3:sorted=matches.OrderByDescending(x=>x.Owned);break;
-                case 4:sorted=matches.OrderBy(x=>x.Recipe.BaseCost??double.MaxValue);break;
+                case 4:var market=new Market(profile);sorted=matches.OrderBy(x=>market.Cost(x.Recipe,x.Choices)??double.MaxValue);break;
                 case 5:sorted=matches.OrderBy(x=>x.Recipe.Skill).ThenBy(x=>x.Recipe.Level);break;
                 default:sorted=matches.OrderByDescending(x=>String.Equals(query,x.Recipe.Name,StringComparison.OrdinalIgnoreCase));break;
             }

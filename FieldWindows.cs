@@ -35,13 +35,16 @@ namespace GorgonProdigy {
         void HideFields(){foreach(var p in panels.Values)p.Host.Hide();}
         void CloseFields(){foreach(var p in panels.Values)p.Host.Close();}
         void FieldKey(int command){
-            if(command==13){
+            if(command==13 || command==15 || command==16){
                 if(page>=1 && page<=5 || page==8 || renaming || goalEditing && page==9)return;
                 bool visible=!allHidden && win.WindowState!=WindowState.Minimized;
                 allHidden=trackerOnlyHidden=false;SetTrackerHidden(false);
-                if(page==10 && tool!=null && tool.Title=="Item search" && visible){pages.Clear();Back();return;}
+                string name=command==13?"Item search":command==15?"Recipes":"Inventory";
+                if(page==10 && tool!=null && tool.Title==name && visible){JumpTo(false);return;}
                 if(locked)ToggleLock();
-                win.Activate();OpenTools(true);return;
+                win.Activate();OpenTools();
+                if(command==13)ItemSearch();else if(command==15)RecipeSearch();else Inventory();
+                Box("ToolSearch").Focus();return;
             }
             if(command==12){
                 areaEnd=areaEnd>SecondsAt(DateTime.Now)?0:SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds;

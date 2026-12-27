@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.21.0.0")]
-[assembly:AssemblyFileVersion("1.21.0.0")]
+[assembly:AssemblyVersion("1.22.0.0")]
+[assembly:AssemblyFileVersion("1.22.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -209,24 +209,39 @@ namespace GorgonProdigy {
                 int direction=side;
                 var thumb=new Thumb{Width=6,HorizontalAlignment=side>0?HorizontalAlignment.Right:HorizontalAlignment.Left,Cursor=Cursors.SizeWE,Margin=new Thickness(0,7,0,7),Opacity=0};
                 double start=0,initial=0,x=0;
-                thumb.DragStarted+=delegate{start=Forms.Cursor.Position.X;initial=prefs.Width;x=win.Left;};
+                thumb.DragStarted+=delegate{start=Forms.Cursor.Position.X;initial=PanelWidth;x=win.Left;};
                 thumb.DragDelta+=delegate{
                     double dp=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice.M11;
                     double scale=prefs.Scale/100.0;
                     double delta=(Forms.Cursor.Position.X-start)/dp/scale;
-                    prefs.Width=Math.Max(326,Math.Min(860,initial+delta*direction));
-                    if(direction<0)win.Left=x+(initial-prefs.Width)*scale;
+                    if(page==10)prefs.Field.ToolWidth=Math.Max(326,Math.Min(1100,initial+delta*direction));
+                    else prefs.Width=Math.Max(326,Math.Min(860,initial+delta*direction));
+                    if(direction<0)win.Left=x+(initial-PanelWidth)*scale;
                     Layout();
                 };
                 thumb.DragCompleted+=delegate{Remember();};
                 handles.Children.Add(thumb);
             }
+            var bottom=new Thumb{Height=8,Cursor=Cursors.SizeNS,VerticalAlignment=VerticalAlignment.Bottom,
+                Opacity=0,Visibility=Visibility.Collapsed,Margin=new Thickness(8,0,8,0)};
+            double top=0,height=0;
+            bottom.DragStarted+=delegate{top=Forms.Cursor.Position.Y;height=El("ToolScroll").ActualHeight;};
+            bottom.DragDelta+=delegate{
+                double dy=(Forms.Cursor.Position.Y-top)/PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice.M22;
+                prefs.Field.ToolHeight=Settings.Clip((int)(height+dy*100/prefs.Scale),180,950);
+                Layout();
+            };
+            bottom.DragCompleted+=delegate{Remember();};
+            handles.Children.Add(bottom);toolResize=bottom;
         }
+        Thumb toolResize;
+        double PanelWidth {get{return page==10 && prefs.Field.ToolWidth>=326?prefs.Field.ToolWidth:prefs.Width;}}
         void Layout() {
             double scale=prefs.Scale/100.0;
             var frame=El("Frame");
             double extra=page==0 && sideBars.Count>0?El("ThresholdColumn").Width:0;
-            frame.Width=extra>0?Math.Min(prefs.Width+extra,Math.Max(326+extra,SystemParameters.WorkArea.Width/scale)):prefs.Width;
+            frame.Width=extra>0?Math.Min(prefs.Width+extra,Math.Max(326+extra,SystemParameters.WorkArea.Width/scale)):PanelWidth;
+            if(toolResize!=null)toolResize.Visibility=page==10 && !InMenu?Visibility.Visible:Visibility.Collapsed;
             El("Logo").Margin=new Thickness(0,0,prefs.Width<352?5:10,0);
             frame.LayoutTransform=new ScaleTransform(scale,scale);
             double available=SystemParameters.WorkArea.Height/scale-(El("TokenToast").Visibility==Visibility.Visible?35:0);

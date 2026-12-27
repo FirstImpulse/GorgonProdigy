@@ -114,8 +114,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.22','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.22.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.22/GorgonProdigy-v1.22.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.23','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.23.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.23/GorgonProdigy-v1.23.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -303,8 +303,38 @@ namespace GorgonProdigy {
             IngredientTree(recipes[1114],4,CraftBook.Choices(recipes[1114],null));
             var toggle=LootRows.Children.OfType<DockPanel>().Last().Children.OfType<Button>().First();
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"CraftTree");
+            GuideSamples(dir,now);
             prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
             Materials(recipes[1114],0);Shot(dir,"RecipeNarrow");
+        }
+        void GuideSamples(string dir,DateTime time){
+            foreach(var pair in storage.Owned){
+                storage.Stacks[pair.Key]=1;
+                storage.Places[pair.Key]=new System.Collections.Generic.Dictionary<string,long>{{"Inventory",pair.Value}};
+            }
+            storage.Stacks[5011]=2;
+            storage.Places[5011]["Inventory"]=1;
+            storage.Places[5011]["Serbule Bank"]=2;
+            Crafts.PlanGoal=51;
+            active.Report.Skills["Cooking"].RegularTarget=World.BySkill["Cooking"].Levels[48];
+            active.Report.Skills["Cooking"].RegularXP=2500;
+            Crafts.Quote(5011,32,time.AddDays(-5));Crafts.Quote(5011,38.50,time.AddDays(-2));Crafts.Quote(5011,36,time);
+            Crafts.Quote(6324,175,time);
+            Universal("Butter");Shot(dir,"Universal");
+            NpcPage(World.People.First(n=>n.Key=="NPC_Fainor"));Shot(dir,"Trainer");
+            GiftFans(5011);Shot(dir,"Gifts");
+            Learn(FieldGuide.Data.Recipes[113]);Shot(dir,"Learning");
+            QuestPage(World.Quests.First(q=>q.Id==19501));Shot(dir,"Quest");
+            PricePage(5011);Shot(dir,"Prices");
+            Profits();Box("ToolSearch").Text="Cooking";Shot(dir,"Profits");
+            BreakEven(FieldGuide.Data.Recipes[1114]);Shot(dir,"Costs");
+            Inventory();Shot(dir,"Inventory");
+            PlanXP("Cooking");Shot(dir,"CraftXP");
+            Crafts.BreakDown=true;
+            PlanSettings();Shot(dir,"MakeBuy");CombinedShopping();Shot(dir,"Combined22");SupplyStops();Shot(dir,"Stops");
+            prefs.Width=326;OpenTools();Inventory();Shot(dir,"InventoryNarrow");PlanXP("Cooking");Shot(dir,"CraftXPNarrow");
+            prefs.GorgonTheme=false;ApplyAppearance(false);DrawTool();Shot(dir,"PlannerClassic");
+            prefs.GorgonTheme=true;ApplyAppearance(true);Crafts.Prices.Clear();Crafts.Personal=Crafts.BreakDown=false;
         }
         void FarmSamples(string dir){
             feed=new Reader(prefs);

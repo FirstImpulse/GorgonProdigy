@@ -22,7 +22,8 @@ namespace GorgonProdigy {
         }
         void ItemResult(LootItem x,Action action){
             long owned=storage==null?0:storage.Count(x.Id);
-            LootRow(x.Name,owned>0?Num(owned)+" held":"#"+x.Id,String.Join("  ·  ",new[]{x.Kind,x.Needs}.Where(s=>s!="")),action,x.Id);
+            var row=LootRow(x.Name,owned>0?Num(owned)+" held":"#"+x.Id,String.Join("  ·  ",new[]{x.Kind,x.Needs}.Where(s=>s!="")),action,x.Id);
+            ItemMenu(row,x.Id);
         }
         void ItemDetails(int id){
             RecordCraft(id);
@@ -33,6 +34,8 @@ namespace GorgonProdigy {
                     LootAction("Alert",false,()=>NewRule(7,id));
                     LootAction("Refresh",false,ReadInventory);
                 }
+                LootAction("Price",false,()=>PricePage(id));
+                LootAction("Gifts",false,()=>GiftFans(id));
                 LootHeading(ItemName(id),item==null?"#"+id:item.Kind+(item.Needs==""?"":"   ·   "+item.Needs));
                 ItemTip((FrameworkElement)LootSummary.Children[0],id,ItemName(id));
                 Detail(StorageLabel);
@@ -68,7 +71,7 @@ namespace GorgonProdigy {
         static string RecipeSkill(Recipe r){return r.Skill+(r.Level>0?"  "+r.Level:"");}
         void RecipeRow(Recipe r,int id){
             string yields=String.Join(", ",r.Products.Select(p=>ItemName(p.Id)+" ×"+p.Quantity+(p.Chance<1?" ("+(100*p.Chance).ToString("0.##",US)+"%)":"")));
-            LootRow(r.Name,RecipeSkill(r),(r.RandomCount>0?"Random selection  ·  ":"")+yields,()=>Materials(r,id));
+            RecipeMenu(LootRow(r.Name,RecipeSkill(r),(r.RandomCount>0?"Random selection  ·  ":"")+yields,()=>Materials(r,id)),r);
         }
         ShoppingList SavedList(Recipe r){
             return active==null?null:prefs.Field.Shopping.FirstOrDefault(l=>l.Player==active.Key && l.Recipe==r.Id);
@@ -79,7 +82,11 @@ namespace GorgonProdigy {
                 if(!HasPlayer())return;
                 LootMessage(StorageLabel);
                 var lists=ProjectLists();
-                if(lists.Count>0)LootAction("Combine all",true,CombinedShopping);
+                if(lists.Count>0){
+                    LootAction("Combine all",true,CombinedShopping);
+                    LootAction("Make or buy",Crafts.BreakDown,PlanSettings);
+                    LootAction("Where to gather",false,SupplyStops);
+                }
                 ToolList(lists,l=>{
                     var recipe=FieldGuide.Data.Recipes[l.Recipe];
                     LootRow(recipe.Name,Num(l.Quantity)+(l.Quantity==1?" craft":" crafts"),RecipeSkill(recipe)+(Crafts.Project==recipe.Id?"   ·   Tracked":""),()=>Materials(recipe,0));
@@ -146,11 +153,12 @@ namespace GorgonProdigy {
                     string extra=part.Part.Id==0?"Choose  ·  ":"";
                     if(part.Part.Tool)extra+=part.Part.Durability>0?"Tool wear  ·  ":"Reusable  ·  ";
                     else if(part.Part.Chance<1)extra+="Up to  ·  ";
-                    LootRow(name,storage==null?"Needed ?":part.Missing==0?"Ready":"Need "+Num(part.Missing),
+                    var itemRow=LootRow(name,storage==null?"Needed ?":part.Missing==0?"Ready":"Need "+Num(part.Missing),
                         extra+"Required "+Num(part.Need)+"  ·  Available "+(storage==null?"?":Num(part.OnHand)),
                         ()=>{if(part.Part.Id!=0)ItemDetails(part.Id);else ChooseMaterial(part.Part,id=>{
                             if(id==0)choices.Remove(i);else choices[i]=id;message="";ToolBack();
                         });},part.Id);
+                    if(part.Id>0)ItemMenu(itemRow,part.Id);
                 }
                 if(recipe.Description!="")Detail(recipe.Description);
                 Foot("Available counts reserve earlier ingredients. Chance-based costs use the maximum. Check tool wear and special requirements in game.");

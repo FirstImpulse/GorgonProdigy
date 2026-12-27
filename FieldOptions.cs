@@ -20,6 +20,10 @@ namespace GorgonProdigy {
         public List<int> Choices=new List<int>();
     }
     public sealed class FieldOptions {
+        public string LastSection="";
+        public int ToolHeight=440;
+        public double ToolWidth;
+        public bool ResumeSection=true;
         public List<CraftProfile> Crafting=new List<CraftProfile>();
         internal CraftProfile Profile(string key){
             var profile=Crafting.FirstOrDefault(x=>x.Player==key);
@@ -38,6 +42,8 @@ namespace GorgonProdigy {
         }
         internal void Normalize(){
             if(Crafting==null)Crafting=new List<CraftProfile>();
+            ToolHeight=Settings.Clip(ToolHeight,180,950);
+            if(!(ToolWidth>=326 && ToolWidth<=1100))ToolWidth=0;
             Crafting.RemoveAll(x=>x==null || x.Player==null);
             foreach(var p in Crafting)p.Normalize();
             if(Windows==null)Windows=new List<WindowOption>();

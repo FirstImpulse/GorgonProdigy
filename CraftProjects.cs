@@ -10,7 +10,9 @@ namespace GorgonProdigy {
         List<ShoppingList> ProjectLists(){
             return prefs.Field.Shopping.Where(l=>active!=null && l.Player==active.Key && FieldGuide.Data.Recipes.ContainsKey(l.Recipe)).ToList();
         }
+        int projectRevision;
         void CraftChanged(){
+            projectRevision++;
             FieldPanel p;
             if(panels.TryGetValue(CraftWindow,out p))p.Key=null;
             fieldSecond=-1;Remember();
@@ -25,12 +27,26 @@ namespace GorgonProdigy {
             var panel=new StackPanel();
             if(capacity>=0)panel.Children.Add(LootLine(capacity==0?"Missing materials":"Materials for "+Num(capacity)+(capacity==99999?"+":"")+(capacity==1?" craft":" crafts"),14,capacity>0?green:gold,true));
             string history=made<0?"No craft count":made>0?HistoryText(made):"First craft"+(recipe.FirstXP>0?"  ·  "+Num(recipe.FirstXP)+" base XP":"");
-            panel.Children.Add(LootLine(history+"   ·   "+CostText(recipe)+" per craft",12,HintInk));
+            panel.Children.Add(LootLine(history+"   ·   "+Cash(new Market(Crafts).Cost(recipe,choices))+" per craft",12,HintInk));
+            CraftRate rate;
+            if(World.ByRecipe.TryGetValue(recipe.Id,out rate)){
+                SheetSkill entry;
+                string name=Sheet.ShowName(rate.Skill);
+                int bonus=active!=null && active.Report!=null && active.Report.Skills.TryGetValue(name,out entry)?entry.BonusLevels:0;
+                int rank=active==null?-1:active.Levels(name).Regular;
+                long repeat=rate.Award(Math.Max(0,rank-bonus),false);
+                string note=rank<0?" base XP":repeat<rate.Repeat?" XP (base "+Num(rate.Repeat)+")":" XP";
+                panel.Children.Add(LootLine("Repeat   ·   "+Num(repeat)+note+"   ·   "+World.BySkill[rate.Skill].Name,12,HintInk));
+                if(made!=0 && recipe.FirstXP>0)panel.Children.Add(LootLine("First craft value   ·   "+Num(recipe.FirstXP)+" XP",12,HintInk));
+            }
             if(recipe.Level>0 && level<recipe.Level)panel.Children.Add(LootLine(level<0?"Skill level unknown":"Need "+(recipe.Level-level)+" more levels in "+recipe.Skill,12,gold));
             panel.Children.Add(LootLine(StorageLabel,12,HintInk));
             LootRows.Children.Add(Tile(panel));
             var actions=new WrapPanel();
             actions.Children.Add(Chip("Ingredient tree",false,()=>{if(AcceptNumbers())IngredientTree(recipe,runs,choices);}));
+            actions.Children.Add(Chip("How to learn",true,()=>{if(AcceptNumbers())Learn(recipe);}));
+            actions.Children.Add(Chip("Costs",false,()=>{if(AcceptNumbers())BreakEven(recipe);}));
+            if(rate!=null)actions.Children.Add(Chip("Plan XP",false,()=>{if(AcceptNumbers())PlanXP(rate.Skill);}));
             if(active!=null)actions.Children.Add(Chip("Shopping lists",false,Shopping));
             LootRows.Children.Add(actions);
         }
@@ -96,7 +112,10 @@ namespace GorgonProdigy {
             Navigate("Combined list",()=>{
                 var lists=ProjectLists();
                 if(lists.Count==0){LootMessage("Save a recipe to start a list.");return;}
-                var parts=CraftBook.Combined(lists,storage);
+                var plan=MaterialPlan.Build(lists,storage,Crafts);
+                var parts=plan.Parts;
+                LootAction("Make or buy",Crafts.BreakDown,PlanSettings);
+                LootAction("Locations",false,SupplyStops);
                 bool tracked=Crafts.Project==-1 && FieldEnabled(CraftWindow);
                 LootAction(tracked?"Hide tracker":"Track all",tracked,()=>{
                     Crafts.Project=-1;prefs.Field.Window(CraftWindow).Visible=!tracked;CraftChanged();DrawTool(false);
@@ -105,6 +124,9 @@ namespace GorgonProdigy {
                 LootAction("Refresh",false,ReadInventory);
                 LootHeading(Num(lists.Count)+(lists.Count==1?" saved recipe":" saved recipes"),StorageLabel);
                 if(storage!=null)LootRows.Children.Add(CraftProgress(parts));
+                if(plan.Limited)Detail("Some requirements remain unexpanded.",gold);
+                if(Fold("Craft these first",plan.Steps.Count,false))foreach(var step in plan.Steps.AsEnumerable().Reverse())
+                    LootRow(step.Recipe.Name,"×"+Num(step.Runs),"Make "+ItemName(step.Item),()=>Materials(step.Recipe,step.Item));
                 if(storage!=null && parts.Any(s=>s.Missing>0)){
                     LootRows.Children.Add(Chip("Add missing to wishlist",true,()=>{
                         var missing=parts.Where(x=>x.Missing>0).ToList();
@@ -133,7 +155,7 @@ namespace GorgonProdigy {
         void DrawCraft(FieldPanel p){
             var lists=ProjectLists().Where(l=>Crafts.Project==-1 || l.Recipe==Crafts.Project).ToList();
             if(lists.Count==0)return;
-            var parts=CraftBook.Combined(lists,storage);
+            var parts=MaterialPlan.Build(lists,storage,Crafts).Parts;
             string title=Crafts.Project==-1?"Combined list   ·   "+lists.Count:FieldGuide.Data.Recipes[lists[0].Recipe].Name+"   ×"+Num(lists[0].Quantity);
             p.Body.Children.Add(LootLine(title,14,Surface("TextInk"),true));
             if(storage!=null)p.Body.Children.Add(CraftProgress(parts));
@@ -165,7 +187,8 @@ namespace GorgonProdigy {
                 ProjectLists().Any(l=>Crafts.Project==-1 || l.Recipe==Crafts.Project);
             bool viewing=page==10 && tool!=null && active!=null;
             bool reading=viewing && (tool.Title=="Recipes" || tool.Title=="Materials" || tool.Title=="Shopping lists" ||
-                tool.Title=="Combined list" || tool.Title=="Use an ingredient");
+                tool.Title=="Combined list" || tool.Title=="Use an ingredient" || tool.Title=="Inventory" ||
+                tool.Title=="Make or buy" || tool.Title=="Where to gather" || tool.Title=="XP planner");
             if(viewing && (reading || tool.Title=="My collection") && craftSheet!=active.Report){
                 craftSheet=active.Report;
                 if(tool.Dismiss==null && !F<ScrollViewer>("ToolScroll").IsKeyboardFocusWithin)DrawTool(false);

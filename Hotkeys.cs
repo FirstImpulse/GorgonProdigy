@@ -11,8 +11,8 @@ namespace GorgonProdigy {
         // The low byte stores the Windows virtual key, the next byte the
         // Alt, Control and Shift flags accepted by RegisterHotKey.
         static readonly string[] actions={"Click-through","All windows","Main tracker","Combat timer","Target XP","Session panel","Compact bars","Farming","Next loadout","Prev. loadout",
-            "Dashboard","Loot ticker","Area summary","Item search","Loot goals"};
-        static readonly int[] defaults="PGXCTSMFL".Select(c=>0x300+(int)c).Concat(new[]{0x700+(int)'L'}).Concat("DBAIW".Select(c=>0x300+(int)c)).ToArray();
+            "Dashboard","Loot ticker","Area summary","Item search","Loot goals","Crafting","Inventory"};
+        static readonly int[] defaults="PGXCTSMFL".Select(c=>0x300+(int)c).Concat(new[]{0x700+(int)'L'}).Concat("DBAIWRV".Select(c=>0x300+(int)c)).ToArray();
         readonly bool[] registered=new bool[actions.Length];
         readonly Button[] keyButtons=new Button[actions.Length];
         readonly TextBlock[] keyStates=new TextBlock[actions.Length];
@@ -36,7 +36,7 @@ namespace GorgonProdigy {
         }
         static int[] BindingsFor(Settings settings){
             var codes=settings.Hotkeys;
-            if(codes!=null && (codes.Length==7 || codes.Length==10)){
+            if(codes!=null && (codes.Length==7 || codes.Length==10 || codes.Length==15)){
                 var old=codes;
                 codes=old.Concat(defaults.Skip(old.Length).Select(key=>old.Contains(key)?0:key)).ToArray();
             }

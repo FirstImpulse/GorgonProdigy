@@ -18,6 +18,7 @@ namespace GorgonProdigy {
         public List<SavedGear> Items {get;set;}
         internal DateTime At;
         internal readonly Dictionary<int,long> Owned=new Dictionary<int,long>();
+        internal readonly Dictionary<int,int> Stacks=new Dictionary<int,int>();
         internal readonly Dictionary<int,Dictionary<string,long>> Places=new Dictionary<int,Dictionary<string,long>>();
         internal long Count(int type){long n;return Owned.TryGetValue(type,out n)?n:0;}
         static IEnumerable<string> StorageFiles(string folder,Character owner){
@@ -57,6 +58,7 @@ namespace GorgonProdigy {
             report.At=at.ToLocalTime();
             foreach(var row in report.Items.Where(x=>x!=null && x.TypeID>0)){
                 long amount=Math.Max(1,row.StackSize);
+                int stacks;report.Stacks.TryGetValue(row.TypeID,out stacks);report.Stacks[row.TypeID]=stacks+1;
                 report.Owned[row.TypeID]=report.Count(row.TypeID)+amount;
                 Dictionary<string,long> locations;
                 if(!report.Places.TryGetValue(row.TypeID,out locations))report.Places[row.TypeID]=locations=new Dictionary<string,long>();

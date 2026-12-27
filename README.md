@@ -1,17 +1,15 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.14 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.14/GorgonProdigy-v1.14.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.14)
+[**Download Gorgon Prodigy v1.15 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.15/GorgonProdigy-v1.15.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.15)
 
-Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track several skills at once, see how close each one is to a Prodigy token, and check when to use another combat ability.
+Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, see when you’ll earn your next token, and check when to use another combat ability.
 
 <p>
   <img src="docs/screenshots/Preview.png" alt="Prodigy XP bars, hourly rates and token estimates for four sample skills" width="422" align="top">
-  <img src="docs/screenshots/CombatXP.png" alt="Combat XP window with four independent countdowns" width="306" align="top">
+  <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## Local v1.15 preview
-
-The public download above is v1.14. To try the changes in this source tree, follow the [build instructions](BUILD.md).
+## New in v1.15
 
 **Prodigy XP** tracks progress toward tokens. [**Skill XP**](docs/screenshots/SkillXP.png) tracks regular leveling, including gathering, crafting and combat. Each tab has Recent, Pinned and All views. Open **Session → All XP** to combine both kinds of earnings or export a [session image](docs/screenshots/SessionCard.png).
 
@@ -21,24 +19,25 @@ Open [**Farm**](Quick-start.md#farming) for per-skill token goals, an XP/hour gr
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.14.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Download **GorgonProdigy-v1.15.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
-3. If a skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
+3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
 In **v1.10.1 or later**, open **Settings → Updates → Check now** and choose **Download & restart**. In v1.10, **Check now** is on the main Settings page.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.14. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.15. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.14 once to enable one-click updates.
+If you have v1.9 or earlier, download and run v1.15 once to enable one-click updates.
 
 ## While playing
 
 - **Prodigy XP** shows the regular level followed by the Prodigy level in brackets. Pin your favorite skills and set a percentage threshold for a separate column with red alerts.
-- **Session** shows a [per-skill chart](docs/screenshots/Session.png) of earned Prodigy XP, hourly rates and tokens. Use the arrows to review previous sessions.
+- **Skill XP** shows regular XP and hourly rates. Gold bars show known next-level progress. Green bars show each skill’s share of XP earned this login when a balance is unavailable.
+- **Session** shows a [per-skill chart](docs/screenshots/Session.png) of earned XP, hourly rates and tokens. Use the arrows to review previous sessions.
 - **Combat XP** gives each skill a 60-second timer from its last recognized ability use. The XP column shows gains over the last minute. Missing or canceled casts can affect the countdown.
 - **Target XP** estimates XP per kill and kills to the next token from earlier fights. The optional name reader uses Windows English OCR.
 - **Buffs** can use logged casts and optional icon matching. Shared icons and missing log entries limit recognition.
@@ -47,7 +46,7 @@ The title follows your active character. Under [**Settings → Display**](docs/s
 
 ## Tracking without VIP
 
-Turn on **Chat Log** under **GUI** in Project Gorgon and log in again. Keep English XP status messages enabled. Check **Settings → Logs** in the tracker after earning Prodigy XP. The message count should increase.
+Turn on **Chat Log** under **GUI** in Project Gorgon and log in again. Keep English XP status messages enabled. Check **Settings → Logs** in the tracker after earning XP. The regular or Prodigy message count should increase.
 
 Open [**All → + Add skill**](docs/screenshots/AddSkill.png) to choose any of the 36 Prodigy skills. Enter your current bar and any missing levels, then choose **Sync and pin**. A character sheet is optional. Keep daily logs for catch-up, XP per hour, token estimates, alerts and session history.
 

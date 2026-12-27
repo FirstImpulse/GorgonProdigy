@@ -11,6 +11,8 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
 
 ## v1.23 local preview
 
+The [feature menu](Quick-start.md#feature-menu) opens wider so you can move between sections from the sidebar. Switch to **Compact** to save screen space. Your XP tracker keeps its own size and position. Star a task for [quick access](docs/screenshots/Favorites.png) or search the menu for both tools and [game entries](docs/screenshots/MenuCatalog.png).
+
 Open **Menu → Adventure** to plan your next stop. The [Adventure guide](Quick-start.md#adventure) explains how to enable the zone assistant, pin a quest, check work orders and see which gifts you have in storage. The download above is the current public release.
 
 - **My quests** shows your active and completed quests, unlocks, requirements and follow-ups.
@@ -19,7 +21,7 @@ Open **Menu → Adventure** to plan your next stop. The [Adventure guide](Quick-
 - **Character progress** opens six panels. Star pages for quick access and use **To Do** to keep a movable checklist.
 
 <p>
-  <img src="docs/screenshots/Adventure.png" alt="Adventure tools and page favorites" width="335" align="top">
+  <img src="docs/screenshots/Adventure.png" alt="Adventure tools and page favorites" width="470" align="top">
   <img src="docs/screenshots/ZoneassistantCard.png" alt="Zone assistant for Serbule" width="300" align="top">
 </p>
 

@@ -369,6 +369,12 @@
               <Button Name="TargetButton" Style="{StaticResource Icon}" ToolTip="Target XP and active buffs" AutomationProperties.Name="Target XP and active buffs">
                 <Path Data="M8,2 A6,6 0 1 1 7.99,2 M8,0 V4 M8,12 V16 M0,8 H4 M12,8 H16 M9.25,8 A1.25,1.25 0 1 1 9.24,7.99" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
               </Button>
+              <Button Name="WorkspaceSize" Width="83" Visibility="Collapsed" Background="{DynamicResource CardBrush}" Padding="4,4" Height="27" Margin="3,0,6,0" Foreground="{DynamicResource SoftInk}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M1,9 V2 H8 M12,2 H19 V9 M1,11 V18 H8 M12,18 H19 V11" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.3" Stroke="{StaticResource Accent}" VerticalAlignment="Center"/>
+                  <TextBlock Name="WorkspaceWord" Margin="4,0,0,0" Width="50" TextAlignment="Center" FontSize="12"/>
+                </StackPanel>
+              </Button>
               <Button Name="Compact" Style="{StaticResource Icon}" Content="&#xE73F;" ToolTip="Compact view"/>
               <Button Name="Lock" Style="{StaticResource Icon}" Content="&#xE785;" ToolTipService.ShowOnDisabled="True" ToolTip="Click through to the game"/>
               <Button Name="Gear" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings"/>
@@ -464,6 +470,7 @@
           </DockPanel>
           <TextBlock Name="PastAlerts" Visibility="Collapsed" Margin="15,0,15,8" TextWrapping="Wrap" Foreground="{DynamicResource HintInk}" FontSize="12"/>
           <TextBlock Name="Empty" Margin="22,27" Foreground="{DynamicResource HintInk}" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21" Text="Reading Prodigy history…"/>
+          <Button Name="EmptyAction" Visibility="Collapsed" HorizontalAlignment="Center" Margin="6,-14,6,14" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" Padding="14,6"/>
           <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel Name="List"/>
           </ScrollViewer>
@@ -520,9 +527,16 @@
             </Button>
             <Button Name="ToolsHome" DockPanel.Dock="Right" Content="Menu" Padding="12,4" Margin="0,0,5,0" FontSize="13.5" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}" ToolTip="Show all sections"/>
             <Button Name="EditShortcuts" Visibility="Collapsed" DockPanel.Dock="Right" Content="Edit shortcuts" Padding="8,4" Background="{DynamicResource ButtonBrush}" Foreground="{StaticResource Accent}"/>
+            <Grid>
+            <TextBlock Name="NavTitle" Visibility="Collapsed" VerticalAlignment="Center" TextAlignment="Center" Margin="8,0,8,0" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextInk}"/>
             <TextBlock Name="MenuTitle" TextAlignment="Center" Margin="3,0" VerticalAlignment="Center" Foreground="{DynamicResource TextInk}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+            </Grid>
           </DockPanel>
         </Border>
+        <DockPanel Name="Workspace" Visibility="Collapsed">
+          <Border Name="SectionRail" DockPanel.Dock="Left" Width="151" Background="{DynamicResource TabBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,1,0">
+            <StackPanel Name="SectionLinks" Margin="8,12,8,10"/>
+          </Border>
         <ScrollViewer Name="Secondary" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="14,11,14,14">
             <DockPanel Name="PageHeading" Margin="0,0,0,10">
@@ -537,10 +551,11 @@
             </DockPanel>
             <StackPanel Name="ToolsPanel" Visibility="Collapsed">
               <DockPanel Name="ToolSearchBar" Margin="0,0,0,7">
-                <Button Name="ClearTool" DockPanel.Dock="Right" Content="Clear" Foreground="{StaticResource Accent}" Padding="6,3" Margin="4,0,0,0"/>
                 <Grid>
-                  <TextBox Name="ToolSearch" MaxLength="128" Padding="9,7" AutomationProperties.Name="Search tools"/>
-                  <TextBlock Name="ToolHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <TextBox Name="ToolSearch" MaxLength="128" Padding="32,7,32,7" AutomationProperties.Name="Search tools"/>
+                  <Path Data="M11,11 L16,16 M13,7 A6,6 0 1 1 1,7 A6,6 0 1 1 13,7" Stroke="{DynamicResource HintInk}" StrokeThickness="1.5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Name="ToolHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="34,0,10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <Button Name="ClearTool" Content="×" ToolTip="Clear search (Esc)" AutomationProperties.Name="Clear search" HorizontalAlignment="Right" Width="28" Height="28" FontSize="17" Margin="0,0,4,0"/>
                 </Grid>
               </DockPanel>
               <WrapPanel Name="ToolActions" Margin="0,0,0,4"/>
@@ -559,17 +574,22 @@
                   <Button Name="LootGoals" Content="Wishlist" Style="{StaticResource Choice}"/>
                 </UniformGrid>
               </Border>
-              <UniformGrid Name="LootFilters" Columns="3" Margin="0,0,0,6">
-                <Button Name="LootArea" Style="{StaticResource DropButton}"/>
-                <Button Name="LootDate" Style="{StaticResource DropButton}" Margin="4,0"/>
-                <Button Name="LootSession" Style="{StaticResource DropButton}"/>
-              </UniformGrid>
               <DockPanel Name="LootSearch" Margin="0,0,0,6">
-                <Button Name="LootClear" DockPanel.Dock="Right" Content="Clear" Foreground="{StaticResource Accent}" Padding="6,3" Margin="4,0,0,0" ToolTip="Clear search and filters"/>
+                <Button Name="ShowLootFilters" DockPanel.Dock="Right" Content="Filters  ▾" Padding="10,4" Margin="5,1,0,1" ToolTip="Area, date and session"/>
                 <Grid>
-                  <TextBox Name="LootQuery" MaxLength="128" Padding="8,5" AutomationProperties.Name="Search loot"/>
-                  <TextBlock Name="LootHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <TextBox Name="LootQuery" MaxLength="128" Padding="32,6,32,6" AutomationProperties.Name="Search loot"/>
+                  <Path Data="M11,11 L16,16 M13,7 A6,6 0 1 1 1,7 A6,6 0 1 1 13,7" Stroke="{DynamicResource HintInk}" StrokeThickness="1.5" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Name="LootHint" IsHitTestVisible="False" Foreground="{DynamicResource HintInk}" Margin="34,0,10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <Button Name="LootClear" Content="×" ToolTip="Clear search (Esc)" AutomationProperties.Name="Clear search" HorizontalAlignment="Right" Width="28" Height="28" FontSize="17" Margin="0,0,4,0"/>
                 </Grid>
+              </DockPanel>
+              <DockPanel Name="LootFilters" Margin="0,0,0,6">
+                <Button Name="ResetLootFilters" DockPanel.Dock="Right" Content="Reset" Foreground="{StaticResource Accent}" Padding="6,3" Margin="4,0,0,0" ToolTip="Clear area, date and session filters"/>
+                <UniformGrid Columns="3">
+                  <Button Name="LootArea" Style="{StaticResource DropButton}"/>
+                  <Button Name="LootDate" Style="{StaticResource DropButton}" Margin="4,0"/>
+                  <Button Name="LootSession" Style="{StaticResource DropButton}"/>
+                </UniformGrid>
               </DockPanel>
               <WrapPanel Name="LootActions" Margin="0,0,0,5"/>
               <StackPanel Name="LootSummary"/>
@@ -1183,6 +1203,7 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </DockPanel>
       </StackPanel>
     </Border>
     <Grid Name="BronzeTrim" IsHitTestVisible="False" Visibility="Collapsed">

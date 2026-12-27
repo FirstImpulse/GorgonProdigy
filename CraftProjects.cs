@@ -21,11 +21,18 @@ namespace GorgonProdigy {
             return s.Id>0?ItemName(s.Id):String.IsNullOrEmpty(s.Part.Description)?"Choose a material":s.Part.Description;
         }
         void CraftDetails(Recipe recipe,int runs,Dictionary<int,int> choices){
-            int made=CraftBook.Count(active==null?null:active.Report,recipe);
-            int capacity=CraftBook.Capacity(recipe,choices,storage);
+            var actions=new WrapPanel();
+            actions.Children.Add(Chip("Ingredient tree",false,()=>{if(AcceptNumbers())IngredientTree(recipe,runs,choices);}));
+            actions.Children.Add(Chip("How to learn",false,()=>{if(AcceptNumbers())Learn(recipe);}));
+            LootRows.Children.Add(actions);
             int level=CraftBook.Level(active,recipe);
+            if(recipe.Level>0 && level<recipe.Level)Detail(level<0?"Skill level unknown":"Need "+(recipe.Level-level)+" more levels in "+recipe.Skill,gold);
+            int capacity=CraftBook.Capacity(recipe,choices,storage);
+            if(capacity>=0)Detail(runs>capacity?"Supplies cover "+Num(capacity)+" of "+Num(runs)+(runs==1?" craft.":" crafts."):
+                "Supplies for "+Num(capacity)+(capacity==1?" craft.":" crafts."),gold);
+            if(!Disclosure("XP and cost per craft",false))return;
+            int made=CraftBook.Count(active==null?null:active.Report,recipe);
             var panel=new StackPanel();
-            if(capacity>=0)panel.Children.Add(LootLine(capacity==0?"Missing materials":"Materials for "+Num(capacity)+(capacity==99999?"+":"")+(capacity==1?" craft":" crafts"),14,capacity>0?green:gold,true));
             string history=made<0?"No craft count":made>0?HistoryText(made):"First craft"+(recipe.FirstXP>0?"  ·  "+Num(recipe.FirstXP)+" base XP":"");
             panel.Children.Add(LootLine(history+"   ·   "+Cash(new Market(Crafts).Cost(recipe,choices))+" per craft",12,HintInk));
             CraftRate rate;
@@ -39,16 +46,7 @@ namespace GorgonProdigy {
                 panel.Children.Add(LootLine("Repeat   ·   "+Num(repeat)+note+"   ·   "+World.BySkill[rate.Skill].Name,12,HintInk));
                 if(made!=0 && recipe.FirstXP>0)panel.Children.Add(LootLine("First craft value   ·   "+Num(recipe.FirstXP)+" XP",12,HintInk));
             }
-            if(recipe.Level>0 && level<recipe.Level)panel.Children.Add(LootLine(level<0?"Skill level unknown":"Need "+(recipe.Level-level)+" more levels in "+recipe.Skill,12,gold));
-            panel.Children.Add(LootLine(StorageLabel,12,HintInk));
             LootRows.Children.Add(Tile(panel));
-            var actions=new WrapPanel();
-            actions.Children.Add(Chip("Ingredient tree",false,()=>{if(AcceptNumbers())IngredientTree(recipe,runs,choices);}));
-            actions.Children.Add(Chip("How to learn",true,()=>{if(AcceptNumbers())Learn(recipe);}));
-            actions.Children.Add(Chip("Costs",false,()=>{if(AcceptNumbers())BreakEven(recipe);}));
-            if(rate!=null)actions.Children.Add(Chip("Plan XP",false,()=>{if(AcceptNumbers())PlanXP(rate.Skill);}));
-            if(active!=null)actions.Children.Add(Chip("Shopping lists",false,Shopping));
-            LootRows.Children.Add(actions);
         }
         // Expand only the selected paths. A branch describes one way to craft the
         // full quantity, independently of the other branches and vault allocations.

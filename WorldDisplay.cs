@@ -9,8 +9,11 @@ namespace GorgonProdigy {
         static Discovery World {get{return Discovery.Data;}}
         bool Fold(string name,int count,bool open=true){
             if(count==0)return false;
+            return Disclosure(name,open,"    "+Num(count));
+        }
+        bool Disclosure(string name,bool open,string suffix=""){
             bool show=open!=tool.Folds.Contains(name);
-            var b=Chip((show?"▾   ":"▸   ")+name+"    "+Num(count),show,()=>{
+            var b=Chip((show?"▾   ":"▸   ")+name+suffix,show,()=>{
                 if(!AcceptNumbers())return;
                 if(!tool.Folds.Remove(name))tool.Folds.Add(name);
                 DrawTool(false);

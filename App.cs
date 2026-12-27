@@ -111,7 +111,7 @@ namespace GorgonProdigy {
             });
             El("Drag").MouseLeftButtonDown+=(o,e)=>{
                 if(locked)return;
-                if(e.ClickCount>1)Compact();
+                if(e.ClickCount>1){if(page==0)Compact();else if(WorkspacePage)ToggleWorkspace();}
                 else if(e.LeftButton==MouseButtonState.Pressed){win.DragMove();Remember();}
             };
             win.PreviewKeyDown+=(o,e)=>{
@@ -120,12 +120,7 @@ namespace GorgonProdigy {
                     return;
                 }
                 if(capturing>=0){CaptureKey(e);return;}
-                if(InMenu && e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){
-                    Box("ToolSearch").Focus();Box("ToolSearch").SelectAll();e.Handled=true;return;
-                }
-                if(InMenu && e.Key==Key.Escape && tool.Query.Length>0){
-                    Box("ToolSearch").Clear();e.Handled=true;return;
-                }
+                if(WorkspaceSearchKey(e)){e.Handled=true;return;}
                 if(HandleListKey(e)){e.Handled=true;return;}
                 if(page==6 && renaming && (e.Key==Key.Enter || e.Key==Key.Escape)){
                     if(e.Key==Key.Enter)SaveRunName();else EditRunName(false);
@@ -214,12 +209,12 @@ namespace GorgonProdigy {
                     double dp=PresentationSource.FromVisual(win).CompositionTarget.TransformToDevice.M11;
                     double scale=prefs.Scale/100.0;
                     double delta=(Forms.Cursor.Position.X-start)/dp/scale;
-                    if(page==10)prefs.Field.ToolWidth=Math.Max(326,Math.Min(1100,initial+delta*direction));
+                    if(page!=0)SetPanelWidth(initial+delta*direction);
                     else prefs.Width=Math.Max(326,Math.Min(860,initial+delta*direction));
                     if(direction<0)win.Left=x+(initial-PanelWidth)*scale;
                     Layout();
                 };
-                thumb.DragCompleted+=delegate{Remember();};
+                thumb.DragCompleted+=delegate{FinishResize(initial);};
                 handles.Children.Add(thumb);
             }
             var bottom=new Thumb{Height=8,Cursor=Cursors.SizeNS,VerticalAlignment=VerticalAlignment.Bottom,
@@ -235,7 +230,6 @@ namespace GorgonProdigy {
             handles.Children.Add(bottom);toolResize=bottom;
         }
         Thumb toolResize;
-        double PanelWidth {get{return page==10 && prefs.Field.ToolWidth>=326?prefs.Field.ToolWidth:prefs.Width;}}
         void Layout() {
             double scale=prefs.Scale/100.0;
             var frame=El("Frame");
@@ -255,7 +249,7 @@ namespace GorgonProdigy {
             Vis("SortLabel",!icons);Vis("FilterLabel",!icons);
             Vis("SortIcon",icons);Vis("FilterIcon",icons);
             Vis("Player",prefs.Width>=(threshold?421:365));
-            SizeMenu(available);
+            SizeMenu(available);LayoutWorkspace();
             SizeShortcuts();
             El("LootScroll").MaxHeight=Math.Max(160,Math.Min(430,available-400));
             double row=BarHeight;
@@ -332,7 +326,7 @@ namespace GorgonProdigy {
                 if(floatWin!=null)floatWin.Opacity=TargetOpacity;
                 if(combatWin!=null)combatWin.Opacity=CombatOpacity;
             }
-            Vis("Dashboard",index==0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
+            Vis("Dashboard",index==0);Vis("Workspace",index!=0);Vis("Secondary",index!=0);Vis("Options",index==2);Vis("Edit",index==1);Vis("Picker",index==3);
             Vis("TargetOptions",index==4);
             Vis("BuffOptions",index==5);
             Vis("SessionPanel",index==6);

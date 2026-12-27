@@ -1191,7 +1191,7 @@ namespace GorgonProdigy {
             profile.Project=1;profile.Stars.Add(1);profile.Skills.Add("Cooking");profile.Visit(-1);
             profile.Quote(5011,12.25,new DateTime(2026,8,5));profile.Sources.Add(new SourceChoice{Item=5011,Recipe=1});
             profile.BreakDown=true;profile.PlanSkill="Tailoring";profile.PlanGoal=75;
-            prefs.Field.ToolHeight=375;prefs.Field.ToolWidth=591;prefs.Field.LastSection="World Guide";
+            prefs.Field.ToolHeight=375;prefs.Field.ToolWidth=591;prefs.Field.OtherWidth=710;prefs.Field.EditorWidth=375;prefs.Field.LastSection="World Guide";
             profile.Filter=new CraftFilter{Skill="Tailoring",Min=15,Max=100,Sort=4,Materials=2,History=1,Stars=true};
             var goal=new LootGoal{Player=ch.Key,Type=28107,Amount=6,After=book.Last,Notify=true};
             prefs.LootGoals.Add(goal);
@@ -1210,7 +1210,7 @@ namespace GorgonProdigy {
             var saved=field.Profile(ch.Key);
             Verify(saved.PlanGoal==75 && saved.PlanSkill=="Tailoring" && saved.BreakDown && saved.Sources.Single().Recipe==1 &&
                 new Market(saved).Unit(5011)==12.25 && !field.Profile("Other").Prices.Any() &&
-                field.ToolHeight==375 && field.ToolWidth==591 && field.LastSection=="World Guide",
+                field.ToolHeight==375 && field.ToolWidth==591 && field.OtherWidth==710 && field.EditorWidth==375 && field.LastSection=="World Guide",
                 "preserve prices, planner, shopping choices and panel sizes across restarts and separate characters");
             Verify(saved.Filter.Skill=="Tailoring" && saved.Filter.Min==15 && saved.Filter.Max==100 && saved.Filter.Sort==4 &&
                 saved.Filter.Materials==2 && saved.Filter.History==1 && saved.Filter.Stars && saved.Project==1 &&

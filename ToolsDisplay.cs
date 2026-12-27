@@ -10,6 +10,7 @@ namespace GorgonProdigy {
         sealed class ToolPage {
             internal string Title,Caption,Hint,Query="";
             internal Action Draw,Dismiss;
+            internal MenuGroup Group;
             internal readonly HashSet<string> Folds=new HashSet<string>();
             internal int Index;
             internal double Scroll;
@@ -26,7 +27,7 @@ namespace GorgonProdigy {
         string storageStamp;
         string storageStatus;
         void SetupTools(){
-            SetupNavigation();
+            SetupNavigation();SetupWorkspace();
             if(!testing)System.Threading.Tasks.Task.Run(()=>Discovery.Data);
             if(!prefs.Field.Windows.Any(w=>w.Name=="Loot goals")){
                 var option=prefs.Field.Window("Loot goals");option.Scale=prefs.Scale;option.Alpha=prefs.CombatAlpha;
@@ -50,7 +51,7 @@ namespace GorgonProdigy {
         void OpenTools(bool search=false,bool resume=false){
             ClearMenu();Panel(10);
             if(resume && prefs.Field.ResumeSection)section=groups.FirstOrDefault(x=>x.Title==prefs.Field.LastSection);
-            Navigate("Menu",ToolsHome,"Search all sections…");
+            Navigate("Menu",ToolsHome,"Search tools, items, recipes, NPCs…");
             if(search){ItemSearch();Box("ToolSearch").Focus();}
         }
         void ReadInventory(){ReadInventory(false);}
@@ -89,7 +90,7 @@ namespace GorgonProdigy {
             if(tool!=null){
                 tool.Scroll=F<ScrollViewer>("ToolScroll").VerticalOffset;pages.Push(tool);
             }
-            ShowTool(new ToolPage{Title=title,Draw=draw,Hint=hint});
+            ShowTool(new ToolPage{Title=title,Draw=draw,Hint=hint,Group=openingGroup??(tool!=null && !InMenu?tool.Group:section)});
         }
         void ShowTool(ToolPage next){
             tool=next;movingTool=true;Box("ToolSearch").Text=tool.Query;movingTool=false;
@@ -109,7 +110,7 @@ namespace GorgonProdigy {
             if(page!=10 || tool==null)return;
             Tx("Subtitle").Text=tool.Caption??tool.Title;NavigationBar();
             if(toolResize!=null)toolResize.Visibility=InMenu?Visibility.Collapsed:Visibility.Visible;
-            Vis("ClearTool",!InMenu || tool.Query.Length>0);
+            Vis("ClearTool",tool.Query.Length>0);
             SizeMenu(SystemParameters.WorkArea.Height*100/prefs.Scale);
             Btn("Back").ToolTip=pages.Count==0?"Back to tracker":"Back to "+(pages.Peek().Caption??pages.Peek().Title);
             LootActions.Children.Clear();LootRows.Children.Clear();LootSummary.Children.Clear();Foot("");

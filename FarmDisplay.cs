@@ -197,7 +197,7 @@ namespace GorgonProdigy {
             Panel(7);FarmTab(scope==1 && farmTab==0?1:farmTab);
         }
         void FarmTab(int tab){
-            farmTab=tab;
+            farmTab=tab;LayoutWorkspace();
             Tx("Subtitle").Text=destinations[new[]{"goals","pace","ranking","loadouts"}[tab]].Label;
             for(int n=0;n<farmNames.Length;n++)ChooseButton("Farm"+farmNames[n],n==tab);
             F<ScrollViewer>("Secondary").ScrollToTop();

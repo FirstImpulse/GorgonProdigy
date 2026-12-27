@@ -13,7 +13,7 @@ try {
     $core+=@('Effects.cs','Sessions.cs','RunStats.cs')
     $core+=@('Loot.cs','LootArchive.cs','Gear.cs','/resource:LootItems.tsv,LootItems.tsv','/resource:LootPowers.gz,LootPowers.gz')
     $core+=@('FieldGuide.cs','Discovery.cs','Adventure.cs','MaterialPlan.cs','/resource:Discovery.gz,Discovery.gz','Crafting.cs','FieldStats.cs','FieldOptions.cs','/resource:FieldData.gz,FieldData.gz')
-    $ui+=@('Navigation.cs','ToolsDisplay.cs','ReferenceDisplay.cs','CraftDisplay.cs','CraftProjects.cs','WorldDisplay.cs','AdventureDisplay.cs','AdventureWindows.cs','EconomyDisplay.cs','PlannerDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
+    $ui+=@('Navigation.cs','Workspace.cs','ToolsDisplay.cs','ReferenceDisplay.cs','CraftDisplay.cs','CraftProjects.cs','WorldDisplay.cs','AdventureDisplay.cs','AdventureWindows.cs','EconomyDisplay.cs','PlannerDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
     $ui+=@('LootDisplay.cs','LootArt.cs','LootOverlay.cs','/resource:LootIcons.bin,LootIcons.bin')
     $core+=@('Farming.cs','SkillLists.cs','/resource:SkillCategories.tsv,SkillCategories.tsv')
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')

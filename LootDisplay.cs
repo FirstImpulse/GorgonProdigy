@@ -9,7 +9,7 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         LootArchive archive;
         int journalRevision=-1,lootTab,lootPage,lootOrder;
-        string lootArea,lootMob,filterChoice,lootTitle,lootFlags,lootSearch="";
+        string lootArea,lootMob,filterChoice,lootTitle,lootFlags,lootSearch="",mobSearch="";
         DateTime? lootDate;
         long lootSession;
         int lootType;
@@ -22,6 +22,7 @@ namespace GorgonProdigy {
         readonly string[] lootTabs={"LootMobs","LootItems","LootRates","LootGoals"};
         readonly string[] lootSortLabels={"Value / hr","Value / kill","XP / hr","Total value"};
         string lootQuery="";
+        bool filtersOpen;
         StackPanel LootRows {get{return F<StackPanel>(page==10?"ToolRows":"LootRows");}}
         StackPanel LootSummary {get{return F<StackPanel>(page==10?"ToolSummary":"LootSummary");}}
         WrapPanel LootActions {get{return F<WrapPanel>(page==10?"ToolActions":"LootActions");}}
@@ -38,9 +39,16 @@ namespace GorgonProdigy {
                     SetLootQuery(filterChoice==null?lootSearch:"");
                 });
             }
-            On("LootClear",()=>{
-                if(filterChoice==null && !savedView){lootArea=null;lootDate=null;lootSession=0;}
-                SetLootQuery("");
+            On("LootClear",()=>{SetLootQuery("");Box("LootQuery").Focus();});
+            On("ShowLootFilters",()=>{
+                filtersOpen=!filtersOpen;
+                if(filterChoice!=null){filterChoice=null;SetLootQuery(lootSearch);}
+                else DrawLoot(false);
+            });
+            On("ResetLootFilters",()=>{
+                lootArea=null;lootDate=null;lootSession=0;lootPage=0;
+                if(filterChoice!=null){filterChoice=null;SetLootQuery(lootSearch);}
+                else DrawLoot(true);
             });
             Box("LootQuery").TextChanged+=delegate{
                 if(page==9 && !changingLoot){lootPage=0;DrawLoot(true);}
@@ -51,17 +59,17 @@ namespace GorgonProdigy {
         }
         void ResetLoot(){
             ClearSavedView();
-            journalRevision=-1;goalRevision=-1;
+            journalRevision=-1;goalRevision=-1;filtersOpen=false;
             fromSession=otherSources=catalogOpen=goalEditing=false;
             lootTab=lootType=lootPage=0;lootSession=0;lootDate=null;
-            lootArea=lootMob=filterChoice=null;lootSearch="";
+            lootArea=lootMob=filterChoice=null;lootSearch=mobSearch="";
             changingLoot=true;Box("LootQuery").Clear();changingLoot=false;
             if(page==9)DrawLoot(true);
         }
         void OpenLoot(string mob=null,LoginSummary session=null){
             if(locked || confirmingExit)return;
             ResetLoot();fromSession=session!=null;
-            if(session!=null){lootSession=session.AfterId;lootTab=1;}
+            if(session!=null){lootSession=session.AfterId;lootTab=1;filtersOpen=true;}
             lootMob=mob;
             Tx("Subtitle").Text="Loot journal";Panel(9);DrawLoot(true);
         }
@@ -81,14 +89,14 @@ namespace GorgonProdigy {
             if(lootType!=0){lootType=0;savedCopy=null;DrawLoot(true);return true;}
             if(savedView){otherSources=false;LootHome(1);return true;}
             if(catalogOpen){LootHome(3);return true;}
-            if(lootMob!=null){lootMob=null;SetLootQuery(lootSearch);return true;}
+            if(lootMob!=null){lootMob=null;SetLootQuery(mobSearch);return true;}
             if(fromSession){
                 fromSession=false;Tx("Subtitle").Text="Session";Panel(6);ShowSession();return true;
             }
             return false;
         }
         void ShowMobLoot(string name){
-            lootSearch=Box("LootQuery").Text;lootMob=name;SetLootQuery("");
+            mobSearch=Box("LootQuery").Text;lootMob=name;SetLootQuery("");
         }
         void ShowLootItem(int id,string name,string flags){
             lootType=id;lootTitle=name;lootFlags=flags;lootPage=0;DrawLoot(true);
@@ -102,11 +110,14 @@ namespace GorgonProdigy {
         void LootMessage(string text,Brush color=null){
             var label=LootLine(text,12.5,color??HintInk);label.Margin=new Thickness(0,2,0,7);LootSummary.Children.Add(label);
         }
-        void LootHeading(string text,string sub){
+        void LootHeading(string text,string sub,int icon=0){
             var body=new StackPanel();
             body.Children.Add(LootLine(text,15,gold,true));
             if(sub!=""){var note=LootLine(sub,12.5,Surface("SoftInk"));note.Margin=new Thickness(0,3,0,0);body.Children.Add(note);}
-            LootSummary.Children.Add(new Border{Child=body,CornerRadius=new CornerRadius(5),Background=Surface("FieldBrush"),
+            var heading=new DockPanel();
+            if(icon>0)heading.Children.Add(ItemArt(LootItem.Find(icon),38));
+            heading.Children.Add(body);
+            LootSummary.Children.Add(new Border{Child=heading,CornerRadius=new CornerRadius(5),Background=Surface("FieldBrush"),
                 Padding=new Thickness(10,8,10,8),Margin=new Thickness(0,0,0,7)});
         }
         Button LootRow(string title,string value,string info,Action action,int type=0,string flags="",SavedGear gear=null){
@@ -142,7 +153,7 @@ namespace GorgonProdigy {
         void LootFilterButton(string id,string label,bool set){
             var button=Btn(id);
             var text=CardLabel(label,12,set || id==filterChoice?gold:HintInk,set);
-            text.MaxWidth=Math.Max(49,(prefs.Width-72)/3-30);button.Content=text;button.ToolTip=label;
+            text.MaxWidth=Math.Max(33,(ContentWidth-(El("ResetLootFilters").Visibility==Visibility.Visible?112:64))/3-28);button.Content=text;button.ToolTip=label;
             button.Background=Surface(set?"ButtonBrush":"FieldBrush");
         }
         string LootSessionName(long id,long start){
@@ -189,7 +200,16 @@ namespace GorgonProdigy {
             Tx("LootNote").Text="";
             bool detail=lootType!=0 && filterChoice==null,goals=lootTab==3;
             lootQuery=Box("LootQuery").Text.Trim();
-            Vis("LootFilters",!goals && !goalEditing && !savedView);Vis("LootSearch",!detail && (!goals || catalogOpen) && filterChoice!="LootSort");
+            Vis("LootClear",lootQuery!="");
+            int selected=(lootArea!=null?1:0)+(lootDate!=null?1:0)+(lootSession!=0?1:0);
+            bool canFilter=!goals && !goalEditing && !savedView && filterChoice!="LootSort";
+            Vis("ShowLootFilters",canFilter);
+            Btn("ShowLootFilters").Content="Filters"+(selected>0?" ("+selected+")":"")+(filtersOpen?"  ▴":"  ▾");
+            Btn("ShowLootFilters").Background=Surface(filtersOpen || selected>0?"ButtonBrush":"FieldBrush");
+            Btn("ShowLootFilters").Foreground=selected>0?gold:Surface("TextInk");
+            Vis("ResetLootFilters",selected>0);
+            Vis("LootFilters",canFilter && (filtersOpen || detail));
+            Vis("LootSearch",!detail && (!goals || catalogOpen) && filterChoice!="LootSort");
             Vis("LootHint",Box("LootQuery").Text.Length==0);
             bool itemList=lootMob!=null || lootTab==1;
             Tx("LootHint").Text=savedView?"Search saved gear…":filterChoice!=null?"Search options…":goals?"Find an item by name…":itemList?"Search collected items…":
@@ -206,7 +226,7 @@ namespace GorgonProdigy {
             LootFilterButton("LootArea",lootArea??"All areas",lootArea!=null);
             LootFilterButton("LootDate",lootDate.HasValue?lootDate.Value.ToString("MMM d",US):"All dates",lootDate.HasValue);
             var marker=lootSession==0?null:entries.FirstOrDefault(x=>x.Session==lootSession);
-            LootFilterButton("LootSession",lootSession==0?(prefs.Width<370?"Sessions":"All sessions"):LootSessionName(lootSession,marker==null?0:marker.Start),lootSession!=0);
+            LootFilterButton("LootSession",lootSession==0?(ContentWidth<370?"Sessions":"All sessions"):LootSessionName(lootSession,marker==null?0:marker.Start),lootSession!=0);
             if(filterChoice!=null){LootOptions(entries);return;}
             if(goals && !detail){DrawWishlist();return;}
             var rows=goals?entries.Where(x=>x.Verified).ToList():active.Loot.Select(lootSession,lootArea,lootDate,!otherSources).ToList();
@@ -262,7 +282,7 @@ namespace GorgonProdigy {
             var goal=MyGoals().FirstOrDefault(g=>g.Type==lootType);
             if(!goalEditing)LootAction(goal==null?"＋  Set goal":"Edit goal",true,()=>{goalEditing=true;DrawLoot(true);});
             if(goalEditing){EditLootGoal(goal);return;}
-            var card=ItemCard(lootType,lootTitle,lootFlags,Math.Min(488,prefs.Width-40));
+            var card=ItemCard(lootType,lootTitle,lootFlags,Math.Min(488,ContentWidth-48));
             card.Margin=new Thickness(0,0,0,6);LootSummary.Children.Add(card);
             var picks=rows.Where(x=>x.Type==lootType).ToList();
             if(picks.Count==0){LootMessage("No pickups in this selection.");return;}
@@ -311,7 +331,7 @@ namespace GorgonProdigy {
         void DrawSavedGear(){
             if(savedCopy!=null){
                 LootAction("‹  Saved gear",false,()=>LootBack());
-                var card=ItemCard(savedCopy.TypeID,savedCopy.Name,"",Math.Min(488,prefs.Width-40),savedCopy);
+                var card=ItemCard(savedCopy.TypeID,savedCopy.Name,"",Math.Min(488,ContentWidth-48),savedCopy);
                 LootSummary.Children.Add(card);
                 Tx("LootNote").Text="This copy comes from your storage export. It may have changed since then.";
                 return;

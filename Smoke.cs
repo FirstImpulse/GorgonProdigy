@@ -528,8 +528,8 @@ namespace GorgonProdigy {
             Pass(skillMenu.IsOpen && El("FilterSearch").IsVisible && Box("FilterSearch").Text=="" && !order.IsVisible,
                 "the filter replaces the sort dropdown and shows the selected tab's query");
             Press("SpecialOnly");
-            Pass(El("Empty").IsVisible && Tx("Empty").Text.Contains("Clear filters") && bars.Count==0,"an empty goal filter explains how to reset");
-            Press("ClearFilters");CloseSkillMenu();prefs.Width=width;prefs.AutoShow=auto;
+            Pass(El("Empty").IsVisible && El("EmptyAction").IsVisible && (string)Btn("EmptyAction").Content=="Clear filters" && bars.Count==0,"an empty filter offers a direct reset");
+            CloseSkillMenu();Press("EmptyAction");Pass(!ListView.Filtered,"one click clears the empty filter");prefs.Width=width;prefs.AutoShow=auto;
             Press("RegularTab");Press("FilterList");
             Pass(Box("FilterSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending && ListView.Categories==SkillCategory.Gathering,
                 "categories, search and sort survive switching tabs");
@@ -706,10 +706,13 @@ namespace GorgonProdigy {
             Refresh();PressShortcut("loot");
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
             Func<Button> first=()=>LootRows.Children.OfType<Button>().First();
-            Press("LootArea");click(LootRows.Children.OfType<Button>().Last());
+            Press("ShowLootFilters");Press("LootArea");click(LootRows.Children.OfType<Button>().Last());
             Press("LootDate");click(LootRows.Children.OfType<Button>().Last());
             Box("LootQuery").Text="Jungle";win.UpdateLayout();
             Pass(page==9 && lootDate.HasValue && lootArea=="Serbule" && LootRows.Children.Count==1,"journal filters by date, zone and mob");
+            click(first());Box("LootQuery").Text="phlogiston";
+            Press("LootDate");Press("Back");Pass(Box("LootQuery").Text=="phlogiston","canceling a filter restores the item search");
+            Press("Back");Pass(Box("LootQuery").Text=="Jungle","leaving a mob restores the original monster search");
             click(first());
             var button=first();
             var open=(ToolTipEventArgs)Activator.CreateInstance(typeof(ToolTipEventArgs),
@@ -743,7 +746,14 @@ namespace GorgonProdigy {
             PressShortcut("session");Press("SessionLoot");
             Pass(lootSession==displayedLogin.AfterId && lootTab==1 && LootRows.Children.Count==1,"session opens its filtered item breakdown");
             Press("Back");Pass(page==6,"loot returns to selected session");Press("Back");win.Opacity=0;
-            PressShortcut("loot");Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
+            PressShortcut("loot");
+            Pass(!El("LootFilters").IsVisible && El("ShowLootFilters").IsVisible,"loot filters start folded");
+            Press("ShowLootFilters");Press("LootArea");
+            click(LootRows.Children.OfType<Button>().ElementAt(1));Box("LootQuery").Text="test";Press("LootClear");
+            Pass(lootArea!=null && Box("LootQuery").Text=="" && El("ResetLootFilters").IsVisible,"clearing loot search preserves the selected area");
+            Box("LootQuery").Text="rat";Press("ResetLootFilters");
+            Pass(lootArea==null && Box("LootQuery").Text=="rat","resetting loot filters preserves the typed search");
+            Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
             click(LootRows.Children.OfType<Button>().Last());click(LootActions.Children.OfType<Button>().ElementAt(1));
             Pass(lootOrder==3 && compareAreas && LootRows.Children.Count!=0,"compare can rank areas by total loot value");
             Press("LootGoals");click(LootActions.Children.OfType<Button>().First());
@@ -787,9 +797,32 @@ namespace GorgonProdigy {
             click(((DockPanel)link("zone").Content).Children.OfType<Button>().Single());
             Pass(InMenu && prefs.Field.StarPages.Contains("zone"),"star an Adventure page without opening it");
             Press("Back");
-            click(LootRows.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().First());
+            click(((WrapPanel)((ScrollViewer)LootSummary.Children[0]).Content).Children.OfType<Button>().First());
             Pass(tool.Title=="Zone assistant","favorite goes straight to zone activities");
             Press("Back");prefs.Field.StarPages.Clear();DrawTool();
+            double tracker=prefs.Width,wide=prefs.Field.ToolWidth,other=prefs.Field.OtherWidth;
+            var anchor=trackerAnchor;
+            prefs.Field.ToolWidth=690;prefs.Field.OtherWidth=326;Layout();DrawTool();
+            click(tile("Adventure"));
+            Pass(El("SectionRail").IsVisible && CurrentGroup().Title=="Adventure","wide section navigation highlights Adventure");
+            click(F<StackPanel>("SectionLinks").Children.OfType<Button>().Single(b=>((MenuGroup)b.Tag).Title=="Crafting"));
+            Pass(InMenu && section.Title=="Crafting","one click switches sections");
+            click(link("recipes"));Box("ToolSearch").Text="soup";Press("WorkspaceSize");
+            Pass(El("Frame").Width==326 && prefs.Width==tracker && !El("SectionRail").IsVisible && Box("ToolSearch").Text=="soup",
+                "compact workspace keeps the current recipe search and tracker width");
+            Press("WorkspaceSize");
+            Pass(El("Frame").Width==690 && El("SectionRail").IsVisible && Box("ToolSearch").Text=="soup" && trackerAnchor==anchor,
+                "expand restores the previous workspace width without moving the tracker anchor");
+            Press("ToolsHome");Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
+            Pass(firstGuideMatch!=null && firstGuideMatch.Title=="Great Phlogiston","menu search prioritizes an exact game item");
+            click(LootRows.Children.OfType<Button>().First(b=>b.Tag as string=="›"));
+            Pass(tool.Title=="Item details" && CurrentGroup().Title=="Items" && El("NavTitle").IsVisible,"catalog results open in their own section");
+            Press("Back");Pass(Box("ToolSearch").Text=="Great Phlogiston","back restores the menu catalog query");
+            Press("ClearTool");click(tile("Windows"));click(link("windows"));Box("ToolSearch").Text="To Do";win.UpdateLayout();
+            Func<Button> todo=()=>LootRows.Children.OfType<DockPanel>().SelectMany(r=>r.Children.OfType<Button>()).Single(b=>b.Tag as string==TodoWindow);
+            bool previous=FieldEnabled(TodoWindow);click(todo());
+            Pass(FieldEnabled(TodoWindow)!=previous && Box("ToolSearch").Text=="To Do","toggle a filtered window without leaving the list");
+            click(todo());Press("ToolsHome");prefs.Field.ToolWidth=wide;prefs.Field.OtherWidth=other;Layout();DrawTool();win.UpdateLayout();
             click(tile("Combat"));
             Box("ToolSearch").Text="bestiary";
             Pass(foundLinks.Single().Id=="beasts","older names still find the same tool");
@@ -871,6 +904,12 @@ namespace GorgonProdigy {
             click(soup().Children.OfType<Button>().Last());
             Pass(tool.Title=="Materials" && Crafts.Recent.First()==-113,"opening a result records a recent recipe");
             action("Save list");
+            var more=LootActions.Children.OfType<Button>().Single(b=>b.ContextMenu!=null);
+            Pass(more.ContextMenu.Items.OfType<MenuItem>().Any(m=>m.Header as string=="Remove saved list"),
+                "secondary recipe actions include removing a saved list");
+            Func<Button> costs=()=>LootRows.Children.OfType<Button>().Single(b=>(b.Content as string??"").Contains("XP and cost"));
+            int collapsed=LootRows.Children.OfType<Border>().Count();click(costs());
+            Pass(LootRows.Children.OfType<Border>().Count()==collapsed+1 && tool.Folds.Contains("XP and cost per craft"),"expand recipe XP and costs without leaving materials");click(costs());
             var tree=LootRows.Children.OfType<WrapPanel>().First().Children.OfType<Button>().First();
             click(tree);
             var butter=LootRows.Children.OfType<DockPanel>().ElementAt(2);

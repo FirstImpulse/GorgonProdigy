@@ -198,6 +198,7 @@ namespace GorgonProdigy {
             Tx("MenuTitle").Text=InMenu?MenuContext:"";
             Tx("MenuTitle").TextAlignment=AtMenuStart && !editingBar?TextAlignment.Left:TextAlignment.Center;
             Tx("BackWord").Text=AtMenuStart && editingBar?"Cancel":"Back";
+            LayoutWorkspace();
         }
         void JumpTo(bool menu){
             if(confirmingExit || choosing || installing)return;
@@ -243,7 +244,9 @@ namespace GorgonProdigy {
         }
         void MenuKey(object sender,KeyEventArgs e){
             if(!InMenu)return;
-            if(e.Key==Key.Enter && foundLinks.Count==1){e.Handled=true;ChooseLink(foundLinks[0]);}
+            if(e.Key!=Key.Enter)return;
+            if(foundLinks.Count==1){e.Handled=true;ChooseLink(foundLinks[0]);}
+            else if(foundLinks.Count==0 && firstGuideMatch!=null){e.Handled=true;OpenGuideMatch(firstGuideMatch);}
         }
         List<string> Shortcuts(){
             return (prefs.MenuShortcuts??Settings.DefaultShortcuts).Split(',').Where(destinations.ContainsKey)
@@ -290,7 +293,8 @@ namespace GorgonProdigy {
             OpenTask(link);
         }
         void OpenTask(Destination link){
-            link.Open();
+            openingGroup=groups.First(g=>g.Links.Contains(link));
+            try{link.Open();}finally{openingGroup=null;}
             if(page==10 && tool!=null && !InMenu){
                 // Keep the same heading on return from a detail view.
                 tool.Caption=link.Label;
@@ -337,20 +341,17 @@ namespace GorgonProdigy {
         }
         Button CategoryTile(MenuGroup group){
             var content=new StackPanel{HorizontalAlignment=HorizontalAlignment.Center};
-            content.Children.Add(MenuIcon(group.Icon,group.Color,25));
-            var title=CardLabel(group.Title,14.5,Surface("TextInk"),true);
+            bool large=PanelWidth>=railThreshold;
+            content.Children.Add(MenuIcon(group.Icon,group.Color,large?29:25));
+            var title=CardLabel(group.Title,large?16:14.5,Surface("TextInk"),true);
             title.HorizontalAlignment=HorizontalAlignment.Center;title.Margin=new Thickness(0,4,0,1);
             content.Children.Add(title);
-            var hint=CardLabel(group.Hint,12.5,HintInk);
+            var hint=CardLabel(group.Hint,large?13:12.5,HintInk);
             hint.HorizontalAlignment=HorizontalAlignment.Center;if(PanelWidth>=405)content.Children.Add(hint);
             var button=new Button{Style=(Style)win.FindResource("MenuChoice"),Content=content,Tag=group.Title,
-                Background=Surface("CardBrush"),Margin=new Thickness(4),Padding=new Thickness(3,11,3,11)};
+                Background=Surface("CardBrush"),Margin=new Thickness(4),Padding=large?new Thickness(4,14,4,14):new Thickness(3,11,3,11)};
             AutomationProperties.SetName(button,group.Title+", "+group.Hint);
-            button.Click+=delegate{
-                if(changingShortcuts==null){prefs.Field.LastSection=group.Title;Remember();}
-                section=group;DrawTool();
-                LootRows.Children[0].Focus();
-            };
+            button.Click+=delegate{ChooseSection(group);};
             return button;
         }
         Button TaskButton(MenuGroup group,Destination link){
@@ -377,20 +378,15 @@ namespace GorgonProdigy {
         void ToolsHome(){
             bool editingBar=changingShortcuts!=null;
             if(editingBar)ShortcutEditor();
-            foundLinks.Clear();
+            foundLinks.Clear();firstGuideMatch=null;
             if(AtMenuStart){
                 Btn("Back").ToolTip=editingBar?"Cancel shortcut changes":"Back to tracker";
                 var grid=new UniformGrid{Columns=3,Margin=new Thickness(-4,-4,-4,0)};
                 foreach(var group in groups)grid.Children.Add(CategoryTile(group));
                 LootRows.Children.Add(grid);
                 if(!editingBar){
-                    var starred=prefs.Field.StarPages.Where(destinations.ContainsKey).Select(k=>destinations[k]).ToList();
-                    if(Fold("★   Favorites",starred.Count)){
-                        var bar=new WrapPanel();
-                        foreach(var link in starred)bar.Children.Add(Chip(link.Label,false,()=>ChooseLink(link)));
-                        LootRows.Children.Add(bar);
-                    }
-                    var resume=new CheckBox{Content="Remember my last section",IsChecked=prefs.Field.ResumeSection,
+                    FavoritePages();
+                    var resume=new CheckBox{Content="Reopen my last section",IsChecked=prefs.Field.ResumeSection,
                         Foreground=HintInk,Margin=new Thickness(2,7,0,0),FontSize=12};
                     resume.Click+=delegate{prefs.Field.ResumeSection=resume.IsChecked==true;Remember();};
                     LootRows.Children.Add(resume);
@@ -424,8 +420,8 @@ namespace GorgonProdigy {
                     LootRows.Children.Add(task);
                 }
             }
-            if(searching && !editingBar)LootAction("Search the game catalog  ›",true,()=>Universal(tool.Query));
-            if(foundLinks.Count==0)LootMessage("No matching tasks. Search the catalog or choose Clear.");
+            if(searching && !editingBar)GuideMatches();
+            if(foundLinks.Count==0 && firstGuideMatch==null)LootMessage(editingBar?"No matching shortcuts.":"No results. Try a shorter name or a different spelling.");
             if(searching && foundLinks.Count==1 && !editingBar)Foot("Press Enter to open "+foundLinks[0].Label+".");
         }
     }

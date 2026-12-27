@@ -80,17 +80,41 @@ namespace GorgonProdigy {
             Remember();
         }
         void WindowsPage(){
+            bool enabledOnly=false;
             Navigate("Windows",()=>{
+                LootAction("Enabled only",enabledOnly,()=>{enabledOnly=!enabledOnly;DrawTool();});
                 LootAction("Edit hotkeys",false,()=>{OpenOptions();ShowHotkeys(true);});
-                foreach(int i in new[]{10,11,12,14,3,4}){
-                    string name=actions[i];
-                    LootRow(name,FieldEnabled(name)?"On":"Off",KeyLabel(bindings[i])+(i==12?"   ·   Automatic on entry":""),()=>WindowSettings(name,i));
-                }
-                foreach(string label in new[]{ZoneWindow,TodoWindow,VendorWindow})
-                    LootRow(label,FieldEnabled(label)?"On":"Off",label==ZoneWindow?"Show activities when entering an area":label==TodoWindow?"Pinned tasks and notes":"Vendor resets and hangouts",()=>WindowSettings(label,-1));
-                LootRow(CraftWindow,FieldEnabled(CraftWindow)?"On":"Off","Materials for your project",()=>WindowSettings(CraftWindow,-1));
-                Foot("Select a window to edit its visibility, opacity, scale and mouse behavior. Drag its heading to move it. Position Target XP in target settings.");
-            });
+                WindowGroup("Combat",enabledOnly,actions[4],actions[3]);
+                WindowGroup("Adventure & crafting",enabledOnly,ZoneWindow,TodoWindow,VendorWindow,CraftWindow);
+                WindowGroup("Farming & loot",enabledOnly,actions[10],actions[11],actions[14],actions[12]);
+                if(LootRows.Children.Count==0)LootMessage(enabledOnly?"No matching windows are enabled. Turn off Enabled only to see all.":"No matching windows.");
+                Foot("Click On or Off to toggle a window. Select its name for size, opacity and click-through.");
+            },"Find a window");
+        }
+        void WindowGroup(string title,bool enabledOnly,params string[] names){
+            var list=names.Where(n=>(MatchesTool(n) || MatchesTool(title)) && (!enabledOnly || FieldEnabled(n))).ToList();
+            if(!Fold(title,list.Count))return;
+            foreach(string name in list){
+                int key=Array.IndexOf(actions,name);
+                bool on=FieldEnabled(name);
+                string hint=key>=0?KeyLabel(bindings[key]):name==TodoWindow?"Pinned tasks and notes":name==VendorWindow?"Resets and hangouts":
+                    name==CraftWindow?"Tracked ingredients":"";
+                if(name==ZoneWindow || key==12)hint=Joined("On zone entry",hint);
+                var row=new DockPanel{Margin=new Thickness(0,0,1,4)};
+                var toggle=Chip(on?"On":"Off",on,()=>ToggleField(name));
+                toggle.Tag=name;toggle.MinWidth=53;toggle.Margin=new Thickness(5,0,0,0);
+                toggle.Foreground=on?green:HintInk;
+                toggle.ToolTip=(on?"Disable ":"Enable ")+name;
+                System.Windows.Automation.AutomationProperties.SetName(toggle,(string)toggle.ToolTip);
+                DockPanel.SetDock(toggle,Dock.Right);row.Children.Add(toggle);
+                var body=new StackPanel();
+                body.Children.Add(CardLabel(name,13.5,Surface("TextInk"),true));
+                if(hint!="")body.Children.Add(LootLine(hint,12,HintInk));
+                var edit=new Button{Content=body,Tag="›",Style=(Style)win.FindResource("DropChoice"),Background=Surface("CardBrush"),
+                    Padding=new Thickness(9,6,8,6),ToolTip="Configure "+name};
+                edit.Click+=delegate{WindowSettings(name,key);};row.Children.Add(edit);
+                LootRows.Children.Add(row);
+            }
         }
         void WindowSlider(string text,int n,int low,int high,Action<int> update){
             var box=new DockPanel{Margin=new Thickness(0,8,0,9)};

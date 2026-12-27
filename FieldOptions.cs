@@ -29,7 +29,7 @@ namespace GorgonProdigy {
         }
         public string LastSection="";
         public int ToolHeight=440;
-        public double ToolWidth;
+        public double ToolWidth,OtherWidth,EditorWidth;
         public bool ResumeSection=true;
         public List<CraftProfile> Crafting=new List<CraftProfile>();
         internal CraftProfile Profile(string key){
@@ -55,6 +55,8 @@ namespace GorgonProdigy {
             if(Crafting==null)Crafting=new List<CraftProfile>();
             ToolHeight=Settings.Clip(ToolHeight,180,950);
             if(!(ToolWidth>=326 && ToolWidth<=1100))ToolWidth=0;
+            if(!(OtherWidth>=326 && OtherWidth<=1100))OtherWidth=0;
+            if(!(EditorWidth>=326 && EditorWidth<=860))EditorWidth=0;
             Crafting.RemoveAll(x=>x==null || x.Player==null);
             foreach(var p in Crafting)p.Normalize();
             if(Windows==null)Windows=new List<WindowOption>();

@@ -105,8 +105,8 @@ namespace GorgonProdigy {
                 hero.Report.Skills.Remove("Cow");hero.Skills.Remove("Cow");Choose(0);
                 int rows=prefs.Rows;prefs.Rows=2;
                 ListView.Sort(SkillOrder.Rate);ListView.ActiveOnly=true;Refresh();MenuShot(dir,"Sort","SortList");
-                prefs.Width=326;ListView.Sort(SkillOrder.Gained);Refresh();Shot(dir,"SortNarrow");
-                prefs.Width=422;Refresh();Shot(dir,"Filtered");
+                prefs.Field.ToolWidth=326;prefs.Width=326;ListView.Sort(SkillOrder.Gained);Refresh();Shot(dir,"SortNarrow");
+                prefs.Field.ToolWidth=0;prefs.Width=422;Refresh();Shot(dir,"Filtered");
                 prefs.Rows=rows;ListView.Reset();Refresh();
             }
             Compact();Shot(dir,"HudCompact");Compact();
@@ -114,11 +114,11 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.23','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.23.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.23/GorgonProdigy-v1.23.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.24','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.24.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.24/GorgonProdigy-v1.24.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
-            var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
+            var normalWidth=prefs.Width;prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Field.ToolWidth=0;prefs.Width=normalWidth;Refresh();
             OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();
             DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.11\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
             SessionSamples(dir,real);
@@ -167,14 +167,14 @@ namespace GorgonProdigy {
             Compact();Shot(dir,"small");Compact();
             Choose(2);Shot(dir,"all");
             if(CanAdd()){OpenPicker();Shot(dir,"sheet");Back();}
-            prefs.Width=326;Refresh();Shot(dir,"narrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();Shot(dir,"narrow");
             AskToClose();Shot(dir,"ExitNarrow");CancelExit();
             OpenOptions();F<Slider>("TargetAlpha").Value=65;F<Slider>("CombatAlpha").Value=80;Shot(dir,"OpacityNarrow");
             ShowHotkeys(true);Shot(dir,"KeysNarrow");ShowHotkeys(false);
             SettingsTab("Tracking");Shot(dir,"TrackingNarrow");Back();
             foreach(var sk in active.Select(0,4))sk.Pref.Pinned=true;
             Choose(1);Shot(dir,"pinned");
-            prefs.Width=422;Choose(0);Refresh();
+            prefs.Field.ToolWidth=0;prefs.Width=422;Choose(0);Refresh();
             if(!real){
                 feed=new Reader(prefs);
                 feed.Data.Parse("*** Logged In As Ranger. Server Sample.",1,DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
@@ -192,7 +192,7 @@ namespace GorgonProdigy {
             }
         }
         void LootSamples(string dir){
-            feed=new Reader(prefs);prefs.Width=422;prefs.Scale=100;
+            feed=new Reader(prefs);prefs.Field.ToolWidth=0;prefs.Width=422;prefs.Scale=100;
             var time=new DateTime(2026,12,1,15,30,0);
             long id=0;
             Action<string> log=line=>feed.Data.Parse(line,++id,time.ToString("yy-MM-dd HH:mm:ss",US));
@@ -241,14 +241,17 @@ namespace GorgonProdigy {
             LootHome(3);Shot(dir,"LootWishlist");
             CreateGoalWindow();DrawGoalWindow();SaveUI(goalFrame,dir,"GoalOverlay");
             EnsureCard();DrawCard(active.Hunt.Estimate(mobs[0]),"SELECTED TARGET",null);SaveUI(floatFrame,dir,"TargetLoot");
-            prefs.Width=326;Refresh();LootHome(0);ShowMobLoot(mobs[0]);Shot(dir,"MobLootNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();LootHome(0);ShowMobLoot(mobs[0]);Shot(dir,"MobLootNarrow");
             ShowLootItem(28107,BaseName(28107),"");Shot(dir,"LootDetailNarrow");
-            prefs.Width=422;Panel(0);Refresh();Shot(dir,"Tracker20");OpenTools();Shot(dir,"Tools");
+            prefs.Field.ToolWidth=0;prefs.Width=422;Panel(0);Refresh();Shot(dir,"Tracker20");OpenTools();Shot(dir,"Tools");
+            prefs.Field.StarPages.AddRange(new[]{"journal","orders","inventory","recipes"});
+            DrawTool();Shot(dir,"Favorites");prefs.Field.StarPages.Clear();DrawTool();
             for(int n=0;n<groups.Length;n++){
                 section=groups[n];DrawTool();Shot(dir,"MenuGroup"+n);
             }
             section=null;DrawTool();EditShortcuts();Shot(dir,"MenuShortcuts");ToolBack();
             Box("ToolSearch").Text="timer";Shot(dir,"MenuSearch");Box("ToolSearch").Clear();
+            Box("ToolSearch").Text="Butter";Shot(dir,"MenuCatalog");Box("ToolSearch").Clear();
             prefs.GorgonTheme=false;ApplyAppearance(false);DrawTool();Layout();
             El("ToolScroll").UpdateLayout();Shot(dir,"MenuClassic");
             prefs.GorgonTheme=true;ApplyAppearance(true);DrawTool();Layout();
@@ -274,7 +277,7 @@ namespace GorgonProdigy {
                 p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ",""));
             }
             CraftSamples(dir,time);
-            prefs.Width=326;OpenTools();Shot(dir,"ToolsNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();Shot(dir,"ToolsNarrow");
             for(int n=0;n<groups.Length;n++){section=groups[n];DrawTool();Shot(dir,"MenuNarrow"+n);}
             section=null;DrawTool();EditShortcuts();Shot(dir,"ShortcutsNarrow");ToolBack();
         }
@@ -305,11 +308,11 @@ namespace GorgonProdigy {
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"CraftTree");
             GuideSamples(dir,now);
             AdventureSamples(dir,now);
-            prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
             Materials(recipes[1114],0);Shot(dir,"RecipeNarrow");
         }
         void AdventureSamples(string dir,DateTime time){
-            prefs.Width=422;OpenTools();
+            prefs.Field.ToolWidth=0;prefs.Width=422;OpenTools();
             var journal=active.Report.Journal=new Journey{HasQuests=true,HasOrders=true,HasPeople=true,HasTitles=true,Host="Fainor",Activity="Cooking lesson",Seconds=9650};
             journal.Active.UnionWith(World.Quests.Where(q=>!q.Order && !q.Hidden && Place(q)=="Serbule")
                 .OrderByDescending(q=>Prize(q)!="").Take(12).Select(q=>q.Key));
@@ -346,7 +349,7 @@ namespace GorgonProdigy {
                 p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ","")+"Card");
             }
             active.Hunt.Reset(original);
-            prefs.Width=326;OpenTools();OrdersPage("",false);Shot(dir,"OrdersNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();OrdersPage("",false);Shot(dir,"OrdersNarrow");
             FavorPage("",false);Shot(dir,"FavorNarrow");TimerPage("",false);Shot(dir,"TimersNarrow");
         }
         void GuideSamples(string dir,DateTime time){
@@ -374,7 +377,7 @@ namespace GorgonProdigy {
             PlanXP("Cooking");Shot(dir,"CraftXP");
             Crafts.BreakDown=true;
             PlanSettings();Shot(dir,"MakeBuy");CombinedShopping();Shot(dir,"Combined22");SupplyStops();Shot(dir,"Stops");
-            prefs.Width=326;OpenTools();Inventory();Shot(dir,"InventoryNarrow");PlanXP("Cooking");Shot(dir,"CraftXPNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();Inventory();Shot(dir,"InventoryNarrow");PlanXP("Cooking");Shot(dir,"CraftXPNarrow");
             prefs.GorgonTheme=false;ApplyAppearance(false);DrawTool();Shot(dir,"PlannerClassic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Crafts.Prices.Clear();Crafts.Personal=Crafts.BreakDown=false;
         }
@@ -428,17 +431,17 @@ namespace GorgonProdigy {
             Btn("Scope2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Combined");
             runCategories=SkillCategory.Gathering|SkillCategory.Weapons;ApplyRunFilter();MenuShot(dir,"SessionCategories","FilterRun",true);
             runCategories=SkillCategory.All;runTokens=true;ApplyRunFilter();MenuShot(dir,"SessionFilter","FilterRun");
-            prefs.Width=326;Layout();Shot(dir,"FilterNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;Layout();Shot(dir,"FilterNarrow");
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"FilteredShare");
             Back();
-            prefs.Width=422;ResetRunFilter();ApplyRunFilter();
+            prefs.Field.ToolWidth=0;prefs.Width=422;ResetRunFilter();ApplyRunFilter();
             prefs.GorgonTheme=false;ApplyAppearance(false);Refresh();Shot(dir,"ClassicScroll");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();Shot(dir,"GorgonScroll");
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Share");
             File.WriteAllBytes(Path.Combine(dir,"SessionCard.png"),EncodeCard((BitmapSource)F<Image>("SharePreview").Source));
             Back();Back();OpenOptions();SettingsTab("Session");ShowReminders(true);Shot(dir,"Alerts");Back();
             StyleNotice("Goal reached","First Aid   ·   1 token");SaveUI(noticeFrame,dir,"FloatingAlert");
-            prefs.Width=326;Refresh();Shot(dir,"SkillNarrow");OpenFarm();
+            prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();Shot(dir,"SkillNarrow");OpenFarm();
             FarmTab(1);Shot(dir,"PaceNarrow");FarmTab(2);Shot(dir,"AreasNarrow");
         }
         void SessionSamples(string dir,bool real){
@@ -487,16 +490,16 @@ namespace GorgonProdigy {
                 prefs.DailyGoal=5;prefs.TokenBanner=true;
                 foreach(string tab in new[]{"Compare","Enemies","History"}){
                     RunTab(tab);Shot(dir,tab);
-                    prefs.Width=326;Layout();Shot(dir,tab+"Narrow");
+                    prefs.Field.ToolWidth=326;prefs.Width=326;Layout();Shot(dir,tab+"Narrow");
                     if(tab=="History"){Graph(28,true);Shot(dir,"MonthNarrow");Graph(7,false);}
-                    prefs.Width=width;Layout();
+                    prefs.Field.ToolWidth=0;prefs.Width=width;Layout();
                 }
                 OpenOptions();Shot(dir,"SessionDisplay");SettingsTab("Session");Shot(dir,"RunSettings");Back();
                 TokenArrived(active,"Priest",DateTime.Now.Ticks/TimeSpan.TicksPerSecond);
                 TickNotices(DateTime.Now);Shot(dir,"TokenNotice");ClearNotices();
                 prefs.DailyGoal=0;prefs.TokenBanner=false;OpenSession();
             }
-            prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
+            prefs.Field.ToolWidth=326;prefs.Width=326;Layout();Shot(dir,"SessionNarrow");
             if(active!=null && active.Sessions.Count>1){SelectLogin(1);Shot(dir,"SessionPrevious");}
             if(!real){
                 feed.Data.NewSession(DateTime.Now,()=>true);
@@ -505,7 +508,7 @@ namespace GorgonProdigy {
                     DateTime.Now.ToString("yy-MM-dd HH:mm:ss",US));
                 Refresh();Shot(dir,"SessionAfter");
             }
-            prefs.Width=width;feed=original;Back();
+            prefs.Field.ToolWidth=0;prefs.Width=width;feed=original;Back();
         }
     }
     static class Preview {

@@ -220,8 +220,12 @@ namespace GorgonProdigy {
             string results=count+" of "+total;
             DropButton("SortList",v.Order!=SkillOrder.Default,"Sort skills   ·   "+orderText[(int)v.Order]+(v.Order==SkillOrder.Default?"":" "+arrow));
             DropButton("FilterList",v.Filtered,"Filter skills   ·   Ctrl + F"+(v.Filtered?"\n"+results+"   ·   "+String.Join("   ·   ",descriptions):""));
-            if(v.Filtered && count==0 && total>0 && feed!=null && feed.Issue==null)
-                Tx("Empty").Text="No matching skills in this view.\nChoose Filter → Clear filters to see them all.";
+            bool empty=El("Empty").Visibility==Visibility.Visible && !loading;
+            bool logs=feed==null || feed.Issue!=null || active==null;
+            bool noMatches=v.Filtered && count==0 && total>0 && !logs;
+            if(noMatches)Tx("Empty").Text="No skills match your filters.";
+            Vis("EmptyAction",empty && (logs || noMatches || mode!=2 && !v.Filtered && (mode==1 || mode==3 || !regular && active.Skills.Count>0)));
+            Btn("EmptyAction").Content=logs?"Open log settings":noMatches?"Clear filters":"Show all skills";
             if(page!=0)return;
             ShowFilter(v.Query,"Find in "+new[]{"Recent","Pinned","All",prefs.ShowAtText+"%+"}[mode]+"…",results);
             var order=F<StackPanel>("ListOrder").Children;

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Diagnostics;
@@ -467,48 +468,89 @@ namespace GorgonProdigy {
                 "clearing one manual level leaves the XP sync and the other level intact");
         }
         void VerifyListTools(){
-            Press("ListTools");
-            var order=F<UniformGrid>("ListOrder").Children.Cast<Button>().Single(b=>(SkillOrder)b.Tag==SkillOrder.Gained);
+            // The popup owns a separate native window. Keep the test invisible and leave the user's mouse alone.
+            skillMenu.StaysOpen=true;El("MenuCard").Opacity=0;
+            var sort=F<StackPanel>("ListOrder").Children;
+            var order=(Button)sort[(int)SkillOrder.Gained];
             var items=F<StackPanel>("SkillGains");
+            double height=El("Frame").ActualHeight;
+            var initial=items.TranslatePoint(new Point(),El("Frame"));
+            Press("SortList");
+            Pass(skillMenu.IsOpen && skillMenu.PlacementTarget==Btn("SortList") && order.IsVisible &&
+                !sort[(int)SkillOrder.Eta].IsVisible && !El("FilterSearch").IsVisible && El("Frame").ActualHeight==height,
+                "regular sorting opens a compact menu without reserving skill space or showing token options");
             order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
-            Pass(El("ListOptions").IsVisible && items.Children[0]==levelRows["Mycology"].Tile && order.Content.ToString().EndsWith("↓"),
-                "sort regular skills by login XP from the dashboard");
-            order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
-            Pass(items.Children[0]==levelRows["Gardening"].Tile && order.Content.ToString().EndsWith("↑"),
-                "repeat the sort to reverse it");
-            Press("LoginOnly");Box("ListSearch").Text="myCO";Press("ListDone");
-            Pass(!El("ListOptions").IsVisible && El("ListSummary").IsVisible && items.Children.Count==1 &&
-                items.Children[0]==levelRows["Mycology"].Tile && Tx("ListDescription").Text.Contains("1 of 2"),
-                "collapsing options preserves the search, selection and visible count");
+            Pass(!skillMenu.IsOpen && items.Children[0]==levelRows["Mycology"].Tile && (string)order.Tag=="↓",
+                "selecting a sort reorders regular skills and closes the dropdown");
+            Press("SortList");order.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+            Pass(items.Children[0]==levelRows["Gardening"].Tile && (string)order.Tag=="↑","repeat the sort to reverse it");
+            Press("FilterList");Press("LoginOnly");
+            Pass(skillMenu.IsOpen && El("FilterSearch").IsVisible && El("SpecialOnly").IsVisible && !order.IsVisible &&
+                !El("RunPinned").IsVisible && (string)Btn("LoginOnly").Tag=="✓" && El("Frame").ActualHeight==height &&
+                items.TranslatePoint(new Point(),El("Frame"))==initial,"filter switches stay open without moving the first skill or resizing the window");
+            Box("FilterSearch").Text="myCO";
+            var escape=new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(El("MenuCard")),0,Key.Escape){
+                RoutedEvent=Keyboard.PreviewKeyDownEvent};
+            Btn("LoginOnly").RaiseEvent(escape);win.UpdateLayout();
+            Pass(escape.Handled,"Escape reaches the dropdown from an option");
+            Pass(!skillMenu.IsOpen,"Escape closes the dropdown without changing tabs");
+            Pass(items.Children.Count==1 && items.Children[0]==levelRows["Mycology"].Tile &&
+                Btn("FilterList").ToolTip.ToString().Contains("1 of 2"),"closing the filter preserves the search, selection and visible count");
             Press("ProdigyTab");
-            Pass(!El("ListSummary").IsVisible && bars.Count==1,"Skill XP filters stay off the Prodigy tab");
-            Press("ListTools");Press("SpecialOnly");
-            Pass(El("Empty").IsVisible && Tx("Empty").Text.Contains("No matching") && bars.Count==0,"an empty goal filter explains how to reset");
-            Press("ResetList");Press("RegularTab");
-            Pass(Box("ListSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending,"search and sort survive switching tabs");
-            Press("ListDone");Press("ClearList");Press("All");
-            Pass(!ListChanged && items.Children.Count==2 && !El("ListSummary").IsVisible,"one reset restores the full skill list and original order");
+            Pass(!ListChanged && bars.Count==1,"Skill XP filters stay off the Prodigy tab");
+            double width=prefs.Width;bool auto=prefs.AutoShow;
+            prefs.Width=326;prefs.AutoShow=true;Refresh();win.UpdateLayout();
+            Pass(El("SortIcon").IsVisible && El("FilterIcon").IsVisible && !El("SortLabel").IsVisible &&
+                El("FilterList").TranslatePoint(new Point(El("FilterList").ActualWidth,0),El("Frame")).X<=El("Frame").ActualWidth &&
+                El("T2").TranslatePoint(new Point(El("T2").ActualWidth,0),El("Frame")).X<El("SortList").TranslatePoint(new Point(),El("Frame")).X,
+                "both dropdowns and the threshold tabs fit the minimum tracker width");
+            Press("SortList");
+            Pass(sort[(int)SkillOrder.Eta].IsVisible && sort[(int)SkillOrder.Rank].IsVisible,"Prodigy XP includes token orders");
+            Press("FilterList");
+            Pass(skillMenu.IsOpen && El("FilterSearch").IsVisible && Box("FilterSearch").Text=="" && !order.IsVisible,
+                "the filter replaces the sort dropdown and shows the selected tab's query");
+            Press("SpecialOnly");
+            Pass(El("Empty").IsVisible && Tx("Empty").Text.Contains("Clear filters") && bars.Count==0,"an empty goal filter explains how to reset");
+            Press("ClearFilters");CloseSkillMenu();prefs.Width=width;prefs.AutoShow=auto;
+            Press("RegularTab");Press("FilterList");
+            Pass(Box("FilterSearch").Text=="myCO" && items.Children.Count==1 && ListView.Ascending,"search and sort survive switching tabs");
+            Press("ClearFilters");
+            Pass(!ListView.Filtered && ListView.Order==SkillOrder.Gained && ListView.Ascending && items.Children.Count==2,
+                "clearing filters preserves the chosen order");
+            Press("LoginOnly");Press("SortList");
+            ((Button)sort[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+            Pass(ListView.Order==SkillOrder.Default && ListView.LoginOnly && !skillMenu.IsOpen,"default order leaves filters alone");
+            Press("FilterList");Press("ClearFilters");CloseSkillMenu();Press("All");
+            Pass(!ListChanged && items.Children.Count==2 && El("Frame").ActualHeight==height,"restoring both defaults leaves the full skill area available");
         }
         void VerifyRunFilter(){
+            var height=El("Frame").ActualHeight;
+            Press("SortRun");
+            Pass(skillMenu.IsOpen && El("OrderXP").IsVisible && !El("ListOrder").IsVisible && El("Frame").ActualHeight==height,
+                "the session sort menu uses the existing toolbar without resizing");
             Press("OrderXP");
-            if(!reverseSession)Press("OrderXP");
-            Pass(sessionLines.First().Gain.Name=="Gardening" && shownXP==4770,"reverse XP order in the session panel");
-            Press("OrderXP");Press("FilterRun");Press("RunPinned");
+            if(!reverseSession){Press("SortRun");Press("OrderXP");}
+            Pass(!skillMenu.IsOpen && sessionLines.First().Gain.Name=="Gardening" && shownXP==4770,"reverse XP order in the session panel");
+            Press("SortRun");Press("OrderXP");Press("FilterRun");
+            Pass(skillMenu.IsOpen && El("RunPinned").IsVisible && !El("LoginOnly").IsVisible &&
+                El("Frame").ActualHeight==height,"opening the session filter leaves the chart and rows in place");
+            Press("RunPinned");
             Pass(shownXP==4200 && displayedLogin.XP==4770 && sessionLines.Count==1 && sessionLines[0].Gain.Name=="Archery" &&
                 F<Canvas>("SessionChart").Children.OfType<System.Windows.Shapes.Path>().Count(s=>s.IsVisible)==1 &&
                 Tx("RunMatches").Text.Contains("1 of 3"),"session filters change the chart, row count and subtotal without changing history");
             Press("OpenShare");
             var image=(System.Windows.Media.Imaging.BitmapSource)F<Image>("SharePreview").Source;
-            Pass(page==8 && image.PixelHeight==514 && Tx("ShareStatus").Text.Contains("matching skills only"),"share a filtered image with one row");
-            Press("Back");Press("RunTokens");
+            Pass(!skillMenu.IsOpen && page==8 && image.PixelHeight==514 && Tx("ShareStatus").Text.Contains("matching skills only"),
+                "share closes the dropdown and renders the filtered row");
+            Press("Back");Press("FilterRun");Press("RunTokens");
             Pass(sessionLines.Count==0 && !Btn("OpenShare").IsEnabled && shownXP==0 && !El("SessionScroll").IsVisible,
                 "an empty match hides the list and prevents sharing stale rows");
-            Press("ClearRun");Box("RunSearch").Text="ENin";win.UpdateLayout();
+            Press("ClearFilters");Box("FilterSearch").Text="ENin";win.UpdateLayout();
             Pass(shownXP==120 && Tx("SessionTotal").Text=="120" && sessionLines.Single().Gain.Name=="Gardening",
                 "session search recalculates the visible total");
-            Press("ClearRun");Press("FilterRun");
-            Pass(shownXP==4770 && sessionLines.Count==3 && !El("RunMatches").IsVisible && Btn("OpenShare").IsEnabled,
-                "reset recovers every session slice and skill");
+            Press("ClearFilters");Press("FilterRun");
+            Pass(!skillMenu.IsOpen && shownXP==4770 && sessionLines.Count==3 && !RunFiltered && Btn("OpenShare").IsEnabled,
+                "clear recovers every session slice and skill");
         }
         void VerifyScrollControls(ScrollViewer viewer){
             var bar=(ScrollBar)viewer.Template.FindName("PART_VerticalScrollBar",viewer);
@@ -554,10 +596,10 @@ namespace GorgonProdigy {
                 "regular dashboard shows each non-Prodigy skill and its pace without token controls");
             VerifyListTools();
             Press("OpenSession");
-            Pass(scope==1 && displayedLogin.XP==570 && !El("OrderTokens").IsVisible && !El("SessionTokenLine").IsVisible,
+            Pass(scope==1 && displayedLogin.XP==570 && El("OrderTokens").Visibility==Visibility.Collapsed && !El("SessionTokenLine").IsVisible,
                 "session from Skill XP starts on regular gains");
             Press("Scope0");
-            Pass(displayedLogin.XP==4200 && El("OrderTokens").IsVisible,"Prodigy view keeps separate totals");
+            Pass(displayedLogin.XP==4200 && El("OrderTokens").Visibility==Visibility.Visible,"Prodigy view keeps separate totals");
             Press("Scope2");VerifyRunFilter();Press("OpenShare");
             var image=(System.Windows.Media.Imaging.BitmapSource)F<Image>("SharePreview").Source;
             var bytes=EncodeCard(image);

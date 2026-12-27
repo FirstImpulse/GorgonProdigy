@@ -219,15 +219,18 @@ namespace GorgonProdigy {
             double available=SystemParameters.WorkArea.Height/scale-(El("TokenToast").Visibility==Visibility.Visible?35:0);
             El("Secondary").MaxHeight=Math.Max(160,available-65);
             // Leave room for each row to round up to a physical pixel at fractional DPI.
-            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433-(runToolsOpen?74:0)-(RunFiltered?28:0)));
+            El("SessionScroll").MaxHeight=Math.Max(126,Math.Min(6*63,available-433));
             El("CompareScroll").MaxHeight=Math.Max(150,Math.Min(400,available-460));
             El("EnemyScroll").MaxHeight=Math.Max(175,Math.Min(432,available-340));
-            Vis("Player",prefs.Width>=394);
+            bool threshold=prefs.AutoShow && prefs.XpMode==0;
+            bool icons=threshold && prefs.Width<370;
+            Vis("SortLabel",!icons);Vis("FilterLabel",!icons);
+            Vis("SortIcon",icons);Vis("FilterIcon",icons);
+            Vis("Player",prefs.Width>=(threshold?421:365));
             Vis("SessionIcon",prefs.Width>=362);
             Vis("SessionWord",true);
             double row=BarHeight;
             double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
-            space-=listOpen?206:ListChanged?29:0;
             El("SkillLog").MaxHeight=Math.Max(90,Math.Min(space,prefs.Rows*(prefs.Compact?46:77)+10));
             double capacity=Math.Max(1,Math.Min(prefs.Rows,Math.Floor(space/row)));
             El("ThresholdScroll").MaxHeight=sideBars.Count<=capacity?Double.PositiveInfinity:row*capacity;
@@ -235,7 +238,7 @@ namespace GorgonProdigy {
             // Avoid a one-pixel scrollbar when a newly promoted row exactly fills
             // the requested number of bars at fractional desktop scaling.
             El("Scroll").MaxHeight=bars.Count<=capacity?Double.PositiveInfinity:row*capacity;
-            bool tight=prefs.Width<365 && prefs.AutoShow;
+            bool tight=prefs.Width<430 && threshold;
             El("T1").Margin=new Thickness(tight?1:7,0,tight?1:7,0);
             El("T3").Margin=new Thickness(0,0,tight?1:7,0);
             El("Drag").Height=prefs.Compact && page==0?38:46;
@@ -277,6 +280,7 @@ namespace GorgonProdigy {
         double TargetOpacity {get{return (page==2?F<Slider>("TargetAlpha").Value:prefs.TargetAlpha)/100.0;}}
         double CombatOpacity {get{return (page==2?F<Slider>("CombatAlpha").Value:prefs.CombatAlpha)/100.0;}}
         void Panel(int index){
+            CloseSkillMenu();
             if(index!=6)renaming=false;
             bool leavingSettings=page==2 && index!=2;
             if(index!=4 && index!=5)returnToSettings=false;

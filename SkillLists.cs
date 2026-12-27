@@ -16,12 +16,14 @@ namespace GorgonProdigy {
         internal bool Changed {get{return Filtered || Order!=SkillOrder.Default;}}
         internal bool TimeSensitive {get{return ActiveOnly || Order==SkillOrder.Rate || Order==SkillOrder.Eta;}}
         internal void Sort(SkillOrder key){
-            Ascending=Order==key?!Ascending:key==SkillOrder.Name || key==SkillOrder.Eta;
+            Ascending=key!=SkillOrder.Default && (Order==key?!Ascending:key==SkillOrder.Name || key==SkillOrder.Eta);
             Order=key;
         }
         internal void Reset(){
-            Order=SkillOrder.Default;Query="";
-            Ascending=LoginOnly=ActiveOnly=SpecialOnly=false;
+            Sort(SkillOrder.Default);ClearFilters();
+        }
+        internal void ClearFilters(){
+            Query="";LoginOnly=ActiveOnly=SpecialOnly=false;
         }
         internal static bool Match(string name,string query){
             return name.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0;

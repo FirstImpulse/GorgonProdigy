@@ -16,12 +16,13 @@ Close the older tracker and launch v1.16. Your saved XP, stars, rate window and 
 
 ## Sorting and filtering skills
 
-Click the [sliders beside the online indicator](docs/screenshots/Sort.png) or press **Ctrl + F** with the tracker focused. Search matches part of a name within the current view. Choose **All** first to search every skill on that XP tab.
+Use [**Sort**](docs/screenshots/Sort.png) and [**Filter**](docs/screenshots/SkillSort.png) beside the online indicator. On a narrow Prodigy tab, look for the up/down arrows and the funnel. Gold buttons show which options are active. Hover to see the current choices.
 
-- Choose **Name**, **Latest**, **XP/h**, **XP gained**, **Progress** or **Level**. Prodigy XP also offers **Prodigy** rank and token **ETA**. Click the selected sort again to reverse it. Unknown levels, progress and estimates stay at the bottom.
+- In **Sort**, choose **Name**, **Latest gain**, **XP per hour**, **XP gained**, **Progress** or **Skill level**. Prodigy XP also offers **Prodigy level** and **Token ETA**. Select the same option again to reverse it. Unknown levels, progress and estimates stay at the bottom.
 - **XP gained** uses the current login. **Progress** uses the percentage toward the next token or level. On [Skill XP](docs/screenshots/SkillSort.png), green bars show login share and have no known next-level percentage.
+- Open **Filter** or press **Ctrl + F** with the tracker focused to search by part of a skill name. Choose **All** first to search every skill on that XP tab.
 - Combine **This login** for skills that earned XP since login, **Active** for skills with a positive XP/hour rate, and **Has goal** or **Level bar** for skills with a token goal or a known next-level balance. The separate threshold alert column stays visible beside Pinned.
-- **Done** collapses the controls. **Reset** clears the search, filters and custom ordering on the current XP tab. Each tab remembers its own sort and switches. Searches clear when you change characters or close the app.
+- Click outside or press **Esc** to close the menu and keep your choices. **Filter → Clear filters** clears the search and switches. **Sort → Default order** restores the original order. Each XP tab remembers its own sort and switches. Searches clear when you change characters or close the app.
 
 ## Tracking without VIP
 
@@ -81,8 +82,8 @@ To start another run without logging out, select **New session** next to **Live*
 Your skill balances, pins, combat timers and dashboard rates stay unchanged. The **Login** rate on the dashboard still covers your entire game login.
 
 - The ring shows each skill’s share of XP in the selected view. Hover over a slice or skill row to highlight its match. Click a slice to scroll to that skill.
-- The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Choose **XP**, **Tokens** or **A–Z** to sort. Click the selected sort again to reverse it.
-- Open [**Filter**](docs/screenshots/SessionFilter.png) to search by name or show only pinned skills or skills that earned tokens. The chart, totals, percentages and shared image reflect matching skills. The rate uses the selected run’s duration. Saved history, comparisons and enemy totals stay intact. **Reset** restores the complete breakdown.
+- The list shows XP earned, average XP per hour, tokens earned and percentage of the total. Open **Sort** and choose **XP earned**, **Tokens** or **Name**. Choose the selected sort again to reverse it.
+- Open [**Filter**](docs/screenshots/SessionFilter.png) to search by name or show only pinned skills or skills that earned tokens. The chart, totals, percentages and shared image reflect matching skills. The rate uses the selected run’s duration. Saved history, comparisons and enemy totals stay intact. **Clear filters** restores the complete breakdown.
 - Use the arrows beside the date to review up to 20 recent sessions for this character and server. **Latest** jumps back. The back arrow returns to your previous skill view.
 
 Use the **pencil** beside the date to name any run, such as a dungeon or a skill combination. Choose **Save** or press Enter. Save a blank name to clear it. Esc discards an unfinished name.

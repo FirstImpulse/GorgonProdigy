@@ -41,6 +41,31 @@ namespace GorgonProdigy {
             var root=El("Frame");
             SaveUI(root,dir,name);
         }
+        // Popups are separate windows. Lay out the same menu card offscreen for the samples.
+        void MenuShot(string dir,string name,string button){
+            var target=Btn(button);
+            var root=El("Frame");
+            PrepareMenu(target,button.StartsWith("Filter"));
+            var card=El("MenuCard");
+            foreach(var view in new[]{root,card}){
+                for(int j=0;j<3;j++){
+                    view.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    view.Arrange(new Rect(view.DesiredSize));view.UpdateLayout();
+                }
+            }
+            var offset=skillMenu.CustomPopupPlacementCallback(card.RenderSize,target.RenderSize,new Point())[0].Point;
+            var origin=target.TranslatePoint(offset,root);
+            var shot=new DrawingVisual();
+            using(var dc=shot.RenderOpen()){
+                foreach(var view in new[]{root,card}){
+                    var bitmap=new RenderTargetBitmap((int)Math.Ceiling(view.ActualWidth),(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);
+                    bitmap.Render(view);
+                    dc.DrawImage(bitmap,new Rect(view==root?new Point():origin,new Size(bitmap.PixelWidth,bitmap.PixelHeight)));
+                }
+            }
+            File.WriteAllBytes(Path.Combine(dir,name+".png"),Png(shot,(int)Math.Ceiling(root.ActualWidth),
+                (int)Math.Ceiling(Math.Max(root.ActualHeight,origin.Y+card.ActualHeight))));
+        }
         void SaveUI(FrameworkElement root,string dir,string name) {
             for(int j=0;j<3;j++) {
                 root.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
@@ -73,10 +98,10 @@ namespace GorgonProdigy {
             hotkey=true; Refresh();Shot(dir,"Preview");Icon(dir);
             if(!real){
                 int rows=prefs.Rows;prefs.Rows=2;
-                OpenListTools(true);ListView.Sort(SkillOrder.Rate);ListView.ActiveOnly=true;Refresh();Shot(dir,"Sort");
+                ListView.Sort(SkillOrder.Rate);ListView.ActiveOnly=true;Refresh();MenuShot(dir,"Sort","SortList");
                 prefs.Width=326;ListView.Sort(SkillOrder.Gained);Refresh();Shot(dir,"SortNarrow");
-                prefs.Width=422;OpenListTools(false);Shot(dir,"Filtered");
-                prefs.Rows=rows;ResetList();
+                prefs.Width=422;Refresh();Shot(dir,"Filtered");
+                prefs.Rows=rows;ListView.Reset();Refresh();
             }
             Compact();Shot(dir,"HudCompact");Compact();
             OpenOptions();ShowHotkeys(true);Shot(dir,"Hotkeys");ShowHotkeys(false);
@@ -201,17 +226,16 @@ namespace GorgonProdigy {
             FarmTab(1);showPrevious=true;DrawPace(now);Shot(dir,"Pace");
             FarmTab(2);Shot(dir,"Areas");FarmTab(3);EditProfile(null);Shot(dir,"Loadouts");Back();
             SwitchXP(1);Choose(0);Shot(dir,"SkillXP");
-            OpenListTools(true);ListView.Sort(SkillOrder.Progress);ListView.SpecialOnly=true;Refresh();Shot(dir,"SkillSort");
-            Box("ListSearch").Text="xyz";Shot(dir,"ListEmpty");
-            ResetList();OpenListTools(false);
+            ListView.Sort(SkillOrder.Progress);ListView.SpecialOnly=true;Refresh();MenuShot(dir,"SkillSort","FilterList");
+            Box("FilterSearch").Text="xyz";Shot(dir,"ListEmpty");
+            ListView.Reset();Refresh();
             OpenSession();Shot(dir,"SkillSession");
             Btn("Scope2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Combined");
-            OpenRunTools(true);runTokens=true;ApplyRunFilter();Shot(dir,"SessionFilter");
+            runTokens=true;ApplyRunFilter();MenuShot(dir,"SessionFilter","FilterRun");
             prefs.Width=326;Layout();Shot(dir,"FilterNarrow");
-            OpenRunTools(false);
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"FilteredShare");
             Back();
-            prefs.Width=422;ResetRunFilter();ApplyRunFilter();OpenRunTools(false);
+            prefs.Width=422;ResetRunFilter();ApplyRunFilter();
             prefs.GorgonTheme=false;ApplyAppearance(false);Refresh();Shot(dir,"ClassicScroll");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();Shot(dir,"GorgonScroll");
             Btn("OpenShare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"Share");

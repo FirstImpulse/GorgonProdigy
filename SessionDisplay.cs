@@ -28,7 +28,7 @@ namespace GorgonProdigy {
         }
         void OpenSession(){
             editing=null;
-            ResetRunFilter();runToolsOpen=false;
+            ResetRunFilter();
             scope=prefs.XpMode;
             Tx("Subtitle").Text="Session";
             runTab="Skills";
@@ -60,6 +60,7 @@ namespace GorgonProdigy {
             F<ScrollViewer>("SessionScroll").ScrollToTop();
         }
         void SortSession(SessionSort order){
+            CloseSkillMenu(true);
             reverseSession=sessionSort==order && !reverseSession;
             sessionSort=order;
             drawnSessionXP=-1;
@@ -243,13 +244,6 @@ namespace GorgonProdigy {
             sessionLines.Clear();
             shownXP=0;shownTokens=0;
             drawnSessionXP=login==null?-1:login.XP;
-            foreach(SessionSort key in Enum.GetValues(typeof(SessionSort))){
-                var button=Btn("Order"+key);
-                bool reverse=sessionSort==key && reverseSession;
-                button.Content=key==SessionSort.Name?(reverse?"Z–A":"A–Z"):key.ToString()+(reverse?" ↑":" ↓");
-                button.Foreground=key==sessionSort?gold:dim;
-                button.Background=key==sessionSort?Surface("ButtonBrush"):Brushes.Transparent;
-            }
             if(login==null)return;
             double angle=0;
             var selected=login.Rows(sessionSort).Where(IncludeGain).ToList();

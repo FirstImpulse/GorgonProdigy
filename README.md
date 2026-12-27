@@ -11,7 +11,7 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
 
 ## Local v1.16 preview
 
-This source tree includes [sorting and filtering](Quick-start.md#sorting-and-filtering-skills) and themed scrollbars. Press **Ctrl + F** with the tracker focused or click the sliders beside the online indicator. In **Session → Skills**, use **Filter** for a matching chart, subtotal and share image. The public Windows download above is v1.15.
+Both XP tabs and **Session → Skills** have compact [Sort and Filter menus](Quick-start.md#sorting-and-filtering-skills) and themed scrollbars. Press **Ctrl + F** to search the current view. Filtering a session updates its chart, totals and share image. The public Windows download above is v1.15.
 
 ## New in v1.15
 

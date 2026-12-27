@@ -17,8 +17,8 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Gorgon Prodigy")]
 [assembly:AssemblyProduct("Gorgon Prodigy")]
 [assembly:AssemblyDescription("XP and loot tracker for Project Gorgon")]
-[assembly:AssemblyVersion("1.19.0.0")]
-[assembly:AssemblyFileVersion("1.19.0.0")]
+[assembly:AssemblyVersion("1.20.0.0")]
+[assembly:AssemblyFileVersion("1.20.0.0")]
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         readonly Window win;
@@ -120,6 +120,12 @@ namespace GorgonProdigy {
                     return;
                 }
                 if(capturing>=0){CaptureKey(e);return;}
+                if(InMenu && e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){
+                    Box("ToolSearch").Focus();Box("ToolSearch").SelectAll();e.Handled=true;return;
+                }
+                if(InMenu && e.Key==Key.Escape && tool.Query.Length>0){
+                    Box("ToolSearch").Clear();e.Handled=true;return;
+                }
                 if(HandleListKey(e)){e.Handled=true;return;}
                 if(page==6 && renaming && (e.Key==Key.Enter || e.Key==Key.Escape)){
                     if(e.Key==Key.Enter)SaveRunName();else EditRunName(false);
@@ -234,9 +240,7 @@ namespace GorgonProdigy {
             Vis("SortLabel",!icons);Vis("FilterLabel",!icons);
             Vis("SortIcon",icons);Vis("FilterIcon",icons);
             Vis("Player",prefs.Width>=(threshold?421:365));
-            Vis("SessionIcon",prefs.Width>=454 || prefs.Width<417);
-            Vis("SessionWord",prefs.Width>=417);
-            El("ToolScroll").MaxHeight=Math.Max(176,Math.Min(440,available-335));
+            SizeMenu(available);
             El("LootScroll").MaxHeight=Math.Max(160,Math.Min(430,available-400));
             double row=BarHeight;
             double space=available-170-(El("UpdateBanner").Visibility==Visibility.Visible?44:0)-(prefs.BuffEnabled?162:0)-(mode==3?El("AlertTools").ActualHeight+El("PastAlerts").ActualHeight+20:0);
@@ -297,6 +301,7 @@ namespace GorgonProdigy {
         // position once, across nested panels, including intervening saves.
         Point? trackerAnchor;
         void Panel(int index){
+            LeavingTools(index);
             if(page==0 && index!=0 && !double.IsNaN(win.Left) && !double.IsNaN(win.Top))
                 trackerAnchor=new Point(win.Left,win.Top);
             CloseSkillMenu();
@@ -304,7 +309,7 @@ namespace GorgonProdigy {
             bool leavingSettings=page==2 && index!=2;
             if(index!=4 && index!=5)returnToSettings=false;
             else if(page==2)returnToSettings=true;
-            Btn("Back").ToolTip=returnToSettings?"Back to settings":"Back to tracker";
+            Btn("Back").ToolTip=returnToSettings?"Back to settings":ReturnLabel;
             page=index;
             if(leavingSettings){
                 opacityPreviewUntil=DateTime.MinValue;
@@ -317,7 +322,8 @@ namespace GorgonProdigy {
             Vis("SessionPanel",index==6);
             Vis("FarmPanel",index==7);Vis("SharePanel",index==8);
             Vis("LootPanel",index==9);
-            Vis("ToolsPanel",index==10);Vis("ToolsHome",index==6 || index==7 || index==9);
+            Vis("ToolsPanel",index==10);MenuLink(index==6 || index==7 || index==9);
+            Vis("EditShortcuts",false);
             Vis("SessionHeader",index==6);
             Vis("Compact",index==0);Vis("Lock",index==0);
             if(index!=0)F<ScrollViewer>("Secondary").ScrollToTop();
@@ -352,6 +358,7 @@ namespace GorgonProdigy {
                 RunTab("History");
                 return;
             }
+            if(ReturnToMenu())return;
             Panel(0);Refresh();
         }
         void SettingsTab(string name){

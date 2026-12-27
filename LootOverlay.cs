@@ -92,7 +92,7 @@ namespace GorgonProdigy {
             var body=new StackPanel();
             var header=new DockPanel{Height=27};
             var close=new Button{Style=(Style)win.FindResource("Icon"),Content="\uE8BB",FontSize=11,Width=23,Height=23,Foreground=HintInk,
-                ToolTip="Hide overlay · Reopen under Loot → Wishlist",Focusable=false};
+                ToolTip="Hide overlay · Reopen under Loot & farming → Wishlist",Focusable=false};
             close.Click+=delegate{HideLootGoals();};DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);
             var title=CardLabel("Loot goals",14,gold,true);title.FontFamily=gorgon?serif:sans;title.Cursor=Cursors.SizeAll;
             title.MouseLeftButtonDown+=delegate{

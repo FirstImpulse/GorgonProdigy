@@ -187,6 +187,21 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="MenuChoice" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+          <Border x:Name="over" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="4">
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+          </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="over" Property="Background" Value="#1BFFFFFF"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="over" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="over" Property="Background" Value="#28FFFFFF"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style x:Key="DropChoice" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Padding" Value="8,4"/>
@@ -392,17 +407,15 @@
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <StackPanel>
             <DockPanel Margin="10,6,10,4">
-              <Button Name="OpenSession" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="4,0,0,0"
-                      Padding="5,4" ToolTip="View session totals and history" AutomationProperties.Name="Session totals">
+              <Button Name="OpenTools" DockPanel.Dock="Right" Padding="6,5" Margin="4,0,0,0" Background="{DynamicResource ButtonBrush}"
+                      ToolTip="Browse all features and edit tracker shortcuts" AutomationProperties.Name="Menu">
                 <StackPanel Orientation="Horizontal">
-                  <Path Name="SessionIcon" Stroke="{StaticResource Accent}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                        Data="M1,12 V7 M6,12 V2 M11,12 V5" VerticalAlignment="Center" Margin="0,0,6,1"/>
-                  <TextBlock Name="SessionWord" Text="Session" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                  <Path Stroke="{StaticResource Accent}" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"
+                        Data="M1,1 H5 V5 H1 Z M8,1 H12 V5 H8 Z M1,8 H5 V12 H1 Z M8,8 H12 V12 H8 Z"/>
+                  <TextBlock Text="Menu" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
                 </StackPanel>
               </Button>
-              <Button Name="OpenTools" DockPanel.Dock="Right" Content="Tools" Padding="4,4" Foreground="{StaticResource Accent}" ToolTip="Item search, planner, bestiary, trends, windows and alerts"/>
-              <Button Name="OpenFarm" DockPanel.Dock="Right" Content="Farm" Padding="4,4" Foreground="{StaticResource Accent}" ToolTip="Farming goals, XP pace, areas and loadouts"/>
-              <Button Name="OpenLoot" DockPanel.Dock="Right" Content="Loot" Padding="5,4" Foreground="{StaticResource Accent}" ToolTip="Loot journal, farming comparisons and item goals"/>
+              <StackPanel Name="QuickBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
               <UniformGrid Columns="2" Margin="0,0,6,0">
                 <Button Name="ProdigyTab" Content="Prodigy XP" Style="{StaticResource Choice}"/>
                 <Button Name="RegularTab" Content="Skill XP" Style="{StaticResource Choice}" ToolTip="Regular skill gains, including crafting and gathering"/>
@@ -502,7 +515,8 @@
                 <Button Name="NewSession" Content="New session" Background="#383229" Foreground="{StaticResource Accent}" Padding="7,5" Margin="9,0,0,0" Visibility="Collapsed"
                         ToolTip="Start the timer and session totals at zero. Keep the previous results in history."/>
               </StackPanel>
-              <Button Name="ToolsHome" Visibility="Collapsed" DockPanel.Dock="Right" Content="All tools" Foreground="{StaticResource Accent}"/>
+              <Button Name="ToolsHome" Visibility="Collapsed" DockPanel.Dock="Right" Content="Menu" Foreground="{StaticResource Accent}" ToolTip="Browse all features"/>
+              <Button Name="EditShortcuts" Visibility="Collapsed" DockPanel.Dock="Right" Content="Edit shortcuts" Padding="8,4" Background="{DynamicResource CardBrush}" Foreground="{StaticResource Accent}"/>
               <TextBlock Name="Subtitle" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <StackPanel Name="ToolsPanel" Visibility="Collapsed">

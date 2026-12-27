@@ -174,6 +174,7 @@ namespace GorgonProdigy {
                 keyButtons[i].Focus();return false;
             }
             prefs.Hotkeys=(int[])bindings.Clone();
+            RenderShortcuts();
             return true;
         }
         void SetTrackerHidden(bool hide){

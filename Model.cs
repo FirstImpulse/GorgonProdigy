@@ -24,6 +24,8 @@ namespace GorgonProdigy {
     }
 
     public class Settings {
+        public const string DefaultShortcuts="loot,planner,session";
+        public string MenuShortcuts=DefaultShortcuts;
         public FieldOptions Field=new FieldOptions();
         public List<LootGoal> LootGoals=new List<LootGoal>();
         public bool ShowLootGoals,TargetLoot=true;

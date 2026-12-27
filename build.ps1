@@ -13,7 +13,7 @@ try {
     $core+=@('Effects.cs','Sessions.cs','RunStats.cs')
     $core+=@('Loot.cs','LootArchive.cs','Gear.cs','/resource:LootItems.tsv,LootItems.tsv','/resource:LootPowers.gz,LootPowers.gz')
     $core+=@('FieldGuide.cs','FieldStats.cs','FieldOptions.cs','/resource:FieldData.gz,FieldData.gz')
-    $ui+=@('ToolsDisplay.cs','ReferenceDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
+    $ui+=@('Navigation.cs','ToolsDisplay.cs','ReferenceDisplay.cs','InsightsDisplay.cs','FieldWindows.cs','FieldAlerts.cs')
     $ui+=@('LootDisplay.cs','LootArt.cs','LootOverlay.cs','/resource:LootIcons.bin,LootIcons.bin')
     $core+=@('Farming.cs','SkillLists.cs','/resource:SkillCategories.tsv,SkillCategories.tsv')
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')

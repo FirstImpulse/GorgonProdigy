@@ -9,12 +9,23 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
 
-## New in v1.19
+## Local v1.20 preview
 
-Open [**Tools**](Quick-start.md#field-tools) to plan a hunt, browse your bestiary and area history, compare routes, or turn a recipe into a shopping list. **Ctrl + Alt + I** searches the offline item catalog. **Ctrl + Alt + D** toggles the farm dashboard. Compare equipment from your latest storage export. Configure the dashboard, loot ticker and area summary under **Tools → Windows** and make custom rules under **Tools → Alerts**.
+Open [**Menu**](Quick-start.md#feature-menu) beside the XP tabs. Search all 34 features or expand **XP & sessions**, **Items & crafting**, **Loot & farming**, **Combat**, **Overlays & alerts** or **Settings**. The back arrow keeps your place and your search.
+
+Use [**Edit shortcuts**](docs/screenshots/MenuShortcuts.png) to keep up to three favorites beside the XP tabs. The defaults are Loot journal, Farm planner and Session totals. Existing hotkeys still work.
 
 <p>
-  <img src="docs/screenshots/Tools.png" alt="Tools menu" width="360" align="top">
+  <img src="docs/screenshots/Tools.png" alt="Feature menu with XP and session tools expanded" width="360" align="top">
+  <img src="docs/screenshots/MenuItems.png" alt="Items and crafting with item search, equipment, recipes and shopping lists" width="360" align="top">
+</p>
+
+## Farming tools in v1.19
+
+In v1.19, open **Tools** to plan a hunt, browse your bestiary and area history, compare routes, or turn a recipe into a shopping list. **Ctrl + Alt + I** searches the offline item catalog. **Ctrl + Alt + D** toggles the farm dashboard. Compare equipment from your latest storage export. Configure the dashboard, loot ticker and area summary under **Tools → Windows** and make custom rules under **Tools → Alerts**.
+
+<p>
+  <img src="docs/screenshots/Planner.png" alt="Farm planner with sample hunting locations" width="360" align="top">
   <img src="docs/screenshots/Trends.png" alt="Example session graphs for XP, loot value and kills per minute" width="360" align="top">
 </p>
 
@@ -45,7 +56,7 @@ Use the compact [Sort and Filter menus](Quick-start.md#sorting-and-filtering-ski
 
 **Prodigy XP** tracks progress toward tokens. [**Skill XP**](docs/screenshots/SkillXP.png) tracks regular leveling, including gathering, crafting and combat. Each tab has Recent, Pinned and All views. Open **Session → All XP** to combine both kinds of earnings or export a [session image](docs/screenshots/SessionCard.png).
 
-Open [**Farm**](Quick-start.md#farming) for per-skill token goals, an XP/hour graph, area rankings and pin loadouts. Configure floating notifications and timer reminders under **Settings → Session**.
+Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an XP/hour graph, area rankings and pin loadouts. Configure floating notifications and timer reminders under **Settings → Session**.
 
 ## Getting started
 

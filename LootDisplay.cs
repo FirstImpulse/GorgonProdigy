@@ -27,7 +27,6 @@ namespace GorgonProdigy {
         WrapPanel LootActions {get{return F<WrapPanel>(page==10?"ToolActions":"LootActions");}}
         static DateTime LootTime(long t){return new DateTime(t*TimeSpan.TicksPerSecond);}
         void SetupLoot(){
-            On("OpenLoot",()=>OpenLoot());
             On("SessionLoot",()=>{if(displayedLogin!=null)OpenLoot(null,displayedLogin);});
             for(int i=0;i<lootTabs.Length;i++){
                 int tab=i;On(lootTabs[i],()=>LootHome(tab));
@@ -195,7 +194,7 @@ namespace GorgonProdigy {
             Tx("LootHint").Text=savedView?"Search saved gear…":filterChoice!=null?"Search options…":goals?"Find an item by name…":itemList?"Search collected items…":
                 lootTab==2 && compareAreas?"Search areas…":otherSources?"Search sources…":"Search mobs…";
             for(int i=0;i<4;i++)ChooseButton(lootTabs[i],i==lootTab);
-            Btn("Back").ToolTip=detail || filterChoice!=null || catalogOpen || lootMob!=null || savedView?"Back":fromSession?"Back to session":"Back to tracker";
+            Btn("Back").ToolTip=detail || filterChoice!=null || catalogOpen || lootMob!=null || savedView?"Back":fromSession?"Back to session":ReturnLabel;
             if(active==null){
                 Vis("LootFilters",false);Vis("LootSearch",false);LootMessage("Waiting for a character login in ChatLogs.");return;
             }

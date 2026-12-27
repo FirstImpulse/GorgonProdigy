@@ -56,6 +56,11 @@ namespace GorgonProdigy {
             Verify(prefs.Scale==95 && prefs.CheckUpdatesAtStartup,"existing settings enable startup checks by default");
             prefs.CheckUpdatesAtStartup=false;
             Verify(prefs.Save(file) && !Settings.Read(file).CheckUpdatesAtStartup,"disabling startup checks persists");
+            Verify(prefs.MenuShortcuts=="loot,planner,session","existing settings start with the three tracker shortcuts");
+            prefs.MenuShortcuts="items,timer,session";
+            Verify(prefs.Save(file) && Settings.Read(file).MenuShortcuts=="items,timer,session","custom tracker shortcuts reload in order");
+            prefs.MenuShortcuts="";
+            Verify(prefs.Save(file) && Settings.Read(file).MenuShortcuts=="","an empty shortcut bar stays empty on restart");
         }
         static void CombatTests(string root){
             var opt=new Settings();

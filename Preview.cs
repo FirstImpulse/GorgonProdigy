@@ -109,8 +109,8 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.20','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.20.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.20/GorgonProdigy-v1.20.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.21','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.21.exe','state':'uploaded','size':530000,
+                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.21/GorgonProdigy-v1.21.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
             Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
             DisplayRelease(example);Shot(dir,"UpdateAvailable");
             var normalWidth=prefs.Width;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Width=normalWidth;Refresh();
@@ -238,7 +238,16 @@ namespace GorgonProdigy {
             EnsureCard();DrawCard(active.Hunt.Estimate(mobs[0]),"SELECTED TARGET",null);SaveUI(floatFrame,dir,"TargetLoot");
             prefs.Width=326;Refresh();LootHome(0);ShowMobLoot(mobs[0]);Shot(dir,"MobLootNarrow");
             ShowLootItem(28107,BaseName(28107),"");Shot(dir,"LootDetailNarrow");
-            prefs.Width=422;Panel(0);Refresh();Shot(dir,"Tracker19");OpenTools();Shot(dir,"Tools");
+            prefs.Width=422;Panel(0);Refresh();Shot(dir,"Tracker20");OpenTools();Shot(dir,"Tools");
+            for(int n=1;n<groups.Length;n++){
+                expandedGroup=n;DrawTool();Shot(dir,"MenuGroup"+n);
+            }
+            expandedGroup=1;DrawTool();EditShortcuts();Shot(dir,"MenuShortcuts");ToolBack();
+            Box("ToolSearch").Text="loot";Shot(dir,"MenuSearch");Box("ToolSearch").Clear();
+            prefs.GorgonTheme=false;ApplyAppearance(false);DrawTool();Layout();
+            El("ToolScroll").UpdateLayout();Shot(dir,"MenuClassic");
+            prefs.GorgonTheme=true;ApplyAppearance(true);DrawTool();Layout();
+            El("ToolScroll").UpdateLayout();
             var spare=new SavedGear{TypeID=41208,Name=BaseName(41208),Level=110,Rarity="Rare",Slot="Legs",Durability=.95,CraftPoints=15,StorageVault="Vault",Exported=time,
                 TSysPowers=sample.TSysPowers.Take(2).ToList()};
             storage=new GearReport{At=time,Items=new System.Collections.Generic.List<SavedGear>{sample,spare}};
@@ -259,7 +268,8 @@ namespace GorgonProdigy {
                 if(name=="Dashboard")DrawDashboard(p);else if(name=="Loot ticker")DrawTicker(p);else DrawArea(p);
                 p.Host.Content=null;SaveUI(p.Frame,dir,name.Replace(" ",""));
             }
-            prefs.Width=326;OpenTools();Shot(dir,"ToolsNarrow");
+            prefs.Width=326;expandedGroup=0;OpenTools();Shot(dir,"ToolsNarrow");
+            for(int n=1;n<groups.Length;n++){expandedGroup=n;DrawTool();Shot(dir,"MenuNarrow"+n);}
         }
         void FarmSamples(string dir){
             feed=new Reader(prefs);

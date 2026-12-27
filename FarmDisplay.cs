@@ -61,7 +61,6 @@ namespace GorgonProdigy {
                     ShowSession();
                 });
             }
-            On("OpenFarm",OpenFarm);
             for(int n=0;n<farmNames.Length;n++){int i=n;On("Farm"+farmNames[n],()=>FarmTab(i));}
             On("NewFarmGoal",()=>EditGoal(null));On("CloseGoal",()=>SetEditor(false,false));
             On("SetFarmGoal",()=>SaveFarmGoal(false,false));On("RestartGoal",()=>SaveFarmGoal(true,false));On("ClearGoal",()=>SaveFarmGoal(false,true));
@@ -353,7 +352,7 @@ namespace GorgonProdigy {
                 prefs.XpMode=1-prefs.XpMode;FitTitle();
             }
             Choose(1);
-            if(page==7)Back();
+            if(page==7){parentTool=null;Back();}
         }
         void CycleProfile(int step){
             if(active==null)return;

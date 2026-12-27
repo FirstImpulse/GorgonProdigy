@@ -13,6 +13,10 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         static void Pass(bool ok,string label){if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label);}
         void Press(string name){Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();}
+        void PressShortcut(string id){
+            var button=F<StackPanel>("QuickBar").Children.OfType<Button>().Single(x=>(string)x.Tag==id);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
+        }
         void SelectSettings(string tab){
             SettingsTab(tab);win.UpdateLayout();
             Pass(F<TabItem>(tab+"Tab").IsSelected && El("Save").IsVisible && El("Cancel").IsVisible,
@@ -289,7 +293,7 @@ namespace GorgonProdigy {
             Pass(floatWin.Opacity==.1 && combatWin.Opacity==1,"cancel across tabs restores opacity");
         }
         void VerifySessionHistory(){
-            Press("OpenSession");win.Opacity=0;
+            PressShortcut("session");win.Opacity=0;
             var data=feed.Data;
             long id=9000;
             Action<string,int> parse=(body,second)=>data.Parse(body,++id,"26-12-25 15:02:"+second.ToString("00"));
@@ -623,7 +627,7 @@ namespace GorgonProdigy {
                 earningLabels.Count==2 && earningLabels.Values.All(x=>x.Text.Length>0) && !active.Skills.ContainsKey("Gardening"),
                 "regular dashboard shows each non-Prodigy skill and its pace without token controls");
             VerifyListTools();
-            Press("OpenSession");
+            PressShortcut("session");
             Pass(scope==1 && displayedLogin.XP==570 && El("OrderTokens").Visibility==Visibility.Collapsed && !El("SessionTokenLine").IsVisible,
                 "session from Skill XP starts on regular gains");
             Press("Scope0");
@@ -646,7 +650,7 @@ namespace GorgonProdigy {
             selections.Clear();selections.Add("Gardening");Press("SaveProfile");win.Opacity=0;
             Pass(page==0 && mode==1 && prefs.XpMode==1 && earningLabels.Count==1 && active.Pinned("Gardening",prefs),
                 "save a loadout and apply regular pins");
-            Press("OpenFarm");Press("FarmProfiles");Press("CreateProfile");Box("ProfileName").Text="Bow";
+            SimulateKey(7);Press("FarmProfiles");Press("CreateProfile");Box("ProfileName").Text="Bow";
             selections.Clear();selections.Add("Archery");Press("SaveProfile");win.Opacity=0;
             Pass(prefs.XpMode==0 && mode==1 && active.Pinned("Archery",prefs),"a Prodigy-only loadout opens Prodigy XP");
             SimulateKey(8);Pass(prefs.XpMode==1 && !active.Pinned("Archery",prefs),"next loadout wraps around without changing XP");
@@ -662,7 +666,7 @@ namespace GorgonProdigy {
                 viewer.ActualHeight<=viewer.MaxHeight+1,"long regular lists retain controls and scroll position across updates");
             VerifyScrollControls(viewer);
             Press("Recent");Press("ProdigyTab");
-            Press("OpenFarm");Press("FarmGoals");Press("NewFarmGoal");Box("FarmTarget").Text="0";Press("SetFarmGoal");
+            SimulateKey(7);Press("FarmGoals");Press("NewFarmGoal");Box("FarmTarget").Text="0";Press("SetFarmGoal");
             Pass(El("GoalEditor").IsVisible && active.Skills["Archery"].Pref.GoalTokens==0,"reject empty skill goals");
             Box("FarmTarget").Text="1";Press("SetFarmGoal");Press("Back");win.Opacity=0;
             Pass(active.Skills["Archery"].Pref.GoalTokens==1,"goal editor saves the target");
@@ -699,7 +703,7 @@ namespace GorgonProdigy {
             data.Parse("*** Entering Area: Serbule",20010,stamp);
             data.Parse("[Combat] "+active.Name+": Bite on Jungle Rat #87! Dmg: 11 health. (FATALITY!)",20011,stamp);
             data.Parse(item,20012,stamp);
-            Refresh();Press("OpenLoot");
+            Refresh();PressShortcut("loot");
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
             Func<Button> first=()=>LootRows.Children.OfType<Button>().First();
             Press("LootArea");click(LootRows.Children.OfType<Button>().Last());
@@ -736,10 +740,10 @@ namespace GorgonProdigy {
             ToggleLock();Pass((GetStyle(hwnd,-20)&0x20)!=0 && !goalFrame.IsHitTestVisible,"goal overlay respects click-through");ToggleLock();
             hotkey=assigned;
             HideLootGoals();
-            Press("OpenSession");Press("SessionLoot");
+            PressShortcut("session");Press("SessionLoot");
             Pass(lootSession==displayedLogin.AfterId && lootTab==1 && LootRows.Children.Count==1,"session opens its filtered item breakdown");
             Press("Back");Pass(page==6,"loot returns to selected session");Press("Back");win.Opacity=0;
-            Press("OpenLoot");Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
+            PressShortcut("loot");Press("LootRates");click(LootActions.Children.OfType<Button>().Last());
             click(LootRows.Children.OfType<Button>().Last());click(LootActions.Children.OfType<Button>().ElementAt(1));
             Pass(lootOrder==3 && compareAreas && LootRows.Children.Count!=0,"compare can rank areas by total loot value");
             Press("LootGoals");click(LootActions.Children.OfType<Button>().First());
@@ -752,6 +756,57 @@ namespace GorgonProdigy {
             SetTargetInput(false);Pass(!floatWin.IsHitTestVisible,"target returns to click-through");
             VerifyGearCards();
             VerifyTools();
+        }
+        void VerifyMenu(){
+            Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
+            Func<string,Button> link=id=>LootRows.Children.OfType<StackPanel>().SelectMany(s=>s.Children.OfType<UniformGrid>())
+                .SelectMany(g=>g.Children.OfType<Button>()).Single(b=>(string)b.Tag==id);
+            var initial=prefs.MenuShortcuts;
+            Press("OpenTools");
+            Pass(InMenu && groups.Length==6 && LootRows.Children.Count==6 && foundLinks.Count==6,
+                "feature menu groups all six areas and opens XP first");
+            foreach(var group in groups){
+                if(!foundLinks.Contains(group.Links[0]))click((Button)LootRows.Children.OfType<StackPanel>()
+                    .Single(p=>p.Tag as string==group.Title).Children[0]);
+                Pass(foundLinks.SequenceEqual(group.Links),"menu expands "+group.Title+" on its own");
+                foreach(var entry in group.Links){
+                    click(link(entry.Id));
+                    if(InMenu || page==0)throw new Exception("Menu destination did not open "+entry.Label);
+                    if(editingKeys || editingReminders)Press("Back");
+                    Press("Back");
+                    if(!InMenu || !foundLinks.Contains(entry))throw new Exception("Menu return failed for "+entry.Label);
+                }
+            }
+            Pass(InMenu && pages.Count==0 && parentTool==null,"every destination returns to its original category");
+            Box("ToolSearch").Text="recipes";win.UpdateLayout();
+            Pass(foundLinks.Count==1 && foundLinks[0].Id=="recipes","menu searches across collapsed sections");
+            click(link("recipes"));Press("Back");
+            Pass(InMenu && Box("ToolSearch").Text=="recipes" && foundLinks.Count==1,"Back restores the menu query");
+            Box("ToolSearch").Text="wishlist";click(link("wishlist"));
+            Pass(page==9 && lootTab==3,"menu jumps directly into the wishlist");
+            Press("Back");Pass(InMenu && Box("ToolSearch").Text=="wishlist","journal returns to filtered menu");
+            Box("ToolSearch").Text="not-a-feature";
+            Pass(!foundLinks.Any() && LootSummary.Children.Count>0,"empty feature search gives clear recovery");
+            Press("ClearTool");
+            Pass(LootRows.Children.Count==6 && foundLinks.SequenceEqual(groups.Last().Links),
+                "clearing a search restores every category and the previous section");
+            Press("EditShortcuts");Box("ToolSearch").Text="item search";
+            click(link("items"));
+            Pass(changingShortcuts.Count==3 && !changingShortcuts.Contains("items"),"full shortcut bar never overwrites another choice");
+            ChooseLink(destinations["planner"]);click(link("items"));Press("Back");
+            Pass(InMenu && changingShortcuts==null && prefs.MenuShortcuts==initial,"cancel shortcut changes without changing the tracker");
+            Press("EditShortcuts");ChooseLink(destinations["planner"]);click(link("items"));Press("EditShortcuts");Press("Back");
+            Pass(page==0 && prefs.MenuShortcuts=="loot,session,items","saved shortcuts keep their selected order");
+            PressShortcut("items");
+            Pass(page==10 && tool.Title=="Item search" && pages.Count==0,"item shortcut skips menu");
+            Press("Back");Pass(page==0,"shortcut returns directly to tracker");
+            PressShortcut("loot");Press("Back");
+            Press("OpenTools");Press("EditShortcuts");
+            click(LootActions.Children.OfType<Button>().First());Press("EditShortcuts");
+            Box("ToolSearch").Text="session totals";click(link("session"));
+            Press("ToolsHome");
+            Pass(page==0 && prefs.MenuShortcuts==initial && trackerAnchor==null,"reset shortcuts and jump directly back to tracker");
+            expandedGroup=0;
         }
         void VerifyTools(){
             var anchor=new Point(win.Left,win.Top);
@@ -767,7 +822,7 @@ namespace GorgonProdigy {
             var old=defaults.Take(10).ToArray();old[1]=defaults[13];
             var migrated=BindingsFor(new Settings{Hotkeys=old});
             Pass(migrated.Take(10).SequenceEqual(old) && migrated.Length==15 && migrated[13]==0,"v1.18 hotkeys survive field shortcut conflicts");
-            Press("OpenTools");Pass(page==10 && tool.Title=="Tools","tools open from the tracker");
+            VerifyMenu();Press("OpenTools");Pass(InMenu,"feature menu opens from the tracker");
             ItemSearch();Box("ToolSearch").Text="Great Phlogiston";win.UpdateLayout();
             Action<Button> click=b=>{b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
             click(LootRows.Children.OfType<Button>().First());
@@ -819,7 +874,7 @@ namespace GorgonProdigy {
             Press("Back");win.Opacity=0;
         }
         void VerifyGearCards(){
-            Press("OpenLoot");Press("LootItems");
+            PressShortcut("loot");Press("LootItems");
             int before=active.Loot.Entries.Count;
             var gear=new SavedGear{TypeID=41208,Name="Marvelous Spring Fairy Leggings of Loud Playing",
                 Level=110,Slot="Legs",Rarity="Legendary",Exported=DateTime.Now,Value=2574,Durability=.20,CraftPoints=20,
@@ -907,7 +962,7 @@ namespace GorgonProdigy {
                         Pass(page==1 && El("Validation").Visibility==Visibility.Visible,"reject out-of-range sync");
                         Box("Balance").Text="249,999,986";Press("Sync");win.Opacity=0;
                         Pass(s.Synced && s.Current==249999986 && page==0,"accept current XP");
-                        Press("OpenSession");win.Opacity=0;
+                        PressShortcut("session");win.Opacity=0;
                         Pass(page==6 && El("SessionPanel").IsVisible && Tx("SessionTotal").Text=="200,302" &&
                             sessionLines.Count==2 && !Btn("OlderSession").IsEnabled && !Btn("NewerSession").IsEnabled,
                             "session includes unpinned skills and excludes manual XP");
@@ -959,7 +1014,7 @@ namespace GorgonProdigy {
                         if(feed.Data.Awards<5)return;
                         Pass(bars.Count==1 && mode==1 && bars[0].Skill.Current==129,"restore previous pinned character");
                         Pass(Tx("TitleText").Text=="Test - Prodigy XP","title returns to the first character");
-                        Press("OpenSession");win.Opacity=0;
+                        PressShortcut("session");win.Opacity=0;
                         Pass(Tx("SessionTotal").Text=="119" && sessionLines.Count==1 && sessionLines[0].Slice.Data.GetArea()>6000,
                             "one skill draws a full ring for this login");
                         Press("OlderSession");

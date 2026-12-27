@@ -17,7 +17,6 @@ namespace GorgonProdigy {
 
         void SetupSessions(){
             SetupRunTabs();
-            On("OpenSession",OpenSession);
             On("OlderSession",()=>SelectLogin(historyIndex+1));
             On("NewerSession",()=>SelectLogin(historyIndex-1));
             On("LatestSession",()=>SelectLogin(0));

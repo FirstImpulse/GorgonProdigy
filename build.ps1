@@ -1,9 +1,18 @@
-param([string]$OutDir='build',[switch]$Test,[switch]$LocalLogs,[switch]$Smoke,[switch]$RestartTest)
+param([string]$OutDir='build',[switch]$Test,[switch]$LocalLogs,[switch]$Smoke,[switch]$RestartTest,[switch]$Preview,[switch]$TestsOnly)
 $ErrorActionPreference='Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $csc=Join-Path $fx 'csc.exe'
+    foreach($component in @($csc,"$fx\csc.rsp","$csc.config")){
+        $signature=Get-AuthenticodeSignature -LiteralPath $component
+        if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)'){
+            throw "Cannot verify Microsoft compiler input $component"
+        }
+    }
+    if(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object {$_.Extension -in '.dll','.rsp','.winmd'}){
+        throw 'Build in a clean source directory without loose compiler references.'
+    }
     New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
     $dest=(Resolve-Path -LiteralPath $OutDir).Path
     $meta=Join-Path $env:WINDIR 'System32\WinMetadata'
@@ -20,13 +29,13 @@ try {
     $ui+=@('FarmDisplay.cs','Notices.cs','ShareCard.cs','ListTools.cs')
     $core+=@('TargetSignals.cs','Activity.cs','LogCache.cs','Travel.cs')
     $http=(Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Net.Http\*\System.Net.Http.dll" | Select-Object -First 1).FullName
-    $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs")
+    $core+=@("/r:$http","Updates.cs","UpdateInstaller.cs","ReleaseTrust.cs")
     $ui+=@('UpdateDisplay.cs','Appearance.cs','Hotkeys.cs')
     if($RestartTest){
         $fixture=New-Item -ItemType Directory -Path (Join-Path $dest ("Restart test "+[guid]::NewGuid().ToString("N")))
         $source=Join-Path $fixture.FullName "parent.bin"
         $new=Join-Path $fixture.FullName "GorgonProdigy.exe"
-        $sources=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll',"/r:$http",'Updates.cs','UpdateInstaller.cs','RestartTest.cs')
+        $sources=@('/nologo','/optimize+','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll',"/r:$http",'Updates.cs','UpdateInstaller.cs','ReleaseTrust.cs','RestartTest.cs')
         & $csc "/out:$new" @sources
         if($LASTEXITCODE){throw 'Old fixture compilation failed'}
         Move-Item -LiteralPath $new -Destination $source
@@ -63,6 +72,14 @@ try {
             Copy-Item -LiteralPath $candidate -Destination $dir
             & $old
             if($LASTEXITCODE){throw "Restart fixture failed ($scenario)"}
+            $unsigned=Join-Path $dir 'unsigned-rejected.txt'
+            if(Test-Path -LiteralPath $unsigned){
+                if(!(Test-Path -LiteralPath $old) -or (Get-FileHash -LiteralPath $old).Hash -ne (Get-FileHash -LiteralPath $source).Hash){
+                    throw 'The unsigned parent was changed'
+                }
+                Write-Output "PASS unsigned restart rejected ($scenario), original intact"
+                continue
+            }
             $marker=Join-Path $dir 'restarted.txt'
             for($i=0;$i -lt 100 -and !(Test-Path -LiteralPath $marker);$i++){Start-Sleep -Milliseconds 100}
             if((Get-Content -Raw -LiteralPath $marker) -ne "$expected|$version" -or (Get-FileHash -LiteralPath $expected).Hash -ne $digest){
@@ -90,17 +107,37 @@ try {
         & "$dest\Checks.exe" $dest @extra
         if($LASTEXITCODE){throw 'Checks failed'}
     }
-    & $csc /target:exe /main:GorgonProdigy.Preview "/out:$dest\Preview.exe" @core @ui Preview.cs
-    if($LASTEXITCODE){throw 'Preview compilation failed'}
-    & "$dest\Preview.exe" $dest @extra
-    if($LASTEXITCODE){throw 'Preview failed'}
+    if($Preview){
+        & $csc /target:exe /main:GorgonProdigy.Preview "/out:$dest\Preview.exe" @core @ui Preview.cs
+        if($LASTEXITCODE){throw 'Preview compilation failed'}
+        & "$dest\Preview.exe" $dest @extra
+        if($LASTEXITCODE){throw 'Preview failed'}
+    }
     if($Smoke) {
         & $csc /target:exe /main:GorgonProdigy.Smoke "/out:$dest\Smoke.exe" @core @ui Smoke.cs
         if($LASTEXITCODE){throw 'Smoke compilation failed'}
         & "$dest\Smoke.exe" $dest
         if($LASTEXITCODE){throw 'Smoke test failed'}
     }
-    & $csc /target:winexe "/out:$dest\GorgonProdigy.exe" "/win32icon:$dest\Prodigy.ico" /win32manifest:app.manifest @core @ui
+    if($TestsOnly){
+        if(!$Test -and !$Smoke -and !$RestartTest -and !$Preview){throw 'Choose a test or preview with -TestsOnly'}
+        return
+    }
+    & $csc /target:winexe "/out:$dest\GorgonProdigy.exe" "/win32icon:$PSScriptRoot\Prodigy.ico" /win32manifest:app.manifest @core @ui
     if($LASTEXITCODE){throw 'Application compilation failed'}
+    $built=Get-Item -LiteralPath "$dest\GorgonProdigy.exe"
+    $inputs=@($core+$ui | Where-Object {$_ -like '*.cs' -or $_ -like '/resource:*'} |
+        ForEach-Object {($_ -replace '^/resource:','').Split(',')[0]})+@('build.ps1','Prodigy.ico','app.manifest')
+    $inventory=foreach($name in $inputs | Sort-Object -Unique){
+        [ordered]@{name=$name;sha256=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $name)).Hash}
+    }
+    [ordered]@{
+        version=$built.VersionInfo.FileVersion
+        sha256=(Get-FileHash -LiteralPath $built.FullName).Hash
+        bytes=$built.Length
+        compiler=(Get-Item -LiteralPath $csc).VersionInfo.FileVersion
+        compilerSha256=(Get-FileHash -LiteralPath $csc).Hash
+        inputs=$inventory
+    } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$dest\build-manifest.json" -Encoding UTF8
     Write-Output "Built $dest\GorgonProdigy.exe"
 } finally {Pop-Location}

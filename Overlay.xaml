@@ -1195,11 +1195,11 @@
                     <TextBlock Name="UpdateStatus" Style="{StaticResource OptionHint}" Margin="0,10,0,0"/>
                     <WrapPanel Margin="0,9,0,0">
                       <Button Name="GetRelease" Visibility="Collapsed" Style="{StaticResource Action}" Content="Download" Padding="10,5" Margin="0,2,9,0"/>
-                      <Button Name="ReleasePage" Content="View releases" Foreground="{StaticResource Accent}" Padding="0,5" Margin="0,2,0,0"/>
+                      <Button Name="ReleasePage" Visibility="Collapsed" Content="Release notes" Foreground="{StaticResource Accent}" Padding="0,5" Margin="0,2,0,0"/>
                     </WrapPanel>
                     <Border Style="{StaticResource OptionRule}"/>
                     <CheckBox Name="AutoUpdateCheck" Content="Check GitHub at startup" Foreground="{DynamicResource TextInk}" ToolTip="Only release information is requested. Your logs and settings stay on this PC."/>
-                    <TextBlock Style="{StaticResource OptionHint}" Margin="0,8,0,0" Text="You decide when to download and restart."/>
+                    <TextBlock Style="{StaticResource OptionHint}" Margin="0,8,0,0" Text="In-app installation requires both versions to be signed by the same trusted publisher. Unsigned builds can check for updates and show release notes."/>
                   </StackPanel>
                 </TabItem>
               </TabControl>

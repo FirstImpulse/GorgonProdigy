@@ -51,6 +51,26 @@ namespace GorgonProdigy {
                 Verify(read(json.Replace("https://github.com/",bad)).Download==null,"reject an untrusted asset location "+bad);
             var page=read("{\"tag_name\":\"v2.0\",\"draft\":false,\"prerelease\":false,\"assets\":[]}");
             Verify(page.Newer && page.Download==null && page.Page.EndsWith("/tag/v2.0"),"release without a Windows asset offers only the official page");
+            foreach(var tag in new[]{"1.25","1.25.0","1.25.0.0"}){
+                var held=read(hashed.Replace("1.10",tag));
+                Verify(held.UnderReview && !held.CanInstall,"v"+tag+" is withheld regardless of the release checksum");
+            }
+            Verify(read(hashed.Replace(new string('a',64),"26932E6A4E119C10C4960D7558C63DC834F43DF50100D83F82A882042A9B78BF")).UnderReview,
+                "a relabeled copy of the withheld file is rejected");
+            Verify(!read(hashed.Replace("1.10","1.25.1")).UnderReview,"later patches are evaluated independently");
+            Verify(!ReleaseTrust.Matches(null,null) && !ReleaseTrust.Matches(new byte[0],new byte[0]) &&
+                !ReleaseTrust.Matches(new byte[]{1},new byte[]{2}) && ReleaseTrust.Matches(new byte[]{1},new byte[]{1}),
+                "only identical nonempty verified publisher certificates match");
+            Verify(!ReleaseTrust.Available,"unsigned test executable has no trusted publisher");
+            bool denied=false;
+            try{read(hashed).DownloadAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult();}
+            catch(InvalidDataException){denied=true;}
+            Verify(denied,"unsigned build refuses a download before network access");
+            using(var sample=File.OpenRead(UpdateInstaller.Executable)){
+                denied=false;
+                try{ReleaseTrust.RequirePublisher(sample);}catch(InvalidDataException){denied=true;}
+                Verify(denied,"unsigned publisher fails closed");
+            }
             string file=Path.Combine(dir,"prefs.xml");
             File.WriteAllText(file,"<Settings><Scale>95</Scale></Settings>");
             var prefs=Settings.Read(file);

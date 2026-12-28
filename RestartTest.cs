@@ -66,6 +66,13 @@ namespace GorgonProdigy {
                 if(!File.Exists(next) || !File.Exists(FileInTest("fixture-only")))return 2;
                 byte[] data=File.ReadAllBytes(next);
                 var release=Example(data,"1.12.1");
+                if(!ReleaseTrust.Available){
+                    if(!release.CanInstall)throw new Exception("Fixture must have complete release metadata");
+                    using(var input=File.OpenRead(next))release.Verify(input);
+                    ExpectFailure(()=>UpdateInstaller.Apply(release,data),"unsigned install refused before replacement");
+                    File.WriteAllText(FileInTest("unsigned-rejected.txt"),"denied");
+                    return 0;
+                }
                 if(File.Exists(FileInTest("quick"))){UpdateInstaller.Apply(release,data);return 0;}
                 ExpectFailure(()=>UpdateInstaller.Apply(release,data.Take(data.Length-1).ToArray()),"incomplete update rejected");
                 var corrupt=(byte[])data.Clone();corrupt[corrupt.Length-2]^=1;

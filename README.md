@@ -1,6 +1,8 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.25 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25/GorgonProdigy-v1.25.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.25)
+[**Download Gorgon Prodigy v1.25.1 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25.1/GorgonProdigy-v1.25.1.exe) · [Release notes and SHA-256](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.25.1)
+
+**If you downloaded v1.25** — Microsoft Defender flagged the original EXE. Leave that file quarantined. Use the v1.25.1 download above.
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, estimate your next token, and see which mobs and areas yielded the most loot.
 
@@ -11,7 +13,7 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
 
 ## Activity tracking and trip planning in v1.25
 
-Coming from v1.24? Open **Settings → Updates → Check now** and choose **Download & restart**. After the tracker reopens, check for **v1.25** in Settings.
+This patch retains the v1.25 tracking features. It requires publisher verification before an in-app installation.
 
 - **My XP → Combat Wisdom** tracks earnings and lets you set estimated boss timers. **Combat → Death recap** shows incoming hits and heals before a death.
 - **Crafting → My collection → History** groups recipe uses and matching XP. Tracked projects count down as you craft.
@@ -143,19 +145,19 @@ Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Download **GorgonProdigy-v1.25.exe** using the link above. Save it in a folder you can write to. Close any previous version and double-click the new EXE. Your settings and synced XP carry over.
+1. Close any previous tracker. If Windows reports a threat, leave the file quarantined. Download **GorgonProdigy-v1.25.1.exe** using the link above. Save it in a folder you can write to and open the file. Your existing settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
-To update from **v1.23**, open **Settings → Updates → Check now** and choose **Download & restart**. The same steps work from v1.10.1 onward. In v1.10, **Check now** is on the main Settings page.
+The tracker checks GitHub for a newer stable release. Open **Settings → Updates → Check now** to check manually. The tracker skips the withdrawn v1.25 release.
 
-The tracker verifies the EXE, replaces it and reopens in the same folder. **Updating from v1.12 or earlier keeps the old filename.** Check **Settings → Updates** after restart to confirm v1.25. Updates installed by v1.12.1 or later rename the EXE to match the new version. If that name is taken, the tracker adds a number such as **(2)**. Shortcuts that point to the old name may need updating.
+This unsigned build offers **View release** for future updates. Automatic installation requires Windows to validate both executables with the same signing certificate. The installer also checks the download size, SHA-256, product name and version.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
-If you have v1.9 or earlier, download and run v1.25 once to enable one-click updates.
+Never restore a quarantined build to install an update.
 
 ## While playing
 

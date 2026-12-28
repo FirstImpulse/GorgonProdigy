@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.25
+# Gorgon Prodigy 1.25.1
 
-Run **GorgonProdigy-v1.25.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.25.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.25. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+Close the older tracker before launching v1.25.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
 
 ## Feature menu
 
@@ -324,15 +324,15 @@ Under **Settings → Session**, choose which options to enable. They start off.
 
 ## Getting updates
 
-Starting with v1.9, the tracker checks [GitHub Releases](https://github.com/FirstImpulse/GorgonProdigy/releases/latest) once when you open it. If a newer stable version is available, a bar appears above the skill tabs.
+The tracker checks GitHub for newer releases when **Check GitHub at startup** is on. It skips v1.25 due to an unresolved Defender alert.
 
-1. Choose **Download & restart** to install the update. The tracker verifies the downloaded file against GitHub’s checksum and checks the app name and version.
-2. The tracker saves your preferences and reopens in the same folder. Upgrading from v1.12 keeps the old filename. Updates installed by v1.12.1 or later rename the EXE to match the new version, such as **GorgonProdigy-v1.14.exe**. This also replaces custom filenames. Check **Settings → Updates** for the installed version and filename. Hover over the filename for the full path.
+1. **View release** opens the matching GitHub release page. This is the only update action for an unsigned build.
+2. A build with a trusted publisher can offer **Download & restart**. Windows must verify the same signing certificate on the update. The tracker also checks the size, checksum, app name and version.
 3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
 
 If another file already uses that name, it stays untouched and the tracker adds a number, for example **GorgonProdigy-v1.12.1 (2).exe**. If Windows blocks the rename, the updated tracker still opens with its previous filename and shows a notice in **Settings → Updates**. Shortcuts pointing to an old filename may need to be updated or pinned again. Simply launching a file manually leaves its name alone.
 
-If the new copy fails to initialize, the tracker tries to restore the previous EXE and stays open. Use **Retry update** after fixing a connection or file access problem. If automatic installation is unavailable, use **View release** or **Release notes** to download the new file manually, close the old tracker and run the new EXE.
+A failed verification leaves the current tracker in place. If Windows reports a threat, keep the file quarantined. If the verified replacement cannot start, the tracker tries to restore the previous EXE.
 
 **Settings → Updates → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
 

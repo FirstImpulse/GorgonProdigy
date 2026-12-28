@@ -57,7 +57,7 @@ namespace GorgonProdigy {
                 catch(System.Security.SecurityException){break;}
                 if(attempt<3)Thread.Sleep(100*(attempt+1));
             }
-            // A scanner or file lock must not prevent a verified update opening.
+            // Keep the current name if the destination is locked.
             RenameFailed=true;
         }
         static string Backup(string exe,string ticket){
@@ -66,6 +66,7 @@ namespace GorgonProdigy {
         internal static void VerifyFile(string path,ReleaseInfo release){
             using(var input=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 release.Verify(input);
+                ReleaseTrust.RequirePublisher(input);
                 var identity=AssemblyName.GetAssemblyName(path);
                 if(identity.Name!="GorgonProdigy" || identity.Version!=release.Target ||
                    FileVersionInfo.GetVersionInfo(path).ProductName!="Gorgon Prodigy")
@@ -81,7 +82,7 @@ namespace GorgonProdigy {
         // Run on a worker. On success the main window must close normally so the
         // new process can take over the single-instance mutex and global shortcut.
         internal static void Apply(ReleaseInfo release,byte[] data){
-            if(!release.CanInstall || release.Target<=ReleaseInfo.Installed)
+            if(!release.CanInstall || release.Target<=ReleaseInfo.Installed || !ReleaseTrust.Available)
                 throw new InvalidDataException("A newer verified release is required.");
             string exe=Executable;
             var current=Assembly.GetEntryAssembly().GetName();

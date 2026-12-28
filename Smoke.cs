@@ -1234,6 +1234,7 @@ namespace GorgonProdigy {
             string opened=null;
             var testRelease=ReleaseInfo.Parse(@"{'tag_name':'v2.5','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v2.5.exe',
                 'size':1024,'state':'uploaded','digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
+            checkPublisher=()=>true;
             fetchUpdate=(release,token)=>{fetched++;return Task.FromResult(new byte[]{1});};
             installUpdate=(release,data)=>{attempted++;throw new IOException("simulated lock");};
             launchBrowser=url=>opened=url;
@@ -1480,6 +1481,17 @@ namespace GorgonProdigy {
                         updateCopy.VerifyInactive();
                         updateCopy.fetchUpdate=(release,token)=>Task.FromResult(new byte[]{1});
                         updateCopy.installUpdate=(release,data)=>{attempted++;};
+                        updateCopy.launchBrowser=url=>opened=url;
+                        updateCopy.DisplayRelease(testRelease);
+                        updateCopy.Press("UpdateNow");
+                        Pass(opened==testRelease.Page && !updateCopy.closed && updateCopy.downloading==null &&
+                            updateCopy.El("GetRelease").Visibility==Visibility.Collapsed,"unsigned installs can only view release notes");
+                        opened=null;
+                        updateCopy.DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.25\",\"draft\":false,\"prerelease\":false}",new Version(1,24)));
+                        updateCopy.Press("UpdateNow");updateCopy.Press("ReleasePage");
+                        Pass(opened==null && updateCopy.downloading==null && updateCopy.El("UpdateBanner").Visibility==Visibility.Collapsed,
+                            "withheld update has no download or browser action");
+                        updateCopy.publisherReady=true;
                         updateCopy.DisplayRelease(testRelease);
                         updateCopy.Press("UpdateNow");
                         phase++;return;

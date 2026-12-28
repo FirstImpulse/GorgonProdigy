@@ -8,7 +8,8 @@ using System.Windows;
 namespace GorgonProdigy {
     public sealed partial class Overlay {
         ReleaseInfo latest;
-        bool startupChecked,checking;
+        bool startupChecked,checking,publisherReady;
+        Func<bool> checkPublisher=()=>ReleaseTrust.Available;
         bool installing;
         CancellationTokenSource downloading;
         Func<ReleaseInfo,CancellationToken,Task<byte[]>> fetchUpdate=(release,token)=>release.DownloadAsync(token);
@@ -51,10 +52,12 @@ namespace GorgonProdigy {
             Btn("CheckNow").Content="Checking…";
             Tx("UpdateStatus").Foreground=dim;
             Tx("UpdateStatus").Text="Checking GitHub for updates…";
+            publisherReady=false;
             ReleaseInfo result=null;
             try {
                 // Keep DNS, proxies, JSON parsing and network timeouts off the WPF thread.
                 result=await Task.Run(queryRelease);
+                publisherReady=result!=null && result.CanInstall && await Task.Run(checkPublisher);
             } catch(Exception) {
                 // A failed check must never interrupt the tracker or prevent startup.
             }
@@ -70,13 +73,23 @@ namespace GorgonProdigy {
         }
         void DisplayRelease(ReleaseInfo result){
             var status=Tx("UpdateStatus");
-            if(result==null){
+            latest=result;
+            if(result==null || result.UnderReview){
+                Vis("UpdateDot",false);
+                Vis("GetRelease",false);
+                Vis("ReleasePage",false);
+                ShowNotice(false);
+                if(result!=null){
+                    status.Foreground=result.Newer?gold:green;
+                    status.Text=result.Newer?"This update is on hold.":"You’re up to date.";
+                    return;
+                }
                 status.Foreground=dim;
-                status.Text="Couldn’t check GitHub. Try again or open the releases page.";
+                status.Text="Couldn’t check GitHub. Try again later.";
                 return;
             }
-            latest=result;
-            bool offer=result.Newer, direct=result.CanInstall;
+            bool offer=result.Newer, direct=result.CanInstall && publisherReady;
+            Vis("ReleasePage",offer);
             Vis("UpdateDot",offer);
             string caption=result.Tag+" available";
             Tx("UpdateTitle").Text=caption;
@@ -90,12 +103,13 @@ namespace GorgonProdigy {
             status.Foreground=offer?gold:green;
             status.Text=!offer?"You’re up to date.":direct?
                 result.Tag+" is available. The tracker will restart as "+filename+" in this folder. Shortcuts may need updating.":
-                result.Tag+" is available. Open the release page for a manual download.";
+                result.Tag+" is available. Review the release notes on GitHub.";
             Vis("GetRelease",offer && direct);
             ShowNotice(offer);
         }
         void OpenRelease(){
-            string url=latest!=null && latest.Newer?latest.Page:ReleaseInfo.LatestPage;
+            if(latest==null || !latest.Newer || latest.UnderReview)return;
+            string url=latest.Page;
             try{
                 launchBrowser(url);
             }catch(Exception){
@@ -119,7 +133,8 @@ namespace GorgonProdigy {
         async void DownloadAndRestart(){
             if(checking || downloading!=null || closed || latest==null || !latest.Newer)return;
             var release=latest;
-            if(!release.CanInstall){OpenRelease();return;}
+            if(release.UnderReview)return;
+            if(!publisherReady || !release.CanInstall){OpenRelease();return;}
             string problem=null;
             downloading=new CancellationTokenSource();
             var token=downloading.Token;
@@ -147,7 +162,7 @@ namespace GorgonProdigy {
             }catch(UnauthorizedAccessException){
                 problem="The EXE or its folder is read-only. Download manually from Release notes or run the tracker from a writable folder.";
             }catch(InvalidDataException){
-                problem="The download failed verification. Try again or open Release notes.";
+                problem="File or publisher verification failed. Your tracker was not replaced.";
             }catch(BadImageFormatException){
                 problem="The downloaded file is not a valid tracker. Open Release notes.";
             }catch(Exception){

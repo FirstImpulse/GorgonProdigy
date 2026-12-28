@@ -14,7 +14,6 @@ namespace GorgonProdigy {
         const string Repository="FirstImpulse/GorgonProdigy";
         const string Api="https://api.github.com/repos/"+Repository+"/releases/latest";
         const string Releases="https://github.com/"+Repository+"/releases";
-        internal const string LatestPage=Releases+"/latest";
         internal const int Limit=512*1024;
         internal static readonly Version Installed=Assembly.GetExecutingAssembly().GetName().Version;
         internal static string Label(Version version){
@@ -29,7 +28,10 @@ namespace GorgonProdigy {
         internal const int MaxExeBytes=32*1024*1024;
         internal long Size {get;private set;}
         string digest;
-        public bool CanInstall {get{return Newer && Download!=null && digest!=null && Size>0 && Size<=MaxExeBytes;}}
+        const string HeldDigest="26932e6a4e119c10c4960d7558c63dc834f43df50100d83f82a882042a9b78bf";
+        public bool UnderReview {get{return Target==new Version(1,25,0,0) ||
+            String.Equals(digest,HeldDigest,StringComparison.OrdinalIgnoreCase);}}
+        public bool CanInstall {get{return !UnderReview && Newer && Download!=null && digest!=null && Size>0 && Size<=MaxExeBytes;}}
 
         // Only read release metadata. Never use a server-provided URL as a shell target.
         sealed class Release {
@@ -114,7 +116,7 @@ namespace GorgonProdigy {
             }
         }
         internal async Task<byte[]> DownloadAsync(CancellationToken cancel){
-            if(!CanInstall)throw new InvalidDataException("No verifiable EXE is available.");
+            if(!CanInstall || !ReleaseTrust.Available)throw new InvalidDataException("In-app installation requires a trusted publisher.");
             var uri=new Uri(Download);
             using(var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel))
             using(var client=Client(Installed,MaxExeBytes,45)){

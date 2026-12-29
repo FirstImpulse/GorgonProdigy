@@ -10,78 +10,22 @@ namespace GorgonProdigy {
         static string L(string body,int second=0){return "26-12-05 17:01:"+second.ToString("00")+"\t"+body+"\r\n";}
         static string X(string skill,long amount,bool token=false,int sec=0){return L("[Status] You earned "+amount+" Prodigy XP in "+skill+(token?" and gained a Prodigy Token":"")+".",sec);}
         static void Verify(bool ok,string label) { if(!ok)throw new Exception(label);Console.WriteLine("PASS "+label); }
-        internal static void UpdateTests(string dir){
+        internal static void SettingsTests(string dir){
             Directory.CreateDirectory(dir);
-            string json=@"{'tag_name':'v1.10','draft':false,'prerelease':false,'assets':[
-                {'name':'Notes.txt','size':23,'state':'uploaded'},
-                {'name':'GorgonProdigy-v1.10.exe','size':500000,'state':'uploaded',
-                'browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe'}]}".Replace('\'','"');
-            var current=new Version(1,9,0,0);
-            Func<string,ReleaseInfo> read=body=>ReleaseInfo.Parse(body,current);
-            var newer=read(json);
-            string hashed=json.Replace("\"size\":500000","\"size\":500000,\"digest\":\"sha256:"+new string('a',64)+"\"");
-            Verify(!newer.CanInstall && read(hashed).CanInstall && !read(hashed.Replace("sha256:","sha1:")).CanInstall &&
-                !read(hashed.Replace("sha256:","sha256:0")).CanInstall && !read(hashed.Replace("500000","33554433")).CanInstall,
-                "automatic installation requires a SHA-256 digest and a bounded file size");
-            Verify(ReleaseInfo.AssetHost(new Uri("https://release-assets.githubusercontent.com/download")) &&
-                !ReleaseInfo.AssetHost(null),"recognize the GitHub release asset host");
-            foreach(string uri in new[]{"http://objects.githubusercontent.com/","https://release-assets.githubusercontent.com.example/",
-                "https://example@objects.githubusercontent.com/","https://objects.githubusercontent.com:444/","file:///other"})
-                Verify(!ReleaseInfo.AssetHost(new Uri(uri)),"reject an untrusted redirect "+uri);
-            Verify(newer.Newer && newer.Download=="https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.10/GorgonProdigy-v1.10.exe" &&
-                newer.Page=="https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.10","v1.10 compares numerically after v1.9 and selects its uploaded Windows asset");
-            Verify(!read(json.Replace("1.10","1.9")).Newer && !read(json.Replace("1.10","1.9.0")).Newer &&
-                !read(json.Replace("1.10","1.8")).Newer,"equal, padded and older releases trigger no notice");
-            Verify(read(json.Replace("1.10","1.9.1")).Newer && read(json.Replace("1.10","1.9.0.1")).Newer &&
-                ReleaseInfo.Label(new Version(1,9,1,0))=="v1.9.1","patch and revision releases are recognized");
-            Verify(UpdateInstaller.VersionedName(new Version(1,13,0,0))=="GorgonProdigy-v1.13.exe" &&
-                UpdateInstaller.VersionedName(new Version(1,12,1,0))=="GorgonProdigy-v1.12.1.exe" &&
-                UpdateInstaller.VersionedName(new Version(1,12,1,2))=="GorgonProdigy-v1.12.1.2.exe",
-                "derive release filenames from numeric assembly versions");
-            Verify(read(json.Replace("\"draft\":false","\"draft\":true"))==null &&
-                read(json.Replace("\"prerelease\":false","\"prerelease\":true"))==null &&
-                read(json.Replace("1.10","1.10-beta.1"))==null,"skip drafts, prereleases and beta tags");
-            Verify(read("not json")==null && read("{}")==null && read(null)==null && read(new string('a',ReleaseInfo.Limit+1))==null &&
-                read(json.Replace("v1.10","v1.10/../../other"))==null,"partial, oversized or invalid release data cannot create a download");
-            Verify(read(json.Replace("uploaded","new")).Download==null && read(json.Replace("500000","0")).Download==null &&
-                read(json.Replace("GorgonProdigy-v1.10.exe","GorgonProdigy-v1.8.exe")).Download==null &&
-                read(json.Replace("GorgonProdigy-v1.10.exe","GorgonProdigy.exe")).Download!=null,
-                "require a complete, nonempty executable with the correct name");
-            foreach(string bad in new[]{"http://github.com/","https://github.com.example/","https://github.com/OtherProject/","file:///"})
-                Verify(read(json.Replace("https://github.com/",bad)).Download==null,"reject an untrusted asset location "+bad);
-            var page=read("{\"tag_name\":\"v2.0\",\"draft\":false,\"prerelease\":false,\"assets\":[]}");
-            Verify(page.Newer && page.Download==null && page.Page.EndsWith("/tag/v2.0"),"release without a Windows asset offers only the official page");
-            foreach(var tag in new[]{"1.25","1.25.0","1.25.0.0"}){
-                var held=read(hashed.Replace("1.10",tag));
-                Verify(held.UnderReview && !held.CanInstall,"v"+tag+" is withheld regardless of the release checksum");
-            }
-            Verify(read(hashed.Replace(new string('a',64),"26932E6A4E119C10C4960D7558C63DC834F43DF50100D83F82A882042A9B78BF")).UnderReview,
-                "a relabeled copy of the withheld file is rejected");
-            Verify(!read(hashed.Replace("1.10","1.25.1")).UnderReview,"later patches are evaluated independently");
-            Verify(!ReleaseTrust.Matches(null,null) && !ReleaseTrust.Matches(new byte[0],new byte[0]) &&
-                !ReleaseTrust.Matches(new byte[]{1},new byte[]{2}) && ReleaseTrust.Matches(new byte[]{1},new byte[]{1}),
-                "only identical nonempty verified publisher certificates match");
-            Verify(!ReleaseTrust.Available,"unsigned test executable has no trusted publisher");
-            bool denied=false;
-            try{read(hashed).DownloadAsync(System.Threading.CancellationToken.None).GetAwaiter().GetResult();}
-            catch(InvalidDataException){denied=true;}
-            Verify(denied,"unsigned build refuses a download before network access");
-            using(var sample=File.OpenRead(UpdateInstaller.Executable)){
-                denied=false;
-                try{ReleaseTrust.RequirePublisher(sample);}catch(InvalidDataException){denied=true;}
-                Verify(denied,"unsigned publisher fails closed");
-            }
             string file=Path.Combine(dir,"prefs.xml");
             File.WriteAllText(file,"<Settings><Scale>95</Scale></Settings>");
             var prefs=Settings.Read(file);
-            Verify(prefs.Scale==95 && prefs.CheckUpdatesAtStartup,"existing settings enable startup checks by default");
-            prefs.CheckUpdatesAtStartup=false;
-            Verify(prefs.Save(file) && !Settings.Read(file).CheckUpdatesAtStartup,"disabling startup checks persists");
+            Verify(prefs.Scale==95,"existing settings load without network preferences");
             Verify(prefs.MenuShortcuts=="loot,planner,session","existing settings start with the three tracker shortcuts");
             prefs.MenuShortcuts="items,timer,session";
             Verify(prefs.Save(file) && Settings.Read(file).MenuShortcuts=="items,timer,session","custom tracker shortcuts reload in order");
             prefs.MenuShortcuts="";
             Verify(prefs.Save(file) && Settings.Read(file).MenuShortcuts=="","an empty shortcut bar stays empty on restart");
+            File.WriteAllText(file,"<Settings><OtherBuild>false</OtherBuild><Field><Adventures><AdventurePrefs><Player>Hero</Player><OtherPanel><Entry>untouched</Entry></OtherPanel></AdventurePrefs></Adventures></Field><Scale>105</Scale></Settings>");
+            var existing=Settings.Read(file);
+            Verify(existing.Scale==105 && existing.Field.Adventures.Count==1 && existing.Save(file),"load and save a profile shared with another build");
+            var roundtrip=File.ReadAllText(file);
+            Verify(roundtrip.Contains("<OtherBuild>false</OtherBuild>") && roundtrip.Contains("<Entry>untouched</Entry>"),"preserve unfamiliar settings and character records");
         }
         static void CombatTests(string root){
             var opt=new Settings();
@@ -937,6 +881,70 @@ namespace GorgonProdigy {
             Verify(!prod.Changed && !regular.Changed && r().Split(',').Length==4 && p().Split(',').Length==4,
                 "reset restores all skills from the original list");
         }
+        static void GiftTests(string dir){
+            string logs=Path.Combine(dir,"ChatLogs");
+            Directory.CreateDirectory(logs);
+            File.WriteAllText(Path.Combine(logs,"Chat-26-12-05.log"),L(Header)+
+                L("[Status] You gained 37.5 favor with Sir Fisk",1)+
+                L("[JSON:DeltaFavor] {\"Npc\":\"NPC_SirFisk\",\"Delta\":37.485}",1)+
+                L("[Status] You gained 0.2 favor with Velkort",2)+
+                L("[JSON:DeltaFavor] {\"Npc\":\"NPC_Velkort\",\"Delta\":0.2}",2)+
+                L("[JSON:DeltaFavor] {\"Npc\":\"NPC_Velkort\",\"Delta\":0.2}",2)+
+                L("[Status] You gained 0.2 favor with Velkort",2)+
+                L("[Status] You gained 33 favor with Velkort",3)+
+                L("[JSON:DeltaFavor] broken",4));
+            var opt=new Settings{Folder=logs};
+            var reader=new Reader(opt);reader.Load();
+            var ch=reader.Data.Player;
+            Verify(ch.RecentFavor["NPC_SirFisk"].Single().Amount==37.485m &&
+                ch.RecentFavor["NPC_Velkort"].Count==3 && ch.RecentFavor["NPC_Velkort"].First().Amount==33m,
+                "exact favor changes replace rounded status echoes and same-second gifts remain separate");
+            var prefs=opt.Field.Adventure(ch.Key);
+            Verify(prefs.GiftRecords.Count==0,"a favor log without an item never confirms a gift");
+            var npc=Discovery.Data.ByNpc["NPC_Velkort"];
+            var stock=new GearReport();stock.Owned[1139]=6;
+            var prices=new CraftProfile();
+            prices.Quote(1139,1,DateTime.Now);
+            var gifts=GiftPlanner.Build(npc,prefs,stock,new Market(prices));
+            var feather=gifts.Single(g=>g.Item.Id==1139);
+            var potion=gifts.Single(g=>g.Item.Id==15071);
+            var sample=new[]{feather,potion};
+            Verify(feather.Each==.2m && feather.StockTotal==1.2m && feather.Efficiency==.2m && potion.Each==33m &&
+                GiftPlanner.Sort(sample,"Most favor").First()==potion &&
+                GiftPlanner.Sort(sample,"Favor per council").First()==feather &&
+                GiftPlanner.Sort(sample,"Stack favor").First()==feather,"personal costs affect efficiency only and sorts use unrounded values");
+            var contact=new Contact{Level="Friends",Favor=599.6};
+            Verify(feather.Needed(contact)==2 && feather.Needed(null)==null &&
+                feather.Needed(new Contact{Level="Friends",Favor=70})==null &&
+                feather.Needed(new Contact{Level="SoulMates",Favor=3200})==null,"fractional gaps, missing reports, inconsistent and capped ranks");
+            var special=GiftPlanner.Build(Discovery.Data.ByNpc["NPC_Larsan"],null,null,null,null,1198).Single();
+            Verify(special.Override && special.Basis==50m && special.Cost==10m &&
+                gifts.Single(g=>g.Item.Id==1198).Basis==10m,"figurine override applies to its matching gift group only");
+            var risky=GiftPlanner.Build(Discovery.Data.ByNpc["NPC_ClassicJim"],null,null,null,null,6551).Single();
+            Verify(risky.NegativeValue && !risky.Each.HasValue,"negative gift overrides cannot fall back to positive sale values");
+            var multiple=new GuideNpc{Key="test",Gifts=new[]{
+                new GuideGift{Items=new[]{1139},Like="Like",Weight=1},
+                new GuideGift{Items=new[]{1139},Like="Love",Weight=2}}};
+            Verify(GiftPlanner.Build(multiple,null,stock,null).Single().Owned==6,"a matching stack is counted once across preferences");
+            multiple.Gifts[1].Like="Hate";multiple.Gifts[1].Weight=-2;
+            Verify(!GiftPlanner.Build(multiple,null,stock,null).Any() &&
+                !GiftPlanner.Build(multiple,null,stock,null,multiple.Gifts[0]).Single().Each.HasValue,
+                "conflicting preferences do not contribute to estimates");
+            Verify(GiftRecord.Parse(npc.Key,1139,"0","1")==null && GiftRecord.Parse(npc.Key,1139,"1","1,5")==null &&
+                GiftRecord.Parse(npc.Key,1139,"1","-1").Total==-1,"reject invalid stack entries and allow observed losses");
+            prefs.GiftRecords.Add(GiftRecord.Parse(npc.Key,1139,"3","1"));
+            string file=Path.Combine(dir,"gifts.xml");
+            Verify(opt.Save(file),"save confirmed item and stack");
+            var restored=Settings.Read(file);
+            var seen=GiftPlanner.Build(npc,restored.Field.Adventure(ch.Key),stock,null,null,1139).Single();
+            contact.Favor=599;
+            Verify(seen.Record!=null && seen.StockTotal==2 && seen.Needed(contact)==3 &&
+                restored.Field.Adventure("Other @ Local").GiftRecords.Count==0 &&
+                GiftPlanner.Build(multiple,prefs,stock,null,null,1139).Single().Record==null,
+                "confirmed per-item values survive reload without crossing NPC or character boundaries");
+            seen.Record.Total=0;seen.Cost=0;
+            Verify(seen.Needed(contact)==null && !seen.Efficiency.HasValue,"zero results or prices never divide by zero");
+        }
         static void AdventureTests(string dir){
             var s=Sheet.Parse(@"{
                 'Report':'CharacterSheet','Character':'Mira','ServerName':'Local','Timestamp':'2026-12-10 13:00:00Z',
@@ -1281,116 +1289,6 @@ namespace GorgonProdigy {
             delay.Parse(item,3,"26-12-05 17:11:05");delay.Parse(Header,4,"26-12-05 17:11:06");delay.Parse(item,5,"26-12-05 17:11:07");
             Verify(!delay.Player.Loot.Entries.Any(x=>x.Pickup && x.Verified),"stale IDs and prior logins never claim pickups");
         }
-        static void ActivityTests(string dir){
-            string folder=Path.Combine(dir,"ChatLogs"),cache=Path.Combine(dir,"events"),reports=Path.Combine(dir,"Reports");
-            Directory.CreateDirectory(folder);Directory.CreateDirectory(reports);
-            var file=Path.Combine(folder,"Chat-26-12-05.log");
-            var q=Discovery.Data.Quests.First(x=>!x.Order && x.Id>0);
-            var recipe=FieldGuide.Data.Recipes.Values.First(r=>Discovery.Data.ByRecipe.ContainsKey(r.Id) && Discovery.Data.ByRecipe[r.Id].Skill=="Cooking");
-            string craft="[JSON:RecipeUsage] {\"RecipeName\":\"Sample\",\"RecipeId\":"+recipe.Id+",\"Completions\":1}";
-            var logs=L(Header)+L("***** Entering Area: Serbule")+L("[Trade] Secret: localOnlyTest")+
-                L("[Status] You earned 1,200 Combat Wisdom: Killed Cave Beast",1)+
-                L("[Status] Dung Rat Gang Thief stole 97 Councils!",2)+L("[Status] You recovered 60 Councils stolen by Dung Rat Gang Thief.",3)+
-                L("[Status] Your stall sold Fish for 24 Councils.",3)+L("[Status] You paid 6 Councils.",3)+
-                L("[JSON:StartQuest] {\"QuestId\":"+q.Id+"}",4)+L("[JSON:DeltaFavor] {\"Npc\":\"NPC_Test\",\"Delta\":10}",5)+
-                L(craft,6)+L("[JSON:EarnedXP] {\"Skill\":\"Cooking\",\"XP\":70,\"NewLevel\":22}",6)+L("[Status] You earned 70 XP in Cooking!",6)+
-                L("[Combat] Bear #44: Strike on Tester! Dmg: 1 health",7)+L("[Combat] Wolf #51: Nip on Other! Dmg: 2 health. (FATALITY!)",10)+
-                L("[Combat] Priest: Heal on Tester! Heal: 20 health",40)+L("[Combat] Rune: Healing Aura on Tester!",41)+
-                L("[Combat] Guardian #79: Sword Smash on Tester (CRIT!) Dmg: 82 health, 16 armor. (FATALITY!)",42)+
-                L("[JSON:CompleteQuest] {\"QuestId\":"+q.Id+"}",43)+L("[JSON:DeltaFavor] {broken",43);
-            File.WriteAllText(file,logs+"26-12-05 17:01:50\t[Status] You earned 25 Combat");
-            var settings=new Settings{Folder=folder};
-            Func<Reader> load=()=>{var reader=new Reader(settings){CacheRoot=cache};reader.Load();return reader;};
-            var cold=load();var owner=cold.Data.Player;var book=owner.Events;
-            Verify(cold.Issue==null && cold.CachedFiles==0 && book.DailyWisdom.Single().Value==1200 &&
-                book.Rows.First().Name=="Cave Beast" && book.Rows.First().Area=="Serbule","parse Wisdom by enemy and area without mixing it into skill XP");
-            Verify(book.Rows.Where(x=>x.Kind=="Money").Sum(x=>x.Amount)==-19 && book.Rows.Single(x=>x.Name=="Stall").Description=="Fish",
-                "council transactions keep theft, recovery, spending and stall receipts separate");
-            var fatal=book.Rows.Single(e=>e.Kind=="Death");
-            Verify(fatal.Hits.Count==3 && fatal.Hits[0].Healing==20 && fatal.Hits[1].Heal && fatal.Hits[1].Healing==0 &&
-                fatal.Hits[2].Armor==16 && fatal.Name=="Guardian" && fatal.Description=="Sword Smash",
-                "death buffer keeps only the player's last 30 seconds, with heals separate from unquantified casts");
-            Verify(book.Rows.Single(x=>x.Kind=="Craft").XP==70 && book.LatestUse[recipe.Id].Count==1,
-                "a recipe gains XP once when detailed and English awards agree");
-            Verify(book.Partial.Completed.Contains(q.Key) && !book.Partial.Active.Contains(q.Key),"log-only quest state follows acceptance and completion");
-            long origin=Skill.TimeCode("26-12-05 17:01:00");
-            var sheet=new Sheet{At=new DateTime((origin+2)*TimeSpan.TicksPerSecond)};
-            sheet.Balances.Add("GOLD",75);
-            sheet.Journal.People["NPC_Test"]=new Contact{Level="Neutral",Key="NPC_Test",Favor=95};
-            book.Attach(sheet);owner.Report=sheet;
-            var opt=settings.Field.Adventure(owner.Key).Activity;
-            Verify(sheet.Journal.People["NPC_Test"].Level=="Comfortable" && sheet.Journal.People["NPC_Test"].Favor==105 &&
-                sheet.RecipeCompletions[recipe.Key]==1 && sheet.Journal.Completed.Contains(q.Key),"post-report favor, quest and recipe events update the sheet");
-            Verify(opt.Snapshot(sheet) && !opt.Snapshot(sheet) && opt.Wallet.Count==1,"balance snapshots deduplicate and stay out of transactions");
-            var shop=new Ledger(new Settings());shop.Parse(Header,1,"26-12-05 17:01:00");
-            string sale="Fri Nov 27 18:15 - APlayer bought Royal Jelly x5 at a cost of 10000 per 1 = 50000";
-            var report="[JSON:Book] {\"Title\":\"Tester's Shop Logs\",\"Body\":\""+sale+"\\n\\n"+sale+"\"}";
-            shop.Parse(report,2,"26-12-05 17:01:00");shop.Parse(report,3,"26-12-05 17:01:30");
-            shop.Parse(report.Replace("Tester's","Other's"),4,"26-12-05 17:01:45");
-            Verify(shop.Player.Events.Rows.Count==2 && shop.Player.Events.Rows.All(r=>r.Kind=="Stall" && r.Count==5 && r.Amount==50000 && r.Name=="Royal Jelly")
-                && !shop.ShopSummary(report,"26-12-05 17:01:00").Contains("APlayer"),"overlapping shop books preserve repeated sales without retaining buyers or counting them as collected money");
-            string managed=report.Replace("Tester's","Merchant's").Replace("Fri Nov 27 18:15","Fri Nov 27 18:16")
-                .Replace("Royal Jelly","Bread").Replace("\"Body\":\"","\"Body\":\"Fri Nov 27 18:17 - Tester collected 50000 Councils from customer purchases\\n");
-            shop.Parse(managed,5,"26-12-05 17:01:50");
-            Verify(shop.Player.Events.Rows.Count(r=>r.Name=="Bread")==2,"a shopkeeper title is accepted when the character collected the sale proceeds");
-            var tasks=new List<Errand>{new Errand{Key=q.Key,Kind="Quest"},new Errand{Key=q.Key,Kind="NPC"}};
-            Verify(opt.CompleteTasks(owner,tasks) && tasks[0].Done && !tasks[1].Done,"quest completion checks only corresponding To Do entries");
-            var project=new ShoppingList{Player=owner.Key,Recipe=recipe.Id,Quantity=1};settings.Field.Shopping.Add(project);
-            opt.AdvanceLists(owner,settings.Field,recipe.Id);
-            Verify(project.Quantity==1,"tracking a new list never consumes previous recipe history");
-            File.AppendAllText(file," Wisdom: Defeated Ogre\r\n"+L(craft,51)+L("[Guild] Secret: localOnlyTest",52));
-            var warm=load();owner=warm.Data.Player;
-            Verify(warm.CachedFiles==1 && warm.Issue==null && owner.Events.DailyWisdom.Single().Value==1225 &&
-                owner.Events.Rows.Count==book.Rows.Count+2,"restart replays a cached day and finishes a partial line once");
-            Verify(opt.AdvanceLists(owner,settings.Field,recipe.Id) && project.Quantity==0 && opt.Finished.Single().At>0 && !settings.Field.Shopping.Contains(project) &&
-                !opt.AdvanceLists(load().Data.Player,settings.Field,recipe.Id),"project catch-up advances only tracked recipes, once across restarts");
-            Verify(!Encoding.UTF8.GetString(File.ReadAllBytes(Directory.GetFiles(cache).Single())).Contains("localOnlyTest"),
-                "channel messages are excluded from persistent history");
-            int chats=0;warm.Data.ChatReceived=(ch,tag,line,at)=>chats++;
-            int live=0;warm.Data.ActivityAdded=(ch,e)=>live++;
-            File.AppendAllText(file,L("[Trade] Vendor: skill books",53)+L("[Tell] Secret: hidden",53)+L("[Status] You earned 2 Combat Wisdom: Killed Giant",53));
-            warm.Poll(true);warm.Poll(true);
-            Verify(chats==1 && live==1 && !warm.NeedReload,"only fresh public or group messages and new activity reach callbacks");
-            opt.Words.Add("Shield");opt.Missing=opt.Books=opt.Groups=opt.Wish=true;
-            var wish=new[]{"Copper Ore"};var missing=new[]{"Birch Stick"};
-            Verify(opt.Watch("Trade","Smith: shield",wish,missing)==null,"chat monitoring defaults off");
-            opt.Monitor=true;
-            Verify(opt.Watch("Trade","Smith: shield",wish,missing)=="Shield" && opt.Watch("Global","Tank: LFG",wish,missing)=="Group" &&
-                opt.Watch("Trade","Smith: Copper Ore",wish,missing)=="Wishlist" && opt.Watch("Trade","Wood: Birch Stick",wish,missing)=="Material" &&
-                opt.Watch("Trade","Vendor: Skill Book",wish,missing)=="Skill book" && opt.Watch("Guild","Shield: hi",wish,missing)==null,
-                "watchwords, trade needs and recruitment match message bodies");
-            Verify(warm.Data.NewSession(new DateTime(2026,12,5,17,1,54),()=>true),"an activity-only session can reset without a relog");
-            File.AppendAllText(file,L("[Status] You earned 8 Combat Wisdom: Killed Giant",55));warm.Poll(true);
-            var split=load().Data.Player;
-            Verify(split.Events.History("Wisdom",split.Sessions[0].AfterId).Sum(x=>x.Amount)==8 &&
-                split.Events.DailyWisdom.Single().Value==1235,"manual session boundaries survive replay without clearing historical Wisdom");
-            var day2=Path.Combine(folder,"Chat-26-12-06.log");File.WriteAllText(day2,L(Header));warm.Poll(true);
-            File.AppendAllText(file,L(craft,54));warm.Poll(true);
-            Verify(warm.NeedReload,"editing an older log triggers a rebuild");
-            var rebuilt=load();File.Delete(file);rebuilt.Poll(true);
-            Verify(rebuilt.NeedReload,"missing historical logs trigger a refresh");
-            File.WriteAllBytes(Directory.GetFiles(cache).First(),new byte[]{1,2,3});
-            Verify(load().Issue==null,"incomplete cache artifacts fall back to the source log");
-            string gear=@"{'Report':'Storage','Character':'Alt','ServerName':'Local','Timestamp':'2026-12-05 17:00:00Z','InventoryCapacity':10,
-                'Items':[{'TypeID':5011,'IsInInventory':true,'StackSize':2},{'TypeID':5011,'StorageVault':'Bank','StackSize':5}]}".Replace('\'','"');
-            File.WriteAllText(Path.Combine(reports,"Alt_Local_items_A.json"),gear);
-            File.WriteAllText(Path.Combine(reports,"Alt_Local_items_B.json"),gear.Replace("17:00","18:00").Replace("Size\":2","Size\":8"));
-            File.WriteAllText(Path.Combine(reports,"Alt_Other_items_B.json"),gear.Replace("Local","Other"));
-            var alt=GearReport.Account(folder,"Local").Single();
-            Verify(alt.Count(5011)==13 && alt.Stacks[5011]==2 && alt.Capacity["Inventory"]-alt.UsedSlots["Inventory"]==9,
-                "same-server storage uses the newest report, preserves stacks and respects reported capacity");
-            var vendor=Discovery.Data.People.First(p=>p.Unlocks.Any(u=>u.StartsWith("Friends · ")));
-            var friend=new Contact{Key=vendor.Key,Level="Comfortable",Favor=299};
-            Verify(friend.Change(1).Any() && friend.Level=="Friends" && !friend.Change(1).Any(),"new services appear only on a matching favor rank crossing");
-            var stops=new List<TripStop>{new TripStop{Area="Z",Title="First",Key="1",Hint="",Open=()=>{},Done=false},
-                new TripStop{Area="Base"},new TripStop{Area="A"},new TripStop{Area="Z"}};
-            var route=TripStop.Route(stops,"Base",new[]{"Z"});
-            Verify(route[0].Area=="Base" && route[1].Via=="Teleport" && route[2].Area=="Z" && route[3].Via=="Route unknown",
-                "trip planner groups work at the current stop and uses only selected teleports");
-            string saved=Path.Combine(dir,"prefs.xml");
-            Verify(settings.Save(saved) && Settings.Read(saved).Field.Adventure(owner.Key).Activity.Words.Single()=="Shield",
-                "character alert preferences survive a settings round trip");
-        }
         static void TrackingTests(string dir){
             var folder=Path.Combine(dir,"ChatLogs");Directory.CreateDirectory(folder);
             var path=Path.Combine(folder,"Chat-26-12-05.log");
@@ -1465,8 +1363,8 @@ namespace GorgonProdigy {
                 Directory.GetFiles(LocalBackup.Folder(file),"second.xml.*.bak").Length==1,"backup retention is independent per file");
         }
         public static void Main(string[] args) {
-            ActivityTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             TrackingTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
+            GiftTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             AdventureTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             GearTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             LootTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
@@ -1475,7 +1373,7 @@ namespace GorgonProdigy {
             RunTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             ManualSessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
             SessionTests(Path.Combine(args[0],Guid.NewGuid().ToString(),"ChatLogs"));
-            UpdateTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
+            SettingsTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             CombatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             SignalTests(Path.Combine(args[0],Guid.NewGuid().ToString()));
             BasicChatTests(Path.Combine(args[0],Guid.NewGuid().ToString()));

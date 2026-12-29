@@ -7,23 +7,25 @@ using System.Linq;
 namespace GorgonProdigy {
     public sealed class Errand {
         public string Kind,Key,Label;
-        public bool Done,Reopened;
+        public bool Done;
     }
     public sealed class AdventurePrefs {
+        [System.Xml.Serialization.XmlAnyElement] public System.Xml.XmlElement[] OtherPreferences;
         public string Player;
-        public ActivityPrefs Activity=new ActivityPrefs();
         public List<Errand> Tasks=new List<Errand>();
         public List<string> Favorites=new List<string>(),Shopping=new List<string>();
+        public List<GiftRecord> GiftRecords=new List<GiftRecord>();
         public bool VendorAlerts,HangoutAlerts,LoginReminder,HideDone;
         public int Rows=6;
         public string LastHangout="";
         public long LastLogin;
         internal void Normalize(){
-            if(Activity==null)Activity=new ActivityPrefs();Activity.Normalize();
             if(Tasks==null)Tasks=new List<Errand>();
             Tasks.RemoveAll(t=>t==null || String.IsNullOrEmpty(t.Kind) || String.IsNullOrEmpty(t.Key) || String.IsNullOrEmpty(t.Label));
             if(Shopping==null)Shopping=new List<string>();
             if(Favorites==null)Favorites=new List<string>();
+            if(GiftRecords==null)GiftRecords=new List<GiftRecord>();
+            GiftRecords.RemoveAll(g=>g==null || !g.Valid);
             Rows=Settings.Clip(Rows,2,12);
         }
         internal bool Pinned(string kind,string key){return Tasks.Any(t=>t.Kind==kind && t.Key==key);}
@@ -54,7 +56,7 @@ namespace GorgonProdigy {
         internal string Key,Level;
         internal double Favor;
         internal int Gifts=-1;
-        internal long Spent=-1,Remaining=-1;
+        internal long Spent=-1;
         internal DateTime Reset;
         internal GuideNpc Person {get{GuideNpc p;Discovery.Data.ByNpc.TryGetValue(Key,out p);return p;}}
         internal string Name {get{return Person==null?Sheet.ShowName(Key.Replace("NPC_","")):Person.Name;}}
@@ -63,18 +65,6 @@ namespace GorgonProdigy {
         internal static readonly string[] Ranks={"Despised","Hated","Disliked","Tolerated","Neutral","Comfortable",
             "Friends","CloseFriends","BestFriends","LikeFamily","SoulMates"};
         static readonly int[] levels={-2400,-600,-300,-100,0,100,300,600,1200,2000,3000};
-        internal string[] Change(double delta){
-            if(Double.IsNaN(Favor))return new string[0];
-            int before=Rank;
-            Favor+=delta;
-            if(before<0)return new string[0];
-            Level=Ranks[Math.Max(0,Array.FindLastIndex(levels,x=>Favor>=x))];
-            if(Rank<=before || Person==null)return new string[0];
-            return Person.Unlocks.Where(x=>{
-                int i=Array.IndexOf(Ranks,x.Split('·')[0].Replace(" ",""));
-                return i>before && i<=Rank;
-            }).ToArray();
-        }
         internal int Rank {get{return Array.IndexOf(Ranks,Level);}}
         internal double Fraction {get{
             int i=Rank;
@@ -84,9 +74,17 @@ namespace GorgonProdigy {
         }}
         internal string Next {get{return Rank<0 || Rank>=Ranks.Length-1?"":Sheet.ShowName(Ranks[Rank+1]);}}
         internal int Gap {get{return Next==""?0:(int)Math.Ceiling(levels[Rank+1]-Favor);}}
-        internal List<int> GiftIdeas(GearReport stock){
+        internal decimal? RemainingFavor {get{
+            return Next=="" || Fraction<0 ? (decimal?)null : levels[Rank+1]-(decimal)Favor;
+        }}
+        internal List<int> GiftIdeas(GearReport stock,AdventurePrefs preferences=null){
             if(stock==null || Person==null)return new List<int>();
             var avoid=new HashSet<int>(Person.Gifts.Where(g=>!g.Wanted).SelectMany(g=>g.Items));
+            foreach(var group in Person.Gifts.Where(g=>g.Wanted && g.Values!=null))
+                foreach(var pair in group.Values.Where(p=>p.Value<0))avoid.Add(int.Parse(pair.Key,CultureInfo.InvariantCulture));
+            if(preferences!=null)foreach(var gift in preferences.GiftRecords.Where(g=>g.Npc==Key)){
+                if(gift.Total>0)avoid.Remove(gift.Item);else avoid.Add(gift.Item);
+            }
             return Person.Gifts.Where(g=>g.Wanted).OrderByDescending(g=>g.Like=="Love")
                 .SelectMany(g=>g.Items.Where(i=>stock.Count(i)>0 && !avoid.Contains(i)).OrderByDescending(i=>stock.Count(i))).Distinct().ToList();
         }
@@ -132,10 +130,8 @@ namespace GorgonProdigy {
                 j.HasPeople=true;
                 foreach(var pair in (Dictionary<string,object>)contacts){
                     var row=pair.Value as Dictionary<string,object>;if(row==null)continue;
-                    var npc=new Contact{Key=pair.Key,Level=Text(row,"FavorLevel"),Spent=Integer(row,"CouncilsSpent"),Remaining=Integer(row,"CouncilsRemaining"),
+                    var npc=new Contact{Key=pair.Key,Level=Text(row,"FavorLevel"),Spent=Integer(row,"CouncilsSpent"),
                         Gifts=(int)Math.Min(int.MaxValue,Integer(row,"GiftsThisWeek"))};
-                    long budget=Integer(row,"CouncilBudget");
-                    if(npc.Remaining<0 && budget>=0 && npc.Spent>=0)npc.Remaining=Math.Max(0,budget-npc.Spent);
                     if(!double.TryParse(Text(row,"Favor"),NumberStyles.Float,CultureInfo.InvariantCulture,out npc.Favor)
                         || Double.IsInfinity(npc.Favor))npc.Favor=Double.NaN;
                     DateTime.TryParse(Text(row,"VendorResetTime"),CultureInfo.InvariantCulture,

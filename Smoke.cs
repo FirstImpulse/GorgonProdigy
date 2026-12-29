@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -1004,46 +1003,6 @@ namespace GorgonProdigy {
             RunHotkey(16);Pass(page==0,"repeat inventory shortcut returns to XP");
             OpenTools();
         }
-        void VerifyActivityTools(Action<Button> click){
-            var opt=ActivityOptions;
-            Action<string> act=label=>click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string==label));
-            Pass(!FieldEnabled(WisdomWindow) && !FieldEnabled(TripWindow) && !opt.Monitor,"new floating windows and chat monitoring start off");
-            var now=SecondsAt(DateTime.Now);
-            var timer=new BossClock{Name="Sample",Last=now-61,Minutes=1};
-            opt.Timers.Add(timer);lastTimerTick=0;ClearFloating();TickActivity(now);
-            Pass(floating.Count==0,"a timer that expired before launch sends no replay notice");
-            timer.Last=now-59;TickActivity(now+1);TickActivity(now+2);
-            Pass(floating.Count==1 && timer.Alerted==timer.Last,"boss timer crossing produces a single ready notice");
-            opt.Timers.Clear();ClearFloating();lastTimerTick=0;
-            ChatPage();act("Start watching");opt.Words.Add("jelly");
-            ChatArrived(active,"Trade","Scout: Royal Jelly",now);
-            ChatArrived(active,"Trade","Scout: Bread",now);
-            act("History");Box("ToolSearch").Text="jelly";
-            Pass(chatLines.Count==2 && chatLines.Count(c=>c.Match!=null)==1 && alertQueue.Count==1,"chat watches only subscribed terms and has a separate searchable history");
-            act("Stop watching");Pass(chatLines.Count==0 && !opt.Monitor,"stopping chat clears memory");
-            opt.Words.Clear();alertQueue.Clear();
-            OpenTools();WalletPage();act("Record");
-            LootRows.Children.OfType<TextBox>().Single().Text="Royal Jelly";
-            var controls=LootRows.Children.OfType<DockPanel>().Last();
-            controls.Children.OfType<TextBox>().Single().Text="500";
-            click(controls.Children.OfType<Button>().Single());
-            Pass(tool.Title=="Wallet" && opt.Sales.Single().Amount==500,"wallet records a manual sale and goes back to the ledger");
-            PaymentDetails(opt.Sales[0]);act("Remove entry");Pass(opt.Sales.Count==0,"manual sale entry can be corrected");
-            var g=new GearReport{Character="Scout",ServerName=active.Server,At=DateTime.Now};
-            g.Owned[5011]=7;g.Places[5011]=new Dictionary<string,long>{{"Inventory",7}};g.Stacks[5011]=1;
-            account=new List<GearReport>{g};AccountPage();Box("ToolSearch").Text="Butter";
-            click(LootRows.Children.OfType<Button>().Single());
-            var qty=LootRows.Children.OfType<DockPanel>().Last();
-            qty.Children.OfType<TextBox>().Single().Text="3";click(qty.Children.OfType<Button>().Single());
-            Pass(opt.Transfers.Single().Count==3 && tool.Title=="Account inventory","a transfer checklist keeps the selected quantity");
-            opt.Transfers.Clear();account=null;
-            CraftReview(new List<ActivityEntry>{new ActivityEntry{Code=1,Name="Sample craft",At=now,XP=4}});
-            Pass(tool.Title=="Craft details" && LootRows.Children.Count>2,"craft details render estimated inputs and prices");
-            TripPage();var tick=LootRows.Children.OfType<DockPanel>().SelectMany(b=>b.Children.OfType<CheckBox>()).First();
-            tick.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
-            Pass(opt.Stops.Count==1,"trip checks persist independently of quest status");act("Reset checks");
-            OpenTools();
-        }
         void VerifyAdventure(Action<Button> click){
             var original=active.Report;var originalStock=storage;
             active.Report=new Sheet{At=DateTime.Now,Player=active.Name};
@@ -1073,6 +1032,20 @@ namespace GorgonProdigy {
             click(favor.Children.OfType<Button>().First());
             click(LootRows.Children.OfType<DockPanel>().Single().Children.OfType<Button>().Last());
             Pass(Plans.Favorites.Single()==npc.Key && tool.Title=="Friendship" && adventureClocks.Count==1,"favorite an NPC with a gift on hand and inspect its live reset");
+            click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string=="Compare gifts"));
+            click(LootActions.Children.OfType<Button>().Single(b=>b.Content as string=="On hand"));
+            Pass(tool.Title=="Gift ideas" && LootRows.Children.OfType<Button>().Any(),"compare gifts on hand for the current contact");
+            GiftDetail(npc.Person,5011);
+            var fields=LootRows.Children.OfType<DockPanel>().SelectMany(dock=>dock.Children.OfType<TextBox>()).ToArray();
+            fields[0].Text="3";fields[1].Text="7.5";
+            click(LootRows.Children.OfType<WrapPanel>().SelectMany(p=>p.Children.OfType<Button>()).Single(b=>b.Content as string=="Confirm"));
+            var confirmed=GiftOptions(npc.Person,null,5011).Single();
+            Pass(tool.Title=="Gift ideas" && confirmed.Each==2.5m && confirmed.Needed(npc)==60 && confirmed.StockTotal==7.5m,
+                "confirmed gifts refresh per-item favor, stack totals and remaining count");
+            GiftDetail(npc.Person,5011);
+            click(LootRows.Children.OfType<WrapPanel>().SelectMany(p=>p.Children.OfType<Button>()).Single(b=>b.Content as string=="Forget"));
+            Pass(!Plans.GiftRecords.Any() && GiftOptions(npc.Person,null,5011).Single().Record==null,"forget restores estimated values");
+            ToolBack();
             TimerPage("",false);
             Pass(adventureClocks.Count==2,"vendor and hangout clocks update together");
             long now=SecondsAt(DateTime.Now);
@@ -1098,10 +1071,10 @@ namespace GorgonProdigy {
             Pass(Plans.Tasks.Count==2 && Plans.Tasks[1].Label=="Visit town","custom notes and quest pins share the checklist");
             var removed=Plans.Tasks[0];RemoveTask(removed);Press("UndoButton");
             Pass(Plans.Tasks[0]==removed && Plans.Tasks.Count==2,"Undo restores a task in its original position");
-            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow,StockWindow,PlanWindow,WisdomWindow,TripWindow}){
+            foreach(string name in new[]{ZoneWindow,TodoWindow,VendorWindow,StockWindow,PlanWindow}){
                 DisplayField(name,true,"adventure",p=>{
                     if(name==ZoneWindow)DrawZone(p);else if(name==TodoWindow)DrawTodo(p);else if(name==StockWindow)DrawStockCard(p);
-                    else if(name==PlanWindow)DrawPlanCard(p);else if(name==WisdomWindow)DrawWisdom(p);else if(name==TripWindow)DrawTrip(p);else DrawTimers(p);
+                    else if(name==PlanWindow)DrawPlanCard(p);else DrawTimers(p);
                 });
                 var p2=panels[name];p2.Host.UpdateLayout();
                 Pass(p2.Host.IsVisible && !p2.Host.IsActive && p2.Body.Children.Count>0,name+" displays activities without stealing focus");
@@ -1114,7 +1087,6 @@ namespace GorgonProdigy {
                 Pass(!p2.Frame.IsHitTestVisible,name+" honors independent click-through");
                 p2.Host.Hide();
             }
-            VerifyActivityTools(click);
             prefs.Field.Adventures.Remove(Plans);active.Report=original;storage=originalStock;ResetAdventure();OpenTools();
         }
         void VerifyTools(){
@@ -1229,16 +1201,6 @@ namespace GorgonProdigy {
             var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(110)};
             var time=Stopwatch.StartNew();
             int phase=0;
-            int checks=0,fetched=0,attempted=0;
-            Overlay updateCopy=null;
-            string opened=null;
-            var testRelease=ReleaseInfo.Parse(@"{'tag_name':'v2.5','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v2.5.exe',
-                'size':1024,'state':'uploaded','digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v2.5/GorgonProdigy-v2.5.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
-            checkPublisher=()=>true;
-            fetchUpdate=(release,token)=>{fetched++;return Task.FromResult(new byte[]{1});};
-            installUpdate=(release,data)=>{attempted++;throw new IOException("simulated lock");};
-            launchBrowser=url=>opened=url;
-            queryRelease=()=>{checks++;return Task.FromResult(testRelease);};
             timer.Tick+=delegate{
                 try {
                     if(time.Elapsed.TotalSeconds>14)throw new Exception("Dispatcher timeout phase "+phase);
@@ -1307,7 +1269,7 @@ namespace GorgonProdigy {
                         Pass(((TextBlock)bars[0].Row.FindName("Levels")).Text=="110 [47]","live token changes the bracketed number once");
                         Press("Gear");win.Opacity=0;
                         Pass(Tx("TitleText").Text=="Test - Prodigy XP" && El("TargetAlpha").IsVisible &&
-                            !El("CheckNow").IsVisible && !El("PathBox").IsVisible,"Settings opens on Display under the character name");
+                            El("CheckNow")==null && !El("PathBox").IsVisible,"Settings opens on Display under the character name");
                         SelectSettings("Tracking");
                         Press("Rate60");Press("Cancel");win.Opacity=0;
                         Pass(prefs.RateMinutes==15,"cancel leaves rate window unchanged");
@@ -1407,99 +1369,23 @@ namespace GorgonProdigy {
                         VerifyFloatingTarget();
                         VerifyInterface();
                         VerifyOpacity();
-                        Press("Gear");win.Opacity=0;SelectSettings("Updates");F<CheckBox>("AutoUpdateCheck").IsChecked=false;Press("Save");win.Opacity=0;
-                        CheckOnStartup();
-                        Pass(!checking && checks==0 && !prefs.CheckUpdatesAtStartup,"opt-out prevents startup checks");
-                        Press("Gear");win.Opacity=0;SelectSettings("Updates");F<CheckBox>("AutoUpdateCheck").IsChecked=true;Press("Save");win.Opacity=0;
-                        CheckOnStartup();CheckOnStartup();
-                        Pass(checking && !Btn("CheckNow").IsEnabled && opened==null,"startup returns while the request runs without opening a browser");
-                        phase++;return;
-                    }
-                    if(phase==7){
-                        if(checking)return;
-                        Pass(checks==1 && El("UpdateBanner").IsVisible && Tx("UpdateTitle").Text=="v2.5 available" && opened==null,
-                            "one startup request displays a nonmodal update banner");
-                        Press("UpdateLater");Refresh();CheckOnStartup();
-                        Pass(!El("UpdateBanner").IsVisible && !checking && opened==null,"Later dismisses the notice for this launch");
                         Press("Gear");win.Opacity=0;
-                        Pass(El("UpdateDot").IsVisible,"Updates tab flags a pending release");
-                        SelectSettings("Updates");
-                        Pass(El("GetRelease").IsVisible && Tx("InstalledVersion").Text=="Gorgon Prodigy "+ReleaseInfo.Label(ReleaseInfo.Installed),
-                            "settings retain the installed version and dismissed download");
-                        Pass(Tx("InstalledFile").Text==Path.GetFileName(UpdateInstaller.Executable) &&
-                            Tx("UpdateStatus").Text.Contains("GorgonProdigy-v2.5.exe") && !El("RenameWarning").IsVisible,
-                            "update settings identify the current file and the new versioned name");
-                        Press("ReleasePage");Pass(opened==testRelease.Page,"release notes target the matching GitHub tag");
-                        opened=null;Press("GetRelease");Press("GetRelease");
-                        Pass(downloading!=null && !Btn("GetRelease").IsEnabled && opened==null,"settings start a single in-app download");
-                        phase++;return;
-                    }
-                    if(phase==8){
-                        if(downloading!=null)return;
-                        win.Opacity=0;
-                        Pass(fetched==1 && attempted==1 && opened==null && win.IsEnabled && Btn("GetRelease").IsEnabled &&
-                            Tx("UpdateStatus").Text.Contains("Couldn’t replace"),"failed replacement restores controls and offers a retry");
-                        Press("CheckNow");phase++;return;
-                    }
-                    if(phase==9){
-                        if(checking)return;
+                        var tabs=F<TabControl>("SettingsTabs").Items.Cast<TabItem>().Select(t=>t.Name);
+                        Pass(tabs.SequenceEqual(new[]{"DisplayTab","TrackingTab","SessionTab","LogsTab"}),"standalone settings contain only the four tracker tabs");
+                        foreach(string sectionName in new[]{"Display","Tracking","Session","Logs"})SelectSettings(sectionName);
                         Press("Cancel");win.Opacity=0;
-                        Pass(checks==2 && El("UpdateBanner").IsVisible,"manual check can bring back a dismissed notice");
-                        fetchUpdate=(release,token)=>{fetched++;throw new InvalidDataException();};
-                        Press("UpdateNow");
-                        phase++;return;
-                    }
-                    if(phase==10){
-                        if(downloading!=null)return;
-                        win.Opacity=0;
-                        Pass(fetched==2 && attempted==1 && opened==null && page==2 && Tx("UpdateStatus").Text.Contains("verification"),
-                            "banner reports an invalid download and skips installation");
-                        Press("Cancel");win.Opacity=0;
-                        DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v2.1\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
-                        Press("UpdateNow");
-                        Pass(opened==latest.Page && fetched==2 && attempted==1,"unverifiable releases open only the GitHub page");
-                        opened=null;
-                        DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.0\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
-                        Pass(!El("UpdateBanner").IsVisible && El("GetRelease").Visibility==Visibility.Collapsed,"older releases never show a download");
-                        queryRelease=()=>{throw new IOException("offline");};
-                        Press("Gear");win.Opacity=0;SelectSettings("Updates");Press("CheckNow");phase++;return;
-                    }
-                    if(phase==11){
-                        if(checking)return;
-                        Pass(Tx("UpdateStatus").Text.Contains("Couldn’t") && Btn("CheckNow").IsEnabled && opened==null,"offline checks offer retry and never open a browser");
-                        Press("Cancel");win.Opacity=0;
-                        Pass(El("Dashboard").IsVisible && bars.Count==3 && !El("UpdateBanner").IsVisible,"offline tracking remains available");
+                        Pass(El("Dashboard").IsVisible && bars.Count==3,"close settings and return to the tracker");
                         VerifySessionHistory();
                         VerifyRunPanels();
                         VerifyBasic();
                         VerifyFarm();
                         VerifyLoot();
-                        updateCopy=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
-                        updateCopy.win.Left=-12000;updateCopy.win.Top=-12000;updateCopy.win.Opacity=0;
-                        updateCopy.win.ShowActivated=false;updateCopy.win.ShowInTaskbar=false;
-                        updateCopy.win.Show();
-                        updateCopy.VerifyInactive();
-                        updateCopy.fetchUpdate=(release,token)=>Task.FromResult(new byte[]{1});
-                        updateCopy.installUpdate=(release,data)=>{attempted++;};
-                        updateCopy.launchBrowser=url=>opened=url;
-                        updateCopy.DisplayRelease(testRelease);
-                        updateCopy.Press("UpdateNow");
-                        Pass(opened==testRelease.Page && !updateCopy.closed && updateCopy.downloading==null &&
-                            updateCopy.El("GetRelease").Visibility==Visibility.Collapsed,"unsigned installs can only view release notes");
-                        opened=null;
-                        updateCopy.DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.25\",\"draft\":false,\"prerelease\":false}",new Version(1,24)));
-                        updateCopy.Press("UpdateNow");updateCopy.Press("ReleasePage");
-                        Pass(opened==null && updateCopy.downloading==null && updateCopy.El("UpdateBanner").Visibility==Visibility.Collapsed,
-                            "withheld update has no download or browser action");
-                        updateCopy.publisherReady=true;
-                        updateCopy.DisplayRelease(testRelease);
-                        updateCopy.Press("UpdateNow");
-                        phase++;return;
-                    }
-                    if(phase==12){
-                        if(updateCopy.downloading!=null)return;
-                        Pass(attempted==2 && updateCopy.closed && !updateCopy.confirmingExit,
-                            "successful update closes the old tracker without a confirmation");
+                        var second=new Overlay(new Settings{Folder=prefs.Folder,OnTop=false},true);
+                        second.win.Left=-12000;second.win.Top=-12000;second.win.Opacity=0;
+                        second.win.ShowActivated=false;second.win.ShowInTaskbar=false;
+                        second.win.Show();
+                        second.VerifyInactive();
+                        second.win.Close();
                         Press("Exit");
                         Pass(!closed && confirmingExit && win.IsVisible,"second X asks again");
                         Btn("ConfirmExit").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

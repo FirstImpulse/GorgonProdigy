@@ -27,7 +27,6 @@ namespace GorgonProdigy {
                 SourceLine("Daily chat logs",reading?"Reading":loading?"Loading":"Check logs",
                     feed==null?"Reading history…":feed.Issue??(feed.NeedReload?"Waiting to reload logs.":feed.FilePath==null?
                     "Enable chat logging and log in again.":Path.GetFileName(feed.FilePath)+"   ·   "+feed.FilesRead+" files loaded"),reading);
-                if(feed!=null)SourceLine("History cache",feed.CachedFiles+" reused",feed.CacheIssue??"Only game events are cached. Chat messages stay out of the cache.",feed.CacheIssue==null);
                 bool xp=live && data.LoginAwards+data.LoginRegular>0;
                 SourceLine("XP messages",xp?"Detected":"Waiting",xp?Num(data.LoginAwards)+" Prodigy   ·   "+Num(data.LoginRegular)+" regular gains this login":
                     "Enable XP status messages. Basic tracking works without VIP.",xp);

@@ -69,7 +69,7 @@ namespace GorgonProdigy {
                     Margin=new Thickness(0,0,0,2),Style=(Style)win.FindResource("MenuChoice")};
                 AutomationProperties.SetName(btn,group.Title);
                 btn.Click+=delegate{
-                    if(choosing || confirmingExit || installing || capturing>=0)return;
+                    if(choosing || confirmingExit || capturing>=0)return;
                     JumpTo(true);ChooseSection(group);
                 };
                 stack.Children.Add(btn);

@@ -9,10 +9,10 @@ using System.Windows.Input;
 
 namespace GorgonProdigy {
     public sealed partial class Overlay {
-        Journey MyJourney {get{return active==null?null:active.Report==null?active.Events.Partial:active.Report.Journal;}}
+        Journey MyJourney {get{return active==null || active.Report==null?null:active.Report.Journal;}}
         AdventurePrefs Plans {get{return prefs.Field.Adventure(active.Key);}}
         string Snapshot(bool stock){
-            string sheet=active.Report==null?(MyJourney==null?"No character report":"Log entries only"):"Character  "+active.Report.At.ToString("MMM d, HH:mm",US);
+            string sheet=MyJourney==null?"No character report":"Character  "+active.Report.At.ToString("MMM d, HH:mm",US);
             return sheet+(stock?(storage==null?"   ·   No storage report":"   ·   "+StockAge):"");
         }
         bool HaveBook(){
@@ -66,7 +66,6 @@ namespace GorgonProdigy {
         void JournalPage(string area,string status="Active"){
             string reward="Any reward",npc="Any NPC";
             Navigate("My quests",()=>{
-                LootAction("Changes",false,JournalChanges);
                 if(!HaveBook())return;
                 if(!MyJourney.HasQuests){LootMessage("Quest history is missing from this report.");return;}
                 var quests=MyJourney.Active.Union(MyJourney.Completed).Select(Journey.Quest).Where(q=>q!=null).ToList();
@@ -216,14 +215,13 @@ namespace GorgonProdigy {
             Navigate("NPC favor",()=>{
                 if(!HaveBook())return;
                 if(!MyJourney.HasPeople){LootMessage("NPC relationships are missing from this report.");return;}
-                LootAction("Changes",false,JournalChanges);
                 var people=MyJourney.People.Values;
                 Pick(kind,kind,new[]{"All NPCs","Favorites","Gifts on hand","Has vendor timer"}.Concat(Contact.Ranks.Select(Sheet.ShowName)),s=>kind=s);
                 AreaPick(area,people.Select(x=>x.Area),s=>area=s);
                 Pick("Sort",sort,new[]{"Name","Location","Relationship","Most favor","Next rank"},s=>sort=s);
                 var rows=people.Where(n=>(area=="" || n.Area==area) && (MatchesTool(n.Name) || MatchesTool(n.Area) || MatchesTool(Sheet.ShowName(n.Level))) &&
                     (kind=="All NPCs" || kind=="Favorites" && Plans.Favorites.Contains(n.Key) ||
-                    kind=="Gifts on hand" && n.GiftIdeas(storage).Count>0 || kind=="Has vendor timer" && n.Reset!=default(DateTime) ||
+                    kind=="Gifts on hand" && n.GiftIdeas(storage,Plans).Count>0 || kind=="Has vendor timer" && n.Reset!=default(DateTime) ||
                     kind==Sheet.ShowName(n.Level)));
                 var ordered=rows.OrderBy(n=>sort=="Name" && n.Person==null).ThenBy(n=>sort=="Location"?n.Area:"")
                     .ThenBy(n=>sort=="Relationship"?-n.Rank:sort=="Next rank"?(n.Next=="" || n.Fraction<0?int.MaxValue:n.Gap):0)
@@ -231,7 +229,7 @@ namespace GorgonProdigy {
                 ToolList(ordered,n=>{
                     var body=new StackPanel();
                     body.Children.Add(Pair(CardLabel(n.Name,14,Surface("TextInk"),true),CardLabel(RankName(n),12,gold,true)));
-                    body.Children.Add(LootLine(Joined(n.Area,FavorText(n),FavorGain(n.Key)),12,HintInk));
+                    body.Children.Add(LootLine(Joined(n.Area,FavorText(n)),12,HintInk));
                     if(n.Fraction>=0)body.Children.Add(Gauge(n.Fraction,green));
                     StarRow(body,CraftStar(Plans.Favorites,n.Key,n.Name),()=>FriendPage(n.Key),n.Name);
                 },kind=="Gifts on hand" && storage==null?"Export storage to see gifts you have.":"No matching NPCs.");
@@ -249,29 +247,25 @@ namespace GorgonProdigy {
                 Contact n;if(!MyJourney.People.TryGetValue(key,out n)){LootMessage("No longer in the latest report.");return;}
                 PinAction("NPC",key,n.Name);
                 if(n.Person!=null)LootAction("World Guide",false,()=>NpcPage(n.Person));
+                if(n.Person!=null && n.Person.Gifts.Any(g=>g.Wanted))LootAction("Compare gifts",false,()=>GiftItems(n.Person));
                 LootHeading(n.Name,Joined(n.Area,RankName(n)));
-                Detail(Joined(FavorText(n),FavorGain(n.Key)),gold);
+                Detail(FavorText(n),gold);
                 if(n.Fraction>=0)LootRows.Children.Add(Gauge(n.Fraction,green));
                 Detail("Gifts this week   "+(n.Gifts<0?"Unreported":Num(n.Gifts)));
                 if(n.Spent>=0)Detail("Councils spent   "+Num(n.Spent));
-                if(n.Remaining>=0)Detail("Council budget left   "+Num(n.Remaining));
                 if(n.Reset!=default(DateTime)){
                     var reset=Pair(LootLine("Reset   "+n.Reset.ToLocalTime().ToString("MMM d, HH:mm",US),12,HintInk),LiveTime(()=>ResetLabel(n)));
                     LootRows.Children.Add(reset);
                 }
                 if(n.Person==null){Detail("No matching World Guide entry.");Foot(Snapshot(false));return;}
-                var ideas=n.GiftIdeas(storage);
-                if(storage==null)Detail("Export storage to see gift suggestions.");
+                var ideas=GiftPlanner.Sort(GiftOptions(n.Person).Where(g=>g.Owned>0 && (g.Each==null || g.Each>0)),"Most favor").ToList();
+                if(storage==null)Detail("Export storage to see which gifts you have.");
                 else if(ideas.Count==0)Detail("No matching gifts in this storage report.");
                 else if(Fold("Gifts on hand",ideas.Count)){
-                    foreach(int id in ideas.Take(6)){
-                        var g=n.Person.Gifts.Where(x=>x.Wanted && x.Items.Contains(id)).OrderByDescending(x=>x.Like=="Love").First();
-                        LootRow(ItemName(id),"×"+Num(storage.Count(id)),g.Like+"   ·   "+g.Name,()=>ItemDetails(id),id);
-                    }
-                    if(ideas.Count>6)LootRows.Children.Add(Chip("See all gifts",false,()=>Navigate("Gift ideas",()=>{
-                        ToolList(n.GiftIdeas(storage).Where(id=>MatchesTool(ItemName(id))),id=>LootRow(ItemName(id),"×"+Num(storage.Count(id)),"View locations",()=>ItemDetails(id),id));
-                    },"Item name")));
-                    Detail("Keyword matches, with loved items first. Check gift restrictions in game.");
+                    Detail(StockFavor(ideas),gold);
+                    foreach(var gift in ideas.Take(6))GiftRow(n.Person,gift,n,true);
+                    if(ideas.Count>6)LootRows.Children.Add(Chip("See all gifts",false,()=>GiftItems(n.Person,null,true)));
+                    Detail("≈ Estimated favor per item. Select a gift to confirm the result.");
                 }
                 var unlocks=n.Person.Unlocks;
                 if(Fold("Favor unlocks",unlocks.Length))foreach(string text in unlocks)Detail(text);
@@ -299,7 +293,6 @@ namespace GorgonProdigy {
             Navigate("Character progress",()=>{
                 if(!HaveBook())return;
                 var sheet=active.Report;
-                if(sheet==null){LootMessage("Export a character sheet for milestones.");return;}
                 var grid=new UniformGrid{Columns=2,Margin=new Thickness(-3,0,-3,2)};LootRows.Children.Add(grid);
                 int quests=MyJourney.Active.Union(MyJourney.Completed).Count();
                 var counts=FieldGuide.Data.Recipes.Values.Select(r=>CraftBook.Count(sheet,r)).Where(v=>v>=0).ToList();
@@ -326,7 +319,6 @@ namespace GorgonProdigy {
         void Milestones(bool prodigy){
             Navigate(prodigy?"Prodigy milestones":"Skill milestones",()=>{
                 if(!HaveBook())return;
-                if(!prodigy && active.Report==null){LootMessage("Export a character sheet for skill levels.");return;}
                 IEnumerable<string> names=prodigy?(IEnumerable<string>)active.Skills.Keys:active.Report.Skills.Keys;
                 ToolList(names.Where(MatchesTool).OrderByDescending(s=>prodigy?active.Levels(s).Prodigy:active.Levels(s).Regular).ThenBy(s=>s),s=>{
                     var label=active.Levels(s);

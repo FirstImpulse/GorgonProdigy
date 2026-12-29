@@ -26,7 +26,6 @@ namespace GorgonProdigy {
                     }
                 }));
                 LootAction("Item alert",false,ItemSearch);
-                LootAction("Chat alerts",false,ChatPage);
                 LootMessage("Select a rule to edit, test or remove it.");
                 foreach(var rule in prefs.Field.Rules){
                     int index=Array.IndexOf(ruleLabels,rule.Kind);if(index<0)continue;

@@ -80,10 +80,10 @@ namespace GorgonProdigy {
                 DrawTool(false);
             }
         }
-        readonly string[] inventoryPages={"Trip planner","Account inventory","Chat alerts","Diagnostics","Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
+        readonly string[] inventoryPages={"Diagnostics","Item search","Equipment","Materials","Item details","Shopping lists","Choose material",
             "Recipes","Use an ingredient","Combined list","Ingredient tree","Recently viewed",CraftWindow,
             "My quests","Work orders","Order details","NPC favor","Friendship","Zone assistant","To Do","Local supplies","NPC details",
-            "Inventory","Find a gift","Gift ideas","Make or buy","Where to gather","XP planner"};
+            "Inventory","Find a gift","Gift ideas","Gift favor","Who likes this?","Make or buy","Where to gather","XP planner"};
         string StorageLabel {get{return storage==null?storageStatus??"Owned quantities unknown. Export a storage JSON report in the game’s VIP panel.":
             StockAge;}}
         void Navigate(string title,Action draw,string hint=null){

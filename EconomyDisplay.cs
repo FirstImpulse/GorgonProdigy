@@ -114,7 +114,6 @@ namespace GorgonProdigy {
             var sorts=new[]{"Name","Quantity","Total value","Group by location"};
             var filters=new[]{"All items","Duplicate stacks","Project materials"};
             Navigate("Inventory",()=>{
-                LootAction("Account",false,AccountPage);
                 LootAction("Filter  ▾",mode==1 || filter>0 || place!="",()=>{mode=mode==1?0:1;DrawTool();});
                 LootAction("Sort  ▾",mode==2,()=>{mode=mode==2?0:2;DrawTool();});
                 LootAction("Refresh",false,ReadInventory);PriceSwitch();

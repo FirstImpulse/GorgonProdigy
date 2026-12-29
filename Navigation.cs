@@ -25,8 +25,6 @@ namespace GorgonProdigy {
             internal readonly string Title,Hint,Icon;
             internal readonly Brush Color;
             internal readonly Destination[] Links;
-            internal Destination[] Related=new Destination[0];
-            internal IEnumerable<Destination> All {get{return Links.Concat(Related);}}
             internal MenuGroup(string title,string hint,Brush color,string icon,params Destination[] links){
                 Title=title;Hint=hint;Color=color;Icon=icon;Links=links;
             }
@@ -53,8 +51,6 @@ namespace GorgonProdigy {
                         "See which run earned more XP.","Compare","compare runs",()=>RunSection("Compare")),
                     new Destination("history","Daily history","M2,6 V11 H6 M2.5,10 A8,8 0 1 1 6,17 M10,6 V10 L13,12",
                         "Check your XP and tokens by day.","History","records",()=>RunSection("History")),
-                    new Destination("wisdom","Combat Wisdom","M2,5 L6,16 14,16 18,5 13,9 10,2 7,9 Z",
-                        "Track earnings and boss timers.","Wisdom","wisdom per hour bosses cooldown",WisdomPage),
                     new Destination("trends","Progress charts","M2,2 V18 H18 M5,13 L9,8 12,11 18,4 M13,4 H18 V9",
                         "See XP, loot and kills over time.","Charts","trends routes week month graphs",Trends)),
                 new MenuGroup("Items","Storage & prices",Ink("76D4BD"),
@@ -62,9 +58,7 @@ namespace GorgonProdigy {
                     new Destination("items","Find an item","M13,13 L18,18 M15,8.5 A6.5,6.5 0 1 1 2,8.5 A6.5,6.5 0 0 1 15,8.5",
                         "See where to get it and what it does.","Find item","item search catalog sources drops tooltip storage",ItemSearch,13),
                     new Destination("inventory","Inventory","M2,5 H18 V17 H2 Z M2,10 H18 M8,7 H12 M8,13 H12",
-                        "Search your bags and other characters.","Inventory","vault duplicate materials",Inventory,16),
-                    new Destination("wealth","Wallet","M2,4 H17 V17 H2 Z M18,9 H12 V13 H18 Z",
-                        "See balances, gains, spending and sales.","Wallet","wealth money currency councils stolen recovered vendor stall",WalletPage),
+                        "Find stacks, storage and project supplies.","Inventory","vault duplicate materials",Inventory,16),
                     new Destination("prices","Price book","M2,5 H11 L18,12 11,19 2,10 Z M6,8 H7",
                         "Record item prices and see past values.","Prices","market value history",PriceBook),
                     new Destination("profit","Crafting profit","M2,17 H18 M4,14 L9,8 12,11 18,3 M13,3 H18 V8",
@@ -84,7 +78,7 @@ namespace GorgonProdigy {
                     new Destination("uses","Use an ingredient","M2,17 Q1,3 18,2 Q17,18 2,17 M2,17 L12,8",
                         "Pick an item to see what uses it.","Uses","ingredient reverse lookup",IngredientSearch),
                     new Destination("collection","My collection","M10,2 L13,7 18,8 14,12 15,18 10,15 5,18 6,12 2,8 7,7 Z",
-                        "Review craft history and first crafts.","Collection","favorite favourite completion first time history",Collection),
+                        "Find first crafts and star your skills.","Collection","favorite favourite completion first time history",Collection),
                     new Destination("shopping","Shopping lists","M2,2 H4 L6,13 H16 L18,6 H5 M8,17 A1,1 0 1 1 6,17 A1,1 0 1 1 8,17 M16,17 A1,1 0 1 1 14,17 A1,1 0 1 1 16,17",
                         "Combine lists and check what’s missing.","Lists","inventory missing ingredients projects",Shopping),
                     new Destination("project","Crafting tracker","M2,2 H18 V18 H2 Z M5,7 L7,9 11,5 M5,14 H15",
@@ -98,7 +92,7 @@ namespace GorgonProdigy {
                     new Destination("orders","Work orders","M2,6 L10,2 18,6 V15 L10,19 2,15 Z M2,6 L10,10 18,6 M10,10 V19",
                         "Check supplies, payouts and deliveries.","Orders","councils industry crafting profit",()=>OrdersPage("",false)),
                     new Destination("favor","NPC favor","M10,17 L3,10 C-2,3 6,0 10,6 C14,0 22,3 17,10 Z",
-                        "See your friendships and gifts on hand.","Favor","npc relationships gifts",()=>FavorPage("",false)),
+                        "See friendships and compare gifts.","Favor","npc relationships gifts compare favor council",()=>FavorPage("",false)),
                     new Destination("timers","Vendors & hangouts","M17,11 A7,7 0 1 1 3,11 A7,7 0 1 1 17,11 M10,7 V11 L13,12 M8,1 H12",
                         "See reset times and set reminders.","Timers","vendor shop merchant hangout offline countdown",()=>TimerPage("",false)),
                     new Destination("progress","Character progress","M2,18 H18 M4,15 V10 H7 V15 M9,15 V6 H12 V15 M14,15 V2 H17 V15",
@@ -107,12 +101,10 @@ namespace GorgonProdigy {
                         "Keep a checklist beside the game.","To Do","tasks pin notes checklist",TodoPage)),
                 new MenuGroup("World Guide","NPCs & quests",Ink("87C9F2"),
                     "M2,4 L7,2 13,5 18,3 V16 L13,18 7,15 2,17 Z M7,2 V15 M13,5 V18",
-                    new Destination("route","Plan a trip","M3,16 L7,4 13,16 17,4 M2,16 H5 M15,4 H19",
-                        "Group tasks and supplies by stop.","Trip","journey travel trip route teleport shopping gifts deliveries",TripPage),
                     new Destination("universal","Search everything","M13,13 L18,18 M15,8 A7,7 0 1 1 1,8 A7,7 0 1 1 15,8",
                         "Find items, skills, NPCs and more.","Search","global universal catalog",()=>Universal("")),
                     new Destination("npcs","Find an NPC","M6,6 A4,4 0 1 1 14,6 A4,4 0 1 1 6,6 M3,18 Q3,11 10,11 Q17,11 17,18",
-                        "Browse trainers, services and lessons.","NPCs","profession abilities village location",People),
+                        "Browse trainers, services and lessons.","NPCs","profession abilities village location compare gifts favor",People),
                     new Destination("quests","Quests","M5,2 H16 V18 H5 Z M8,6 H13 M8,10 H13 M8,14 H11",
                         "Find objectives and rewards.","Quests","missions rewards",Quests),
                     new Destination("gifts","Find a gift","M2,7 H18 V11 H2 Z M4,11 V18 H16 V11 M10,7 V18 M10,7 Q1,4 6,2 Q9,1 10,7 Q11,1 14,2 Q19,4 10,7",
@@ -141,8 +133,6 @@ namespace GorgonProdigy {
                         "See which skills can still earn XP.","Timer","active countdown combat xp window",()=>WindowSettings(actions[3],3)),
                     new Destination("buffs","Buffs & effects","M11,1 L3,12 H9 L8,19 17,8 H11 Z",
                         "See which effects are active.","Buffs","icon recognition",OpenBuffs),
-                    new Destination("recap","Death recap","M3,11 A7,7 0 1 1 17,11 L14,14 V18 H6 V14 Z M6,9 H8 V11 H6 Z M12,9 H14 V11 H12 Z",
-                        "Review the final hits and heals.","Deaths","death killer fatality damage history heals",DeathPage),
                     new Destination("beasts","Monster guide","M5,13 Q10,4 15,13 Q18,19 12,17 L10,16 8,17 Q2,19 5,13 Z M3,6 Q6,7 4,10 Q1,10 2,7 Z M17,6 Q14,7 16,10 Q19,10 18,7 Z M7,2 Q10,3 8,7 Q5,7 6,3 Z M13,2 Q10,3 12,7 Q15,7 14,3 Z",
                         "Look up monsters you’ve seen.","Monsters","bestiary mobs enemies drops",Bestiary),
                     new Destination("enemies","XP by enemy","M9,14 L17,6 18,2 14,3 6,11 M4,9 L11,16 M7,13 L3,17 M2,16 L4,18",
@@ -156,7 +146,7 @@ namespace GorgonProdigy {
                     new Destination("layouts","Window layouts","M2,3 H18 V17 H2 Z M8,3 V17 M8,10 H18",
                         "Save positions and switch activities.","Layouts","snap reset align profile overlay presets",LayoutsPage,17),
                     new Destination("alerts","Create alerts","M3,14 L5,11 V8 A5,5 0 0 1 15,8 V11 L17,14 Z M8,17 Q10,19 12,17 M10,1 V3",
-                        "Set up game and chat alerts.","Alerts","custom alerts notifications records",AlertsPage),
+                        "Choose when to get a message.","Alerts","custom alerts notifications records",AlertsPage),
                     new Destination("dashboard","Dashboard","M2,3 H8 V9 H2 Z M12,3 H18 V6 H12 Z M2,13 H8 V17 H2 Z M12,10 H18 V17 H12 Z",
                         "Show XP, loot and goals together.","Dashboard","overlay farming hourly",()=>WindowSettings(actions[10],10)),
                     new Destination("ticker","Recent loot","M2,4 H4 V6 H2 Z M8,5 H18 M2,9 H4 V11 H2 Z M8,10 H15 M2,14 H4 V16 H2 Z M8,15 H18",
@@ -178,18 +168,9 @@ namespace GorgonProdigy {
                     new Destination("logs","Game logs","M4,2 H12 L16,6 V18 H4 Z M11,2 V7 H16 M7,11 H13 M7,14 H12",
                         "Find the folder with your game history.","Logs","chatlogs character sheet folder status",()=>OptionsSection("Logs")),
                     new Destination("diagnostics","Diagnostics","M2,10 H6 L9,3 12,17 15,10 H18 M2,19 H18",
-                        "Check logs, reports and local backups.","Diagnostics","health status restore issues data",DiagnosticsPage),
-                    new Destination("updates","Check for updates","M10,2 V13 L6,9 M10,13 L14,9 M2,13 V17 H18 V13",
-                        "Look for a newer version of the app.","Updates","github download release",()=>OptionsSection("Updates")))
+                        "Check logs, reports and local backups.","Diagnostics","health status restore issues data",DiagnosticsPage))
             };
-            // Secondary pages stay next to the feature they extend, and can be searched or pinned directly.
-            groups[1].Related=new[]{new Destination("account","Account inventory","M2,5 H18 V17 H2 Z M2,10 H18 M10,10 V17",
-                "Find items on your other characters.","Account","alts transfer stacks storage duplicate capacity",AccountPage)};
-            groups[2].Related=new[]{new Destination("made","Craft history","M2,10 A8,8 0 1 1 5,16 M10,5 V10 L14,12",
-                "Review crafts, materials and XP.","Craft log","recipe usage history xp completion",CraftHistory)};
-            groups[7].Related=new[]{new Destination("chat","Chat alerts","M2,3 H18 V14 H9 L4,18 V14 H2 Z M5,7 H15 M5,10 H11",
-                "Watch for words, trade and groups.","Chat","keywords watchwords trade recruitment skill books",ChatPage)};
-            destinations=groups.SelectMany(g=>g.All).ToDictionary(x=>x.Id);
+            destinations=groups.SelectMany(g=>g.Links).ToDictionary(x=>x.Id);
             On("EditShortcuts",EditShortcuts);
             Box("ToolSearch").PreviewKeyDown+=MenuKey;
             RenderShortcuts();
@@ -224,7 +205,7 @@ namespace GorgonProdigy {
             LayoutWorkspace();
         }
         void JumpTo(bool menu){
-            if(confirmingExit || choosing || installing)return;
+            if(confirmingExit || choosing)return;
             if(page==2 || returnToSettings){
                 ShowReminders(false);ShowHotkeys(false);ApplyAppearance(prefs.GorgonTheme);
                 if(floatWin!=null)floatWin.Opacity=prefs.TargetAlpha/100.0;
@@ -319,7 +300,7 @@ namespace GorgonProdigy {
         }
         void OpenTask(Destination link){
             if(ResumeBrowser(link))return;
-            openingGroup=groups.First(g=>g.All.Contains(link));
+            openingGroup=groups.First(g=>g.Links.Contains(link));
             try{link.Open();}finally{openingGroup=null;}
             if(page==10 && tool!=null && !InMenu){
                 // Keep the same heading on return from a detail view.
@@ -428,7 +409,7 @@ namespace GorgonProdigy {
             foreach(var group in groups){
                 if(!searching && section!=group)continue;
                 bool first=true;
-                foreach(var link in (searching || editingBar?group.All:group.Links)){
+                foreach(var link in group.Links){
                     if(searching){
                         string text=group.Title+" "+link.Label+" "+link.ShortName+" "+link.Description+" "+link.Keywords;
                         if(!words.All(word=>text.IndexOf(word,StringComparison.OrdinalIgnoreCase)>=0))continue;

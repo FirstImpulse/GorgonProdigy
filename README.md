@@ -1,8 +1,10 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.24 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.24/GorgonProdigy-v1.24.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.24)
+[**Download Gorgon Prodigy v1.25 for Windows (64-bit)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25/GorgonProdigy-v1.25-x64.exe) · [Release notes and SHA-256](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.25)
 
-**If you downloaded v1.25** — Microsoft Defender flagged the original EXE. Leave that file quarantined.
+**Use `GorgonProdigy-v1.25-x64.exe`.** Microsoft Defender flagged the earlier `GorgonProdigy-v1.25.exe`. Leave that file quarantined. This release has no in-app updater.
+
+In **World Guide → Find an NPC** or **Adventure → NPC favor**, choose a name and open [**Compare gifts**](Quick-start.md#compare-gifts) to see favor per item, favor per council, totals on hand and how many gifts you need for the next rank. Select an item to save a confirmed result.
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, estimate your next token, and see which mobs and areas yielded the most loot.
 
@@ -13,7 +15,7 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
 
 ## Window layouts, XP estimates and farming in v1.24
 
-The [window layouts guide](Quick-start.md#window-layouts) covers presets and shortcuts.
+The [window layouts guide](Quick-start.md#window-layouts) covers the new presets and shortcuts.
 
 - **Windows → Window layouts** saves a copy of your starting setup. Press **Ctrl + Alt + J** on the tracker to cycle through Combat, Crafting, Exploring and your own layouts. Hold **Shift** when moving a window to skip snapping.
 - **Settings → XP tracking** can exclude long gaps for each skill. Hover over a Prodigy bar for the strength of its estimate. Target XP favors active skills and learns from up to eight recent awards for each skill.
@@ -125,19 +127,11 @@ Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an
 
 ## Getting started
 
-You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
+You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The app is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Close any previous tracker. If Windows reports a threat, leave the file quarantined. Download **GorgonProdigy-v1.24.exe** using the link above. Save it in a folder you can write to and open the file. Your existing settings and synced XP carry over.
+1. Close the previous tracker and open **GorgonProdigy-v1.25-x64.exe**. It shares your existing Gorgon Prodigy settings and synced XP. Only one copy of the tracker can run at a time.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
-
-## Updates
-
-The tracker checks GitHub for a newer stable release. Open **Settings → Updates → Check now** to check manually.
-
-Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
-
-Never restore a quarantined build to install an update.
 
 ## While playing
 
@@ -148,7 +142,7 @@ Never restore a quarantined build to install an update.
 - **Target XP** estimates XP per kill and kills to the next token from earlier fights. The optional name reader uses Windows English OCR.
 - **Buffs** can use logged casts and optional icon matching. Shared icons and missing log entries limit recognition.
 
-The title follows your active character. Under [**Settings → Display**](docs/screenshots/Display.png), adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
+The title follows your active character. Under **Settings → Display**, adjust the opacity of the main tracker, Target XP and the combat timer independently. Drag the Combat XP title to move the window. Press **Ctrl + Alt + P** to toggle click-through.
 
 ## Tracking without VIP
 
@@ -176,7 +170,7 @@ See the [quick start](Quick-start.md#session-totals) for the timing rules and co
 
 ## Data and privacy
 
-The tracker reads local game logs and character reports. Optional screen readers process the marked game regions locally. An update check requests public release information from GitHub using the app name and version. Your game data stays on your PC. Preferences and synced balances live in `%LOCALAPPDATA%\GorgonProdigy\settings.xml`. The screenshots above use sample data.
+The tracker reads local game logs and character reports. Optional screen readers process the marked game regions locally. Your game data stays on your PC. Preferences and synced balances live in `%LOCALAPPDATA%\GorgonProdigy\settings.xml`. The screenshots show the original v1.24 interface with sample data.
 
 See the [player guide](Quick-start.md) for setup and troubleshooting. To build from source or run the tests, follow the [build instructions](BUILD.md).
 

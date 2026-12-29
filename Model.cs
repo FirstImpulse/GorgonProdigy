@@ -39,7 +39,8 @@ namespace GorgonProdigy {
         public bool GorgonTheme=true;
         public int[] Hotkeys;
         public bool ShowCombatClock=true;
-        public bool CheckUpdatesAtStartup=true;
+        // Keep unrecognized preferences intact when sharing settings with another build.
+        [XmlAnyElement] public System.Xml.XmlElement[] OtherPreferences;
         public double CombatLeft=double.NaN,CombatTop=double.NaN;
         public bool AutoShow=true;
         public bool TargetEnabled;
@@ -427,10 +428,6 @@ namespace GorgonProdigy {
             if(!key.Success || !number.Success || !Int32.TryParse(number.Groups[1].Value,out value))return;
             if(!HasDetailedXP){HasDetailedXP=true;Version++;}
             string id=key.Groups[1].Value,name;
-            if(Player.Events.LatestUse.Count>0){
-                long xp;
-                if(long.TryParse(reportedXP.Match(body).Groups[1].Value,out xp) && xp>0)Player.Events.MatchXP(id,xp,Skill.TimeCode(stamp));
-            }
             if(!levelNames.TryGetValue(id,out name))levelNames[id]=name=Sheet.ShowName(id);
             // Rank zero also means the skill has entered Prodigy. Only the
             // English award below is allowed to credit XP or award a token.
@@ -438,7 +435,6 @@ namespace GorgonProdigy {
             if(Player.RecordLevel(name,prodigy,value,stamp))Version++;
         }
         public void Parse(string body, long id,string stamp) {
-            if(String.IsNullOrEmpty(body))return;
             if(body[0]=='*') {
                 if(body.IndexOf("Logged Out",StringComparison.Ordinal)>=0) {
                     if(currentSession!=null && Online){
@@ -450,14 +446,14 @@ namespace GorgonProdigy {
                             view.Sessions[0].Finish(end);
                         }
                     }
-                    if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();Player.Events.ClearCombat();}
+                    if(Player!=null){Player.Hunt.Reset("");Player.Effects.Clear();}
                     ClearCorpses();Clock.Clear();Online=false;Version++;return;
                 }
                 const string area="Entering Area: ";
                 int idx=body.IndexOf(area,StringComparison.Ordinal);
                 if(idx>=0 && Player!=null && Online) {
                     string place=body.Substring(idx+area.Length).Trim();
-                    ClearCorpses();Player.Hunt.Reset(place);Player.Events.ClearCombat();
+                    ClearCorpses();Player.Hunt.Reset(place);
                     Player.Visit++;
                     long entered=Skill.TimeCode(stamp);
                     Player.LastVisitAt=entered;
@@ -473,7 +469,7 @@ namespace GorgonProdigy {
                     foreach(var p in Options.Skills.Where(s=>s.Player==ch.Key && (s.SyncTicks>0 || s.ManualProdigy>=0)))
                         ch.Skills[p.Name]=new Skill(p.Name,ch.Key,Options);
                 }
-                Player.Hunt.Reset("");Player.Events.ClearCombat();
+                Player.Hunt.Reset("");
                 Player.Effects.Clear();
                 LoginAwards=LoginRegular=0;HasCombat=HasDetailedXP=false;
                 Clock.Clear();
@@ -488,13 +484,10 @@ namespace GorgonProdigy {
             if(body.StartsWith("[JSON:ParagonXP]",StringComparison.Ordinal)){ReadLevel(body,stamp,true);return;}
             if(body.StartsWith("[JSON:EarnedXP]",StringComparison.Ordinal)){ReadLevel(body,stamp,false);return;}
             if(body.StartsWith("[JSON:AddItem] ",StringComparison.Ordinal)){ReceiveLoot(body,id,stamp);return;}
-            if(ActivityLine(body,id,stamp))return;
+            if(body.StartsWith("[JSON:DeltaFavor] ",StringComparison.Ordinal)){ReadFavor(body,stamp,true);return;}
+            if(body.StartsWith("[Status] You gained ",StringComparison.Ordinal)){ReadFavor(body,stamp,false);return;}
             if(body.StartsWith("[JSON:",StringComparison.Ordinal))return;
             if(body.StartsWith("[Combat] ",StringComparison.Ordinal)) {
-                if(body.IndexOf(" on "+Player.Name,StringComparison.Ordinal)>=0){
-                    long at=Skill.TimeCode(stamp);
-                    AddEntry(Player.Events.Incoming(body,Player.Name,at),id,at);
-                }
                 if(body.EndsWith(" on "+Player.Name+"!",StringComparison.Ordinal))Player.Effects.Read(body,Player.Name,stamp);
                 string prefix="[Combat] "+Player.Name+": ";
                 bool own=body.StartsWith(prefix,StringComparison.Ordinal);
@@ -549,6 +542,8 @@ namespace GorgonProdigy {
         byte[] tail=new byte[0];
         readonly byte[] buffer=new byte[131072];
         readonly MemoryStream partial=new MemoryStream();
+        static readonly byte[] Start=Encoding.ASCII.GetBytes("[Status] You earned ");
+        static readonly byte[] FavorStart=Encoding.ASCII.GetBytes("[Status] You gained ");
         DateTime discover;
         public Reader(Settings prefs){Data=new Ledger(prefs);Folder=prefs.Folder;}
         static FileStream Open(string path){return new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete,65536,FileOptions.SequentialScan);}
@@ -563,14 +558,14 @@ namespace GorgonProdigy {
                 var files=Paths();
                 if(files.Length==0){Issue="Waiting for a daily log";return;}
                 for(int i=0;i<files.Length;i++) {
-                    ReadHistory(files[i]);
+                    StartFile(files[i]);
                     Progress=(i+1)*100/files.Length;
                 }
                 CheckSheet(true);
                 uses.Poll(Data,Folder,DateTime.UtcNow);
                 discover=DateTime.UtcNow.AddSeconds(1);
             } catch(Exception ex){Error(ex);NeedReload=true;}
-            finally {Data.ClockSince=null;loaded=true;}
+            finally {Data.ClockSince=null;}
         }
         void Error(Exception ex) {
             Issue=ex is DirectoryNotFoundException?"Choose the ChatLogs folder in settings":
@@ -580,9 +575,7 @@ namespace GorgonProdigy {
             FilePath=path;
             day=long.Parse(Path.GetFileName(path).Substring(5,8).Replace("-",""),CultureInfo.InvariantCulture)*10000000000L;
             tail=new byte[0];partial.SetLength(0);position=0;
-            broken=false;
-            using(var s=Open(path)){Read(s);head=Bytes(s,0,(int)Math.Min(128,position));}
-            RememberFile(path);
+            using(var s=Open(path)) Read(s);
             FilesRead++;
         }
         public void Poll(bool force) {
@@ -590,17 +583,16 @@ namespace GorgonProdigy {
             try {
                 if(FilePath!=null) {
                     using(var stream=Open(FilePath)) {
-                        if(stream.Length<position || Replaced(stream)){NeedReload=true;return;}
+                        if(stream.Length<position){NeedReload=true;return;}
                         stream.Position=position-tail.Length;
                         for(int i=0;i<tail.Length;i++) if(stream.ReadByte()!=tail[i]){NeedReload=true;return;}
-                        if(stream.Length>position){Read(stream);RememberFile(FilePath);}
+                        if(stream.Length>position)Read(stream);
                     }
                     Issue=null;
                 }
                 if(force||DateTime.UtcNow>=discover) {
                     discover=DateTime.UtcNow.AddSeconds(2);
                     var files=Paths();
-                    if(HistoryChanged(files)){NeedReload=true;return;}
                     if(FilePath==null && files.Length>0){NeedReload=true;return;}
                     foreach(var p in files)if(StringComparer.OrdinalIgnoreCase.Compare(p,FilePath)>0)StartFile(p);
                 }
@@ -618,7 +610,7 @@ namespace GorgonProdigy {
             return lastStamp=Encoding.ASCII.GetString(src,offset,17);
         }
         void Line(byte[] src,int offset,int count,long end) {
-            if(count<24)return;
+            if(count<30)return;
             if(src[offset]==0xef && src[offset+1]==0xbb && src[offset+2]==0xbf){offset+=3;count-=3;}
             if(src[offset+2]!='-' || src[offset+5]!='-' || src[offset+11]!=':' || src[offset+14]!=':' || (src[offset+17]!=9 && src[offset+17]!=32)) return;
             int last=offset+count;
@@ -626,7 +618,45 @@ namespace GorgonProdigy {
             int p=offset+18;
             while(p<last && (src[p]==9||src[p]==32))p++;
             if(p==last)return;
-            FilterLine(src,p,last,offset,end);
+            if(src[p]=='[' && last-p>16 && src[p+1]=='J' && src[p+2]=='S' && src[p+3]=='O' && src[p+4]=='N' &&
+                src[p+5]==':' && (src[p+6]=='P' || src[p+6]=='E' || src[p+6]=='A' || src[p+6]=='D')){
+                if(Data.Online)Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
+                return;
+            }
+            if(src[p]=='[' && last-p>9 && src[p+1]=='C' && src[p+2]=='o' && src[p+3]=='m' && src[p+4]=='b' &&
+                src[p+5]=='a' && src[p+6]=='t' && src[p+7]==']') {
+                if(!Data.Online || Data.Player==null)return;
+                if(src[last-1]==')' && last-p>=11 && src[last-11]=='(' && src[last-10]=='F'){
+                    Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
+                    return;
+                }
+                var hunt=Data.Player.Hunt;
+                if(src[last-1]=='!' && last-p>Data.Recipient.Length){
+                    var tailMarker=Data.Recipient;
+                    int i=tailMarker.Length-1;
+                    for(;i>=0 && src[last-tailMarker.Length+i]==tailMarker[i];i--){}
+                    if(i<0)Data.Player.Effects.Read(Encoding.UTF8.GetString(src,p,last-p),Data.Player.Name,Stamp(src,offset));
+                }
+                var prefix=Data.CombatPrefix;
+                int body=p+prefix.Length;
+                if(body>=last) {hunt.Break();return;}
+                for(int j=0;j<prefix.Length;j++)if(src[p+j]!=prefix[j]){hunt.Break();return;}
+                string stamp=Stamp(src,offset);
+                if(!Data.Recent(stamp) && Array.IndexOf(src,(byte)'#',body,last-body)<0){hunt.Break();return;}
+                Data.SelfCombat(Encoding.UTF8.GetString(src,body,last-body),stamp);
+                return;
+            }
+            if(src[p]!='*') {
+                if(last-p<Start.Length+10)return;
+                if(src[p+13]=='g'){
+                    for(int j=0;j<FavorStart.Length;j++)if(src[p+j]!=FavorStart[j])return;
+                    if(Data.Online)Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
+                    return;
+                }
+                for(int j=0;j<Start.Length;j++) if(src[p+j]!=Start[j])return;
+                if(Array.IndexOf(src,(byte)'P',p+Start.Length,last-p-Start.Length)<0)return;
+            }
+            Data.Parse(Encoding.UTF8.GetString(src,p,last-p),day+end,Stamp(src,offset));
         }
         void Read(FileStream s) {
             long limit=s.Length;

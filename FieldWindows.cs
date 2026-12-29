@@ -90,8 +90,8 @@ namespace GorgonProdigy {
                 LootAction("Enabled only",enabledOnly,()=>{enabledOnly=!enabledOnly;DrawTool();});
                 LootAction("Layouts",false,LayoutsPage);
                 LootAction("Edit hotkeys",false,()=>{OpenOptions();ShowHotkeys(true);});
-                WindowGroup("Combat",enabledOnly,actions[4],actions[3],WisdomWindow);
-                WindowGroup("Adventure & crafting",enabledOnly,ZoneWindow,TripWindow,TodoWindow,VendorWindow,CraftWindow,StockWindow,PlanWindow);
+                WindowGroup("Combat",enabledOnly,actions[4],actions[3]);
+                WindowGroup("Adventure & crafting",enabledOnly,ZoneWindow,TodoWindow,VendorWindow,CraftWindow,StockWindow,PlanWindow);
                 WindowGroup("Farming & loot",enabledOnly,actions[10],actions[11],actions[14],actions[12]);
                 if(LootRows.Children.Count==0)LootMessage(enabledOnly?"No matching windows are enabled. Turn off Enabled only to see all.":"No matching windows.");
                 Foot("Click On or Off to toggle a window. Select its name for size, opacity and click-through.");
@@ -104,7 +104,7 @@ namespace GorgonProdigy {
                 int key=Array.IndexOf(actions,name);
                 bool on=FieldEnabled(name);
                 string hint=key>=0?KeyLabel(bindings[key]):name==TodoWindow?"Pinned tasks and notes":name==VendorWindow?"Resets and hangouts":
-                    name==WisdomWindow?"Earnings and boss timers":name==TripWindow?"Next stops and errands":name==CraftWindow?"Tracked ingredients":name==PlanWindow?"Recipes for your XP target":
+                    name==CraftWindow?"Tracked ingredients":name==PlanWindow?"Recipes for your XP target":
                     name==StockWindow?"Materials and storage locations":"";
                 if(name==ZoneWindow || key==12)hint=Joined("On zone entry",hint);
                 var row=new DockPanel{Margin=new Thickness(0,0,1,4)};
@@ -144,8 +144,6 @@ namespace GorgonProdigy {
                 LootAction((key==12 || name==ZoneWindow?"On entry   ":"Visible   ")+(on?"On":"Off"),on,()=>ToggleField(name));
                 if(key==12)LootAction("Show now",false,()=>{areaEnd=SecondsAt(DateTime.Now)+prefs.Field.AreaSeconds;fieldSecond=-1;});
                 if(key>=0)LootMessage(KeyLabel(bindings[key]));
-                else if(name==WisdomWindow)LootAction("Boss timers",false,WisdomPage);
-                else if(name==TripWindow)LootAction("Plan trip",false,TripPage);
                 else if(name==CraftWindow)ProjectSettings();
                 else AdventureWindowSettings(name);
                 WindowSlider("Opacity",key==3?prefs.CombatAlpha:key==4?prefs.TargetAlpha:opt.Alpha,10,100,n=>{
@@ -214,7 +212,7 @@ namespace GorgonProdigy {
             var screen=Forms.Screen.FromHandle(handle).WorkingArea;
             double w=p.Frame.Width*p.Option.Scale/100.0,h=Math.Max(40,p.Host.ActualHeight);
             double x=IsCoordinate(p.Option.X)?p.Option.X:screen.Left/dpi.M11+(p.Option.Name==StockWindow || p.Option.Name==PlanWindow?26:p.Option.Name==CraftWindow?340:p.Option.Name==ZoneWindow?650:p.Option.Name==TodoWindow || p.Option.Name==VendorWindow?Math.Max(20,screen.Width/dpi.M11-w-24):25);
-            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name==TodoWindow || p.Option.Name==ZoneWindow || p.Option.Name=="Dashboard" || p.Option.Name==CraftWindow?60:p.Option.Name==TripWindow?290:p.Option.Name==WisdomWindow?510:p.Option.Name==StockWindow?60:p.Option.Name==PlanWindow?329:p.Option.Name==VendorWindow?460:p.Option.Name=="Loot ticker"?345:645);
+            double y=IsCoordinate(p.Option.Y)?p.Option.Y:screen.Top/dpi.M22+(p.Option.Name==TodoWindow || p.Option.Name==ZoneWindow || p.Option.Name=="Dashboard" || p.Option.Name==CraftWindow?60:p.Option.Name==StockWindow?60:p.Option.Name==PlanWindow?329:p.Option.Name==VendorWindow?460:p.Option.Name=="Loot ticker"?345:645);
             var area=Forms.Screen.FromRectangle(new System.Drawing.Rectangle((int)(x*dpi.M11),(int)(y*dpi.M22),(int)(w*dpi.M11),(int)(h*dpi.M22))).WorkingArea;
             p.Host.Left=Math.Max(area.Left/dpi.M11,Math.Min(x,area.Right/dpi.M11-w));
             p.Host.Top=Math.Max(area.Top/dpi.M22,Math.Min(y,area.Bottom/dpi.M22-h));
@@ -328,7 +326,7 @@ namespace GorgonProdigy {
             CheckRules(now);
             if(testing)return;
             TickCraft(now);TickCompanions(now);
-            TickAdventure(now);TickActivity(now);
+            TickAdventure(now);
             TickDashboard();
             pickups.RemoveAll(x=>now-x.At>=prefs.Field.FadeSeconds);
             string key=pickups.Count==0?"empty":pickups.Count+"/"+pickups[0].At+"/"+pickups[0].Quantity+"/"+pickups[0].Type;

@@ -350,7 +350,7 @@ namespace GorgonProdigy {
                 list=ListView.Apply(list.Select(s=>s.Name),data,false,rateTime,prefs.RateMinutes).Select(name=>ch.Skills[name]).ToList();
             bool empty=list.Count==0;
             Vis("Empty",empty);Vis("Scroll",!empty);
-            Tx("Empty").Text=loading?"Reading history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
+            Tx("Empty").Text=loading?"Reading XP history…":issue!=null?issue+".\nSee Settings → Logs for setup.":ch==null?
                 "Enable Chat Log under GUI in the game.\nLog in again to start tracking.":n==0?
                 "No Prodigy gains yet for "+ch.Name+".\nAdd a skill below or earn Prodigy XP in game.":"Star skills in Recent or All to keep them here.";
             if(mode==0 && n>0 && empty && issue==null)

@@ -114,13 +114,6 @@ namespace GorgonProdigy {
             ApplyAppearance(false);Shot(dir,"ClassicSettings");prefs.GorgonTheme=false;Back();Shot(dir,"Classic");
             prefs.GorgonTheme=true;ApplyAppearance(true);Refresh();
             AskToClose();Shot(dir,"ExitPrompt");CancelExit();
-            var example=ReleaseInfo.Parse(@"{'tag_name':'v1.26','draft':false,'prerelease':false,'assets':[{'name':'GorgonProdigy-v1.26.exe','state':'uploaded','size':530000,
-                'digest':'sha256:HASH','browser_download_url':'https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.26/GorgonProdigy-v1.26.exe'}]}".Replace("HASH",new string('a',64)).Replace('\'','"'),ReleaseInfo.Installed);
-            Tx("InstalledFile").Text=UpdateInstaller.VersionedName(ReleaseInfo.Installed);
-            DisplayRelease(example);Shot(dir,"UpdateAvailable");
-            var normalWidth=prefs.Width;prefs.Field.ToolWidth=326;prefs.Width=326;Refresh();Shot(dir,"UpdateNarrow");prefs.Field.ToolWidth=0;prefs.Width=normalWidth;Refresh();
-            OpenOptions();SettingsTab("Updates");Shot(dir,"UpdateSettings");Back();
-            DisplayRelease(ReleaseInfo.Parse("{\"tag_name\":\"v1.11\",\"draft\":false,\"prerelease\":false}",ReleaseInfo.Installed));
             SessionSamples(dir,real);
             EnsureCombat();
             var clock=new CombatClock();
@@ -163,7 +156,7 @@ namespace GorgonProdigy {
             OpenSkill(active.Skills.Values.First(s=>s.Name=="Priest"));Shot(dir,"edit");Back();
             OpenOptions();Shot(dir,"settings");
             SettingsTab("Tracking");Shot(dir,"Tracking");SettingsTab("Logs");Shot(dir,"Logs");
-            SettingsTab("Updates");Shot(dir,"Updates");Back();
+            Back();
             Compact();Shot(dir,"small");Compact();
             Choose(2);Shot(dir,"all");
             if(CanAdd()){OpenPicker();Shot(dir,"sheet");Back();}
@@ -308,53 +301,8 @@ namespace GorgonProdigy {
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Shot(dir,"CraftTree");
             GuideSamples(dir,now);
             AdventureSamples(dir,now);
-            ActivitySamples(dir);
             prefs.Field.ToolWidth=326;prefs.Width=326;OpenTools();RecipeSearch();Box("ToolSearch").Text="soup";Shot(dir,"RecipesNarrow");
             Materials(recipes[1114],0);Shot(dir,"RecipeNarrow");
-        }
-        void ActivitySamples(string dir){
-            var now=DateTime.Now;long stamp=SecondsAt(now);long id=900000;
-            var opts=ActivityOptions;
-            for(int i=13;i>=0;i--){
-                long at=stamp-i*86400-1200;
-                ActivityLog.Record(new ActivityEntry{Id=id++,At=at,Kind="Wisdom",Area="Serbule",Name="Forest Sentinel",Amount=45+(i*11)%41});
-                opts.Wallet.Add(new WalletPoint{At=at,Currency="GOLD",Amount=14025+(14-i)*315+i%3*670});
-            }
-            foreach(int n in new[]{1114,113,1054,1048,1188}){
-                var r=FieldGuide.Data.Recipes[n];
-                ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-750+(id%10)*20,Kind="Craft",Area="Serbule",Name=r.Name,Code=n,Count=n==113?1:12,XP=530});
-            }
-            ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-498,Kind="Money",Name="Earned",Amount=3820});
-            ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-455,Kind="Money",Name="Stolen",Amount=-145});
-            ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-430,Kind="Money",Name="Recovered",Amount=145});
-            ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-400,Kind="Wisdom",Area="Eltibule",Name="Marsh Spider",Amount=76});
-            ActivityLog.Record(new ActivityEntry{Id=id++,At=stamp-388,Kind="Wisdom",Area="Eltibule",Name="Hill Troll",Amount=65});
-            opts.Timers.Add(new BossClock{Name="Forest Sentinel",Last=stamp-1200});
-            ActivityLog.Incoming("[Combat] Hill Troll #88: Bash on Scout! Dmg: 125 health, 37 armor","Scout",stamp-210);
-            ActivityLog.Incoming("[Combat] Scout: Heal on Scout! Heal: 62 health","Scout",stamp-205);
-            var death=ActivityLog.Incoming("[Combat] Hill Troll #88: Sword Smash on Scout (CRIT!) Dmg: 240 health. (FATALITY!)","Scout",stamp-200);
-            death.Area="Eltibule";death.At=stamp-200;death.Id=id++;ActivityLog.Record(death);
-            opts.Words.Add("Royal Jelly");opts.Wish=opts.Missing=true;
-            account=new System.Collections.Generic.List<GearReport>();
-            foreach(var owner in new[]{active.Name,"Oak"}){
-                var snap=new GearReport{Character=owner,ServerName=active.Server,At=now.AddMinutes(-10)};
-                foreach(int n in new[]{5011,5307,5002}){
-                    snap.Stacks[n]=1;snap.Owned[n]=n%7+1;
-                    snap.Places[n]=new System.Collections.Generic.Dictionary<string,long>{{owner==active.Name?"Inventory":"Serbule Bank",snap.Owned[n]}};
-                }
-                account.Add(snap);
-            }
-            prefs.Field.ToolWidth=422;
-            OpenTools();WisdomPage();Shot(dir,"Wisdom");WalletPage();Shot(dir,"Wallet");
-            CraftHistory();Shot(dir,"Made");DeathPage();LastHits(death);Shot(dir,"Recap");
-            ChatPage();Shot(dir,"ChatAlerts");AccountPage();Shot(dir,"Account");TripPage();Shot(dir,"Trip");
-            OpenTools();prefs.Field.ToolWidth=326;
-            ChatPage();Shot(dir,"ChatNarrow");TripPage();Shot(dir,"TripNarrow");
-            foreach(string name in new[]{WisdomWindow,TripWindow}){
-                var card=MakeField(name);ApplyFloatingStyle(card.Frame);
-                if(name==WisdomWindow)DrawWisdom(card);else DrawTrip(card);
-                card.Host.Content=null;SaveUI(card.Frame,dir,name==WisdomWindow?"WisdomCard":"TripCard");
-            }
         }
         void AdventureSamples(string dir,DateTime time){
             prefs.Field.ToolWidth=0;prefs.Width=422;OpenTools();

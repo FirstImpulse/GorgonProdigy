@@ -120,7 +120,6 @@ namespace GorgonProdigy {
     }
     public sealed partial class Ledger {
         void RecordAward(string name,long amount,bool prodigy,bool token,long id,long when){
-            Player.Events.MatchXP(name,amount,when);
             Player.Journal.Add(new FieldGain{At=when,Session=currentSession.AfterId,Visit=Player.Visit,
                 Area=Player.Hunt.Area,Skill=name,XP=amount,Token=token});
             lastAwardSession=currentSession;

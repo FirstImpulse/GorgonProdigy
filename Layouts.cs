@@ -10,7 +10,7 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         const string StockWindow="Inventory summary",PlanWindow="Crafting XP";
         static readonly string[] layoutWindows={"Target XP","Combat timer","Loot goals","Dashboard","Loot ticker","Area summary",
-            ZoneWindow,TodoWindow,VendorWindow,CraftWindow,StockWindow,PlanWindow,WisdomWindow,TripWindow};
+            ZoneWindow,TodoWindow,VendorWindow,CraftWindow,StockWindow,PlanWindow};
         WindowLayout CaptureLayout(string name){
             var home=trackerAnchor??(win.WindowState==WindowState.Minimized?new Point(prefs.X,prefs.Y):new Point(win.Left,win.Top));
             var l=new WindowLayout{Name=name,X=home.X,Y=home.Y,Width=prefs.Width,Scale=prefs.Scale,

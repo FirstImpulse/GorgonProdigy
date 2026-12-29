@@ -8,11 +8,10 @@ namespace GorgonProdigy {
     public sealed partial class Overlay {
         const string CraftWindow="Crafting tracker";
         List<ShoppingList> ProjectLists(){
-            return prefs.Field.Shopping.Where(l=>active!=null && l.Quantity>0 && l.Player==active.Key && FieldGuide.Data.Recipes.ContainsKey(l.Recipe)).ToList();
+            return prefs.Field.Shopping.Where(l=>active!=null && l.Player==active.Key && FieldGuide.Data.Recipes.ContainsKey(l.Recipe)).ToList();
         }
         int projectRevision;
         void CraftChanged(){
-            if(active!=null)ActivityOptions.AdvanceLists(active,prefs.Field,Crafts.Project);
             projectRevision++;
             FieldPanel p;
             if(panels.TryGetValue(CraftWindow,out p))p.Key=null;
@@ -154,8 +153,7 @@ namespace GorgonProdigy {
         void DrawCraft(FieldPanel p){
             var lists=ProjectLists().Where(l=>Crafts.Project==-1 || l.Recipe==Crafts.Project).ToList();
             if(lists.Count==0){
-                bool finished=ActivityOptions.Finished.Any(l=>Crafts.Project==-1 || Crafts.Project==l.Recipe);
-                p.Body.Children.Add(PanelButton(finished?"✓  Project complete":"Choose a shopping list","›",finished?(Action)CraftHistory:Shopping));return;
+                p.Body.Children.Add(PanelButton("Choose a shopping list","›",Shopping));return;
             }
             var parts=MaterialPlan.Build(lists,CraftStock,Crafts).Parts;
             string title=Crafts.Project==-1?"Combined list   ·   "+lists.Count:FieldGuide.Data.Recipes[lists[0].Recipe].Name+"   ×"+Num(lists[0].Quantity);

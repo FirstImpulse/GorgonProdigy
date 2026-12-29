@@ -79,7 +79,6 @@ namespace GorgonProdigy {
         }
         void Shopping(){
             Navigate("Shopping lists",()=>{
-                LootAction("History",false,CraftHistory);
                 LootAction("Find a recipe",false,RecipeSearch);LootAction("Refresh",false,ReadInventory);
                 if(!HasPlayer())return;
                 LootMessage(StorageLabel);

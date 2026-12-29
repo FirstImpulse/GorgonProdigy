@@ -184,7 +184,7 @@ namespace GorgonProdigy {
             ShowWindow(handle,hide?7:4);
         }
         void RunHotkey(int command){
-            if(closed || choosing || installing || confirmingExit)return;
+            if(closed || choosing || confirmingExit)return;
             CloseSkillMenu();
             if(capturing>=0){
                 if(win.IsActive)AssignKey(bindings[command]);

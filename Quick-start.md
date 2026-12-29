@@ -1,8 +1,8 @@
-# Gorgon Prodigy 1.25.1
+# Gorgon Prodigy v1.25
 
-Run **GorgonProdigy-v1.25.1.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
+Run **GorgonProdigy-v1.25-x64.exe** on 64-bit Windows 10 or 11 with .NET Framework 4.8. The app runs from a single file and can sit beside your damage meter. Use windowed or borderless mode for the floating display.
 
-Close the older tracker before launching v1.25.1. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
+Close the previous tracker before launching Gorgon Prodigy v1.25. Your saved XP, stars, rate window and overlay preferences carry over. Keep the EXE in a folder where you can save files. Settings may shift temporarily to fit your screen. Returning to the tracker restores its original position if it still fits.
 
 ## Feature menu
 
@@ -10,14 +10,6 @@ Choose the gold [**Menu**](docs/screenshots/Tools.png) button beside your XP tab
 
 | I want to… | Where to go |
 | --- | --- |
-| Follow Combat Wisdom or start a boss timer | **My XP → Combat Wisdom** |
-| Review a death | **Combat → Death recap** |
-| Review my crafts | **Crafting → My collection → History** |
-| Check balances and stall sales | **Items → Wallet** |
-| Find items on other characters | **Items → Inventory → Account** |
-| Check quest and favor changes | **Adventure → My quests → Changes** |
-| Make a route | **World Guide → Plan a trip** |
-| Watch trade or group messages | **Windows → Create alerts → Chat alerts** |
 | See the XP I earned today | **My XP → Daily history** |
 | Search for an NPC or quest | [**World Guide → Search everything**](docs/screenshots/Universal.png) |
 | See what's nearby or pin a quest | [**Adventure → Zone assistant**](#adventure) |
@@ -73,12 +65,12 @@ Use the latest character sheet and storage report for the same character and ser
 - [**Work orders**](docs/screenshots/Orders.png) groups orders by delivery location and recipient. **Ready** shows what you can deliver from your bags. **In storage** means you have enough once you collect the remaining goods. **Missing** shows known shortages. Orders with unknown quantities stay under **Active**. **Add supplies to list** puts the requested goods in **Crafting → Shopping lists**. Open a guaranteed recipe to check ingredients, or add the missing batches directly. A saved larger quantity takes priority. Profit uses the full order's estimated material cost and your current pricing mode. Random outputs and extra fees can leave costs unknown.
 - **Crafting → Shopping lists** reserves active work order goods before calculating recipe shortages. Expand **Reserved for active orders** to see which items are held. Switch off **Orders reserved** to allow the same items in crafting calculations. The tracker flags storage snapshots that are at least an hour old. Export again after moving items.
 - [**Where to gather**](docs/screenshots/Stops24.png) groups needed materials from saved recipes and order supplies by NPC or quest area and by mob drops you recorded. A material can have several sources. Pick one source for each shortage. Guaranteed products from saved recipes count toward matching deliveries.
-- [**NPC favor**](docs/screenshots/Favor.png) filters by area, rank, favorites or available gifts. Open a name for the reported weekly count, gifts in storage and known service or storage unlocks. Loved categories appear first. Item keywords suggest possible matches, so check restrictions in game. [Favor thresholds](https://wiki.projectgorgon.com/wiki/Favor#Relationship_levels) determine progress within the reported rank.
+- [**NPC favor**](docs/screenshots/Favor.png) filters by area, rank, favorites or available gifts. Open a name for the reported weekly count, gifts in storage and known service or storage unlocks. Gifts on hand show the most favor per item first. Item keywords suggest possible matches, so check restrictions in game. [Favor thresholds](https://wiki.projectgorgon.com/wiki/Favor#Relationship_levels) determine progress within the reported rank.
 - [**Vendors & hangouts**](docs/screenshots/VendorTimes.png) shows spending and local reset times. A due timer is an estimate until a new report arrives. Expand **Reminders** to enable reset alerts, hangout completion estimates or a login reminder. The hangout clock uses [offline time](https://wiki.projectgorgon.com/wiki/Favor#Hanging_Out) after the report. It pauses on login and needs recorded logout messages. A missing logout or a changed activity can affect the estimate.
 - [**Character progress**](docs/screenshots/Completion.png) links to quests, crafting, friendships, unlocked titles, skills and Prodigy milestones. Rings use only reported entries. Friendships use recognized NPCs with a known rank. Title and Prodigy counts have no assumed maximum.
 - [**To Do**](docs/screenshots/ToDoCard.png) combines pinned quests, orders, NPCs, your current hangout, shopping lists and custom notes for this character. Use **↑** to move a task to the top, check a box to mark it done and **×** to remove it. Checkmarks are yours to control, independent of game progress.
 
-The adventure windows and reminders start off. Use **Windows → All windows** to adjust visibility, scale, opacity and click-through. Drag the title to move a panel. Disable click-through to use its buttons.
+The three new floating windows and reminders start off. Use **Windows → All windows** to adjust visibility, scale, opacity and click-through. Drag the title to move a panel. Disable click-through to use its buttons.
 
 ### World Guide
 
@@ -89,6 +81,17 @@ Type at least two characters in the menu for up to four catalog suggestions. Cho
 - Select [**How to learn**](docs/screenshots/Learning.png) on a recipe to find trainers, books, quests, hangouts, NPC gifts and automatic skill rewards when listed. The v494 catalog has sources for 4,448 recipes. Missing data leaves the source unknown.
 - **Find an NPC** accepts a name, area, service or skill. Open a [trainer](docs/screenshots/Trainer.png) and expand the headings for abilities, recipes, gift preferences and related quests. **Find a gift** starts from an item and lists [possible recipients](docs/screenshots/Gifts.png). These suggestions use item keywords. Check individual requirements and favor in game.
 - **Quests** searches names, areas, NPCs and rewards. Select a [quest](docs/screenshots/Quest.png) for objectives and rewards. A matching character sheet adds personal quest status to quest details.
+
+### Compare gifts
+
+Open **World Guide → Find an NPC** or **Adventure → NPC favor**, choose a name and select **Compare gifts**. You can also open one gift category under **NPC details → Gifts**.
+
+- **Most favor** ranks individual gifts. **Favor per council** divides favor by the item’s base value, or by the saved unit price if personal prices are enabled. A missing or zero price has no ratio.
+- **On hand** filters to your character’s latest storage report, including vaults. **Stack favor** ranks your total for each item. The total above the list adds up positive results for the matching items once each. It assumes all copies can be given. Check restrictions and weekly limits in the game.
+- Each count to the next friendship rank assumes you give only that item. Counts use the latest character report. Export a fresh one after gifting to see your new progress.
+- **≈** marks estimates. The [game catalog](https://cdn.projectgorgon.com/v494/data/index.html) gives preferences without an exact gift formula. The initial estimate uses 3.3% of gift value per preference point, with 4% for Velkort’s trophies, based on [reported examples](https://wiki.projectgorgon.com/wiki/Favor). A gift-specific keyword can override the base value. If the same preference has multiple values, the estimate uses the lowest. Negative values are left out of suggested gifts. Bonuses and gear variations can change the actual amount. Conflicting preferences have no automatic estimate.
+
+To record a result, select the item, enter **Items given** and the **Total favor** for that stack, then choose **Confirm**. **Recent gains** can fill the amount from the selected NPC’s log. The log can include quests and other changes and does not identify the gifted item. Only select an entry you recognize. A saved value applies to this character, server, NPC and item. Confirming again replaces it. **Forget** returns to the catalog estimate.
 
 ### Planning crafting XP
 
@@ -128,28 +131,6 @@ Open [**Menu → Crafting**](docs/screenshots/MenuCrafting.png). Recipe search w
 - The **Loot ticker** groups matching consecutive receipts and fades them after a configurable delay. Set a minimum total loot value or limit it to the wishlist. Hover over a row for the item card.
 - The **Area summary** appears briefly on live zone entry. Turn off **On entry** to show it only with its shortcut.
 - **Windows → Create alerts** supports Prodigy progress, wishlist pickups, collection goals, valuable stacks, low session XP per hour, expiring skill timers, five-minute XP records and daily loot records. Open an item and choose **More → Create pickup alert** to track that specific pickup. Set a sound, color and duration, preview the rule and save. Alerts skip replayed history. Pace checks begin after one minute and threshold rules trigger on a crossing.
-
-## Tracking activity in v1.25
-
-[**Combat Wisdom**](docs/screenshots/Wisdom.png) shows this session’s total and hourly rate. Switch between enemies and zones, or select **Session** to see all recorded awards. Choose an enemy and set a timer in minutes. A new matching award restarts it. A notification appears when a running timer expires while the tracker is open. The timer is an estimate based on the interval you chose. It cannot confirm a respawn or reward eligibility.
-
-[**Death recap**](docs/screenshots/Recap.png) lists fatal hits on your character. Select a death to see the last 10 to 30 seconds of incoming health and armor damage. The game sometimes logs a healing ability without the amount. Those casts appear separately. Damage types come from unambiguous matches in the game catalog.
-
-[**Craft history**](docs/screenshots/Made.png) groups recorded recipe uses, including utility recipes. Choose a recipe to see XP, estimated materials and estimated profit at current prices. A completion count of one marks a first craft. A skill award is matched only within one second. Unmatched XP stays unknown. Save a list and choose **Track** or **Track all** to count down matching recipe uses, including those logged while the tracker was closed. Hiding the window leaves tracking active. Uncheck **Count crafts toward tracked lists** to pause. Completed lists appear under **Projects**.
-
-[**Wallet**](docs/screenshots/Wallet.png) keeps explicit council receipts, spending, theft and recoveries separate from character report balances. The net figure can be incomplete. **Balances** shows currencies reported since you started this version. Check **Vendors** for reported spending and any available remaining budget. Open your own **Shop Logs** in game with detailed logging enabled, then select **Stall sales** and **All time**. Overlapping reports are matched by sale minute, item, quantity and total. For shops labeled with a shopkeeper’s name, the log must also show you managing the shop. Sales and collected money can happen at different times. Use **Record** only for payments missing from the log.
-
-**My quests** and **NPC favor** use your latest character report plus later logged changes. **Changes** shows events by session or across all logs. Without a report, history starts with observed events and ranks can be unknown. A known favor rank can trigger an alert when new services become available. Check any additional requirements in the game. Quest and delivery pins in **To Do** are checked automatically on completion.
-
-[**Chat alerts**](docs/screenshots/ChatAlerts.png) start off. Add words, choose trade or group matches, pick a sound and color, then select **Start watching**. **History** searches the last 500 observed messages from Trade, Global, Party, Guild, Nearby, Help and group channels. Switch between **Matches** and **All messages**. Whispers are excluded. Stopping, switching characters or closing the app clears the in-memory history. Your watchwords and preferences are saved locally.
-
-[**Account inventory**](docs/screenshots/Account.png) uses the latest storage JSON export from each character on the current server. Export each character separately, then select **Refresh**. Reports may include shared storage. Check the owner, location and date before moving items. **Project supplies** finds shortages on alts. Select a stack and quantity to create a transfer checklist. The app never moves items. Fixed vault estimates use the catalog. Other free space requires a reported capacity.
-
-[**Plan a trip**](docs/screenshots/Trip.png) combines active quests, deliveries, missing shopping items and visits to favorite or pinned NPCs. Mark your available teleports under **Teleports**. The planner suggests the nearest remaining stop by zone connections. It cannot check travel restrictions. Export storage again after gathering or moving items. Use the checkboxes for the current trip and **Reset checks** for another trip.
-
-The [Combat Wisdom](docs/screenshots/WisdomCard.png) and [Trip planner](docs/screenshots/TripCard.png) windows start hidden. Use **Window** on either page to show the panel, set opacity and scale or enable click-through.
-
-**Settings → Diagnostics** reports how many daily files were reused. The tracker caches local game events in `%LOCALAPPDATA%\GorgonProdigy\History`. It continues reading new lines, detects changed or missing files, and rebuilds invalid caches from available logs. Keep the original daily logs. After closing the app you can remove that cache folder to force a new scan.
 
 ## Loot journal
 
@@ -322,27 +303,11 @@ Under **Settings → Session**, choose which options to enable. They start off.
 - **Pause after 5 minutes of inactivity** freezes session time five minutes after your last logged enemy hit or XP gain in the selected view. The next hit or gain resumes it. This also recalculates past runs and comparisons. XP keeps counting, and the dashboard and combat clocks keep their usual behavior.
 - **Show a banner** displays a new token on the tracker for six seconds. **Play the Windows notification sound** works independently. The tracker skips startup history and awards over 30 seconds old. Tokens in the same update share an alert.
 
-## Getting updates
-
-The tracker checks GitHub for newer releases when **Check GitHub at startup** is on. It skips v1.25 due to an unresolved Defender alert.
-
-1. **View release** opens the matching GitHub release page. This is the only update action for an unsigned build.
-2. A build with a trusted publisher can offer **Download & restart**. Windows must verify the same signing certificate on the update. The tracker also checks the size, checksum, app name and version.
-3. To wait, choose **Later**. You can still update or read the release notes from **Settings**.
-
-If another file already uses that name, it stays untouched and the tracker adds a number, for example **GorgonProdigy-v1.12.1 (2).exe**. If Windows blocks the rename, the updated tracker still opens with its previous filename and shows a notice in **Settings → Updates**. Shortcuts pointing to an old filename may need to be updated or pinned again. Simply launching a file manually leaves its name alone.
-
-A failed verification leaves the current tracker in place. If Windows reports a threat, keep the file quarantined. If the verified replacement cannot start, the tracker tries to restore the previous EXE.
-
-**Settings → Updates → Check now** works even when startup checks are off. To disable automatic checks, clear **Check GitHub at startup** and choose **Save settings**. If you’re offline or GitHub is unavailable, tracking continues normally.
-
-The check requests public release information from GitHub and identifies the app by name and version. Game logs, screenshots, character details and settings stay on your PC. The tracker only installs an update when you choose to do so.
-
 ## Settings
 
 The title shows the character detected in the game logs, followed by **- Prodigy XP**. Narrow windows show the name above **Prodigy XP**. Hover over the title to see the full name.
 
-Use the gear to open **Display**, **Tracking**, **Session**, **Logs** or **Updates**. You can change tabs before choosing **Save settings** or **Cancel**. The separate Target XP and Buffs & effects setup screens apply changes immediately.
+Use the gear to open **Display**, **Tracking**, **Session** or **Logs**. You can change tabs before choosing **Save settings** or **Cancel**. The separate Target XP and Buffs & effects setup screens apply changes immediately.
 
 ### Window opacity
 
@@ -424,7 +389,7 @@ Each bar shows the skill’s Prodigy XP per hour and its estimated time to the n
 
 Open **Settings → Tracking → XP per hour and token ETA** to choose **5 min**, **15 min** (default), **60 min**, or **Login**. Save settings to apply your selection to all skills. A shorter window responds faster to changes in your group or hunting spot. Login averages all time since the current login, including breaks by default.
 
-Turn on [**Exclude idle time per skill**](docs/screenshots/Tracking.png) to count up to 60 seconds before the first gain, between gains and after the last gain within the selected period. This changes XP/hour on both tabs and time estimates for tokens. It leaves XP totals and session timing alone.
+Turn on **Exclude idle time per skill** to count up to 60 seconds before the first gain, between gains and after the last gain within the selected period. This changes XP/hour on both tabs and time estimates for tokens. It leaves XP totals and session timing alone.
 
 Hover over a Prodigy bar or open the skill to check the estimate. The tracker counts distinct seconds in which that skill earned XP. **Early estimate** means fewer than four such seconds or less than a minute between the first and last. **Established pace** needs at least 12 earning seconds spanning three minutes. Other active estimates show **Limited history**. **No recent gains** means the last gain was over a minute ago.
 
@@ -462,7 +427,7 @@ The [Project Gorgon wiki](https://wiki.projectgorgon.com/wiki/Prodigy_Potential)
 | Lock icon or **Ctrl + Alt + P** | Pass clicks through to the game. Use the shortcut again to unlock |
 | Crosshair | Set up the selected enemy reader, position the XP panel or configure buffs |
 | Menu | Search all features or change the shortcuts below the skill bars |
-| Gear | Configure the display, tracking, session timer, daily goal, token alerts, log folder and updates |
+| Gear | Configure the display, tracking, session timer, daily goal, token alerts and log folder |
 | Scroll wheel | Browse skills beyond the visible rows |
 | Main window × | Choose **Close tracker** to exit, or **Cancel** to keep tracking. The × on the Combat XP timer only hides that timer. |
 | Escape or back arrow | Leave settings or skill details without applying edits. When the exit prompt is open, Escape dismisses just the prompt. |

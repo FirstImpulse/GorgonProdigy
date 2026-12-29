@@ -45,7 +45,7 @@ namespace GorgonProdigy {
             var link=CardLabel("Hold Alt to inspect   ·   View loot history  ›",12,gold,true);
             link.Cursor=Cursors.Hand;link.Margin=new Thickness(0,6,0,0);
             link.MouseLeftButtonUp+=delegate{
-                if(locked || confirmingExit || installing || (page!=0 && page!=9))return;
+                if(locked || confirmingExit || (page!=0 && page!=9))return;
                 if(win.WindowState==WindowState.Minimized)SetTrackerHidden(false);
                 OpenLoot(rows[0].Mob);
                 if(local){lootArea=area;DrawLoot(true);}

@@ -75,6 +75,7 @@ namespace GorgonProdigy {
                 LootHeading(npc.Name,npc.Area);
                 if(MyJourney!=null && MyJourney.People.ContainsKey(npc.Key))
                     LootAction("My favor",true,()=>FriendPage(npc.Key));
+                if(npc.Gifts.Any(g=>g.Wanted))LootAction("Compare gifts",false,()=>GiftItems(npc));
                 if(npc.Roles.Length>0)Detail(String.Join("  ·  ",npc.Roles),gold);
                 if(npc.Notes!="")Detail(npc.Notes);
                 if(Fold("Gifts",npc.Gifts.Length)){
@@ -96,14 +97,6 @@ namespace GorgonProdigy {
                 Foot("Training, gifts and hangouts can depend on favor and character progress.");
             });
         }
-        void GiftItems(GuideNpc npc,GuideGift gift){
-            Navigate("Gift ideas",()=>{
-                LootMessage(npc.Name+"   ·   "+gift.Like+"   ·   "+gift.Name);
-                ToolList(gift.Items.Select(LootItem.Find).Where(i=>i!=null && MatchesTool(i.Name))
-                    .OrderByDescending(i=>storage==null?0:storage.Count(i.Id)).ThenBy(i=>i.Name),i=>ItemResult(i,()=>ItemDetails(i.Id)));
-                Foot("Possible matches from catalog keywords. Check individual gift restrictions in game.");
-            },"Search this gift category");
-        }
         void Gifts(){
             Navigate("Find a gift",()=>{
                 bool empty=tool.Query=="";
@@ -117,9 +110,14 @@ namespace GorgonProdigy {
                 LootHeading(ItemName(id),"Possible gifts by item keyword");
                 var hits=World.People.Select(n=>new{Npc=n,Groups=n.Gifts.Where(g=>g.Items.Contains(id)).ToList()})
                     .Where(x=>x.Groups.Any(g=>g.Wanted)).OrderByDescending(x=>x.Groups.Any(g=>g.Like=="Love")).ThenBy(x=>x.Npc.Area);
-                ToolList(hits,x=>LootRow(x.Npc.Name,"",x.Npc.Area+"   ·   "+String.Join(", ",x.Groups.Select(g=>g.Like+" "+g.Name+(g.Favor==""?"":" ("+g.Favor+")"))),
-                    ()=>NpcPage(x.Npc)),"No matching gift preferences listed.");
-                Foot("Use these as suggestions. Favor, conflicting preferences and individual items can change acceptance.");
+                ToolList(hits,x=>{
+                    var gift=GiftOptions(x.Npc,null,id).FirstOrDefault();
+                    var info=String.Join(", ",x.Groups.Select(g=>g.Like+" "+g.Name+(g.Favor==""?"":" ("+g.Favor+")")));
+                    var button=LootRow(x.Npc.Name,gift==null?"":EachFavor(gift),
+                        Joined(x.Npc.Area,info,gift!=null && gift.Record!=null?"Confirmed":""),()=>NpcPage(x.Npc));
+                    if(gift!=null)RightMenu(button,Option("Gift favor",()=>GiftDetail(x.Npc,id)));
+                },"No matching gift preferences listed.");
+                Foot("≈ Estimated favor per item. Right-click an NPC to confirm a gift.");
             });
         }
         void QuestRow(GuideQuest q){

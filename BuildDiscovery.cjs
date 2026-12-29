@@ -15,24 +15,8 @@ const skillTable=new Map(Object.values(read('xptables')).map(t=>[t.InternalName,
 const world={People:[],Quests:[],Skills:[],Lessons:[],Rates:[],Places:{},Vaults:{},Titles:{},Areas:{}};
 for(const [key,title] of Object.entries(read('playertitles')))world.Titles[key.split('_')[1]]=text(title.Title);
 for(const [key,area] of Object.entries(read('areas')))world.Areas[key]=text(area.FriendlyName);
-world.Roads={};world.Damage={};world.Slots={};world.Heals=[];
-for(const [id,a] of Object.entries(read('areas')))if(a.FriendlyName)world.Roads[world.Areas[id]]=unique((a.AdjacentAreas||[]).map(k=>world.Areas[k]));
-const damage=new Map();
-for(const a of Object.values(abilities)){
-    for(const label of unique([text(a.Name),text(a.InternalName)])){
-        if(a.DamageType && a.DamageType!=='None'){
-            if(!damage.has(label))damage.set(label,new Set());
-            damage.get(label).add(a.DamageType);
-        }
-        if((a.Keywords||[]).some(k=>['Heal','MajorHeal','MinorHeal','MinorHealTargeted','RestorativeArrow','RestorativeSigil','PsychologyHeal','GolemHealingMist','GolemHealingInjection','HealingInjection','HealingMist','DruidHeal'].includes(k))||a.PvE?.HealthRestored>0)world.Heals.push(label);
-    }
-}
-for(const [k,v] of damage)if(v.size===1)world.Damage[k]=[...v][0];
-world.Heals=unique(world.Heals);
-world.Books=unique(Object.values(items).filter(x=>(x.Keywords||[]).includes('Book')&&(x.BestowAbility||x.BestowRecipes)).map(x=>text(x.Name)));
 const vaults=read('storagevaults');
 for(const [key,vault] of Object.entries(vaults)){
-    if(vault.NumSlots>0 && !vault.Levels && !vault.EventLevels)world.Slots[words(key.replace(/^\*+/,''))]=vault.NumSlots;
     if(vault.NpcFriendlyName)world.Vaults[words(key.replace(/^\*+/,''))]=text(vault.NpcFriendlyName);
 }
 const training=new Map(),teaching=read('sources_abilities');
@@ -55,7 +39,18 @@ for(const [k,n] of Object.entries(npcs)){
     const gifts=(n.Preferences||[]).map(p=>{
         const pos=list(p.Keywords).filter(z=>!z.startsWith('!'));
         const ids=[...keywords.get(pos[0])||[]].filter(i=>list(p.Keywords).every(t=>t.startsWith('!')?!keywords.get(t.slice(1))?.has(i):keywords.get(t)?.has(i)));
-        return {Name:text(p.Name||pos.map(words).join(', ')),Like:p.Desire,Favor:words(p.Favor),Items:ids};
+        // A keyword such as Figurine=50 changes gift value for that preference only.
+        const overrides={};
+        for(const id of ids){
+            const tags=items['item_'+id].Keywords;
+            // Some prepared foods list the same preference twice. Use the
+            // conservative value and retain negative overrides as warnings.
+            const values=tags.filter(t=>t.includes('=') && pos.includes(t.split('=')[0]))
+                .map(t=>Number(t.split('=')[1])).filter(Number.isFinite);
+            if(values.length)overrides[id]=Math.min(...values);
+        }
+        return {Name:text(p.Name||pos.map(words).join(', ')),Like:p.Desire,Favor:words(p.Favor),Items:ids,
+            Weight:p.Pref||0,Values:Object.keys(overrides).length?overrides:undefined};
     });
     const unlocks=unique((n.Services||[]).filter(s=>s.Favor && s.Favor!=='Despised').map(s=>
         words(s.Favor)+' · '+words(s.Type)+(s.Skills?' · '+list(s.Skills).map(skill).join(', '):'')));

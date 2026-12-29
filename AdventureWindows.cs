@@ -15,7 +15,6 @@ namespace GorgonProdigy {
         int adventureRevision,previousDue;
         bool adventureNotice;
         Sheet lastBook;
-        int liveJournalRevision;
         string lastPlace;
         long lastRemaining=-1;
         readonly HashSet<string> sentVendors=new HashSet<string>();
@@ -32,7 +31,7 @@ namespace GorgonProdigy {
             return active!=null && (zoneUntil>now || FieldEnabled(TodoWindow) ||
                 page==10 && tool!=null && adventurePages.Contains(tool.Title) && inventoryPages.Contains(tool.Title));
         }
-        static readonly string[] adventurePages={"My quests","Quest details","NPC details","Work orders","Order details","NPC favor","Friendship",
+        static readonly string[] adventurePages={"My quests","Quest details","NPC details","Work orders","Order details","NPC favor","Friendship","Gift ideas","Gift favor",
             ZoneWindow,"Vendors & hangouts","Character progress","To Do","Skill milestones","Prodigy milestones","Unlocked titles","Shopping lists","Local supplies"};
         string CurrentPlace(){
             string area=active==null?"":active.Hunt.Area??"";
@@ -42,8 +41,7 @@ namespace GorgonProdigy {
         }
         void TickAdventure(long now){
             if(active==null)return;
-            bool changed=lastBook!=active.Report || liveJournalRevision!=active.Events.JournalRevision;
-            liveJournalRevision=active.Events.JournalRevision;
+            bool changed=lastBook!=active.Report;
             bool viewing=page==10 && tool!=null && adventurePages.Contains(tool.Title);
             bool zoneChanged=lastPlace!=active.Hunt.Area;
             lastBook=active.Report;lastPlace=active.Hunt.Area;
@@ -113,7 +111,7 @@ namespace GorgonProdigy {
         void VendorLine(Contact n){
             var body=new StackPanel();
             body.Children.Add(Pair(CardLabel(n.Name,13.5,Surface("TextInk"),true),LiveTime(()=>ResetLabel(n))));
-            body.Children.Add(LootLine(Joined(n.Area,n.Spent<0?"":Num(n.Spent)+"c spent",n.Remaining<0?"":Num(n.Remaining)+"c left",n.Reset.ToLocalTime().ToString("MMM d, HH:mm",US)),12,HintInk));
+            body.Children.Add(LootLine(Joined(n.Area,n.Spent<0?"":Num(n.Spent)+"c spent",n.Reset.ToLocalTime().ToString("MMM d, HH:mm",US)),12,HintInk));
             var btn=new Button{Content=body,Style=(Style)win.FindResource("MenuChoice"),Background=Surface("CardBrush"),
                 Margin=new Thickness(0,1,0,3),Padding=new Thickness(9,7,9,7)};
             btn.Click+=delegate{FriendPage(n.Key);};
@@ -181,11 +179,10 @@ namespace GorgonProdigy {
             }
             return t.Kind;
         }
-        void ToggleTask(Errand t){t.Done=!t.Done;t.Reopened=!t.Done;AdventureChanged();}
+        void ToggleTask(Errand t){t.Done=!t.Done;AdventureChanged();}
         void TodoPage(){
             string draft="";
             Navigate(TodoWindow,()=>{
-                LootAction("Plan trip",false,TripPage);
                 if(!HasPlayer())return;
                 LootAction("Window",FieldEnabled(TodoWindow),()=>WindowSettings(TodoWindow,-1));
                 LootAction(Plans.HideDone?"Show done":"Hide done",Plans.HideDone,()=>{Plans.HideDone=!Plans.HideDone;AdventureChanged();});
@@ -291,7 +288,7 @@ namespace GorgonProdigy {
             var due=Vendors().Count(n=>n.Area==area && n.Reset<=DateTime.UtcNow);
             row("Active quests",MyJourney.HasQuests?Num(quests):"Unknown",()=>JournalPage(area));
             row("Work orders",!MyJourney.HasOrders?"Unknown":storage==null?orders.Count+" listed":orders.Count(d=>d.InBag)+" ready · "+orders.Count(d=>d.Ready && !d.InBag)+" stored",()=>OrdersPage(area,false));
-            row("NPCs with gifts",!MyJourney.HasPeople || storage==null?"Unknown":Num(MyJourney.People.Values.Count(n=>n.Area==area && n.GiftIdeas(storage).Any())),()=>FavorPage(area,true));
+            row("NPCs with gifts",!MyJourney.HasPeople || storage==null?"Unknown":Num(MyJourney.People.Values.Count(n=>n.Area==area && n.GiftIdeas(storage,Plans).Any())),()=>FavorPage(area,true));
             row("Vendor resets due",MyJourney.HasPeople?Num(due):"Unknown",()=>TimerPage(area,true));
             row("Shopping list",storage==null?"Unknown":Num(LocalNeeds(area).Count),()=>SupplyPage(area));
         }

@@ -1,8 +1,8 @@
 # Gorgon Prodigy
 
-[**Download Gorgon Prodigy v1.25.1 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.25.1/GorgonProdigy-v1.25.1.exe) · [Release notes and SHA-256](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.25.1)
+[**Download Gorgon Prodigy v1.24 for Windows (EXE)**](https://github.com/FirstImpulse/GorgonProdigy/releases/download/v1.24/GorgonProdigy-v1.24.exe) · [Release notes and checksum](https://github.com/FirstImpulse/GorgonProdigy/releases/tag/v1.24)
 
-**If you downloaded v1.25** — Microsoft Defender flagged the original EXE. Leave that file quarantined. Use the v1.25.1 download above.
+**If you downloaded v1.25** — Microsoft Defender flagged the original EXE. Leave that file quarantined.
 
 Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular and Prodigy XP across multiple skills, estimate your next token, and see which mobs and areas yielded the most loot.
 
@@ -10,24 +10,6 @@ Gorgon Prodigy is an unofficial overlay for **Project: Gorgon**. Track regular a
   <img src="docs/screenshots/Preview.png" alt="Prodigy XP bars, hourly rates and token estimates for four sample skills" width="422" align="top">
   <img src="docs/screenshots/SkillXP.png" alt="Skill XP tab with regular levels, XP per hour and login totals" width="422" align="top">
 </p>
-
-## Activity tracking and trip planning in v1.25
-
-This patch retains the v1.25 tracking features. It requires publisher verification before an in-app installation.
-
-- **My XP → Combat Wisdom** tracks earnings and lets you set estimated boss timers. **Combat → Death recap** shows incoming hits and heals before a death.
-- **Crafting → My collection → History** groups recipe uses and matching XP. Tracked projects count down as you craft.
-- **Items → Wallet** separates transactions, balance snapshots and stall sales. **Inventory → Account** finds supplies on other characters and builds transfer checklists.
-- **Adventure → My quests → Changes** follows quests and favor. **World Guide → Plan a trip** groups errands and supplies by destination.
-- **Windows → Create alerts → Chat alerts** can watch trade, group recruitment and custom keywords. It starts off. Message history stays in memory.
-- The tracker reuses local event history on startup. **Settings → Diagnostics** shows cache activity. Keep the daily game logs for recovery.
-
-<p>
-  <img src="docs/screenshots/Wisdom.png" alt="Combat Wisdom by enemy with a boss timer and daily graph" width="390" align="top">
-  <img src="docs/screenshots/Trip.png" alt="A route with shopping, deliveries and quests grouped by zone" width="390" align="top">
-</p>
-
-See [the v1.25 guide](Quick-start.md#tracking-activity-in-v125) for setup, data requirements and estimates. Some tools need detailed log events or exported character and storage reports.
 
 ## Window layouts, XP estimates and farming in v1.24
 
@@ -145,15 +127,13 @@ Press [**Ctrl + Alt + F**](Quick-start.md#farming) for per-skill token goals, an
 
 You’ll need 64-bit Windows 10 or 11 with .NET Framework 4.8. The download is a single, unsigned executable. Windows may show an unknown publisher warning.
 
-1. Close any previous tracker. If Windows reports a threat, leave the file quarantined. Download **GorgonProdigy-v1.25.1.exe** using the link above. Save it in a folder you can write to and open the file. Your existing settings and synced XP carry over.
+1. Close any previous tracker. If Windows reports a threat, leave the file quarantined. Download **GorgonProdigy-v1.24.exe** using the link above. Save it in a folder you can write to and open the file. Your existing settings and synced XP carry over.
 2. Run Project: Gorgon in windowed or borderless mode. Enable English chat logging and XP status messages. The tracker finds the default log folder automatically.
 3. Regular gains appear automatically in **Skill XP**. If a Prodigy skill shows an estimate, click it, enter the XP shown in the game, and choose **Sync XP**. Keep your daily logs so the tracker can catch up after you close it.
 
 ## Updates
 
-The tracker checks GitHub for a newer stable release. Open **Settings → Updates → Check now** to check manually. The tracker skips the withdrawn v1.25 release.
-
-This unsigned build offers **View release** for future updates. Automatic installation requires Windows to validate both executables with the same signing certificate. The installer also checks the download size, SHA-256, product name and version.
+The tracker checks GitHub for a newer stable release. Open **Settings → Updates → Check now** to check manually.
 
 Check **Settings → Updates** for the installed version or to turn off startup checks. **Later** dismisses the notice until your next launch. Tracking works offline.
 
